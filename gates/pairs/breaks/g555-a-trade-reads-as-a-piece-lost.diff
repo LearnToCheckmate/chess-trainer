@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 3ff71c92..50b37481 100644
+index ea0126b..17e13de 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4273,5 +4273,5 @@ function reviewText0(a,ctx){
-       const w8=()=>{try{if(!big||!r.RF||!rep8||!ctx.nextPos||!ctx.pos||!ctx.ply||!ctx.ply.move)return null;const post=ctx.nextPos,mv=ctx.ply.move,g3=makeMove(post,rep8),RN=rtN(post,rep8,M==='w'?num:num+1,true);
-           const y=rep8.epCap?{t:'p',c:M}:post.board[rep8.tr][rep8.tc],took=!!(ctx.pos.board[mv.tr][mv.tc]||mv.epCap);let idea='';
+@@ -4695,3 +4695,3 @@ function reviewText0(a,ctx){
+           const g3=makeMove(post,rep8),RN=rtN(post,rep8,M==='w'?num:num+1,true),took=!!(ctx.pos.board[mv.tr][mv.tc]||mv.epCap);let idea='';
 -          const a8=(Fx&&Fx.after&&Fx.after.line&&Fx.after.line.ucis[0]===fxU(rep8)&&Fx.after.line.ucis[1])?uciToMove(g3,Fx.after.line.ucis[1]):null,back8=!!(a8&&a8.tr===rep8.tr&&a8.tc===rep8.tc),can8=!a8&&!!(y&&y.c===M)&&seeSq(g3,rep8.tr,rep8.tc,M)>=1;   /* the engine's answer takes on the same square: a trade, not a piece lost (20...Rg1+ 21.Rxg1 Qxg1+); with no engine line for this reply, the board says whether it can be */
 +          const a8=(Fx&&Fx.after&&Fx.after.line&&Fx.after.line.ucis[0]===fxU(rep8)&&Fx.after.line.ucis[1])?uciToMove(g3,Fx.after.line.ucis[1]):null,back8=false,can8=!a8&&!!(y&&y.c===M)&&seeSq(g3,rep8.tr,rep8.tc,M)>=1;   /* the engine's answer takes on the same square: a trade, not a piece lost (20...Rg1+ 21.Rxg1 Qxg1+); with no engine line for this reply, the board says whether it can be */
            const c8=ctx.pos.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);   /* the slip took the same piece a move ago: 9...Bxd1 10.Bxd8 is queen for queen */
-           const by8=post.board[rep8.fr][rep8.fc],swap8=!!(y&&y.c===M&&back8&&by8&&by8.t===y.t);

@@ -2612,6 +2612,7 @@ As a player reading my summary, the accuracy is close to the one chess.com gives
 - A game in which my moves lost nothing reads 99.5, and one where each lost next to nothing still 95 or more. (TC-RV66e)
 - A move that loses more never raises the number, wherever in the game it is, in the opening too. (TC-RV66f)
 - The summary shows the same number upright and sideways, for a review made now, one stored before (nothing is searched again) and one made on the server. (TC-RV66g, TC-RV66h)
+- A side whose every move was the only legal one has no accuracy: it shows a dash. (TC-RV66i)
 
 ### US-R140 The mistakes drill's hint and verdict say what is in the position, and a solved card keeps Reset
 *Added #550, run-answers build__1794388896663-a37; docs/hint-audit-2026-11-12 HEX-T-01 and HEX-T-02; Kunal, 12 Nov: "they left the queen hanging take it with the bishop"; "give me the option to reset the board even after I get the answer right".*
@@ -3505,10 +3506,10 @@ As a player opening the review of my game, the two lines I see first tell me the
 - Two games in a row are not told the same, no advice comes back more than one time in four, and "a few puzzles a day" is gone. (TC-RV85h)
 - Won, lost, drawn, stalemate and pasted games, a game read only part of the way and one from the book alone each read as what they are. (TC-RV85i)
 - A move is never parted over two lines: its number, its piece and its square stay together. (TC-RV85l)
-### US-R277 After a rank up I start the next rank's puzzles with one tap, or stay
 - What it says the game did, the game did. A piece is "lost" or "won" only where it was taken on the board; what only the engine's line takes reads "could have lost", "could lose" while the game goes on, and "would have lost" on the last move of a game that is over. When my move takes back, what had just been taken from me is counted with it. (TC-RV85o)
 - It knows how a game ended where the board says otherwise: "Drawn by repetition while you were winning.", "You ran out of time while winning." A game still going on is not a clean game yet. (TC-RV85p)
 - Of a game of an account I only follow it sends me to no practice cards: nothing of that game is put there. (TC-RV85q)
+### US-R277 After a rank up I start the next rank's puzzles with one tap, or stay
 *Added in batch 18 (#557, builder seat B13), jobs/the-rank-up-card-offers-the-next-tier-2026-12-23 (PZ12): Kunal's pick A on question 254, 23 Dec 2026, from the app audit's finding A4-01 - "The Rank up card's main button becomes Start Apprentice puzzles (the next tier's name each time) and opens that tier at its first unsolved puzzle; a quieter Stay in Novice under it goes on as today. On the last tier the card keeps Continue." Until then the card said the next rank was ten solves away, its one button was Continue, and Next then served puzzle 11 of the rank I had just finished, which counted for nothing it had promised.*
 As a player who has just reached a new rank, I go on to the next rank's puzzles with one tap, or stay where I am.
 - The main button names the next rank, Start Apprentice puzzles, and opens that rank at its first puzzle I have not solved. (TC-PZ12b, TC-PZ12c, TC-PZ12d)
@@ -3639,7 +3640,7 @@ As a player looking at a move where I missed a brilliant one, a tap on Show me s
 *Added in batch 18 (#557, builder seat B8), jobs/each-grade-explains-itself-on-a-tap-2026-12-23 (RV77), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words, finding B4-01, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. The summary of every review listed ten grades and nothing said what one meant.*
 As a player reading a review, I tap a word I do not know and read one plain line about it.
 - On the summary each of the ten names opens its line in the white bubble, upright and sideways, on a phone, an iPad and a computer. The dots under a name say it can be tapped. (TC-RV77h)
-- Each line is true of the way the app grades: a Blunder threw away a quarter or more of the chances to win, or let the other side force mate; a Miss comes only after a slip of the other side. (TC-RV77b, TC-RV77c, TC-RV77d, TC-RV77e, TC-RV77f, TC-RV77g)
+- Each line is true of the way the app grades: a Blunder threw away a quarter or more of the chances to win, or let the other side force mate; a Miss comes only after a slip of the other side; Great is the engine's choice where every other move was clearly worse, not the only good one. (TC-RV77b, TC-RV77c, TC-RV77d, TC-RV77e, TC-RV77f, TC-RV77g)
 - Under Best stands the line for Forced, the only legal move, which no count holds. (TC-RV77c, TC-RV77h)
 - A name answers in a square of 44, nothing on the summary moves, and the counts keep their own tap. (TC-RV77i, TC-RV77j, TC-RV77k)
 - In the games list a small ? beside Your games explains the four marks on a card: !!, the star, ! and ??. (TC-RV77l)
@@ -3662,6 +3663,10 @@ As a player reading the review of a game, the sentence on a mistake tells me wha
 - When the best reply attacks a piece that can be won, the sentence names that piece ("27.Rfd1, attacking your queen on d3"), and two pieces attacked at once are both named. A quiet threat is named only where I can see what it attacks. A pin is one the move itself makes, and an open file is a reason only while most files are closed. (TC-RV81c, TC-RV81d, TC-RV81k)
 - When my opponent's small slip attacks a piece of mine, I am told that and my best reply, and not that there is nothing to win. (TC-RV81c)
 - The words are plain: a pawn won is "a pawn", a knight and a bishop taken for a bishop is "a piece", and the cost reads "This move cost about 5.3 pawns by the engine's count." (TC-RV81j, TC-RV81k)
+- When I pass up a move whose threat was named on the slip before it, my Miss names that threat too: "You missed 29...Rad8, threatening 30...Rd2 with check, which wins a queen for a rook." (TC-RV81m)
+- A small slip whose best reply takes a man for good says what it takes, "in return" where my move had taken as much, and never that nothing is lost at once. On the last move of a game still going on it names the best reply too, and is not its verdict alone. (TC-RV81o, TC-RV81r)
+- A piece that is taken back for as much is not called lost, castling is called castling, and where I took a piece the wrong way my Miss says so: "You missed 22.axb7 with check, taking their rook with the pawn." (TC-RV81p, TC-RV81q, TC-RV81t)
+- In the rows of the summary on an iPad and a computer the sentence gives the reason, not the verdict alone. (TC-RV81s)
 - No grade changes, every sentence fits its place, and no sentence says a thing the test cannot check. (TC-RV81h, TC-RV81i, TC-RV81k)
 ### US-R371 The reason for a good move says what it does
 *Added in batch 18 (#557, builder seat B4), jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23 (RV82), from the second app audit of 23 Dec 2026 (docs/app-audit-2-review, findings B1-03, B1-06, B1-07, B1-08 and B1-10, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. Over 31 of his games no good move was ever called a fork, though the summaries counted 115; a move that took the queen read "The only good move. If 41.exf4, a5."; and a check was said to back up a pawn.*
