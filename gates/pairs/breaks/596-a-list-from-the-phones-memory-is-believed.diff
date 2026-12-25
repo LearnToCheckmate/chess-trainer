@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index f0b5bc09..1da34c30 100644
+--- a/index.html
++++ b/index.html
+@@ -985,3 +985,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+            fails its step now (_fromMem), so nothing of the last steps is done and the app says that it could not finish. */
+-        const one=async function(ref){ return _fromMem(await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref))); }, all=async function(qy){ return _fromMem(await getDocs(qy)); };
++        const one=async function(ref){ return _fromMem(await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref))); }, all=async function(qy){ return getDocs(qy); };
+         const denied=function(e){ return !!e&&e.code==='permission-denied'; }, stop=function(c){ const e=new Error(c); e.code=c; throw e; };

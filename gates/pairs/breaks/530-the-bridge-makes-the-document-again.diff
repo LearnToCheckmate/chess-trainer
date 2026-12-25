@@ -1,9 +1,9 @@
 diff --git a/index.html b/index.html
-index be7da867..9ea32985 100644
+index df0dc1b5..9396f9a1 100644
 --- a/index.html
 +++ b/index.html
-@@ -322,3 +322,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
-       const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);
--        if(seenDoc!==u.uid||typeof FieldPath!=='function'){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
-+        if(u.uid){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
-         try{ if(v.pz){ const b=writeBatch(db); b.update(ref, {updatedAt:v.updatedAt}); b.set(ref, v, {merge:true}); await b.commit(); return; }
+@@ -439,3 +439,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         try{ await runTransaction(db, async function(tx){ const s=await tx.get(ref); if(C._holding) throw coded('ct/holding','The account is being deleted.');
+-            if(!s.exists()){ if(seen(u.uid)) throw coded('not-found','The account is gone.'); tx.set(ref, Object.assign({}, d, {updatedAt:Date.now()})); return; }
++            if(!s.exists()){ tx.set(ref, Object.assign({}, d, {updatedAt:Date.now()})); return; }
+             const a=news(s.data()||{},d,was); if(!a.length) throw SAME; a.push([['updatedAt'],Date.now()]);

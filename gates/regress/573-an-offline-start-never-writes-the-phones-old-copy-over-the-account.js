@@ -72,7 +72,19 @@
 //  TC-AC17x (must not) the one only finished with the answer shown is not made a solved one, here or in the account, and the XP is the account's on both sides.
 //  TC-AC17w solved here, the other phone's puzzle is a practice run, and adds nothing.
 //  TC-AC17z zero app errors, in each block; no error is let through.
-// CT_G573_ONLY=load,dead,drop,off,full,words,solved takes some of the blocks (a subset is never the whole gate). CT_G573_SHOT=<folder> takes the pictures of the full phone's words.
+// 'backup' - WHAT GOES UP NEVER WAITS IN THE PAGE (batch 18 B44, the final read's AO-5; rule 10 of claude/agents/ACCOUNT-MERGE-RULES.md), index.html's own bridge on gates/drive/bridge.js, in node: his phone, his iPad
+//  and a phone with the older app on one account:
+//  TC-AC17aa (must not) a backup on its way when the line goes, before the account is asked or between the asking and the storing, is refused, and nothing of it lands the next morning over what the iPad has
+//            put there since; read again and put together, it goes.
+//  TC-AC17ab (must not) one put together with an older copy is refused ('ct/stale'): his iPad was there in between, by a moment too, or the older app changed a value and left no time; what changed beside his
+//            progress (colours, puzzles, a game's code) does not hold it up.
+//  TC-AC17ac his puzzles are put together as they are stored: nothing solved, no XP, no best run is taken away by a phone that is behind.
+//  TC-AC17ad only what the account does not have goes up, nothing when it has everything; a new account is made by the first backup, and of two first devices the second reads first.
+//  TC-AC17ae the code of a game is the one write that waits for its line: it only adds.
+// 'late' - the same in the app, in the moment between a backup's reading and its sending:
+//  TC-AC17af his other phone changes the account: it is read again at once, both parts are there and here, and nothing is said.
+//  TC-AC17ag the line goes: he is told once, nothing waits, what his other phone does meanwhile stands, and the backup is made again by itself within 30 s, though the page is not told that the line is back.
+// CT_G573_ONLY=load,backup,late,dead,drop,off,full,words,solved takes some of the blocks (a subset is never the whole gate). CT_G573_SHOT=<folder> takes the pictures of the full phone's words.
 // CT_INDEX=<path> serves another index.html (the controls). CT_G573_BRIDGE=lines is for the no-browser tool, which loads no module files: index.html's own two lines are put over
 // the model on the page's CTCloud. It is never the graded run, and 'words' is not run in it.
 // KNOW ITS LIMIT: the store is a model. It is held to the SDK's own code (firebase 10.12.2: readDocumentViaSnapshotListener for the three answers, parseObject for the empty map)
@@ -110,13 +122,25 @@ const MODEL=function(){
   let seq=0;
   async function read(ref,src,who){const p=ref.path,e={k:'read',n:++seq,at:at(),path:p,src:src,who:who||'app',line:S.line};S.log.push(e);
     await wait(S.line==='up'?S.ping:S.lag);e.end=at();
-    if(S.line==='up'){const d=view(p,true);e.got='server';e.keys=d?Object.keys(d):null;return snap(p,d,false);}
+    if(S.line==='up'){const d=view(p,true);e.got='server';e.keys=d?Object.keys(d):null;if(S.next&&e.who==='app'&&/^users\//.test(p)){const f=S.next;S.next=null;f(p);}return snap(p,d,false);}
     const d=view(p,false);
     if(d===undefined){e.got='refused';throw no('Failed to get document because the client is offline.');}
     if(src==='server'){e.got='refused';throw no('Failed to get document from server. (However, this document does exist in the local cache. Run again without setting source to "server" to retrieve the cached document.)');}
     e.got='cache';e.keys=Object.keys(d);return snap(p,d,true);}
   function write(ref,d,o,who){const w={path:ref.path,data:C(d),merge:!!(o&&(o.merge||o.mergeFields)),who:who||'app'};S.queue.push(w);S.log.push({k:'write',at:at(),path:w.path,keys:Object.keys(w.data),who:w.who,line:S.line});
     const p=new Promise(ok=>{w.done=ok;});if(S.line==='up')setTimeout(send,S.ping);return p;}
+  class Path{constructor(...n){this.n=n;}}
+  /* a transaction asks the server and never waits for a line: on a dead one it is refused when the SDK has tried five times (here after the lag), and so is one whose line goes before it is stored. Its reads are the
+     server's, nothing of this page laid over them; when what it read has changed since, it is run again (TransactionRunner, five times at the most) */
+  async function transact(fn){for(let left=5;;){const e={k:'tx',at:at()};S.log.push(e);const up=async(ms)=>{await wait(ms);if(S.line!=='up'){e.got='refused';throw no('The transaction could not reach the server.');}};
+      if(S.line!=='up')await wait(S.lag);await up(S.ping);const had={},ops=[];
+      const t={get:async(r)=>{await up(S.ping);had[r.path]=JSON.stringify(S.docs[r.path]);const d=C(S.docs[r.path]);return {id:r.path.split('/').pop(),ref:{path:r.path},exists(){return d!==undefined;},data(){return C(d);},metadata:{fromCache:false,hasPendingWrites:false}};},
+        set(r,d,o){ops.push({path:r.path,go:(base)=>put(base,{data:C(d),merge:!!(o&&o.merge)}),d});return t;},update(r,...a){ops.push({path:r.path,must:1,a,go:(base)=>{const o=C(base);for(let i=0;i<a.length;i+=2){let m=o;for(const n of a[i].n.slice(0,-1))m=m[n]=isMap(m[n])?m[n]:{};m[a[i].n[a[i].n.length-1]]=C(a[i+1]);}return o;}});return t;},
+        delete(r){ops.push({path:r.path,go:()=>undefined});return t;}};
+      const out=await fn(t);await up(S.ping);if(Object.keys(had).some(p=>had[p]!==JSON.stringify(S.docs[p]))){if(--left)continue;const x=no('The document has changed.');x.code='aborted';throw x;}
+      for(const w of ops){const d=w.go(S.docs[w.path]);if(d===undefined)delete S.docs[w.path];else S.docs[w.path]=d;const names=w.a?w.a.filter((x,i)=>i%2===0).map(x=>x.n):Object.keys(w.d||{}).map(k=>[k]);
+        S.log.push({k:'sent',at:at(),path:w.path,via:'tx',keys:[...new Set(names.map(n=>n[0]))],inner:w.a?names.filter(n=>n[0]==='ctProgress').length:w.d&&w.d.ctProgress?Object.keys(w.d.ctProgress).length:0});}
+      e.got='stored';keep();for(const s of [...S.subs])if(ops.some(w=>w.path===s.t.path))setTimeout(s.fire,0);return out;}}
   const coll=(q)=>{const ds=Object.keys(S.docs).filter(p=>p.indexOf(q.path+'/')===0&&p.slice(q.path.length+1).indexOf('/')<0).map(p=>snap(p,C(S.docs[p]),false));return {docs:ds,empty:!ds.length,size:ds.length,forEach(f){ds.forEach(f);}};};
   window.__fs={
     line(s){S.line=s;keep();S.log.push({k:'line',at:at(),to:s});if(s==='up')send();return s;},
@@ -124,6 +148,7 @@ const MODEL=function(){
     put(p,d){S.docs[p]=C(d);keep();S.log.push({k:'far',at:at(),path:p});return true;},   // his other phone: the server's copy changes, and this page hears nothing of it
     waiting(p){return S.queue.filter(w=>!p||w.path===p).map(w=>({path:w.path,keys:Object.keys(w.data),who:w.who}));},
     log(){return C(S.log);},now:at,
+    afterRead(what,f){S.next=what==='dead'?()=>{S.line='dead';keep();S.log.push({k:'line',at:at(),to:'dead'});}:(p)=>{S.docs[p]=C(f(C(S.docs[p])));keep();S.log.push({k:'far',at:at(),path:p});};return true;},   // in the moment after the app's next read was answered: the line goes, or his other phone changes the account
     // what a read of this document answers right now, asked by the gate (not counted among the app's reads): src 'default' is getDoc, 'server' is getDocFromServer
     probe(p,src){return read({path:p},src==='server'?'server':'default','gate').then(s=>({exists:s.exists(),fromCache:s.metadata.fromCache,pending:s.metadata.hasPendingWrites,keys:s.exists()?Object.keys(s.data()).sort():null,data:s.data()}),e=>({refused:e.code,msg:String(e.message).slice(0,60)}));},
     probeWrite(p,d){write({path:p},d,{merge:true},'gate');return true;}};
@@ -131,10 +156,10 @@ const MODEL=function(){
     arrayUnion(...i){return {__u:i};},arrayRemove(){return {__u:[]};},
     getDoc(r){return read(r,'default');},getDocFromServer(r){return read(r,'server');},getDocs(q){return Promise.resolve(coll(q));},
     setDoc(r,d,o){return write(r,d,o);},updateDoc(r,d){return write(r,d,{merge:true});},deleteDoc(r){delete S.docs[r.path];keep();return Promise.resolve();},addDoc(c,d){const p=c.path+'/a'+Object.keys(S.docs).length;S.docs[p]=C(d);keep();return Promise.resolve({id:p.split('/').pop(),path:p});},
-    runTransaction(){return Promise.resolve(null);},
+    runTransaction(db,fn){return transact(fn);},FieldPath:Path,
     onSnapshot(t,cb){const s={t:t,fire(){try{cb(t.coll?coll(t):snap(t.path,view(t.path,true),false));}catch(e){}}};S.subs.add(s);setTimeout(s.fire,0);return function(){S.subs.delete(s);};}};
 };
-const NAMES=['getFirestore','doc','collection','query','where','arrayUnion','arrayRemove','getDoc','getDocFromServer','getDocs','setDoc','updateDoc','deleteDoc','addDoc','runTransaction','onSnapshot'];
+const NAMES=['getFirestore','doc','collection','query','where','arrayUnion','arrayRemove','getDoc','getDocFromServer','getDocs','setDoc','updateDoc','deleteDoc','addDoc','runTransaction','FieldPath','onSnapshot'];
 const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options:c};}',
   'firebase-functions.js':'export function getFunctions(){return {};} export function httpsCallable(){return async function(){return {data:null};};}',
   // the account kept on the device is handed over with no network, as Firebase Auth does for a user it kept (a failed reload of the user leaves him signed in)
@@ -144,13 +169,13 @@ const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options
   'firebase-firestore.js':'const M=('+MODEL.toString()+')();\n'+NAMES.map(n=>'export const '+n+'=M.'+n+';').join(' ')};
 const cloud=(b)=>b.ctx.route(u=>u.href.startsWith(GS),(r)=>{const f=r.request().url().slice(GS.length).split('?')[0];return CLOUD[f]?r.fulfill({status:200,contentType:'application/javascript',body:CLOUD[f]}):r.abort();});
 // index.html's own lines that read and write the account, as they stand in the page under test: _load and _save, and since AC15 the one writer in front of them (seenDoc, mine)
-const bridgeSrc=(html)=>{const m=/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/.exec(html);return m?m[1]:null;};
-const BRIDGE_ARGS=['C','auth','db','doc','getDoc','getDocFromServer','setDoc','updateDoc','writeBatch','FieldPath'];   // the last two are not given: the page's writer then writes with merge, as it does for any stand-in that has no FieldPath
+const bridgeSrc=(html)=>{const m=/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d(?:,was)?\)\{[^\n]*)\n/.exec(html);return m?m[1]:null;};
+const BRIDGE_ARGS=['C','auth','db','doc','getDoc','getDocFromServer','setDoc','updateDoc','FieldPath','runTransaction'];
 // CT_G573_BRIDGE=lines (the no-browser tool, which loads no module files; never the graded run): those two lines are put over the model on the page's own CTCloud, and the kept
 // account is handed over as the files would do it
 const LINES=(a)=>{const uid=a[0],name=a[1],src=a[2],model=a[3];let real;Object.defineProperty(window,'CTCloud',{configurable:true,enumerable:true,get(){return real;},set(v){real=v;try{
   const M=(0,eval)('('+model+')')();const U={uid:uid,displayName:name,email:'gate573@example.test',photoURL:null};const auth={currentUser:null};try{auth.currentUser=localStorage.getItem('ct_owner')?U:null;}catch(e){}
-  new Function(...a[4],src)(v,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc,M.updateDoc);
+  new Function(...a[4],src)(v,auth,{},...a[4].slice(3).map(n=>M[n]));
   v._signOut=function(){try{sessionStorage.setItem('fs573out',String(1+(+sessionStorage.getItem('fs573out')||0)));}catch(e){}auth.currentUser=null;v._emit(null);return Promise.resolve();};
   const emit=()=>v._emit(auth.currentUser?{uid:U.uid,name:U.displayName,email:U.email,photo:null}:null);
   if(navigator.onLine===false)window.addEventListener('online',()=>setTimeout(emit,60),{once:true});else setTimeout(emit,60);}catch(e){console.error('gate 573, the bridge: '+e);}}});};
@@ -223,7 +248,7 @@ const cards=(o)=>(J((o||{}).ct_mymistakes)||[]).map(c=>c&&c.played);
 // the model alone, and index.html's two lines over it, in node
 const inNode=(seed)=>{const ss={_:{fs573:JSON.stringify(seed)},getItem(k){return Object.prototype.hasOwnProperty.call(this._,k)?this._[k]:null;},setItem(k,v){this._[k]=String(v);}},win={};
   const M=new Function('window','sessionStorage','performance','return ('+MODEL.toString()+')()')(win,ss,{now:()=>Date.now()});const C={},auth={currentUser:{uid:UID}};const src=bridgeSrc(PAGE);
-  if(src)new Function(...BRIDGE_ARGS,src)(C,auth,{},M.doc,M.getDoc,M.getDocFromServer,M.setDoc,M.updateDoc);return {C,auth,fs:win.__fs,src};};
+  if(src)new Function(...BRIDGE_ARGS,src)(C,auth,{},...BRIDGE_ARGS.slice(3).map(n=>M[n]));return {C,auth,fs:win.__fs,src};};
 const blocks={
   // ════════ index.html's own _load and _save, alone, over the model: in node ════════
   load:async()=>{const T='index.html, the read of the account alone (node): ';const told=(p)=>p.then(d=>({got:d}),e=>({refused:e&&e.code||String(e)}));
@@ -233,11 +258,63 @@ const blocks={
       L.say(p0.refused==='unavailable'&&p1.exists===true&&p1.fromCache===true&&(p1.keys||[]).join()==='pz,updatedAt'&&p2.refused==='unavailable',T+'TC-AC17b PRECONDITION (i) the stand-in answers as the SDK does on a dead line: nothing waiting = '+(p0.refused?'refused':'answered')+'; one save waiting = '+(p1.exists?'answered from the cache with '+(p1.keys||[]).join(' and ')+' and no more':'refused')+'; asked of the server = '+(p2.refused?'refused':'answered'),{p0,p1,p2});
       L.say(!!p3.data&&JSON.stringify(p3.data.pz)==='{"solved":{"a":1,"b":1},"xp":5}'&&!!p4.data&&JSON.stringify(p4.data.pz)==='{"solved":{},"xp":5}',T+'TC-AC17b PRECONDITION (i) and merges as set-with-merge does: two maps are joined field by field ('+JSON.stringify(p3.data&&p3.data.pz)+'), an empty map replaces the whole map ('+JSON.stringify(p4.data&&p4.data.pz)+')',{p3,p4});
       L.say(!!x.src,T+'TC-AC17y DENOMINATOR the two lines that read and write the account were found in the page ('+(x.src?x.src.length+' letters':'NOT FOUND')+')');
-      if(x.src){const r0=await told(x.C._load());x.C._save({theme:1}).catch(()=>{});const r1=await told(x.C._load());
+      if(x.src){const r0=await told(x.C._load());x.fs.probeWrite(DOC,{games:['ABCDE'],updatedAt:1});const r1=await told(x.C._load()),rs=await told(Promise.race([Promise.resolve(x.C._save({theme:1})).then(()=>'taken'),new Promise(ok=>setTimeout(()=>ok('KEPT, to be sent later'),400))])),w=x.fs.waiting(DOC);
         L.say(r0.refused==='unavailable'&&r1.refused==='unavailable',T+'TC-AC17y (must not) on a dead line the read is refused, with nothing waiting ('+(r0.refused||'ANSWERED')+') and with one save waiting ('+(r1.refused?r1.refused:'ANSWERED from the cache with '+Object.keys(r1.got||{}).join(' and ')+', which the app takes for the whole account')+')',{r0,r1});
-        x.fs.line('up');const r2=await told(x.C._load());L.say(!!r2.got&&!!r2.got.ctProgress&&r2.got.ctProgress.ct_elo==='1400'&&r2.got.theme===1,T+'TC-AC17y with the line up it gives the whole account, the save that waited in it ('+(r2.got?Object.keys(r2.got).length+' fields, level '+((r2.got.ctProgress||{}).ct_elo)+', colours '+r2.got.theme:'refused '+r2.refused)+')',r2.got?Object.keys(r2.got):r2);}}
+        x.fs.line('up');const r2=await told(x.C._load());L.say(!!r2.got&&!!r2.got.ctProgress&&r2.got.ctProgress.ct_elo==='1400'&&J(JSON.stringify(r2.got.games)).join()==='ABCDE'&&rs.refused==='unavailable'&&w.length===1&&r2.got.theme===4,T+'TC-AC17y with the line up it gives the whole account, the game code that waited in it ('+(r2.got?Object.keys(r2.got).length+' fields, level '+((r2.got.ctProgress||{}).ct_elo)+', games '+(r2.got.games||[]).join():'refused '+r2.refused)+'); board colours sent with no line were refused ('+(rs.refused||rs.got)+') (the account has '+(r2.got||{}).theme+')',{r2:r2.got?Object.keys(r2.got):r2,rs,w});}}   /* RE-KEYED batch 18 B44 (the final read's AO-5): the save that waited was the board colours; they are refused now, and the code of a game is the one write that still waits */
     {const x=inNode({line:'up',lag:30,ping:5,docs:{}});if(x.src){const r=await told(x.C._load());x.auth.currentUser=null;const r2=await told(x.C._load());
         L.say(r.got===null&&r2.got===null,T+'TC-AC17y an account with no document yet gives nothing, and so does nobody signed in ('+JSON.stringify(r)+', '+JSON.stringify(r2)+')',{r,r2});}}},
+  // ════════ a backup and a line that goes: index.html's own bridge (gates/drive/bridge.js), one account, his phone, his iPad and a phone with the older app: in node ════════
+  backup:async()=>{const T='a backup and a line that goes (node): ',B=require('../drive/bridge'),U={uid:'u1',name:NAME},AT='users/u1',jo=JSON.stringify;
+    // one account in the store; sent: what each write names (path by path); set: what a gate's hand puts there
+    const world=(doc)=>{const S=B.store(doc===null?{}:{[AT]:doc||day1()}),own=S.commit,sent=[];S.commit=(who,ops,tx)=>{own(who,ops,tx);for(const o of ops)if(o.path===AT)sent.push(o.k==='set'?Object.keys(o.data).map(k=>k+' whole'):Object.keys(o.data).flatMap(k=>o.data[k]&&o.data[k].__at?o.data[k].__at.map(x=>[k,...x[0]].join('.')):[k]));};return Object.assign(S,{sent,on:(o)=>B.phone(S,U,Object.assign({index:IDX},o||{})),acc:()=>S.docs.get(AT)||{}});};
+    const prog=(les,streak,t,more)=>Object.assign({ct_learnprog:jo(Object.fromEntries(les.map(x=>[x,{learned:true}]))),ct_daily:jo({date:'2026-12-23',count:1,streak}),ct_elo:'1250',ct_syncmeta:jo({t:{ct_learnprog:t},s:{}})},more||{});
+    const day1=()=>({ctProgress:prog(['Italian'],11,1),theme:3,skin:0,hintprefs:{Italian:true},pz:{solved:{g1:1},streak:2,streakAt:100,best:4,xp:120,online:1,onlineIds:{o1:1}},games:['OLD01'],updatedAt:1});
+    const say=(a)=>{const c=(a.ctProgress||{});return Object.keys(J(c.ct_learnprog)||{}).join(' and ')+', streak '+(J(c.ct_daily)||{}).streak;},soon=(p)=>Promise.race([Promise.resolve(p).then(()=>'taken',e=>'refused '+((e&&e.code)||e)),B.sleep(400).then(()=>'waits in the page')]);
+    // the reader's case: his phone's backup is on its way, the line goes; in the evening his iPad learns a lesson, and is signed out with 'Remove my data'; the next morning the phone, its page still open, has a line
+    {const bad=[],out=[];for(const [how,o] of [['before the account is asked',{}],['between the asking and the storing',{between:1}]]){const S=world(),I=await S.on();let P;P=await S.on(o.between?{between:()=>{if(P&&P.line()==='up')P.line('dead');}}:{});const d=await P.C.load();if(!o.between)P.line('dead');
+        const a=await soon(P.C.save({ctProgress:prog(['Italian'],11,1,{ct_elo:'1260'}),pz:{solved:{g1:1,g2:1},streak:3,streakAt:110,best:4,xp:130,online:1},theme:3,hintprefs:{Italian:false}},d));
+        const e=await I.C.load();await I.C.save({ctProgress:prog(['Italian','London'],12,2),pz:{solved:{g1:1,g3:1},streak:1,streakAt:200,best:4,xp:300,online:1},theme:5,hintprefs:{Italian:true,London:true}},e);const eve=jo(S.acc()),s1=say(S.acc());
+        P.line('up');await B.settle(30);const morning=jo(S.acc());out.push(how+': '+a+'; in the evening the account has '+s1+'; the next morning '+(morning===eve?'the same':'IT HAS '+say(S.acc())+', level '+S.acc().ctProgress.ct_elo+', colours '+S.acc().theme+', '+S.acc().pz.xp+' XP'));if(a!=='refused unavailable'||s1!=='Italian and London, streak 12'||morning!==eve)bad.push([how,a,s1,morning.slice(0,300)]);
+        // and what the app then does: reads, puts both together, sends that
+        const m=await P.C.load();const b=await soon(P.C.save({ctProgress:prog(['Italian','London'],12,3,{ct_elo:'1260'}),pz:{solved:{g1:1,g2:1,g3:1},streak:1,streakAt:200,best:4,xp:300,online:1}},m));if(b!=='taken'&&!o.between)bad.push([how+', read again',b]);if(!o.between&&!(S.acc().ctProgress.ct_elo==='1260'&&S.acc().pz.solved.g2===1&&S.acc().pz.xp===300))bad.push([how+', both parts',S.acc().pz]);}
+      L.say(bad.length===0,T+'TC-AC17aa (must not) a backup that was on its way when the line went is refused, and nothing of it lands the next morning over what his iPad has put there since, also where the iPad was signed out with its data removed ('+out.join('; ')+')',bad);}
+    // a copy that is older than the account's
+    {const bad=[],out=[];const S=world(),P=await S.on(),I=await S.on(),O=await S.on(),old=(d)=>O.sdk.setDoc(O.sdk.doc({},'users','u1'),{...d,updatedAt:9},{merge:true});
+      const d=await P.C.load(),i=await I.C.load();await I.C.save({ctProgress:prog(['Italian','London'],12,2)},i);const noon=jo(S.acc());const a=await soon(P.C.save({ctProgress:prog(['Italian','Dragon'],11,3)},d));out.push('his iPad was there in between: '+a+(jo(S.acc())===noon?'':', AND THE ACCOUNT CHANGED'));if(a!=='refused ct/stale'||jo(S.acc())!==noon)bad.push(['the iPad',a]);
+      const d2=await P.C.load(),b=await soon(P.C.save({ctProgress:prog(['Italian','London','Dragon'],12,3)},d2));out.push('read again: '+b+' ('+say(S.acc())+')');if(b!=='taken'||say(S.acc())!=='Italian and London and Dragon, streak 12')bad.push(['read again',b]);
+      // the older app writes a value without a change time: the times are the same, the value is not
+      const d3=await P.C.load();await old({ctProgress:{ct_elo:'1400'}});const c=await soon(P.C.save({ctProgress:prog(['Italian','London','Dragon'],12,3,{ct_elo:'1300'})},d3));out.push('the older app changed the level and left no time: '+c+', the level stays '+S.acc().ctProgress.ct_elo);if(c!=='refused ct/stale'||S.acc().ctProgress.ct_elo!=='1400')bad.push(['the older app',c]);
+      // another device writes between this backup's question and its storing
+      {const S2=world();let done=0;const Q=await S2.on({between:()=>{if(!done++)S2.put(AT,{...S2.acc(),ctProgress:prog(['Italian','London'],12,2)});}});const q=await Q.C.load(),r=await soon(Q.C.save({ctProgress:prog(['Italian','Dragon'],11,3)},q));out.push('his iPad was quicker by a moment: '+r+' ('+say(S2.acc())+')');if(r!=='refused ct/stale'||!/London, streak 12$/.test(say(S2.acc())))bad.push(['quicker by a moment',r]);}
+      // (must still) what changed beside his progress does not hold it up: colours, puzzles, a game he started there
+      const d4=await P.C.load();const g=await I.C.load();await I.C.save({theme:7,pz:{solved:{g9:1},xp:999,best:1,streak:0,online:0}},g);await old({games:['OLD01','NEW02']});const e=await soon(P.C.save({ctProgress:prog(['Italian','London','Dragon','Caro'],12,4,{ct_elo:'1400'})},d4));out.push('colours, puzzles and a game changed there: '+e);if(e!=='taken'||S.acc().theme!==7||S.acc().pz.xp!==999||jo(S.acc().games)!=='["OLD01","NEW02"]'||!/Caro/.test(say(S.acc())))bad.push(['beside it',e,S.acc().theme]);
+      L.say(bad.length===0,T+'TC-AC17ab (must not) a backup put together with an older copy of the account does not go over the newer one ('+out.join('; ')+')',bad);}
+    // his puzzles, put together at the moment they are stored
+    {const bad=[],S=world(),P=await S.on(),I=await S.on();await P.C.load();await I.C.load();await I.C.save({pz:{solved:{g1:1,g3:1},streak:6,streakAt:300,best:6,xp:300,online:4,onlineIds:{o1:1,o2:1}}});await P.C.save({pz:{solved:{g1:1,g2:1},streak:0,streakAt:200,best:4,xp:130,online:2,onlineIds:{o1:1,o3:1}}});const z=S.acc().pz;
+      if(jo(z)!==jo({solved:{g1:1,g3:1,g2:1},streak:6,streakAt:300,best:6,xp:300,online:4,onlineIds:{o1:1,o2:1,o3:1}}))bad.push(z);await P.C.save({pz:{solved:{g1:1},streak:0,streakAt:400,best:4,xp:130,online:2}});if(S.acc().pz.streak!==0||S.acc().pz.streakAt!==400||S.acc().pz.best!==6)bad.push(['a later miss',S.acc().pz]);
+      const S2=world({ctProgress:{},pz:{solved:{g1:1},streak:5,best:5,xp:50}}),Q=await S2.on();await Q.C.load();await Q.C.save({pz:{solved:{g1:1},streak:2,streakAt:0,best:2,xp:20}});if(S2.acc().pz.streak!==5||S2.acc().pz.xp!==50)bad.push(['two without a time',S2.acc().pz]);
+      L.say(bad.length===0,T+'TC-AC17ac his puzzles are put together as they are stored, so a phone that has not read the account for a while takes nothing away: solved on either, '+z.xp+' XP, best run '+z.best+', '+z.online+' online, the run counted last ('+z.streak+'); a later miss ends the run and leaves the rest',bad);}
+    // what goes up, and what makes an account
+    {const bad=[],S=world(),P=await S.on(),d=await P.C.load();await P.C.save({ctProgress:prog(['Italian'],12,1),theme:3,hintprefs:{Italian:true,London:false},pz:day1().pz},d);const one=(S.sent[0]||[]).sort().join(' ');if(one!=='ctProgress.ct_daily hintprefs.London updatedAt')bad.push(['differs',one]);
+      const d2=await P.C.load(),n=S.sent.length;await P.C.save({ctProgress:prog(['Italian'],12,1),theme:3,hintprefs:{Italian:true}},d2);if(S.sent.length!==n)bad.push(['nothing new',S.sent.slice(n)]);
+      const N=world(null),A=await N.on(),C2=await N.on(),a0=await A.C.load(),c0=await C2.C.load();const r1=await soon(A.C.save({ctProgress:prog(['Italian'],1,1),theme:2},a0)),r2=await soon(C2.C.save({ctProgress:prog(['Dragon'],1,1)},c0));const c1=await C2.C.load(),r3=await soon(C2.C.save({ctProgress:prog(['Italian','Dragon'],1,2)},c1));
+      if(!(a0===null&&r1==='taken'&&r2==='refused ct/stale'&&r3==='taken'&&say(N.acc())==='Italian and Dragon, streak 1'&&N.acc().theme===2))bad.push(['a new account',r1,r2,r3,say(N.acc())]);
+      L.say(bad.length===0,T+'TC-AC17ad only what the account does not have goes up ('+one+'), and nothing at all when it has everything; the first backup of a new account makes it, and of two first devices the second reads what the first has put there ('+[r1,r2,r3].join(', ')+')',bad);}
+    // the one write that may wait only adds
+    {const bad=[],S=world(),P=await S.on(),I=await S.on();const g=await P.C.gameCreate('w',null,null);P.line('mem');const h=soon(P.C.gameCreate('b',null,null));await B.sleep(450);await I.C.gameCreate('w',null,null);P.line('up');await B.settle(20);const l=S.acc().games;if(!(l.length>=3&&l[0]==='OLD01'&&l.includes(g.code)))bad.push(l);
+      L.say(bad.length===0,T+'TC-AC17ae the code of a game he starts is added to the account\'s list when the line is back, and takes nothing away ('+l.length+' games there)',[bad,await h]);}},
+  // ════════ the same in the app: the line goes, or his other phone is quicker, in the moment between the backup's reading and its sending ════════
+  late:async()=>{const T='a backup in the app: ';const b=await start('late',{lag:300});const first=await fromServer(b);await b.settle(4200);const toast=()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].find(x=>x.children.length===0&&/(Could not back up your progress|You are offline\. Your progress)/.test(x.textContent||'')&&x.getBoundingClientRect().width>1);return e?e.textContent.trim():null;});
+    // (1) his other phone changes the account in that moment
+    const far=()=>b.page.evaluate(([DOC,d])=>{window.__fs.afterRead('far',(a)=>{const at=Date.now()+5,p=a.ctProgress,m=JSON.parse(p.ct_syncmeta),lp=JSON.parse(p.ct_learnprog);lp['Caro-Kann Defense']={learned:true,days:[d],bseq:1};p.ct_learnprog=JSON.stringify(lp);m.t.ct_learnprog=at;p.ct_syncmeta=JSON.stringify(m);return a;});},[DOC,day(0)]);
+    await far();const n1=((await reads(b)).pop()||{}).n||0,sv=await sound(b);let said1=null;const both=await till(b,async()=>{said1=said1||await toast();const p=((await fsx(b,'doc',DOC))||{}).ctProgress||{};return p.ct_sound==='1'&&(J(p.ct_learnprog)||{})['Caro-Kann Defense']?p:null;},9000);await b.settle(700);const tx1=(await fsx(b,'log')).filter(x=>x.k==='read'&&x.who==='app'&&x.n>n1).length,h1=await LS(b);
+    L.say(!!first&&sv.ok&&!!both&&!said1&&!!(J(h1.ct_learnprog)||{})['Caro-Kann Defense']&&h1.ct_sound==='1'&&tx1===2,T+'TC-AC17af his other phone puts a lesson into the account in the moment between this backup\'s reading and its sending: the account is read once more at once ('+tx1+' reads), and both are there and here, the lesson and his Sound, with nothing said ('+(both?'there':'NOT there')+(said1?'; SAID: "'+said1+'"':'')+')',{sv,tx1,said1,p:((await fsx(b,'doc',DOC))||{}).ctProgress});
+    // (2) the line goes in that moment, his other phone changes the account, and the line comes back without telling the page
+    await closeMenu(b);await b.settle(500);await b.page.evaluate(()=>window.__fs.afterRead('dead'));const sv2=await sound(b);const said2=await till(b,toast,9000);await closeMenu(b);
+    await b.page.evaluate(([DOC])=>{const a=window.__fs.doc(DOC),p=a.ctProgress,m=JSON.parse(p.ct_syncmeta);p.ct_elo='1700';m.t.ct_elo=Date.now()+5;p.ct_syncmeta=JSON.stringify(m);window.__fs.put(DOC,a);},[DOC]);const mid=((await fsx(b,'doc',DOC))||{}).ctProgress||{},w=await fsx(b,'waiting',DOC)||[];await fsx(b,'line','up');await b.settle(1500);const p1=((await fsx(b,'doc',DOC))||{}).ctProgress||{};
+    const t0=Date.now(),in2=await till(b,async()=>{const p=((await fsx(b,'doc',DOC))||{}).ctProgress||{};return p.ct_sound==='0'?p:null;},30000),took=Math.round((Date.now()-t0)/1000);const h2=await LS(b);
+    L.say(sv2.ok&&!!said2&&mid.ct_sound==='1'&&w.length===0&&p1.ct_elo==='1700'&&p1.ct_sound==='1'&&!!in2&&in2.ct_elo==='1700'&&h2.ct_elo==='1700'&&h2.ct_sound==='0',T+'TC-AC17ag the line goes in that moment: the backup is refused and he is told ("'+(said2||'nothing')+'"), nothing of it waits, and the level his other phone sets meanwhile stands when the line is back ('+p1.ct_elo+'); with nobody touching the app it is made again by itself ('+(in2?'after '+took+' s':'NOT in 30 s')+'): Sound off and level '+((in2||p1).ct_elo)+' in the account, both here',{sv2,said2,w,mid:mid.ct_sound,p1:p1.ct_elo,h2:[h2.ct_elo,h2.ct_sound]});
+    await once(b,T);errs(b,T);await b.close();},
   // ════════ the line is dead when the app opens ════════
   dead:async()=>{const T='dead line at the start: ';const b=await start('dead',{line:'dead',lag:2500,store:{ct_coachfree:'1'}});const s0=await LS(b);
     await till(b,()=>fsx(b,'now'),8000);await fsx(b,'probeWrite',DOC,{coachfree:1,updatedAt:1});   // RE-KEYED batch 18 AC19: the one small save that waits is put there by the gate (see the header); the first read is answered 2.5 s after it was asked
@@ -268,8 +345,10 @@ const blocks={
     await once(b,T);errs(b,T);await b.close();},
   // ════════ the line drops with the app open ════════
   drop:async()=>{const T='the line drops with the app open: ';const b=await start('drop',{});const first=await fromServer(b);await b.settle(4500);const w0=await fsx(b,'waiting',DOC),a0=await fsx(b,'doc',DOC)||{};
-    await fsx(b,'line','dead');const col=await look(b,'look-th-5');await b.settle(1400);const w1=await fsx(b,'waiting',DOC)||[];   // other board colours: their save goes 0.8 s later, and waits
-    L.say(!!first&&Array.isArray(w0)&&w0.length===0&&lost(a0.ctProgress).length===0&&col.ok&&w1.length===1&&w1[0].keys.includes('theme'),T+'TC-AC17j PRECONDITION the first read came from the server and the two copies were merged; then the line drops, he picks other board colours, and one small save waits to go up ('+(w1.length?w1.map(x=>x.keys.join('+')).join('; '):'NOTHING waits')+')',{first:!!first,w0,w1,col});
+    await fsx(b,'line','dead');const col=await look(b,'look-th-5');await b.settle(3200);const w1=await fsx(b,'waiting',DOC)||[];   // other board colours: their save goes 0.8 s later, and is refused
+    // RE-KEYED batch 18 B44 (the final read's AO-5): the colours' save was the one that waited. Nothing of his waits any more but the code of a game he started, so the gate puts one there: the fault this block is about needs a save waiting
+    await fsx(b,'probeWrite',DOC,{games:['ABCDE'],updatedAt:1});const w1b=await fsx(b,'waiting',DOC)||[];
+    L.say(!!first&&Array.isArray(w0)&&w0.length===0&&lost(a0.ctProgress).length===0&&col.ok&&w1.length===0&&w1b.length===1,T+'TC-AC17j PRECONDITION the first read came from the server and the two copies were merged; then the line drops and he picks other board colours: they are not kept to be sent later ('+(w1.length?'WAITING: '+w1.map(x=>x.keys.join('+')).join('; '):'nothing waits')+'); the code of a game waits ('+w1b.map(x=>x.keys.join('+')).join('; ')+')',{first:!!first,w0,w1,w1b,col});
     // his other phone, meanwhile: a higher level and a third lesson
     const far=await b.page.evaluate(([DOC,d])=>{const at=Date.now()+5,a=window.__fs.doc(DOC),p=a.ctProgress,m=JSON.parse(p.ct_syncmeta);p.ct_elo='1500';m.t.ct_elo=at;const lp=JSON.parse(p.ct_learnprog);lp['Caro-Kann Defense']={learned:true,days:[d],bseq:1};p.ct_learnprog=JSON.stringify(lp);m.t.ct_learnprog=at;p.ct_syncmeta=JSON.stringify(m);window.__fs.put(DOC,a);return {at};},[DOC,day(0)]);
     const n0=(await reads(b)).length;const sv=await sound(b);   // a change here: its backup reads the account first, 2.5 s later

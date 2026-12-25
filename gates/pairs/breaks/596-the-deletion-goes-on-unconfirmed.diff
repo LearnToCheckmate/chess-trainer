@@ -1,9 +1,9 @@
 diff --git a/index.html b/index.html
-index 2fa1a87..e1e1903 100644
+index f0b5bc0..1d73922 100644
 --- a/index.html
 +++ b/index.html
-@@ -798,3 +798,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -981,3 +981,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
 -          if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
 +          if(false){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
-         const fails=[]; const step=async function(label,fn){ try{ await fn(); }catch(e){ fails.push(label+': '+((e&&e.code)||(e&&e.message)||e)); } };
+         /* AO-6 and SS7 of the final read: WHAT THE DELETION READS IS THE SERVER'S. On a line that drops for a moment a query is answered from the SDK's own memory, which is empty: his requests, his friendships,

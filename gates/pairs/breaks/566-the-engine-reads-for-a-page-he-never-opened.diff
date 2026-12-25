@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 83a4e1e..ab8e1f3 100644
+index a7eafa6..d0bd2ff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19904,3 +19904,3 @@ function AppMain(){
+@@ -20967,3 +20967,3 @@ function AppMain(){
        const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g,sig=rows.length+':'+(rows[0]?rows[0].at:0),same=K.n===sig;
--      if(!page&&same){if(!spotKnown(K))return;await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
-+      if(!page&&same){await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
+-      if(!page&&!week&&same){if(!spotKnown(K))return;await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
++      if(!page&&!week&&same){await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
        while(!dead&&gamesWarm(rows,8)>0)await rest(page?0:8);if(dead)return;   // the games are played out a few milliseconds at a time
-@@ -19914,3 +19914,3 @@ function AppMain(){
-         setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,away:awayTally(rows,K.w),ends:endTally(rows,K.w)/* DR15, DR19 */,fast:fastTally(rows,K.t,clocked)/* DR20 */,mended:F.mended.filter(m=>W.s[m.id]),spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s),w=W.s[s.id];return {...s,slip,line:spotLine(slip),since:w?spotSince(s.rows,w.at):null};})});};
--      show();if(!page){if(!spotKnown(K))return;if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
-+      show();if(!page){if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+@@ -20983,3 +20983,3 @@ function AppMain(){
+         setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,away:awayTally(rows,K.w),ends:endTally(rows,K.w)/* DR15, DR19 */,fast:fastTally(rows,K.t,clocked)/* DR20 */,let:letTally(rows,K.l)/* DR21 */,mended:F.mended.filter(m=>W.s[m.id]),spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s),w=W.s[s.id];return {...s,slip,line:spotLine(slip),since:w?spotSince(s.rows,w.at):null};})});};
+-      show();if(!page&&!week){if(!spotKnown(K))return;if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
++      show();if(!page&&!week){if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
        /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to

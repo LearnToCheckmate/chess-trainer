@@ -1,0 +1,73 @@
+{
+ "job": "what-you-let-through-opens-look-twice-2026-12-24",
+ "about": "DR21 (#557, batch 18 B39; his answer C to question 320, take 2, 5:09pm ET on 24 Dec 2026): which of his moves let the other side win something at once, and the count of the games. Gate 625's node lines run the app's own functions (read out of chess.jsx by gates/engine-extract.js) over nineteen made-up games (gates/drive/let-games.js) whose figures are worked out by hand there; no browser and no engine. The page's breaks are in --page.json.",
+ "gate": "gates/regress/625-what-you-let-through-opens-look-twice.js",
+ "env": {
+  "CT_G625_ONLY": "node",
+  "CT_G625_PARTS": "b,c,d,e,f,h,i"
+ },
+ "checks": [
+  "^TC-DR21[b-i] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "node (which moves count)",
+   "match": "^TC-DR21[bc] "
+  },
+  {
+   "name": "node (what the engine is asked)",
+   "match": "^TC-DR21d "
+  },
+  {
+   "name": "node (the count and the words)",
+   "match": "^TC-DR21[ef] "
+  },
+  {
+   "name": "node (the round and the store)",
+   "match": "^TC-DR21[hi] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-plain-trade-counts",
+   "patch": "breaks/625-a-plain-trade-counts.diff",
+   "why": "what his own move had taken is not taken off, so a bishop for a knight is a piece for nothing",
+   "mustFailIn": [
+    "node (which moves count)"
+   ]
+  },
+  {
+   "name": "a-guarded-piece-counts",
+   "patch": "breaks/625-a-guarded-piece-counts.diff",
+   "why": "a piece that is taken back counts as one that nothing guards",
+   "mustFailIn": [
+    "node (which moves count)"
+   ]
+  },
+  {
+   "name": "a-mate-in-four-counts",
+   "patch": "breaks/625-a-mate-in-four-counts.diff",
+   "why": "a mate in four counts as one he could have seen coming",
+   "mustFailIn": [
+    "node (which moves count)"
+   ]
+  },
+  {
+   "name": "a-light-number-names-a-move",
+   "patch": "breaks/625-a-light-number-names-a-move.diff",
+   "why": "a move is named on the light search alone, without the deeper look",
+   "mustFailIn": [
+    "node (what the engine is asked)"
+   ]
+  },
+  {
+   "name": "a-game-counts-once-for-every-move",
+   "patch": "breaks/625-a-game-counts-once-for-every-move.diff",
+   "why": "a game with two such moves is two games in the card's number",
+   "mustFailIn": [
+    "node (the count and the words)"
+   ]
+  }
+ ]
+}

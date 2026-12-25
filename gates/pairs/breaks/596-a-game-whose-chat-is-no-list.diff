@@ -1,0 +1,9 @@
+diff --git a/firestore.rules b/firestore.rules
+index 95c68abd..5ed045d5 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -96,3 +96,3 @@ service cloud.firestore {
+           && (!('result' in c) || d.result in [null, '1-0', '0-1', '1/2-1/2'])
+-          && (!('moves' in c) || d.moves is list) && (!('chat' in c) || d.chat is list)
++          && (!('moves' in c) || d.moves is list)
+           && (!('tc' in c) || d.tc == null || (d.tc is map && shortStr(d.tc.get('label', ''), 40) && shortStr(d.tc.get('kind', ''), 10)))
