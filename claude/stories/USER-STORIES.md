@@ -4972,6 +4972,18 @@ As a player who finds something wrong while the app is new, I say so in one plac
 - The menu opens as fast as before, and a picture I do not send is thrown away. (TC-HM26i)
 - Until the server's part is there I see no button and nothing is sent; only his own account sees it, and there the sheet shares the note. (TC-HM26g)
 - When I sign out, or delete my account, a note that still waits goes from the device; I am told before. (TC-HM26j)
+### US-R444 The notes players send come to a list in my app, for my account alone
+*Added in batch 18 (#557, builder seat B48), jobs/his-list-of-the-players-notes-2026-12-24 (HM27), question 327 on the Desk with its picture, his answer A at 6:23pm ET on 24 Dec 2026. It is the other half of US-R443: where the notes arrive, who reads them, and when they go.*
+As the one who makes the app, I read what players send on my own phone, a few minutes after they sent it, and do with it what is right: fix it, answer it, or set it to done.
+- Feedback stands in my menu, with the number of new notes on it. No other account sees it, and the server gives the notes to no other account, whatever it asks. (TC-HM27k, TC-HM27r, TC-HM27z)
+- The list is one line of kind, the words, the screen and the time, and a small picture; New first, and All with the ones that are done. Forty of them scroll without a stutter, and a picture is fetched when its row comes on the screen. (TC-HM27r, TC-HM27s, TC-HM27w)
+- When there is nothing, or no answer, the page says so in one line. (TC-HM27x)
+- A note I open shows its whole words, what went along and the large picture. A position opens on the analysis board, and from there I go back to the note. (TC-HM27u, TC-HM27z)
+- Share hands the note over with its picture, Copy for Claude hands over the words; what the player wrote stands between two lines that say it is a player's, and his address is not in it. Answer opens my mail app, only where he asked for an answer. (TC-HM27u, TC-HM27v)
+- What a player writes is words to the app: no markup, no link and no order in it does anything. (TC-HM27t, TC-HM27v)
+- Every note comes in by one door on the server, which holds it to the one shape and to 2 MB for the picture, takes five a day from one player and two hundred an hour from everybody, and writes the same note once however often it comes. (TC-HM27b to TC-HM27j)
+- A new note can ring my phone, once an hour at the most, and says only its kind. (TC-HM27o)
+- As a player, my notes and their pictures go when I delete my account, also the ones this phone sent with nobody signed in; and every note goes after twelve months. (TC-HM27m, TC-HM27n, TC-HM27p)
 
 ### US-R439 My drills and the new trainings count for the day and the streak
 *Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*
