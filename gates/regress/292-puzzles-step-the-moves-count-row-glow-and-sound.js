@@ -109,11 +109,12 @@ L.run(async()=>{
     L.say(!!nx&&/^Puzzle 2 of/.test(nx.count||'')&&nx.moved&&nx.prevLive,T+'TC-R533d Next puzzle goes to puzzle 2 (the board changed) and Previous puzzle is live there: '+JSON.stringify(nx),nx);
     L.say(!!nx&&/^Puzzle 1 of/.test(nx.back||'')&&nx.backSame,T+'TC-R533d Previous puzzle from puzzle 2 comes back to puzzle 1',nx);
     // e - stepping
-    let st=null;try{await Z.states['train-step1'](b);await b.settle(600);const live=await read(b);const nm=n=>live.row.find(x=>x&&x.n===n);
+    /* the puzzle of two moves is not the first one of a new player any more (his first has one move since batch 18), so its own start is read first */
+    let st=null;try{await Z.states['train'](b);await b.settle(600);const g0=await read(b);await Z.states['train-step1'](b);await b.settle(600);const live=await read(b);const nm=n=>live.row.find(x=>x&&x.n===n);
       st={backLive:nm('Previous move')&&nm('Previous move').dis===false,fwdOff:nm('Next move')&&nm('Next move').dis===true};
       const tap=async(n)=>{const s=await read(b);const x=s.row.find(y=>y&&y.n===n);await b.page.mouse.click(x.x+x.w/2,x.y+x.h/2);await b.settle(450);return read(b);};
       const a1=await tap('Previous move');const a2=await tap('Previous move');
-      st.b1=a1.sig!==live.sig&&a1.sig!==s0.sig;st.b2start=a2.sig===s0.sig;st.backOffAtStart=a2.row[0].dis===true;st.fwdLiveBack=a2.row[5].dis===false;
+      st.b1=a1.sig!==live.sig&&a1.sig!==g0.sig;st.b2start=a2.sig===g0.sig;st.backOffAtStart=a2.row[0].dis===true;st.fwdLiveBack=a2.row[5].dis===false;
       const f1=await tap('Next move');const f2=await tap('Next move');st.f1=f1.sig===a1.sig;st.fLive=f2.sig===live.sig;st.fwdOffLive=f2.row[5].dis===true;st.msgKept=!!f2.msg&&/^✓/.test(f2.msg.t);}
     catch(e){L.note(T+'stepping: '+String(e).slice(0,160));}
     L.say(!!st&&st.backLive&&st.fwdOff,T+'TC-R533e after Re8+ and the reply Previous move is live and Next move off',st);

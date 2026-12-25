@@ -92,7 +92,8 @@ const account=async(b)=>{const house=b.page.locator('[data-ct="setup-home"]').la
   else await b.home();
   await me.click({timeout:5000});await b.settle(500);};
 const GOOGLE=/^\s*(G\s*)?Sign in with Google\s*$/;const google=(b)=>b.page.locator('button',{hasText:GOOGLE}).last().click({timeout:5000});
-// ── the account's four files, answered here (gate 435's way): an account kept on the device is signed in as soon as they are in ──
+// ── the account's four files, answered here (gate 435's way): an account kept on the device is signed in as soon as they are in. A save is a transaction since AC15, and it writes here: with one that did nothing the
+// account's document was never there, and the app took it for an account deleted on another device and signed him out ──
 const GS='https://www.gstatic.com/firebasejs/10.12.2/',UID='u-gate-513',NAME='Gate Player';
 const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options:c};}',
   'firebase-functions.js':'export function getFunctions(){return {};} export function httpsCallable(){return async function(){return {data:null};};}',
@@ -101,7 +102,7 @@ const CLOUD={'firebase-app.js':'export function initializeApp(c){return {options
     'export function onAuthStateChanged(a,cb){S.push(cb);setTimeout(()=>cb(A.currentUser),0);return ()=>{};} export async function signOut(){A.currentUser=null;S.forEach(f=>f(null));} export async function reauthenticateWithPopup(){} export async function deleteUser(){}',
   'firebase-firestore.js':'const D=new Map();const sn=(p)=>({id:p.split("/").pop(),ref:{path:p},exists(){return D.has(p);},data(){return D.get(p);}});const J=(...p)=>p.join("/");export function getFirestore(){return {};} export function doc(a,...p){return {path:J(...p)};} export function collection(a,...p){return {path:J(...p),coll:true};} export function query(c){return c;} export function where(){return {};}'+
     'export function arrayUnion(){return [];} export function arrayRemove(){return [];} export async function getDoc(r){return sn(r.path);} export async function getDocs(){return {docs:[],empty:true,size:0,forEach(){}};} export async function setDoc(r,d){D.set(r.path,Object.assign({},D.get(r.path),d));} export async function updateDoc(r,d){return setDoc(r,d);}'+
-    'export async function deleteDoc(r){D.delete(r.path);} export async function addDoc(c,d){return {id:"a1"};} export async function runTransaction(){return null;} export function onSnapshot(t,cb){setTimeout(()=>{try{cb(t.coll?{docs:[],empty:true,size:0,forEach(){}}:sn(t.path));}catch(e){}},0);return ()=>{};}'};
+    'export async function deleteDoc(r){D.delete(r.path);} export async function addDoc(c,d){return {id:"a1"};} export async function runTransaction(a,f){const w=[];const t={get:async(r)=>sn(r.path),set(r,d,o){w.push([r.path,d,!!(o&&(o.merge||o.mergeFields))]);return t;},update(r,d){w.push([r.path,d,true]);return t;},delete(r){w.push([r.path]);return t;}};const out=await f(t);for(const [p,d,m] of w){if(d===undefined)D.delete(p);else D.set(p,m?Object.assign({},D.get(p),d):d);}return out;} export function onSnapshot(t,cb){setTimeout(()=>{try{cb(t.coll?{docs:[],empty:true,size:0,forEach(){}}:sn(t.path));}catch(e){}},0);return ()=>{};}'};
 const cloud=(b)=>b.ctx.route(u=>u.href.startsWith(GS),(r)=>{const f=r.request().url().slice(GS.length).split('?')[0];return CLOUD[f]?r.fulfill({status:200,contentType:'application/javascript',body:CLOUD[f]}):r.abort();});
 // a chess.com that holds one game of this player, ended an hour ago
 const YM=()=>{const d=new Date(Date.now()-3600000);return d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0');};

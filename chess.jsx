@@ -9575,12 +9575,13 @@ function spoken(text){
   while(i<s.length){
     if(!al(s[i-1])){SPOKEN_AT.lastIndex=i;const a=SPOKEN_AT.exec(s);let j=SPOKEN_AT.lastIndex;SPOKEN_MV.lastIndex=j;const q=SPOKEN_MV.exec(s);
       if(q){const no=!!a[1],[,ooo,oo,man,from,x,to,pf,pt,sq,pr,ck,mk,ep]=q;let w,k=1;   /* k: 1 a move, 0 a bare square */
-        if(ooo)w='castles queenside';else if(oo)w='castles';
+        const safe=(ooo||oo)&&/^\s+castles the king to safety\b/.exec(s.slice(SPOKEN_MV.lastIndex));   /* 'O-O castles the king to safety' (WHAT A MOVE DOES, fact r:50): it is said once */
+        if(ooo||oo)w=(ooo?'castles queenside':'castles')+(safe?' and brings the king to safety':'');
         else if(man)w=_SAN_NAME[man]+(from?' from '+(/^\d$/.test(from)?'rank '+from:from.length===2?from:spokenFile(from)):'')+(x?' takes ':' to ')+to;
         else if(pf)w=(Object.keys(cap[pt]||{}).length>1?'pawn from '+spokenFile(pf):'pawn')+' takes '+pt;
         else{k=(no||pr||ck||/(?:^|\s)(?:[\u2713\u2717] |\u{1F441}\ufe0f? Play |Not )$/u.test(s.slice(0,i)))?1:0;w=k?'pawn to '+sq:sq;}
         if(ep)w+=', in passing';if(pr)w+=' and becomes a '+_SAN_NAME[pr];
-        W.push({w,k,bare:!!sq,dots:!!a[2],t:man,man:man&&!x&&!from?_SAN_NAME[man]:'',sq:to||pt||sq||'',ck:ck?(ck==='+'?', check':', checkmate'):''});i=SPOKEN_MV.lastIndex;
+        W.push({w,k,bare:!!sq,dots:!!a[2],t:man,man:man&&!x&&!from?_SAN_NAME[man]:'',sq:to||pt||sq||'',ck:ck?(ck==='+'?', check':', checkmate'):''});i=SPOKEN_MV.lastIndex;if(safe)i+=safe[0].length;
         t+='\ue000'+(W.length-1)+'\ue001'+(mk?(mk==='?'?'\ue003':'\ue002'):'');continue;}}
     t+=s[i++];}
   s=t.replace(/([Tt]ap )\u{1F4A1}(?! ?Hint)/gu,'$1the bulb').replace(/([Tt]ap )\u{1F441}\ufe0f?(?! ?Show)/gu,'$1the eye');const M='\ue000\\d+\ue001',at=(p)=>W[+p.slice(1,-1)],sub=(x,f)=>{s=s.replace(x instanceof RegExp?x:new RegExp(x,'g'),f);};
@@ -12414,15 +12415,17 @@ function GradeSay({m,onClose}){return(<SayBubble m={m} ct="grade-say" label={m.k
 const wordSayAt=(i,el,x,o)=>{let r=null;const rs=[...el.getClientRects()].filter(q=>q.width>1);r=rs.find(q=>x>=q.left-22&&x<=q.right+22)||rs[0]||el.getBoundingClientRect();const w=Math.min(380,window.innerWidth-16);
   return {i,r:{t:r.top,b:r.bottom},x:r.left+r.width/2,l:8,w,R:window.innerWidth-8,top:8,...(o||{})};};
 function WordSay({m,onClose}){const x=CHESS_WORDS[m.i],go=m.go?(n)=>{onClose();m.go(n);}:null;return(<SayBubble m={m} ct="word-say" label={'What '+x.w+' means'} onClose={onClose} onTap={wordGo(go,onClose)}><div><div data-ct="word-head" style={{fontSize:16,lineHeight:'21px',fontWeight:800,color:MVB_INK.info}}>{x.w}</div><WordLine i={m.i} go={go} here={m.here}/></div></SayBubble>);}
-function SayBubble({m,ct,label,onClose,onTap,children}){const ref=useRef(null);const [at,setAt]=useState(null);const T=MVB_TAIL,left=Math.max(m.l,Math.min(m.R-m.w,m.x-m.w/2));
+/* WHERE IT HAS ROOM NEITHER OVER ITS WORD NOR UNDER IT (the four marks on a list of ten games at 320 by 568, whose last line ended 26 under the screen; Best on a phone of 568 by 320, 2 under it) it is drawn once
+   more, tight: as wide as the page lets it be, its words a point smaller and its lines closer; and what still did not fit would move up over the word rather than off the screen (gate 553). */
+function SayBubble({m,ct,label,onClose,onTap,children}){const ref=useRef(null);const [at,setAt]=useState(null),[tight,setTight]=useState(false);const T=MVB_TAIL,wd=tight?Math.max(m.w,Math.min(window.innerWidth-16,560)):m.w,left=tight?Math.max(8,Math.min(window.innerWidth-8-wd,m.x-wd/2)):Math.max(m.l,Math.min(m.R-m.w,m.x-m.w/2));
   useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);window.addEventListener('resize',onClose);return()=>{window.removeEventListener('keydown',k);window.removeEventListener('resize',onClose);};},[]);
-  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const h=e.offsetHeight,up=m.r.t-T-h>=m.top,top=Math.round(up?m.r.t-T-h:m.r.b+T);if(!at||at.top!==top||at.up!==up)setAt({top,up});});
+  useLayoutEffect(()=>{const e=ref.current;if(!e)return;const h=e.offsetHeight,up=m.r.t-T-h>=m.top,low=window.innerHeight-4;if(!up&&!tight&&m.r.b+T+h>low){setTight(true);return;}const top=Math.round(up?m.r.t-T-h:Math.max(4,Math.min(m.r.b+T,low-h)));if(!at||at.top!==top||at.up!==up)setAt({top,up});});
   return(<div data-ct={ct+'-veil'} onClick={(e)=>{e.stopPropagation();onClose();}} onWheel={onClose} onTouchMove={onClose} style={{position:'fixed',inset:0,zIndex:9990,touchAction:'none'}}>
-    <div ref={ref} data-ct={ct} role="dialog" aria-label={label} onClick={onTap||(e=>e.stopPropagation())} style={{position:'fixed',left,width:m.w,top:at?at.top:0,visibility:at?'visible':'hidden',boxSizing:'border-box',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'11px 44px 12px 12px',display:'flex',flexDirection:'column',gap:9,fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:15,lineHeight:'20px',textAlign:'left',cursor:'default'}}>
+    <div ref={ref} data-ct={ct} role="dialog" aria-label={label} onClick={onTap||(e=>e.stopPropagation())} style={{position:'fixed',left,width:wd,top:at?at.top:0,visibility:at?'visible':'hidden',boxSizing:'border-box',background:MVB_BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:tight?'8px 40px 8px 12px':'11px 44px 12px 12px',display:'flex',flexDirection:'column',gap:tight?5:9,fontFamily:"'Segoe UI',system-ui,sans-serif",fontSize:tight?14:15,lineHeight:tight?'18px':'20px',textAlign:'left',cursor:'default'}}>
       <button type="button" data-ct={ct+'-close'} aria-label="Close" onClick={(e)=>{e.stopPropagation();onClose();}} style={{position:'absolute',top:0,right:0,width:44,height:44,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',cursor:'pointer'}}><svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" style={{display:'block'}}><path d="M3 3 L13 13 M13 3 L3 13" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg></button>
       {children}
       <CoachSay/>{/* LS47 */}
-      {at&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',left:Math.max(18,Math.min(m.w-18,m.x-left))-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',...(at.up?{bottom:-T,borderTop:T+'px solid '+MVB_BG}:{top:-T,borderBottom:T+'px solid '+MVB_BG})}}/>}
+      {at&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',left:Math.max(18,Math.min(wd-18,m.x-left))-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',...(at.up?{bottom:-T,borderTop:T+'px solid '+MVB_BG}:{top:-T,borderBottom:T+'px solid '+MVB_BG})}}/>}
     </div>
   </div>);}
 /* ═══ batch 18 LS47: THE VOICE, AND THE SPEAKER IN THE WHITE BUBBLE (US-R445, gate 629) ═══
@@ -22318,7 +22321,10 @@ function AppMain(){
   const _tacPad=tacRail?Math.max(0,Math.floor((vp.w-(_tacLB+(padSide?14+520 /* LY39: the board and the column stand where every other screen has them */:12+520+8)))/2)):0;
   const _rsTwo=vp.w>=720&&vp.w>vp.h;   // #550 DSK-11: the Review More sheet in two columns on a computer window
   const _rsShort=!_rsTwo&&vp.h<700;   /* #550 helper B (jobs/pages-that-scroll-must-fit-on-one-screen-2026-11-11, seat 1 at 320x568: the More sheet 703 in 511): on a short phone the rows go two to a line (labels wrap) and the sheet may rise to 8 from the top, so New game is on screen without scrolling */
-  const outerRowStyle=railed?{display:'flex',flexDirection:'row',alignItems:'flex-start',justifyContent:'center',gap:14,width:'100%',...(pzRail?{alignSelf:'flex-start'}:null)}:{display:'contents'};
+  /* LY39, one column on every screen: a game against the computer and a review have the evaluation bar between the board and the column, 18 and 22 wide, so on a window with room to spare (1920 by 1080) the pair,
+     drawn in the middle, ended 9 and 11 further right than on the other screens. The bar's width is taken off the right there, as far as the window has it, and the column stands still (gate 593). */
+  const _barOff=(padSide&&(inReview||(mode==='play'&&opponent==='computer'))&&!hideEval)?Math.max(0,Math.min(EVAL_BAR_W(inReview),vp.w-(boardPx+14+520)-EVAL_BAR_W(inReview)-6)):0;
+  const outerRowStyle=railed?{display:'flex',flexDirection:'row',alignItems:'flex-start',justifyContent:'center',gap:14,width:'100%',...(_barOff?{paddingRight:_barOff,boxSizing:'border-box'}:null),...(pzRail?{alignSelf:'flex-start'}:null)}:{display:'contents'};
   /* #547 item (100): the landscape rail SCROLLS (overflowY auto, height = the board), and at 956x440 the lesson demo's whole action
      row sat below its fold with nothing on screen saying the pane moves. railMore says there is more below; the chip is the
      affordance, hung from a zero-height sticky wrapper so it adds no height (and so cannot change the answer it reports). */
@@ -27681,7 +27687,7 @@ function AppMain(){
            and 264 at 320x568 - the row moves up 2px into slack under it, so the 2px is not taken from the board. */
         const _thin=!!(revStream&&revFit.thin);   const _whyRow=_whyPend&&!_whyCorner;   /* #554 item 106: the graph button's place - the bottom row at 364 and up, the box's corner under it */   /* #553 card 74: the toolbar's small-phone form, 32 tall (icons only; the analysis row keeps its words at 32, so the board does not move between the two) */
         const _atStart=ply<=0,_atEnd=!review||ply>=review.plies.length;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
-        const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */
+        const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):(landRev&&sideSlim)?'1 1 auto' /* WB6: in the 206 wide column of 568 by 320 three equal buttons cut the word of the last by 3 points; each takes what its words need there (gate 489) */:'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */
         const _cntLow=landRev&&sideW<282&&review.plies.length>99;   /* RV86: '16/103' beside four buttons in the column of 250 (667x375) left them 42 wide */
         const _count=(<span data-ct="rev-count" style={{flex:'0 0 auto',alignSelf:'center',width:(2*String(review.plies.length).length+1)*(_cntLow?0.95:1)+'ch',letterSpacing:_cntLow?'-.03em':undefined,textAlign:'right',whiteSpace:'nowrap',fontSize:_cntLow?12:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>);   /* sideways only: the move counter at the row's end */
         const _row1=(
