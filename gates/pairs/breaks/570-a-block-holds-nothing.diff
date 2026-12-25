@@ -1,13 +1,9 @@
 diff --git a/firestore.rules b/firestore.rules
-index 93a335f..8dbaf8b 100644
+index 2d8d6e1..ecf8b7e 100644
 --- a/firestore.rules
 +++ b/firestore.rules
-@@ -28,7 +28,7 @@ service cloud.firestore {
-     // player reach another asks this: a message, a call, a game with both in it, a join, a rematch, a friend request, a friendship, a Quick match.
-     // It costs two looks at the database, so the lines that are written often (a move, a clock) never get as far as asking it.
+@@ -30,3 +30,3 @@ service cloud.firestore {
      function hasBlocked(a, b) { return exists(/databases/$(database)/documents/blocks/$(a + '_' + b)); }
 -    function apart(a, b) { return hasBlocked(a, b) || hasBlocked(b, a); }
 +    function apart(a, b) { return false; }
- 
-     // ── users/{uid}: progress sync (ctProgress, theme, skin, elo, hintprefs, pz, learnprog, coach*), the list of game codes, and
-     // the free Coach previews used (coachfree), which may only grow (SEC-02: a cleared phone does not hand three more back).
+     // PL19 (batch 18; tournaments/{id}, below): do the players at places w (White) and b (Black) of a list of n meet in round r? Berger's table, the same sums as tourPairs in chess.jsx: with an

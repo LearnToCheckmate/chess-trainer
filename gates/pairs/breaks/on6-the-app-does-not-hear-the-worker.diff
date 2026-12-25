@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 84055c45..0717cdac 100644
+index d2ed71a..ef7f532 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14806,3 +14806,3 @@ function AppMain(){
-   const alertGoRef=useRef(null);alertGoRef.current=alertGo;
+@@ -20544,3 +20544,3 @@ function AppMain(){
+   useEffect(()=>{if(!pendingTour||!cloudUser)return;const id=pendingTour;setPendingTour(null);TOUR.tourShow(id);try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingTour,cloudUser]);   // PL19
 -  useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alert'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
 +  useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alerts'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
      try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}

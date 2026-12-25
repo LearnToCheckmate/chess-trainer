@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index d2ed71a3..b390ce49 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22111,3 +22111,3 @@
-         const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
--          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
-+          const dr=(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
-           try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
+@@ -1725,3 +1725,3 @@ function useTour(user,netOn,ARef){
+     /* SS7 (gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. It has its ID before the first try, so the next try writes the same one; when he has left the form before it arrived, it is taken back */
+-    const d=drafts.current||(drafts.current={id:c.tourId(),late:false}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
++    const d=(drafts.current={id:c.tourId(),late:false}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
+     const made=()=>{if(drafts.current!==d)return;drafts.current=null;setTourName('');go('detail',d.id);};let p=null;
