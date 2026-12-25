@@ -166,7 +166,7 @@ const puzzles=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'a puzzle after Show move',async(b)=>{await Z.states['train-show'](b);},['The two squares are lit.'],[]);}
   await walk('kunal761','the Puzzles page with one rank reached',async(b)=>{await Z.states['roadmap-rank1'](b);},['Solve the next puzzle','1 of 8 ranks reached'],['Solve the next puzzle']);
   for(const geo of ['kunal761','se']){const tag=GEO[geo]+', the first puzzle\'s count box: ';let b=null,err='',m=null;   // TC-HM21l
-    try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-count-'+geo,store:{ct_pool:'3'}}));await Z.states['train-first'](b);await b.settle(500);
+    try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-count-'+geo,store:{ct_pool:'3'}}));await b.open();await Z.states['train-first'](b);await b.settle(500);
       m=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('span,div')].filter(x=>/Novice 0\/10/.test(x.innerText||'')&&x.getBoundingClientRect().height>1).sort((p,q)=>(p.innerText||'').length-(q.innerText||'').length||p.getBoundingClientRect().width-q.getBoundingClientRect().width)[0];if(!e)return null;
         const box=e.parentElement,q=e.getBoundingClientRect(),o=box.getBoundingClientRect();return {t:(e.innerText||'').replace(/\s+/g,' ').trim(),sw:e.scrollWidth,cw:e.clientWidth,h:+q.height.toFixed(1),l:+(q.left-o.left).toFixed(1),r:+(o.right-q.right).toFixed(1),bw:+o.width.toFixed(1),all:(box.innerText||'').replace(/\s+/g,' ').trim()};});}
     catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
@@ -180,8 +180,10 @@ const toDrill=async(b)=>{await b.open();await b.tile('Review');await b.settle(80
 const TWO={ct_mymistakes:JSON.stringify([CARD(),CARD({fen:'4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1',uci:'c2c7',ts:1791000000001})]),ct_acctask_swept:'1',ct_bril_reset_v1:'1'};
 const drill=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the mistakes drill',toDrill,['Practice mistakes','Your mistakes'].concat(geo==='se'?[]:['Calm move']),['Practice mistakes'],TWO);}};
+/* both accounts were asked a moment ago, so no round of its own is on its way (SP3, RV70): with one the row says 'Checking for new games', and here, without a network, that it could not look */
+const ASKED={ct_acctfresh:JSON.stringify(Object.fromEntries(['cc:jfiddler1112','li:kunalchess'].map(k=>[k,{ok:Date.now(),at:Date.now()}])))};
 const review=async()=>{for(const geo of ['kunal761','se']){
-  await walk(geo,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess','Copying a game from Chess.com or Lichess:'].slice(0,1),['From Chess.com or Lichess']);}
+  await walk(geo,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess','Copying a game from Chess.com or Lichess:'].slice(0,1),['From Chess.com or Lichess'],ASKED);}
   for(const geo of ['kunal761','se']){   // TC-HM21g: the sheet of a review, its rows and where it ends
     const tag=GEO[geo]+', the Review More sheet: ';let b=null,err='',m=null;
     try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-revsheet-'+geo,store:{ct_pool:'3'},shareAnalysis:true}));await R.states['more-sheet'](b);await b.settle(500);
@@ -249,7 +251,7 @@ const side=async()=>{const g='w568h320';
   await walk(g,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],['0 of 8 ranks reached','0 points']);
   await walk(g,'a puzzle after Show move',async(b)=>{await Z.states['train-show'](b);},['The two squares are lit.'],[]);
   await walk(g,'the mistakes drill',toDrill,['Practice mistakes'],['Practice mistakes'],TWO);
-  await walk(g,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess'],['From Chess.com or Lichess']);
+  await walk(g,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess'],['From Chess.com or Lichess'],ASKED);
   await walk(g,'Play, the More sheet in a game against the computer',async(b)=>{await P.states['cpu-more'](b);},['Take back a move','Review this game'],['Take back a move','Review this game']);
   await walk(g,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move'],[]);
   await walk(g,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture||Raised squares'],['Raised squares & texture||Raised squares']);};

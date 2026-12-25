@@ -27332,7 +27332,7 @@ function AppMain(){
                   phone opened them inside the games box only so the fixed page fitted, and the page scrolls now */}
               <div ref={gamesListRef} data-ct="glist-line" style={{display:'flex',...(vp.w<280?{flexWrap:'wrap'}:null) /* the red of gate 178, 24 Dec 2026: at 256 wide the count ran off the screen; the buttons and the count take the line under the title */,alignItems:'center',justifyContent:'space-between',gap:8,minHeight:_gfIn?36:44}}>
                 {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>}
-                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2px'})}
+                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2.5px' /* its tap of 44 stops short of the gear beside it wherever the row falls between two pixels (gate 553) */})}
                 {/* #548 item (123), jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's pick
                     (2) on questions/B8-LAYOUT: THE FILTER CHIPS FOLD INTO ONE FILTER BUTTON, so the first game is above the fold on his phone.
                     The button sits in this header line, so a closed filter costs the list NO row at all (#476's row was 94px at 375 and 144px
