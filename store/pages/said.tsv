@@ -1,17 +1,18 @@
 # store/pages/said.tsv - the words of each sentence on the day its proof in proof.tsv was last read (check.js accept writes it)
 # id, a mark made from the words, the day
-updated	bba52c2562	2026-12-24
+updated	22285be89e	2026-12-25
 intro	680bcd0402	2026-12-23
 who-we-are	3a3bfbf237	2026-12-23
 short-free	7ec0a4b230	2026-12-23
 short-account	395b324e16	2026-12-23
 short-ads	9f0f0e7505	2026-12-23
+short-notes	336199a624	2026-12-25
 short-photo	7acada45f7	2026-12-24
 short-ai	704e17f7c6	2026-12-24
 short-delete	7dd0dcb15d	2026-12-23
 dev-what	1ac794690f	2026-12-24
 dev-why	a99daf2089	2026-12-23
-dev-where	57ed4ed3f8	2026-12-23
+dev-where	de81f94c7e	2026-12-25
 dev-long	2ebfd1461f	2026-12-23
 dev-remove	1c302f4364	2026-12-23
 acct-choice	8ecf6efc7c	2026-12-23
@@ -54,7 +55,8 @@ only-kept	9b7de3a4ae	2026-12-23
 only-reviews	265c50b2c3	2026-12-24
 only-look	0cdc608967	2026-12-24
 only-askwhy	9337b56158	2026-12-24
-only-feedback	4b9cc2ac6b	2026-12-23
+only-notes	91c60976dc	2026-12-25
+only-feedback	d69507b0a4	2026-12-25
 alerts-later	92b68465d8	2026-12-24
 meet-signedin	b8d81e560e	2026-12-23
 game-what	c437745774	2026-12-23
@@ -97,6 +99,14 @@ call-ip	d677bc4a61	2026-12-23
 call-where	beb5450211	2026-12-23
 call-long	ef9cb9978d	2026-12-23
 call-remove	150e1cc72b	2026-12-24
+note-when	278ff4f081	2026-12-25
+note-what	7aa926d752	2026-12-25
+note-why	9f52b5950a	2026-12-25
+note-where	2ca5b6e481	2026-12-25
+note-seen	672841d612	2026-12-25
+note-long	0a883ed75c	2026-12-25
+note-remove	94782d5acf	2026-12-25
+note-count	bbb13d6d8f	2026-12-25
 photo-here	6faf33c6d7	2026-12-24
 photo-none	aee275a424	2026-12-24
 ai-before	67f462b68f	2026-12-24
@@ -121,7 +131,7 @@ pay-long	751db0bbe6	2026-12-24
 pay-remove	ae05283ce2	2026-12-23
 svc-ip	6c91df55d5	2026-12-23
 svc-github	1009fb4733	2026-12-24
-svc-firebase	48429660be	2026-12-23
+svc-firebase	ecf2ad2947	2026-12-25
 svc-fonts	b5decb828a	2026-12-23
 svc-photos	0cacfecaf5	2026-12-23
 svc-stun	21f0eddd81	2026-12-23
@@ -134,7 +144,7 @@ svc-protect	2bb44f814a	2026-12-24
 svc-none	b195574bad	2026-12-23
 sec-https	39fa6a3259	2026-12-23
 sec-rules	36d22c3ec1	2026-12-23
-out-all	34acc9c34b	2026-12-24
+out-all	f808b332c3	2026-12-25
 del-how	bcf46636eb	2026-12-23
 del-ask	e736fd7ed5	2026-12-23
 cho-perm	397f1fc267	2026-12-23
@@ -155,7 +165,7 @@ cred-open	5121cd9802	2026-12-24
 cred-letters	673b5a63be	2026-12-24
 cred-licenses	8170b48814	2026-12-24
 contact	ee22768712	2026-12-23
-d-updated	bba52c2562	2026-12-24
+d-updated	22285be89e	2026-12-25
 d-intro	d14b108ed8	2026-12-23
 d-draft	1235d9ee71	2026-12-23
 d-open	dc2bba8266	2026-12-23
@@ -171,6 +181,7 @@ d-friends	d796de1473	2026-12-24
 d-tournaments	ced0e7bfde	2026-12-23
 d-invites	770b4915a2	2026-12-23
 d-games	6bb08b5b48	2026-12-23
+d-notes	d87e2e17f5	2026-12-25
 d-signin	b5450dc5c3	2026-12-23
 d-device	f06c1a41b8	2026-12-23
 k-games	76aabd3d5b	2026-12-24
@@ -178,6 +189,7 @@ k-counts	d3b955ab77	2026-12-24
 k-pro	ba281a77f0	2026-12-24
 k-log	387c768fe4	2026-12-24
 k-reports	813ddb8a38	2026-12-24
+k-notes	90ec4540b6	2026-12-25
 k-google	dca38716ec	2026-12-24
 k-others	f1b1d11793	2026-12-24
 k-devices	8be5205251	2026-12-24
@@ -189,8 +201,9 @@ p-block	6ea6e5c82a	2026-12-24
 p-nearby	abb18823ee	2026-12-23
 d-ask	dc2b8ceb1f	2026-12-24
 d-more	8c0995bc80	2026-12-23
-s-updated	bba52c2562	2026-12-24
+s-updated	22285be89e	2026-12-25
 s-reach	cf25fec0f4	2026-12-23
+s-report	f827d98e41	2026-12-25
 s-reach-for	05783154b0	2026-12-23
 s-send-what	a2d0790835	2026-12-23
 s-send-version	551755f91d	2026-12-23
@@ -208,6 +221,6 @@ q-offline	8d1f2c19dd	2026-12-24
 q-rude	13407f5bf8	2026-12-24
 q-rude-more	2ead9fac74	2026-12-24
 q-buy	22775cde82	2026-12-23
-q-broken	cb8239db56	2026-12-23
+q-broken	d842077aba	2026-12-25
 q-delete	81baf5d456	2026-12-23
 q-data	e75275d930	2026-12-23

@@ -11,6 +11,8 @@ short-account	code	index.html	C._save    = async function(d){ const u=auth.curre
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
+short-notes	code	chess.jsx	[picOn,setPicOn]=useState(true)	the picture's tick, on when the sheet opens
+short-notes	code	chess.jsx	const f=picOn?await Promise.race([made.current	without it no picture goes
 short-photo	code	chess.jsx	const READER_FILE='board-reader-1.js'	the reader is a file of the app itself and runs in the page (SC5)
 short-photo	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	the app holds no call to the service that read photos before
 short-photo	none	board-reader-1.js	fetch(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|new Image|http:|https:	the reader itself asks for nothing and sends nothing
@@ -29,7 +31,7 @@ dev-what	code	chess.jsx	const KEPT_KEY='ct_keptgame'	the game in progress
 dev-why	code	chess.jsx	function keptLoad(){	read back when the app opens; every record above has its own such reader
 dev-where	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	no save without an account
 dev-where	code	chess.jsx	const LOG_ENDPOINT = "";	no report is sent to us
-dev-where	code	chess.jsx	const FB_CLOUD_SEND = false;	a feedback note is not sent
+dev-where	code	chess.jsx	const how=await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	but for a note he sends himself
 dev-long	none	chess.jsx index.html sw.js	storage.persist	the app never asks the browser to keep it for good, so the browser may clear it
 dev-remove	code	chess.jsx	function ctDeviceWipeKeys(){	what a sign-out with the tick removes
 dev-remove	code	chess.jsx	tx.objectStore(ACCT_IDB_OS).clear()	and the fetched games
@@ -127,7 +129,9 @@ only-look	code	chess.jsx	for(const id of W.back){const x=by.get(id);	the ones he
 only-askwhy	code	chess.jsx	useEffect(()=>{try{localStorage.setItem('ct_askwhy',JSON.stringify(askLog));}catch(e){}},[askLog]);	kept on the device
 only-askwhy	code	chess.jsx	const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;	the app draws Ask why for the account with the developer's mark and for no other
 only-askwhy	code	chess.jsx	const ASK_LIVE_DEFAULT=false;	not open to players yet
-only-feedback	code	chess.jsx	const FB_CLOUD_SEND = false;	not sent anywhere
+only-notes	code	chess.jsx	const NOTES_K='ct_notes',	the notes that wait, on this device
+only-notes	code	chess.jsx	NOTES_DB='ct-notes';	and their pictures, in the browser's own database
+only-feedback	code	chess.jsx	const kept=(p)=>{try{const a=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');	the list the box of an earlier version wrote; today only the developer's own account adds to it, and nothing sends it
 only-feedback	code	chess.jsx	localStorage.setItem('ct_feedback',JSON.stringify(fbMap));	the thumbs, kept on the device
 alerts-later	code	chess.jsx	const ALERTS_DEFAULT=false;	not switched on: no page, no row in the menu
 alerts-later	code	index.html	L.tokens=[tok].concat(L.tokens); L[kind]=[tok].concat(L[kind]);	turned on, the phone's address goes into the account's own list
@@ -237,6 +241,36 @@ call-long	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signa
 call-remove	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	deleted with the account
 call-remove	code	chess.jsx	<span>Let friends video call me</span>	the switch
 call-remove	code	chess.jsx	declined:fr?'noring':'friends'	declined without ringing
+note-when	code	chess.jsx	const notesOpen=()=>{	a player sees the button only once the server has said that notes can be sent
+note-when	code	functions/index.js	if (NT.isAsk(req.data)) return {on: true};	which it does from the day it is deployed
+note-when	code	chess.jsx	data-ct="problem-goes"	the line above Send that says what goes along
+note-when	code	chess.jsx	const how=await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	a note goes from the button Send and from nowhere else in the sheet
+note-what	code	functions/note-shape.json	"keys": ["v", "id", "uid", "kind", "note", "ctx", "fen", "ts", "build", "picture", "reply", "status"],	all that a note holds; v, id and status are the shape's own number, the note's own number and open or done
+note-what	code	chess.jsx	return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',placeName(at)	the line that goes along: version, screen, size, lesson, puzzle, move, grade, sentence, moves
+note-what	code	chess.jsx	['error',noteCut((er&&er.message&&txt.indexOf(er.message)<0	the error, from the page the app shows when it has stopped
+note-what	code	functions/index.js	req.auth && req.auth.uid ? {uid: req.auth.uid, person: personOf(req.auth)} : null	the user ID, from the sign-in and not from the note
+note-what	code	chess.jsx	const to=rep?(mail||addr.trim()):''	the address only with its tick
+note-what	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27c	nothing else is taken in
+note-why	text	-	-	the reason: his question of 24 Dec 2026, a way for players to say when something is wrong while the app is new
+note-where	code	functions/index.js	tx.set(_book(), r.next); tx.set(_note(id), doc);	the note, in Firestore
+note-where	code	functions/index.js	keep: (path, bytes, type) => _pics().file(path).save(bytes	the picture, in Storage
+note-where	code	chess.jsx	const NOTES_K='ct_notes',	what waits is on the device
+note-seen	code	firestore.rules	match /feedback/{id} {\n      function hisAccount()	one account may read a note, his
+note-seen	code	storage.rules	allow read, write: if false;	and nobody a picture: the server hands it to his account
+note-seen	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27k	the rules, tried
+note-seen	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27l	the pictures, tried
+note-seen	code	chess.jsx	const hisText=(n)=>{	what Share and Copy for Claude hand over: the address is not in it
+note-seen	his	-	he hands notes to Claude, which helps him build the app	his way of working
+note-long	code	functions/notes.js	const KEEP_MS = 365 * DAY;	twelve months
+note-long	code	functions/index.js	const notes = await NT.old(noteStore, Date.now())	looked for every night
+note-long	code	functions/leftovers.js	forget(store.notes, uid,	with a deleted account
+note-long	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27n	the year, tried
+note-long	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27m	the deleted account, tried
+note-remove	code	functions/leftovers.js	forget(store.notes, uid,	with a deleted account
+note-remove	his	-	we remove a note when asked	he does it by hand in the Firebase console
+note-count	code	functions/notes.js	const mark = (s) => crypto.createHmac("sha256", salt)	the code, made with the day's secret
+note-count	code	functions/notes.js	await store.endDay(new Date(now).toISOString().slice(0, 10));	the day's book goes, every night, or with the next day's first note
+note-count	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27i	no address and no account stands in it, tried
 photo-here	code	chess.jsx	const READER_FILE='board-reader-1.js'	the reader is a file of the app itself and runs in the page (SC5)
 photo-here	code	chess.jsx	const scanFindClose=()=>{setScanFind(null);scanPicRef.current=null;	the picture is held while its screen is up and let go with it
 photo-here	none	board-reader-1.js	fetch(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|new Image|http:|https:|localStorage|indexedDB|caches	the reader sends nothing and keeps nothing
@@ -246,7 +280,7 @@ photo-none	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CT
 photo-none	gate	gates/regress/569-gemini-serves-the-owners-account-only.js	TC-SC4d	holds that a photo is read on the phone for an account and with none, and that the account is asked for nothing
 photo-none	gate	gates/regress/580-the-phone-reads-a-photo-of-a-board.js	TC-SC5g	holds that nobody is asked to sign in
 ai-before	text	-	-	what was so until batch 18 (#557): every signed-in account's photo went to scanBoard and on to Gemini; the history of index.html and functions/index.js shows it
-ai-before	none	functions/index.js	.bucket(|getStorage	the server never wrote a file
+ai-before	code	functions/index.js	{inline_data: {mime_type: "image/jpeg", data: b64}},	a photo went on to Gemini and was written nowhere; the one kind of picture the server stores is a note's (HM27)
 ai-before	code	functions/index.js	logger.info("scan ok " + v.fen	the position, in the log
 ai-before	code	functions/index.js	logger.info("scan refused: " + String(parsed.reason || "").slice(0, 200));	or the reason
 ai-before	page	https://docs.cloud.google.com/logging/docs/buckets	log entries in the _Default bucket are kept for 30 days unless another time is set	read through the search tool on 23 Dec 2026; Kunal has set no other time as far as the repository shows
@@ -318,6 +352,8 @@ svc-github	page	https://developers.cloudflare.com/waf/analytics/security-analyti
 svc-firebase	code	index.html	const app = initializeApp(cfg);	Firebase is what the app signs in with and keeps an account in
 svc-firebase	code	index.html	setTimeout(cloudStart, 1200);	asked for each time the app opens
 svc-firebase	code	index.html	const fns=getFunctions(app); const call=httpsCallable(fns,'askWhy'	our server
+svc-firebase	code	index.html	C._feedbackOn = async function(){	the question, to our server (HM26)
+svc-firebase	code	chess.jsx	(!again&&was.d===noteToday())	once a day at most
 svc-fonts	code	chess.jsx	@import url('https://fonts.googleapis.com/css2	the lettering
 svc-photos	code	chess.jsx	const safePhoto=(u)=>	another player's photo only from Google
 svc-photos	code	chess.jsx	width:52,height:52,borderRadius:'50%',flexShrink:0,border:'2px solid rgba(var(--acr),.5)'}}/>	his own
@@ -425,6 +461,9 @@ d-invites	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return
 d-invites	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	call details
 d-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	name and photo
 d-games	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	messages
+d-notes	code	functions/notes.js	const mine = await store.notesOf(uid), out = [...new Set(	those of the account, and those the device names
+d-notes	code	index.html	localStorage.getItem('ct_notes_out')	the numbers this device kept of what it sent with nobody signed in
+d-notes	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27m	tried on a stand-in database
 d-signin	code	index.html	try{ await deleteUser(u); }catch(e)	last, and only when the rest is done
 d-device	code	chess.jsx	setTimeout(()=>ctStartOver({}),1200);	the device is cleared
 d-device	code	chess.jsx	_startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}	the clearing it calls, and then the page again
@@ -450,6 +489,10 @@ k-others	code	chess.jsx	g.src+':'+(g.date||0)+':'+(g.white||'')+':'+(g.black||''
 k-others	code	firestore.rules	allow delete: if signedIn() && resource.data.by == me();\n    }\n\n    // ── reports/	only the player who blocked can take the block away (ON8)
 k-reports	code	firestore.rules	&& shortStr(request.resource.data.build, 60) && request.resource.data.status == 'open';\n      allow read, update, delete: if false;	no player can delete one (ON8)
 k-reports	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
+k-notes	code	functions/notes.js	if (n && n.uid === "") await goes(store	a note without an account goes only when the device names it
+k-notes	code	functions/notes.js	const KEEP_MS = 365 * DAY;	twelve months
+k-notes	code	index.html	swept=(await Promise.race([C._leftovers(),	the app asks, and goes on where no answer comes
+k-notes	his	-	we remove them when asked	he does it by hand, by the list in claude/agents/wb-b15/console-steps.md
 k-devices	code	chess.jsx	function ctDeviceWipeKeys(){	the clearing is done on the device it runs on
 k-devices	code	chess.jsx	s data was deleted, so you are signed out on this device. Open Account to remove what is left on it.	what the app says there, once it has read that the account is gone (AC15)
 k-devices	code	chess.jsx	data-ct="acct-left-remove" onClick={()=>{ctStartOver({});}}	the button in the Account sheet, there where the app itself found the account's document gone. Where Google's sign-in code drops the account first, at the start of the app, the sheet has only Sign in, so the page names the browser's own way too
@@ -468,6 +511,9 @@ d-ask	his	-	the address, the number of days, and that he does it	the address fro
 d-more	text	-	-	two links
 s-updated	text	-	-	the day the words were last changed
 s-reach	his	-	the address and the operator	from app-settings.json
+s-report	code	chess.jsx	data-ct="home-problem"	at the foot of Home
+s-report	code	chess.jsx	ct="menu-problem"	in the menu
+s-report	code	chess.jsx	[picOn,setPicOn]=useState(true)	with the picture
 s-reach-for	his	-	he reads what people send	both stores ask for a way to reach him
 s-send-what	text	-	-	what helps to find a fault
 s-send-device	text	-	-	what helps to find a fault
@@ -506,5 +552,6 @@ q-buy	code	chess.jsx	const PRO_ON_SALE=false;	the switch
 q-buy	code	chess.jsx	Nothing to buy yet.</div>	the app's own words
 q-broken	code	chess.jsx	:'This screen hit an error. Your progress is saved on this device. Reload to carry on.'	the app's own words
 q-broken	code	chess.jsx	style={B('#6ea8fe','#0b0d10')}>Reload</button>	the button
+q-broken	code	chess.jsx	data-ct="err-problem"	Report a problem on that page, once notes can be sent (HM26)
 q-delete	code	chess.jsx	data-ct="acct-delete-go"	in the app
 q-data	text	-	-	a link
