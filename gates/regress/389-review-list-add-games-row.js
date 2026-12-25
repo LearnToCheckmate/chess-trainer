@@ -94,7 +94,7 @@ L.run(async()=>{
     const b=await L.launch(L.geoOpts({geo,dev:false,name:'b389-'+geo+'-'+sk,...(med?{pro:true}:{}),store:{...STORE,...(med?{ct_skin:'2'}:{})}}));await b.open();
     try{await b.tile('Review');await b.settle(1500);}catch(e){L.note(tag+' open: '+String(e).slice(0,120));}
     // after an interaction: YOUR PROGRESS opened and closed again, then read
-    try{await b.page.locator('[data-ct="prog-toggle"]').click({timeout:3000});await b.settle(400);await b.page.locator('[data-ct="prog-toggle"]').click({timeout:3000});await b.settle(500);}catch(e){L.note(tag+' progress: '+String(e).slice(0,100));}
+    try{await b.page.locator('[data-ct="prog-toggle"]').click({timeout:3000});await b.settle(500);await b.page.locator('[data-ct="week-back"]').click({timeout:3000});await b.settle(500);}catch(e){L.note(tag+' progress: '+String(e).slice(0,100));}   /* RE-KEYED batch 18 HM25: the line opens the page Your week now, and its Back closes it */
     const m=await b.page.evaluate(read);
     L.say(m.nRows===50&&!!m.mk&&!!m.br&&!!m.line,tag+' TC-R557ag1 DENOMINATOR the list is up: '+m.nRows+' game cards, the practice cards '+!!m.mk+'/'+!!m.br+', the Your games line '+!!m.line,{rows:m.nRows});
     const shown=FOLDED.filter(k=>m.ctl[k]);

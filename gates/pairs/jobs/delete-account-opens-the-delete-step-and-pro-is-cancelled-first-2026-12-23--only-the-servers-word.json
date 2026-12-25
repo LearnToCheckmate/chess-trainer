@@ -1,0 +1,45 @@
+{
+ "job": "delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-13, in node: index.html's own lines about his subscription and the first question of his deletion, on a line that is not there, comes back, or goes while Google asks him. NOT COVERED: Stripe itself.",
+ "gate": "gates/regress/512-delete-account-opens-its-question-and-pro-is-cancelled-first.js",
+ "env": {
+  "CT_G512_ONLY": "bridge"
+ },
+ "checks": [
+  "^TC-AC14[hlm] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-nine-kinds",
+   "match": "^TC-AC14h "
+  },
+  {
+   "name": "no-line",
+   "match": "^TC-AC14l "
+  },
+  {
+   "name": "asked-once-more",
+   "match": "^TC-AC14m "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "memory-says-he-has-no-subscription",
+   "patch": "breaks/512-memory-says-he-has-no-subscription.diff",
+   "why": "the page passes on what its own memory holds, which is nothing: a subscriber counts as having none",
+   "mustFailIn": [
+    "no-line"
+   ]
+  },
+  {
+   "name": "the-deletion-does-not-ask-again",
+   "patch": "breaks/512-the-deletion-does-not-ask-again.diff",
+   "why": "the deletion goes by the answer the app had, however old",
+   "mustFailIn": [
+    "asked-once-more"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

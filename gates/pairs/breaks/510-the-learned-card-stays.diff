@@ -1,18 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index d58e8c7..2933e20 100644
+index 408e772e..e224b952 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8865,5 +8865,5 @@ function AppMain(){
-   const [tourMsg,setTourMsg]=useState('');
+@@ -13753,7 +13753,7 @@ function AppMain(){
+      When it arrives after all the form closes; when he has left the form before that, it is taken back. */
+   const tourDraftRef=useRef(null);
    /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
 -  useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
 +  useEffect(()=>{if(celebrate&&celebrate.kind==='bank'&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
    // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
    // 'Game created. Send ... your invite code', 'That position needs a fix', 'Could not copy the link') stays, gains a close
-@@ -16687,5 +16687,5 @@ function AppMain(){
+   // control, and the next move on the board clears it.
+@@ -22616,7 +22616,7 @@ function AppMain(){
+         </div>);})()}
        {celebrate&&(celebrate.kind==='bank'
          ?<div data-ct="celebrate" data-kind={celebrate.kind} onClick={()=>setCelebrate(null)} style={{position:'fixed',...(()=>{/* #550, the orchestrator's a11 on Kunal's card for questions build__1794388896663-q11 ("show it over the board for those 3 seconds. Similar to how you show black wins"): the 2.8s bank toast sits over the CENTRE OF THE BOARD, the way a game result does, and still closes by itself; with no board on screen it keeps the old place at the top. */return bankAt?{top:bankAt.top,left:bankAt.left,transform:'translate(-50%,-50%)'}:{top:'calc(env(safe-area-inset-top,0px) + 10px)',left:'50%',transform:'translateX(-50%)'};})(),zIndex:9999,display:'flex',alignItems:'center',gap:10,background:'linear-gradient(135deg,rgba(62,207,122,.96),rgba(40,160,90,.96))',borderRadius:14,padding:'11px 16px',boxShadow:'0 8px 24px rgba(0,0,0,.5)',color:'#06180c',maxWidth:'92vw',animation:'ctBankIn .3s ease-out'}}><span style={{fontSize:20,lineHeight:1}}>✅</span><span style={{minWidth:0}}><b style={{display:'block',fontSize:14,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{celebrate.title}</b><span style={{fontSize:12 /* HM1 (batch 17, B4), q23 part 2b: the bank toast's second line was 11.5 */,opacity:.85}}>{celebrate.sub}</span></span><style>{'@media (prefers-reduced-motion: no-preference){@keyframes ctBankIn{from{opacity:0}to{opacity:1}}@keyframes ctDrop{from{transform:translate(-50%,-16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}@keyframes ctStamp{0%{transform:scale(2.6);opacity:0}70%{transform:scale(.94)}100%{transform:scale(1);opacity:1}}@keyframes ctFall{to{transform:translateY(70vh) rotate(540deg);opacity:0}}}'}</style></div>
 -        :<div data-ct="celebrate" data-kind={celebrate.kind} onClick={()=>setCelebrate(null)} style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(8,10,16,.78)',display:'flex',alignItems:'center',justifyContent:'center',padding:20,...((celebrate.kind==='learned'&&CELEB_MS>0)?{animation:'ctCelebOut .3s ease-in '+Math.max(0,CELEB_MS-300)+'ms both'}:null)}}>
 +        :<div data-ct="celebrate" data-kind={celebrate.kind} onClick={()=>setCelebrate(null)} style={{position:'fixed',inset:0,zIndex:9999,background:'rgba(8,10,16,.78)',display:'flex',alignItems:'center',justifyContent:'center',padding:20,}}>
            <div onClick={e=>e.stopPropagation()} style={{position:'relative',overflow:'hidden',textAlign:'center',maxWidth:380,width:'100%',background:celebrate.kind==='mastered'?'radial-gradient(120% 120% at 50% 0%,rgba(240,194,77,.3),rgba(20,16,8,.97) 60%)':'radial-gradient(120% 120% at 50% 0%,rgba(110,168,254,.28),rgba(10,14,22,.97) 60%)',border:'1px solid '+(celebrate.kind==='mastered'?'var(--gold)':'var(--ac)'),borderRadius:20,padding:'30px 18px 22px',boxShadow:'0 18px 50px rgba(0,0,0,.6)'}}>
              {celebrate.kind==='mastered'&&[12,30,52,71,88].map((l,i)=><span key={i} style={{position:'absolute',top:-10,left:l+'%',width:7,height:11,borderRadius:2,background:['var(--gold)','var(--ac)','var(--ok)','#ff9d8d','var(--ac2)'][i],animation:'ctFall 2.2s '+(i*0.3)+'s linear infinite'}}/>)}
+             <div style={{fontSize:44,lineHeight:1,animation:'ctStamp .7s cubic-bezier(.2,1.6,.3,1) both'}}>{celebrate.kind==='mastered'?'🏅':'✓'}</div>
