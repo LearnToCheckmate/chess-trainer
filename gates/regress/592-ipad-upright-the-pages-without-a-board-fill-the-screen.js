@@ -147,10 +147,14 @@ async function lists(){const T='w820h1180 lists: TC-LY38';let n=0;
 module.exports={READ,SCREENS,own};
 const show=(a,n)=>a.slice(0,n||6);
 if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G592_*: '+GEOS.join(',')+' '+(ONLY.join(',')||'every page')+' - a part, never the suite');
-  if(ONLY.includes('lists')||(!ONLY.length&&GEOS.includes('w820h1180')))await lists();
-  const turn=GEOS.includes('w820h1180')?Object.keys(TURNED).filter(g=>GEOS.includes(g==='phone'?'kunal761':g)):[],pages={};let b=null;
+  // ── TWO AT A TIME [batch 18, B60, 25 Dec 2026, #557] ── 723 of its 900 seconds on the second machine, alone and with the machine idle: nearly all of it settles. The lists, and each size's pages of one kind of player,
+  // are blocks of gates/drive/stage.js now, two wide, in the order they always ran in, each with a browser of its own as before; the count of a size's pages is asked when all of them have been read. No L.say line and no
+  // wait is changed. CT_STAGE_SERIAL=1: one at a time.
+  const ST=require('../drive/stage')(L,{width:2}),last=[];await L.serve();   // two first launches at once would each start the bundle's server
+  if(ONLY.includes('lists')||(!ONLY.length&&GEOS.includes('w820h1180')))ST.play('lists',lists);
+  const turn=GEOS.includes('w820h1180')?Object.keys(TURNED).filter(g=>GEOS.includes(g==='phone'?'kunal761':g)):[],pages={};
   // one page's checks at one size, over the reading o; e0: how many app errors there were before it
-  const one=(geo,n,o,err,e0)=>{const S=SCREENS[n],T=geo+' '+n+': TC-LY38',phone=PHONES.includes(geo)||geo==='phone',real=/r$/.test(geo);
+  const one=(b,geo,n,o,err,e0)=>{const S=SCREENS[n],T=geo+' '+n+': TC-LY38',phone=PHONES.includes(geo)||geo==='phone',real=/r$/.test(geo);
         const miss=o?S.has.filter(re=>!o.txt.some(x=>re.test(x.t))):S.has;
         if(!L.say(!err&&!!o&&!miss.length&&o.txt.length>=4,T+'a DENOMINATOR the page is up, '+(o?o.txt.length:0)+' runs of words on it'+(miss.length?'; not found: '+miss.join(' '):'')+(err?' ('+err+')':''),o&&{page:o.page,words:o.txt.map(x=>x.t).slice(0,20)}))return;
         pages[geo]=(pages[geo]||0)+1;
@@ -181,14 +185,14 @@ if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length
           if(S.most&&/^w820h1180/.test(geo))L.say(!!g&&g.z>=1.5,T+'i about 60 percent larger ('+(g&&g.z)+' times)',g);}
         if(S.kind==='road')L.say(!!o.road&&o.road.w>=o.vw-26&&o.road.l>=0&&o.road.r<=o.vw+0.5,T+'k the map fills the width: '+(o.road?o.road.l+' to '+o.road.r+' of '+o.vw:'no map found'),o.road);
         L.say(b.errs.length===e0,T+'k no app error',b.errs.slice(e0,e0+3));};
-  const look=async(geo,n,err,e0)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
-    if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}one(geo,n,o,err,e0);};
-  for(const geo of GEOS){if(turn.includes(geo))continue;const names=Object.keys(SCREENS).filter(k=>ONLY.length?ONLY.includes(k):(!PART[geo]||PART[geo].includes(k))),real=/r$/.test(geo),t0=Date.now(),also=geo==='w820h1180'?turn:[];if(!names.length)continue;
+  const look=async(b,geo,n,err,e0)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}one(b,geo,n,o,err,e0);};
+  for(const geo of GEOS){if(turn.includes(geo))continue;const names=Object.keys(SCREENS).filter(k=>ONLY.length?ONLY.includes(k):(!PART[geo]||PART[geo].includes(k))),real=/r$/.test(geo),also=geo==='w820h1180'?turn:[];if(!names.length)continue;
     const groups=[];for(const n of names){const s=SCREENS[n],k=s.own?'own':s.dev?'dev':'new';const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
-    for(const gr of groups){const s0=SCREENS[gr.n[0]];b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
+    for(const gr of groups)ST.play(geo+' '+gr.k,async()=>{const s0=SCREENS[gr.n[0]],b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
       for(const n of gr.n){let err=null,e0=b.errs.length;try{await b.open();b._ctReview=null;await SCREENS[n].open(b);await b.settle(600);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-        await look(geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;const w=await REST.stand(b,...TURNED[g]);await look(g,n,/^no answer|closed|crash/i.test(w)?w:null /* the glow on Puzzles' journey beats four times, for nine seconds: nothing on the page moves by it, so it is read all the same */,e0);}if(also.length)await REST.stand(b,820,1180);}
-      await b.close();}
-    for(const g of [geo].concat(also))L.say((pages[g]||0)===names.length,g+': TC-LY38a DENOMINATOR '+(pages[g]||0)+' of '+names.length+' pages were read');
-    L.note(geo+(also.length?' and, turned to, '+also.join(', '):'')+': '+Math.round((Date.now()-t0)/1000)+' seconds');}
+        await look(b,geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;const w=await REST.stand(b,...TURNED[g]);await look(b,g,n,/^no answer|closed|crash/i.test(w)?w:null /* the glow on Puzzles' journey beats four times, for nine seconds: nothing on the page moves by it, so it is read all the same */,e0);}if(also.length)await REST.stand(b,820,1180);}
+      await b.close();});
+    for(const g of [geo].concat(also))last.push(()=>L.say((pages[g]||0)===names.length,g+': TC-LY38a DENOMINATOR '+(pages[g]||0)+' of '+names.length+' pages were read'));}
+  await ST.all();for(const f of last)f();
 },'G592');
