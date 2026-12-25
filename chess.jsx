@@ -10951,7 +10951,7 @@ function screenCopy(){
   return {W,H,clone,strip,bg:bs.backgroundColor||'#14161b',font:bs.fontFamily,ink:bs.color};}
 async function picsIn(root){const at=new Map();for(const e of root.querySelectorAll('img')){let u=null;try{u=new URL(e.getAttribute('src')||'data:',document.baseURI);}catch(x){}if(!u||u.protocol==='data:'||u.origin!==window.location.origin)continue;
     if(!at.has(u.href))at.set(u.href,Promise.race([fetch(u.href).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);})),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null));
-    const d=await at.get(u.href);if(d)e.setAttribute('src',d);}}
+    const d=await at.get(u.href);if(d){e.setAttribute('src',d);e.setAttribute('decoding','sync');}}}
 async function screenPicture(c){
   if(!c)return null;let css='',svg='';try{await picsIn(c.clone);}catch(e){}
   try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
