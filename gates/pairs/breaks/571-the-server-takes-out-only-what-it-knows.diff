@@ -1,0 +1,7 @@
+diff --git a/functions/askwhy.js b/functions/askwhy.js
+--- a/functions/askwhy.js
++++ b/functions/askwhy.js
+@@ -62,2 +62,3 @@
+ function askGame(pgn) {
++  return String(pgn == null ? "" : pgn).replace(/\r/g, "").replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm, (line, tag) => /^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/.test(tag) ? line : "").replace(/\{[^}]*\}/g, " ").trim();
+   let s = String(pgn == null ? "" : pgn).replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"').replace(/\r/g, "");

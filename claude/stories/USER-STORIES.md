@@ -3712,10 +3712,10 @@ As a player with games in the app, I am shown where I lose most in my own games,
 *Added in batch 18 (#557, builder seat B11), jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24 (DR17), found by the build on 24 Dec 2026 while it built LS40: the Train page did not know a Colle with an early c3.*
 As a player whose games are in the app, I read one number for an opening, wherever I look.
 - From your games on Train your openings lists my openings however their moves came: a Colle with an early c3, one begun with 1.Nf3 and one in the lesson's own order are one row. (TC-DR17b, TC-DR17c)
-- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
-- A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h)
+- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost; with more than 500 games Trouble spots looks at the newest 500, what I played before them says little about now. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
+- A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3, and where the other side chose the opening the row is "Against the French", a lesson that plays my color. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h, TC-DR17m, TC-DR17n)
 - The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
-- The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, and where there is none either, the line is not there. (TC-DR17l, TC-DR17i)
+- The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, if that is under what I usually score with that color; otherwise the line says where to start next. (TC-DR17l, TC-DR17i)
 - With 500 games the page opens as fast as before. (TC-DR17g)
 
 ### US-R382 I practice a trouble spot from my own positions
@@ -3734,7 +3734,7 @@ As a player who was shown where he loses, I practice exactly those positions, ou
 As a player who has practiced a trouble spot, I see what I missed once more, and whether my games got better.
 - A position I missed comes back once, 3 to 7 days later, on its own; found then, it is done with. The page says how many are due today, and the spot's door too. So it does after I signed out and in again, on a new phone, and on my other phone. (TC-DR14a, TC-DR14p, TC-DR14r, TC-DR14s)
 - The games I play afterwards are counted apart: "Since you practiced: 3 won of 5", in green when they score higher than the ones before, plain when not, a draw said, and nothing under three games. (TC-DR14b, TC-DR14p)
-- Home names a new spot once, in the coach's line and never over the page: "You lose most against g6 in the Colle. Practice it". A tap opens the page. It never says it twice, not on my other phone either, and never two on one day; where the line has no room it waits. (TC-DR14c, TC-DR14d, TC-DR14q)
+- Home names a new spot once, in the coach's line and never over the page: "You lose most against g6 in the Colle. Practice it". A tap opens the page. It never says it twice, not on my other phone either, and never two on one day; where the line has no room it waits, and so it does while a review of mine runs. A finished review I put off does not stand in the way. (TC-DR14c, TC-DR14d, TC-DR14q)
 - A spot whose last ten games are back at my usual score is marked as mended and makes room for the next. Until then a spot I practice keeps its place, so the line that says it helps does not go the day it begins to. (TC-DR14e, TC-DR14f, TC-DR14p)
 - No engine works for me before I have opened the page: my results alone are enough for Home to name one. (TC-DR14q)
 ### US-R425 Ten quick looks: did they slip, and is my move safe
@@ -3746,7 +3746,7 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 - Then the board shows why with one arrow and one sentence, and the sentence is true on the board: "The knight on g5 takes the pawn on f7 and hits the queen on d8 and the rook on h8 at once." "If the bishop takes the pawn on a6, your pawn on b7 takes the bishop." Where no such sentence is true I am not asked. (TC-DR18b, TC-DR18c, TC-DR18d, TC-DR18r)
 - After a right "Yes, a slip" I play the move that makes use of it. A wrong move goes back with its reason, and Show me plays it for me; either way the look comes back. (TC-DR18s)
 - The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. A round holds as many of my own as the other rules allow, from the first round on; a ready one takes only a place that is left, and the row says "Reading your games" where that takes longer than a moment. With no reviewed game sixty-four ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
-- The ones I missed come back in the very next round, and a round counts as one of the day's puzzles. (TC-DR18g, TC-DR18u)
+- The ones I missed come back in the very next round, as many as it holds and the others in the one after, and a round counts as one of the day's puzzles. (TC-DR18g, TC-DR18u)
 - The board keeps its place and its full size from the first look to the last. (TC-DR18q, TC-DR18t)
 ### US-R423 Wins that got away are counted from my own games
 *Added in batch 18 (#557, builder seat B22), jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24 (DR15), the first screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The practice is US-R424; the page it stands on is US-R381's.*
@@ -4112,6 +4112,8 @@ As a player on a train, I open the app and play, learn and review as ever; what 
 - Back online I open nothing again: the line goes, my new games come, I am signed in, and Try again opens what I had tapped. (TC-WB12)
 - A first visit on a slow line keeps the app as soon as the app itself is in; the engine follows behind it. When the line breaks in the middle, the app is asked for again by itself, and Loading never stands there for ever. (TC-WB12)
 - The page, the app and the lessons I get are always of one build, never the new page beside the old app or the reverse: the new build when all of it is in within three seconds, else the one on my phone, whole, and the new one the next time I open the app. What the app asks for later, like its lessons, is of the build I opened. The same when I open it again in the same tab, however soon. (TC-WB12p-x) *Added by the lead's order of 23 Dec 2026 on the landing; the same tab on 24 Dec.*
+- The pages of text I read with no connection, the privacy page first, are of the app I have, from the first opening after an update; and a phone whose clock was wrong for a while gets the next builds like any other. (TC-WB12s, TC-WB12y) *From the final read of 24 Dec 2026, SS1 and SS5.*
+- On a line that hangs the app's words are true: a tournament I send twice is one tournament; Play nearby is off when the app says so (US-R331); Delete my account ends, says that my account is not deleted yet, and finishes at the next tap; and what did not work with a friend is said. (TC-WB12z, TC-WB12o) *From the final read, SS7.*
 ### US-R388 A phone that could not reach my account never writes over it, and a full phone loses nothing
 *Added in batch 18 (#557, builder seat B2), jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23 (AC17), from the batch's final read (findings ACCOUNT2-1 and ACCOUNT2-2, claude/agents/handover-557/account2.md). On a line that carries nothing the account was read from the phone's own cache, which held only the one small save that was waiting to go up; the app took that for the whole account and sent the phone's old copy over it. And on a phone whose store is full, a signed-in player's new progress was kept nowhere. What was tried is in claude/agents/AC17-offline-start-557.md.*
 As a player with two phones, what one of them did is never undone by the other because it was offline for a while, or full.
@@ -4156,8 +4158,9 @@ As a player I ask a question of my own about a move in my review, and I know who
 - Before my first question one window says that Claude, an AI made by Anthropic, answers, that my question and this game go there, and that it is for players of 18 and over. I say "I am 18 or older" or "Not now". Nothing is sent before I have said it, by the app or past it. (TC-SC7a, TC-SC7h)
 - I am asked once. My yes is in my account and holds on my other phones. (TC-SC7h, TC-SC7i)
 - Under More settings a switch shows my yes and takes it back. The next question is then refused, on every phone, and nothing goes to Claude. (TC-SC7f, TC-SC7j)
-- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note. (TC-SC7b, TC-SC7h)
+- Claude gets my question, the position, the move and the game's moves, and never a player's name, a clock time or a note, however the game I pasted is written. (TC-SC7b, TC-SC7h, TC-SC7q)
 - I may ask 20 questions a day, and the whole app 200. When a limit is reached, also the one for the month, I am told in one plain sentence and my question stays in the box. (TC-SC7d, TC-SC7k)
+- The twenty are mine as a person: who deletes his account and makes it anew with the same Google or Apple sign-in has no new ones that day, so nobody uses up the questions of the others. (TC-AC23t, TC-AC23u)
 - When no answer comes I am told in one plain sentence, and with no connection I still read this game's earlier answers. (TC-SC7c, TC-SC7e, TC-SC7l)
 - Signed out I am asked to sign in first, by the same small window the other parts use. (TC-SC7n)
 - The window and the switch are whole on a small phone, on a phone held sideways and on a computer. (TC-SC7o)
@@ -4495,6 +4498,8 @@ As a player, or as somebody at a store, I can read what the app keeps, why, wher
 - The privacy page says who made the chess engine and the three drawn styles of pieces, each with its license and the way to its source. (TC-WB3d, TC-WB3e)
 - The licenses of other people's work stand in the app word for word, and open with no connection. (TC-WB3s)
 - It says where my phone's address for alerts will be kept, and for how long, before any alert is switched on. (TC-WB3e)
+- Play nearby (the final read's SS6 and SS7, 24 Dec 2026: closed and opened again it had no Stop, and others went on seeing my name and area): Stop is there whenever I am on the list, also after the app was closed, and ends it for everybody; the app never says that I am off the list, or that I could not get on it, when it is not so; and an entry I forget goes by itself after 14 days. (TC-WB3t, TC-WB3u, TC-WB3v, TC-WB3w, TC-WB3x, TC-WB3z)
+- Of my postcode only the first part is kept, whatever the country. (TC-WB3y)
 
 ### US-R335 The stores get true answers, and texts that say only what the app does
 *Added in batch 18 (#557, builder seat B15), jobs/the-answers-for-both-stores-forms-2026-12-23 (WB9) and jobs/the-store-texts-2026-12-23 (WB11): his question 217 of 19 Dec 2026, and his word of 23 Dec to add now what can be built now. Both stores ask what an app keeps, sends and shows, and both take a false answer as a reason to remove it. The answers and the texts existed nowhere.*
@@ -4693,6 +4698,7 @@ As a player who deletes his account, I leave nothing behind that nobody told me 
 - I am told that it is done, and nothing more than is so: "Your account and its data are deleted.", or, where the server did not answer, "Your account and your progress are deleted." It stands in the sheet, and once more when the app has started again. (TC-AC23s)
 - Nobody can have another player's things removed, signed out nobody can ask at all, and nobody can set his own daily limits back that way. (TC-AC23b, TC-AC23c, TC-AC23f)
 - A daily count that is added later goes with the account too: there is one list, and the counters take their names from it. (TC-AC23h, TC-AC23i, TC-AC23j, TC-AC23l)
+- The numbers of that same day go by themselves within three days, or a day's limit could be begun anew by deleting. Nobody's numbers are kept longer than that, with or without an account. (TC-AC23h, TC-AC23t, TC-AC23v)
 - The privacy page and the page on deleting an account say what is asked of the server and what happens when it does not answer. When I write because I cannot sign in, my account is deleted by hand from a list that names every place. (TC-AC23m, TC-AC23n; gates 518 and 522)
 - NOT PROVEN HERE: the real service. To see it: claude/agents/wb-b15/console-steps.md, step 2.
 ### US-R415 On a shared phone I start with my own settings and my own free looks
@@ -4764,6 +4770,7 @@ As a signed-in player, I can send a friend request, accept one, and start an onl
 STATE: PARTIAL. The Nearby sheet opens from Play More (`nearbyOpen`); signed out the small sign-in pop-up asks 'Sign in to play nearby' (batch 18 AC8; gates 425 and 439). It uses geolocation with a ZIP fallback (`nearbyJoin`, `nearbyJoinZip`).
 As a signed-in player, I can list players near me, by location or by ZIP, and challenge one.
 - Declining location offers the ZIP entry instead of an error.
+- I can end it whenever I like, also after I closed the app: the page says that others can see me, with Stop (US-R331, TC-WB3u).
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament
@@ -4952,6 +4959,16 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+### US-R439 My drills and the new trainings count for the day and the streak
+*Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*
+As a player who spends an evening on my own mistakes, I have done something for the day, and my streak goes on.
+- Five cards of Practice mistakes, of Brilliant moves, of Practice them slowly or of a trouble spot's practice are one of the day's three on Home; so are one win taken in Win them now, one level ending held in Play them again and one great game read to its end. (TC-HM24d, TC-HM24e, TC-HM24g, TC-HM24h)
+- A card counts when I have answered it, right or wrong, and one card answered twice is one card. I can leave after three and do the other two later the same day. (TC-HM24d, TC-HM24e)
+- Each of these counts once a day. The goal stays three, and a lesson and two puzzles are a whole day as before. (TC-HM24f, TC-HM24k)
+- My streak goes on after a day with only drills, and no alert comes that evening. (TC-HM24i, TC-HM24j)
+- Home and the coach name everything that counts: a lesson, a puzzle or a drill. (TC-HM24l)
+- What I did on my other phone and in another tab today counts with it: three cards there and two here are five. (TC-HM24a, TC-HM24n, TC-HM24o)
+- The day is the one my phone shows when I answer, also in an app I left open over midnight. (TC-HM24m)
 
 ### US-R438 An online game is decided on the board, not by a phone line
 *Added in batch 18 (#557, builder seat B34), jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, from the second part of the batch's final read (read2/out/account-online.md, tried there with the app's own bridge on a store in memory). The live app has all of these faults. A move waits in the phone until its line is back, and both phones counted the other's clock from the moment it was tapped: a player lost on time to a move he had not seen. A phone that woke up read the game from before it slept and wrote that the other had lost on time, though he had moved long ago. A mate played with no line went over the loss on time that stood.*

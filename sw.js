@@ -82,7 +82,11 @@ async function newer(use) {
   if (same.every(Boolean)) return 'same';
   const all = res.map((r, i) => same[i] ? kept[i] : r), whole = Promise.all(all.map((r) => r.clone().blob()));
   whole.catch(() => {});
-  const name = writing = SETS + String(Date.now()).padStart(15, '0');
+  // A NEW SET STANDS BEHIND EVERY OTHER, WHATEVER THE CLOCK SAYS (SS5 of batch 18's final read; TC-WB12y). Its name was the phone's time alone. Where that ran ahead when a build was stored, each later
+  // one sorted before it, was taken for the older and deleted at the next opening: no build got in any more until the real time had passed that moment, and the app was downloaded at every opening for
+  // nothing. (The random part: this worker and the one that takes over from it never write into one set.)
+  const last = (await caches.keys()).filter((k) => k.startsWith(SETS)).reduce((m, k) => Math.max(m, +k.slice(SETS.length) || 0), 0);
+  const name = writing = SETS + String(Math.max(Date.now(), last + 1 + Math.floor(Math.random() * 1000))).padStart(15, '0');
   const stored = Promise.all([caches.open(name), ...all.map((r) => r.clone())]).then(([c, ...r]) => Promise.all(SET.map((u, i) => c.put(u, r[i]))).then(() => c.put(WHOLE, new Response(''))));
   const stays = await stored.then(() => true, () => false);   // a file is stored when its last byte is in
   writing = '';
@@ -125,8 +129,11 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ALERTS /* ON6: who turned alerts on at this phone */ && !k.startsWith(SETS)).map((k) => caches.delete(k))))
-      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET).map((u) => c.delete(u))))   // the worker before this one kept the app here, file by file
-      .catch(() => {}).then(() => self.clients.claim())
+      // What the worker before this one kept here of the app, file by file, and of the pages of text and the great games, is of an older build. The pages stayed (SS1 of batch 18's final read; TC-WB12s): with
+      // no connection the new app showed the old privacy page, for as long as this build was the newest. They are asked for again at once, and nothing waits for that: until they are in, a page with no
+      // connection says that it needs one, which is so. The page of the app asks for them too, as soon as this worker is its own (index.html).
+      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET, PAGES, GAMES).map((u) => c.delete(u, { ignoreSearch: true }))))
+      .catch(() => {}).then(() => self.clients.claim()).then(() => { keepRest(); })
   );
 });
 

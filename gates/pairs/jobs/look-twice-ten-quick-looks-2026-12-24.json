@@ -83,6 +83,14 @@
    "mustFailIn": [
     "node (the rounds)"
    ]
+  },
+  {
+   "name": "more-than-a-round-of-missed-ones",
+   "patch": "breaks/608-more-than-a-round-of-missed-ones.diff",
+   "why": "a round takes every look he missed, also more than ten, so the deal throws and the door does nothing any more",
+   "mustFailIn": [
+    "node (the rounds)"
+   ]
   }
  ]
 }
