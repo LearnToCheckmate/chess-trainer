@@ -139,14 +139,19 @@ function node(o){const D=words(),F=E.FSTEPS,T=o.tc,span='lessons '+o.from+' to '
     else if(st.k==='play'){const g=game(st.fen);if(!R.play||E.getStatus(g)!=='playing'&&E.getStatus(g)!=='check')off.push(id+' is not a position to play on');}}
   L.say(off.length===0&&nTap+nGo+nDo>=steps.length-3,T+'b (node) what is right comes from the app\'s move rules: in '+nTap+' steps of tapping the squares, in '+nGo+' the fewest moves and in '+nDo+' the moves that do it are the same three times over - counted here from the rules, counted by the page, and written in the document',off.slice(0,8));
   // a wrong tap is never met with silence, and the document's own wrong taps get the document's own lines from the page's functions
-  const mute=[],lines=[];let asked=0,exN=0;
+  const mute=[],lines=[],untrue=[];let asked=0,exN=0,inWay=0;
+  /* [the last read's lessons-10, 24 Dec 2026, B42: "The black king stands right in front of it" was said of a king six squares up the file, at four taps of lessons 7 and 9] what a line says stands in a pawn's way does */
+  const TYPE={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'},named=(g,q)=>{const o=at(g,q);return o?(o.c==='b'?'black ':'')+TYPE[o.t]:'nothing';};
+  const true_=(id,g,a,q,t)=>{if((at(g,a)||{}).t!=='p')return;const [r,c]=RC(a),[r1]=RC(q);let m=/^The (.+) stands right in front of it\.$/.exec(t);if(m){inWay++;if(!r||named(g,SQ(r-1,c))!==m[1])untrue.push(id+' '+a+' to '+q+': "'+t+'"');return;}
+    m=/^The (.+) on (..) stops it\.$/.exec(t);if(m){inWay++;const [r2,c2]=RC(m[2]);if(c2!==c||r2>=r||r2<r1||named(g,m[2])!==m[1])untrue.push(id+' '+a+' to '+q+': "'+t+'"');return;}
+    if(/^That is too far\. Two squares/.test(t)){inWay++;if(r!==6||r1>r-3)untrue.push(id+' '+a+' to '+q+': "'+t+'"');}};
   for(const {id,l,st,d} of steps){if(st.k==='play')continue;const nb=st.k==='tell'?st.boards.length:st.k==='men'?st.ask.length:1;
     for(let i=0;i<nb;i++){const g=game(st.k==='tell'?st.boards[i]+' b - - 0 1':st.fen);
       if(['sq','line','men','reach','can','tell'].includes(st.k)){const r=E.fsRight(st,g,i);for(const s of ALL){if(r.includes(s))continue;asked++;const t=E.fsTapSay(st,g,s,i,l-1);if(!t||t===E.FS_NOT||/undefined|null|NaN/.test(t))mute.push(id+' '+s+' "'+t+'"');}}
-      else if(st.k==='go'){for(const s of ALL){if(from(g,st.at).some(m=>SQ(m.tr,m.tc)===s))continue;asked++;const t=E.fsWhy(g,st.at,s,l<=5);if(!t||t===E.FS_NOT||/undefined|null|NaN/.test(t))mute.push(id+' '+s+' "'+t+'"');}}
+      else if(st.k==='go'){for(const s of ALL){if(from(g,st.at).some(m=>SQ(m.tr,m.tc)===s))continue;asked++;const t=E.fsWhy(g,st.at,s,l<=5);true_(id,g,st.at,s,t||'');if(!t||t===E.FS_NOT||/undefined|null|NaN/.test(t))mute.push(id+' '+s+' "'+t+'"');}}
       else if(st.k==='do'){for(const m of legal(g)){if(E.fsDoes(st,g,m))continue;asked++;const t=E.fsMoveSay(st,g,m);if(!t||t===E.FS_NOT||/undefined|null|NaN/.test(t))mute.push(id+' '+san(g,m)+' "'+t+'"');}
         for(const a of men(g,'w')){const [r,c]=RC(a);if(!E.pseudoMoves(white(g),r,c).length)continue;                         // a piece he can pick up, and every square it cannot go to
-          for(const s of ALL){if(from(g,a).some(m=>SQ(m.tr,m.tc)===s))continue;asked++;const t=E.fsWhy(g,a,s,l<=5);if(!t||t===E.FS_NOT||/undefined|null|NaN/.test(t))mute.push(id+' '+a+' to '+s+' "'+t+'"');}}}}
+          for(const s of ALL){if(from(g,a).some(m=>SQ(m.tr,m.tc)===s))continue;asked++;const t=E.fsWhy(g,a,s,l<=5);true_(id,g,a,s,t||'');if(!t||t===E.FS_NOT||/undefined|null|NaN/.test(t))mute.push(id+' '+a+' to '+s+' "'+t+'"');}}}}
     for(const x of d.wrong){const w=wrongTaps(st,x);if(!w){lines.push(id+' "'+x.label+'" cannot be made');continue;}exN++;const g=game(st.k==='tell'?st.boards[w.board]+' b - - 0 1':st.fen);let t=null;
       if(w.taps.length===1&&st.k!=='go')t=E.fsTapSay(st,g,w.taps[0],st.k==='tell'?w.board:0,l-1);
       else if(w.taps.length===1)t=null;                                                                                   // a pawn that cannot be picked up: the page says so itself, read on the screen only
@@ -154,6 +159,7 @@ function node(o){const D=words(),F=E.FSTEPS,T=o.tc,span='lessons '+o.from+' to '
       else t=E.fsWhy(g,w.taps[0],w.taps[1],l<=5);
       if(t!==null&&t!==x.line)lines.push(id+' '+x.label+': "'+t+'", the document "'+x.line+'"');}}
   L.say(asked>300&&mute.length===0,T+'c (node) no wrong tap is met with silence or with the line for nothing fitting: every square that is not right ('+asked+' asked) gets a line of its own from the page',mute.slice(0,8));
+  if(inWay||o.to>5)L.say(inWay>0&&untrue.length===0,T+'c (node) what a line says stands in a pawn\'s way does stand there, and too far is too far ('+inWay+' lines)'+(untrue.length?' - NOT: '+untrue.slice(0,6).join('; '):''),untrue);
   L.say(exN>=steps.length&&lines.length===0,T+'c (node) the document\'s own wrong taps ('+exN+') get the document\'s own lines from the page\'s functions',lines.slice(0,8));
   return {D,steps};}
 
@@ -174,17 +180,21 @@ const READ=(b)=>b.page.evaluate(()=>{const r1=x=>Math.round(x*10)/10,R=e=>{if(!e
   const cs=box?getComputedStyle(box):null,title=Q('[data-ct="fs-bar"] [data-ct="top-title"]'),bar=Q('[data-ct="fs-bar"]');
   let last=null;if(box){const a=box.scrollTop;box.scrollTop=box.scrollHeight;const e=box.lastElementChild||box;const q=e.getBoundingClientRect(),c=box.getBoundingClientRect();last={b:r1(q.bottom),in:q.bottom<=c.bottom+0.6,st:box.scrollTop};box.scrollTop=a;}
   return {vw:innerWidth,vh:innerHeight,title:T(title),bar:R(bar),bubble:R(bub),folded:!!Q('[data-ct="fs-line"]'),head:T(hd),words:T(w),ink:w?(w.dataset.ink||null):null,count:T(cnt),go:go?Object.assign(R(go),{txt:T(go),met:under(go),reach:reach(go)}):null,
-    skip:sk?Object.assign(R(sk),{txt:T(sk),met:under(sk),reach:reach(sk)}):null,hint:T(hint),box:box?Object.assign(R(box),{sh:box.scrollHeight,ch:box.clientHeight,st:box.scrollTop,fs:parseFloat(cs.fontSize),lh:parseFloat(cs.lineHeight),last}):null,
-    board:R(bd),pw:[...new Set(pw)] /* a piece's size, in squares: 1.06 on every board (24 Dec 2026) */,groups:Object.values(groups).map(a=>a.sort()),marks,lit,row:R(Q('[data-ct="fs-row"]')),nav:R(Q('[data-ct="fs-count-row"]')),navTxt:T(Q('[data-ct="fs-count-txt"]')),btns,small,off,promo:!!Q('[data-ct="fs-promo"]'),pick:!!Q('[data-ct="fs-pick"]'),
+    skip:sk?Object.assign(R(sk),{txt:T(sk),met:under(sk),reach:reach(sk)}):null,hint:T(hint),box:box?Object.assign(R(box),{sh:box.scrollHeight,ch:box.clientHeight,st:box.scrollTop,fs:parseFloat(cs.fontSize),lh:parseFloat(cs.lineHeight),pt:parseFloat(cs.paddingTop)||0,last}):null,
+    board:R(bd),pw:[...new Set(pw)] /* a piece's size, in squares: 1.06 on every board (24 Dec 2026) */,groups:Object.values(groups).map(a=>a.sort()),marks,lit,row:R(Q('[data-ct="fs-row"]')),nav:R(Q('[data-ct="fs-count-row"]')),navTxt:T(Q('[data-ct="fs-count-txt"]')),navSub:T((Q('[data-ct="fs-count-txt"]')||{}).nextElementSibling),btns,small,off,promo:!!Q('[data-ct="fs-promo"]'),pick:!!Q('[data-ct="fs-pick"]'),
     place:localStorage.getItem('ct_firststeps'),d3:localStorage.getItem('ct_daily3')};});
 /* the kinds of piece of a position, each as the squares it stands on: what READ's groups must be */
 const kinds=(g)=>{const o={};for(const s of ALL){const p=at(g,s);if(p)(o[p.c+p.t]=o[p.c+p.t]||[]).push(s);}return Object.values(o).map(a=>a.sort());};
 const sameSets=(a,b)=>JSON.stringify(a.map(x=>x.join(' ')).sort())===JSON.stringify(b.map(x=>x.join(' ')).sort());
 const boxEq=(a,b)=>!!a&&!!b&&['l','t','w','h'].every(k=>Math.abs(a[k]-b[k])<=0.5);
 const xy=(a)=>a?a.l+','+a.t+' '+a.w+'x'+a.h:'no board';
+/* What the count says: "Lesson 6 of 10" over "First steps". Beside a sideways board, in a column under 300 wide (568x320), "6 of 10": the app leaves the word out there, and the line under it says what of (LS30, d03b6598). */
+const countSays=(r,l)=>{const short=!!r.nav&&!!r.board&&r.nav.l>=r.board.r-0.5&&r.nav.w<300;return r.navSub==='First steps'&&new RegExp('^'+(short?'':'Lesson ')+l+' of 10 ?\u25be?$').test(r.navTxt||'');};
 async function tapSq(b,s,wait){const p=await b.page.evaluate((s)=>{const e=document.querySelector('[data-ct="fs-board"] [data-sq="'+s+'"]');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},s);if(!p)throw new Error('no square '+s+' on the board');await b.page.mouse.click(p.x,p.y);await b.settle(wait==null?130:wait);}
 async function tapCt(b,ct,wait){const p=await b.page.evaluate((ct)=>{const e=[...document.querySelectorAll('[data-ct="'+ct+'"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;});if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},ct);if(!p)return false;await b.page.mouse.click(p.x,p.y);await b.settle(wait==null?250:wait);return true;}
 /* Discover, by its words; the tile of the course, by its words */
+// a button by its words, brought on the screen as a finger would; row: only in the row that has these words too
+async function tapWords(b,src,wait,row){const at=await b.page.evaluate(async([src,row])=>{const re=new RegExp(src,'iu'),t=e=>(e.innerText||'').replace(/\s+/g,' ').trim(),R=row&&new RegExp(row,'iu');const el=[...document.querySelectorAll('button')].find(x=>re.test(t(x))&&x.getBoundingClientRect().width>1&&(!R||R.test(t(x.parentElement))));if(!el)return null;el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200));const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},[src,row||null]);if(!at)return false;await b.page.mouse.click(at.x,at.y);await b.settle(wait||700);return true;}
 async function discover(b){await b.home();await b.tile('Discover');await b.settle(800);}
 const TILE=(b)=>b.page.evaluate(()=>{const tx=e=>(e.innerText||'').replace(/\s+/g,' ').trim();const R=e=>{const q=e.getBoundingClientRect();return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height,x:q.left+q.width/2,y:q.top+q.height/2};};
   const t=[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>1);const f=t.find(e=>/First steps/.test(tx(e))&&!/Read chess notation/.test(tx(e))),n=t.find(e=>/Read chess notation/.test(tx(e))&&!/First steps/.test(tx(e)));
@@ -203,7 +213,7 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
     if(r.small.length)W.small.push(id+' '+r.small[0]);if(r.off.length)W.off.push(id+' '+what+': '+r.off[0]);
     if(r.bubble&&r.board&&r.bar){const up=r.bubble.b<=r.board.t+0.5,side=r.bubble.l>=r.board.r-0.5;if(!(up||side)||r.bubble.t<r.bar.b-0.5||r.bubble.l<ins[2]-0.5||r.bubble.r>r.vw-ins[3]+0.5||r.bubble.b>r.vh-ins[1]+0.5)W.bub.push(id+' '+what+': the bubble '+xy(r.bubble)+', the board '+xy(r.board)+', the top row ends '+r.bar.b);}
     if(r.box){W.wordsN++;const w=o.type||[14,18];if(Math.abs(r.box.fs-w[0])>0.05||Math.abs(r.box.lh-w[1])>0.05)W.words.push(id+' '+what+': '+r.box.fs+' on '+r.box.lh);const cut=r.box.sh>r.box.ch+1;if(cut)W.scrolled++;
-      if(cut&&o.roomy)W.words.push(id+' '+what+': '+r.box.ch+' of '+r.box.sh+' shown');else if(cut&&(!r.box.last||!r.box.last.in||Math.abs(r.box.ch/r.box.lh-Math.round(r.box.ch/r.box.lh))>0.12))W.words.push(id+' '+what+': cut inside a line or not reached by scrolling ('+r.box.ch+' of '+r.box.sh+')');}
+      if(cut&&o.roomy)W.words.push(id+' '+what+': '+r.box.ch+' of '+r.box.sh+' shown');else if(cut&&(!r.box.last||!r.box.last.in||Math.abs((r.box.ch-r.box.pt)/r.box.lh-Math.round((r.box.ch-r.box.pt)/r.box.lh))>0.12))W.words.push(id+' '+what+': cut inside a line or not reached by scrolling ('+r.box.ch+' of '+r.box.sh+', '+r.box.pt+' over the first line)');}   /* KEYED [B33, 24 Dec 2026]: the points over the first line (4 on the smallest phone, where the title runs into the words) are no part of a line: 76 is 4 and four lines of 18. The sum left them out, and every bubble that scrolls there was red */
     return r;};
   const press=async(ct,wait)=>{W.taps++;return tapCt(b,ct,wait);},tap=async(s,wait)=>{W.taps++;return tapSq(b,s,wait);};
   try{for(let l=o.from;l<=o.to;l++){const F=E.FSTEPS[l-1],DL=o.D[l-1];
@@ -211,7 +221,7 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
       const g0=game(st.k==='tell'?st.boards[0]+' b - - 0 1':st.fen),ask0=st.k==='men'?st.ask[0][1]:st.k==='sq'?fill(st.txt,st.ask[0]):st.txt;
       // ── the step is up: its title, its words, its pieces ──
       let r=await see(id,'as it opens');
-      if(r.head!==st.head||r.words!==ask0||!sameSets(r.groups,kinds(g0))||r.pw.some(k=>Math.abs(k-1.06)>0.012)||!new RegExp('^Lesson '+l+' of 10 ?\u25be$').test(r.navTxt||'')||r.title!=='First steps')W.up.push(id+': "'+r.head+'" / "'+String(r.words).slice(0,50)+'" / '+r.groups.length+' kinds of piece for '+kinds(g0).length+', drawn '+r.pw.join(' and ')+' of a square / "'+r.navTxt+'"');
+      if(r.head!==st.head||r.words!==ask0||!sameSets(r.groups,kinds(g0))||r.pw.some(k=>Math.abs(k-1.06)>0.012)||!countSays(r,l)||r.title!=='First steps')W.up.push(id+': "'+r.head+'" / "'+String(r.words).slice(0,50)+'" / '+r.groups.length+' kinds of piece for '+kinds(g0).length+', drawn '+r.pw.join(' and ')+' of a square / "'+r.navTxt+'"');
       if(o.pic&&j===0)await o.pic('lesson-'+l+'-step-1');
       for(const k of ['fs-back','fs-menu','fs-hint','fs-show','fs-flip','fs-prev','fs-count-box','fs-next','fs-bubble-close']){W.btnN++;const q=r.btns[k];if(!q||q.h<44-0.05||q.w<44-0.05||!q.met||q.l<ins[2]-0.5||q.r>r.vw-ins[3]+0.5||q.t<ins[0]-0.5||q.b>r.vh-ins[1]+0.5)W.btn.push(id+' '+k+' '+(q?q.w+'x'+q.h+(q.met?'':' not under a finger'):'absent'));}
       if(st.k==='play'){if(o.play)await o.play(b,st,d,id,W,{see,tap,press},!!o.all);else W.stopped=id+': a step to play on, and this gate has no player';if(W.stopped)break;}
@@ -320,4 +330,4 @@ function sayWalk(W,o){const T=o.tc,P=o.T,n=(a)=>a.length?' - '+a.length+' wrong'
   L.say(W.wordsN>=o.steps*4&&W.words.length===0&&W.bub.length===0&&W.off.length===0,T+'j '+P+'the words are '+(o.type||[14,18]).join(' points on ')+', '+(o.roomy?'all of them shown at every step':'in whole lines'+(W.scrolled?', the rest of '+W.scrolled+' readings reached by scrolling the bubble':', all shown'))+'; the bubble stays off the board, under the top row and on the screen ('+W.wordsN+' readings)'+n(W.words.concat(W.bub,W.off)),W.words.concat(W.bub,W.off).slice(0,8));
   L.say(W.btnN>=o.steps*8&&W.btn.length===0&&W.small.length===0,T+'k '+P+'no words of the page under 12 points, and Back, the menu, the bulb, the eye, Flip, Previous, the count and Next and the bubble\'s close are 44 and under a finger at every step ('+W.btnN+' read)'+n(W.btn.concat(W.small)),W.btn.concat(W.small).slice(0,8));}
 
-module.exports={E,FROM_FILE,LESSONS,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,READ,TILE,tapSq,tapCt,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};
+module.exports={E,FROM_FILE,LESSONS,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,countSays,READ,TILE,tapSq,tapCt,tapWords,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};

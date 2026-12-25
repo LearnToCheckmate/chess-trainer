@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 4d6abf3..55bda53 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25102,7 +25102,7 @@
-                     <span style={{display:'flex',alignItems:'baseline',gap:8}}><span data-ct="spot-n" style={{flex:1,minWidth:0,fontSize:14,lineHeight:1.35}}>{spotCount(s)}</span><span aria-hidden="true" style={{flexShrink:0,fontSize:18,lineHeight:1,color:'var(--ac2)',opacity:.7}}>{'\u203a'}</span></span>
-                     <span data-ct="spot-line" style={{display:'block',marginTop:4,fontSize:14,lineHeight:1.4,color:s.line?'var(--ac2)':'rgba(255,255,255,.62)'}}>{s.line||(S.need?'Reading where it slips: '+s.slip.read+' of '+s.slip.of+' games.':'')}</span>
+@@ -27372,3 +27372,3 @@ function AppMain(){
                    </button>
 -                  {spotSinceTxt(s.since)&&<div data-ct="spot-since" data-better={s.since.better?'1':undefined} style={{fontSize:14,lineHeight:1.35,fontWeight:700,color:s.since.better?'#86d99a':'rgba(255,255,255,.8)'}}>{spotSinceTxt(s.since)}</div>/* DR14: green when they went better than the games before, plain when not */}
 +                  {spotSinceTxt(s.since)&&<div data-ct="spot-since" data-better={s.since.better?'1':undefined} style={{fontSize:14,lineHeight:1.35,fontWeight:700,color:'#86d99a'}}>{spotSinceTxt(s.since)}</div>/* DR14: green when they went better than the games before, plain when not */}
-                   {(()=>{/* DR13: the door to the practice, blue; its small words say what a tap opens (spotQueue). While the positions are being made ready the line says how far that is; none stands out, no door */
-                     const P=spotSet(s.id),Q=P&&spotQueue(P,spotWork().s[s.id],Date.now()),n=Q?Q.cards.length:0,pr=S.prep&&S.prep.id===s.id?S.prep:null;
-                     if(!n)return pr&&pr.of>0?<div data-ct="spot-getting" role="status" style={{fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.62)'}}>{'Getting your positions ready: '+pr.n+' of '+pr.of}</div>:null;
+                   {/* DR22: beside it the door to the page Your openings, at this spot's position; it stands first and has its place from the start, so nothing on the card moves when the practice is ready */}

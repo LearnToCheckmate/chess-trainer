@@ -11,10 +11,10 @@
  ],
  "breaks": [
   {"name": "play-toolbar-pushed-down", "patch": "breaks/365-play-toolbar-pushed-down.diff",
-   "why": "the button row under the board is given 160px of top margin, so Play's own fit trims the board (289 wide of 375 at kunal761) to find the room - the board is no longer the screen's width at any text size",
+   "why": "the button row under the board is given 320px of top margin (160 until WB6's second part, #557 B50: since then a game's rows give way to what they did not count before the board does, and at 375x761 they have 142 to give), so the board is trimmed to find the room - it is no longer the screen's width at any text size",
    "mustFailIn": ["kunal761", "320x568"]},
   {"name": "play-eval-bar-forced-tall", "patch": "breaks/365-play-eval-bar-forced-tall.diff",
-   "why": "the horizontal eval bar above the board is forced 120px tall instead of 17, so the board is trimmed to 345 of 375 at kunal761 and the rows around it move",
+   "why": "the horizontal eval bar above the board is forced 320px tall instead of 8 (120 until WB6's second part, #557 B50, for the same reason), so the board is trimmed and the rows around it move",
    "mustFailIn": ["kunal761", "320x568"]}
  ],
  "timeoutSec": 1800

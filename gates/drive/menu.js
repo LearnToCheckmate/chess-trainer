@@ -19,7 +19,7 @@
 //   menu-play-live       Play -> Pass & Play -> ▶ Start game -> play-menu ☰ (the sheet over a live board)
 //   menu-lesson          lesson demo end -> ⋯ -> "Menu and settings"
 //   menu-review-more     Opera Game review at ply 10 -> ⋯ (rev-more) -> "Menu and settings" (about 60 s cold)
-//   menu-bottom          menu-discover scrolled to its end (Piece style, Coach look, Share, Send feedback, footer links, Build)
+//   menu-bottom          menu-discover scrolled to its end (Piece style, Coach look, Share, Report a problem, footer links, Build)
 //   menu-close           ... ✕ tapped: the sheet is gone, Discover is back
 //   menu-backdrop-close  ... a tap on the backdrop (4,4) closes the sheet
 //   menu-look            'Look and feel' (menu-look) -> the Look and feel picker (X-12): board, colours, pieces
@@ -32,10 +32,10 @@
 //   overlay-play-live    ... then ✕ and a Pass & Play game: the overlay strip over the live board (board/sq/gap numbers)
 //   menu-sound-off       'Sound' toggled OFF
 //   menu-signin          'Sign in with Google' tapped (no network here): the message under the button
-//   menu-share           '📣 Share Chess Trainer' tapped (clipboard fallback message)
-//   feedback-home        Home 💬 -> the 'Send feedback' sheet
-//   feedback-menu        menu -> '💬 Send feedback' -> the same sheet from the menu
-//   feedback-typed       ... a note typed and 'Copy for Claude' pressed
+//   menu-share           'Share the app' tapped (clipboard fallback message)
+//   feedback-home        Home's button Report a problem -> its sheet (HM26, batch 18: it was the 💬 button and the sheet 'Send feedback')
+//   feedback-menu        menu -> 'Report a problem' -> the same sheet from the menu
+//   feedback-typed       ... a note typed and 'Copy' pressed (sending is not on in a gate that does not say so: his own account copies or shares)
 //   card7                Home -> ☰ with Layout readout shown (was gallery card 7, y3: the tile ink line)
 'use strict';
 // the menu backdrop (fixed, zIndex 1000, text starts with "Menu") and its sheet (first child). Runs in the page.
@@ -118,13 +118,13 @@ S['overlay-play-live']=async(b)=>{await S['menu-overlay-on'](b);await tapRow(b,/
 S['menu-sound-off']=async(b)=>{await S['menu-discover'](b);await setToggle(b,/^Sound/,/OFF$/);};
 S['menu-signin']=async(b)=>{await S['menu-discover'](b);await tapRow(b,/Sign in with Google|Sign-in unavailable/,1500);};
 S['menu-share']=async(b)=>{await S['menu-discover'](b);await tapRow(b,/^(📣 )?Share\b/,900);};   // batch 13: an icon-only RowBtn, matched by its title (= its aria-label)
-S['feedback-home']=async(b)=>{await b.home();await b.tapText(/^💬$/,{wait:600});};
-S['feedback-menu']=async(b)=>{await S['menu-discover'](b);await tapRow(b,/Send feedback$/,600);};
-S['feedback-typed']=async(b)=>{await S['feedback-home'](b);await b.page.locator('textarea[placeholder="Your feedback..."]').fill('audit note');await b.tapText(/^Copy for Claude$/,{wait:700});};
+S['feedback-home']=async(b)=>{await b.home();await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-problem"]');if(e)e.scrollIntoView({block:'center'});});await b.tapCt('home-problem',600);};
+S['feedback-menu']=async(b)=>{await S['menu-discover'](b);await tapRow(b,/Report a problem$/,600);};
+S['feedback-typed']=async(b)=>{await S['feedback-home'](b);await b.page.locator('[data-ct="problem-text"]').fill('audit note');await b.tapText(/^Copy$/,{wait:700});};
 S['card7']=async(b)=>{await closeOverlays(b);await closeSheet(b);await b.home();await b.tapCt('home-menu',700);await setToggle(b,/^Layout readout/,/shown$/);await b.settle(300);};   // #550 jobs/five-gates-enter-their-state-by-tapping-a-dev-gallery-card: was b.card(7,2500) (y3: Home with the menu open and Layout readout shown) - now Home -> ☰ -> the Layout readout toggle, the way a player gets there
 
 // #554 (jobs/the-sweep-reaches-the-9-screens-it-missed-2026-11-17): the Sign in row exists only for a signed-out player; sweep.js reads this list
 // (its header names the menu's Sign in row as the example) and reports the signed-in Playful runs N/A - but nothing exported it, so they failed.
 const signedOut=['menu-signin'];
 module.exports={signedOut,states:S,openMore,openCoach,lookTap,sheetText,toast,setToggle,closeOverlays,sheet,hasSheet,rows,leaves,scrollSheet,tapRow,closeSheet,tapHeaderMenu,tapSheetMenuRow,menuBtnRects,fromTile,overlay1100,overlayText,readoutText,setStore,FIND,
-  notes:'The menu is a fixed backdrop (zIndex 1000, padding max(10px,safe) 12px) with a scrolling sheet inside (on #372: margin-top 5vh, max-height 88vh, margin-bottom 24px; on #373 the sheet takes the padded viewport). Entries: the header ☰ of Discover/Puzzles/Review (title "Menu & settings"), data-ct play-menu in a live game, "Menu and settings" in the lesson ⋯ sheet and the review ⋯ sheet. Home has no ☰ on #372. The sheet: Account (Sign in with Google), Appearance (menu-look, 12 colour chips, SKIN x3, Cell depth, Evaluation bar, Eval bar sits, menu-evalgraph, Layout readout, Layout overlay, Sound, Piece style x5, Coach look x4), Share, Send feedback, Privacy/Terms/Refunds/Delete account, Build line. The Look and feel picker (data-ct look), the feedback sheet and the account sheet are fixed zIndex-1100 overlays. The layout overlay is data-ct layout-grid (fixed, pointer-events none) and persists in ct_layoutgrid.'};
+  notes:'The menu is a fixed backdrop (zIndex 1000, padding max(10px,safe) 12px) with a scrolling sheet inside (on #372: margin-top 5vh, max-height 88vh, margin-bottom 24px; on #373 the sheet takes the padded viewport). Entries: the header ☰ of Discover/Puzzles/Review (title "Menu & settings"), data-ct play-menu in a live game, "Menu and settings" in the lesson ⋯ sheet and the review ⋯ sheet. Home has no ☰ on #372. The sheet: Account (Sign in with Google), Appearance (menu-look, 12 colour chips, SKIN x3, Cell depth, Evaluation bar, Eval bar sits, menu-evalgraph, Layout readout, Layout overlay, Sound, Piece style x5, Coach look x4), Share, Report a problem, Privacy/Terms/Refunds/Delete account, Build line. The Look and feel picker (data-ct look), the feedback sheet and the account sheet are fixed zIndex-1100 overlays. The layout overlay is data-ct layout-grid (fixed, pointer-events none) and persists in ct_layoutgrid.'};

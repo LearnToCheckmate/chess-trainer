@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c836bd1d..f1bb5657 100644
+index 0f17f39..b8430f2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7831,3 +7831,3 @@ const DISC_TILE_CLASSIC={borderRadius:16,overflow:'hidden',boxShadow:'0 6px 14px
+@@ -9066,3 +9066,3 @@ const DISC_TILE_CLASSIC={borderRadius:16,overflow:'hidden',boxShadow:'0 6px 14px
     cream letters with one amber pawn on the green - ids b4_ and a14_, static like the rest. Playful keeps emoji (the coach page's own for the same page). */
--const DISC_SETS={medieval:{svg:DISC_SVG_MEDIEVAL,tile:DISC_TILE_MEDIEVAL,set:'medieval-b'},classic:{svg:DISC_SVG_CLASSIC,tile:DISC_TILE_CLASSIC,set:'classic-a1-3d'}};
-+const DISC_SETS={medieval:{svg:{},tile:DISC_TILE_MEDIEVAL,set:'medieval-b'},classic:{svg:DISC_SVG_CLASSIC,tile:DISC_TILE_CLASSIC,set:'classic-a1-3d'}};
- const SKINS=[
+-const DISC_SETS={medieval:{svg:DISC_SVG_MEDIEVAL,defs:DISC_DEFS_MEDIEVAL,tile:DISC_TILE_MEDIEVAL,set:'medieval-b'},classic:{svg:DISC_SVG_CLASSIC,defs:DISC_DEFS_CLASSIC,tile:DISC_TILE_CLASSIC,set:'classic-a1-3d'}};
++const DISC_SETS={medieval:{svg:{},defs:DISC_DEFS_MEDIEVAL,tile:DISC_TILE_MEDIEVAL,set:'medieval-b'},classic:{svg:DISC_SVG_CLASSIC,defs:DISC_DEFS_CLASSIC,tile:DISC_TILE_CLASSIC,set:'classic-a1-3d'}};
+ /* HM28: his carved icons stand on these tiles now, and a drawn one where a picture has not come. What the seven of a set have in common (their colors and grains) was written seven times and is written once: a drawing is

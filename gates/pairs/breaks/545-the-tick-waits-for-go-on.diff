@@ -1,0 +1,23 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2c7f19b9..a02ada60 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11683,15 +11683,15 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
+   const [sel,setSel]=useState(null),[msg,setMsg]=useState(null),[hint,setHint]=useState(false),[lit,setLit]=useState(false),[bub,setBub]=useState(true),[promo,setPromo]=useState(null),[pick,setPick]=useState(false),[tflip,setTflip]=useState(false),[day,setDay]=useState(false);
+   /* one timer at a time; a step that is left takes its timer with it */
+   const tRef=useRef(0),later=(f,ms)=>{clearTimeout(tRef.current);tRef.current=setTimeout(f,ms);};useEffect(()=>()=>clearTimeout(tRef.current),[]);
+-  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null,was=(!t&&l===li)?SR.current:null;SR.current=fresh(t);if(was){SR.current.g=was.g;SR.current.last=was.last;}   /* the end of a lesson: its last position stays on the board (the queen he made, the checkmate) */setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);};
++  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null,was=(!t&&l===li)?SR.current:null;SR.current=fresh(t);if(was){SR.current.g=was.g;SR.current.last=was.last;}   /* the end of a lesson: its last position stays on the board (the queen he made, the checkmate) */setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);
++    if(!t){setDay(!guest&&!!(onDone&&onDone(l)));setDone(d=>d.includes(l)?d:[...d,l].sort((a,b)=>a-b));}};
+   /* LS44: with what another tab finished while this page was open (a pull waits until he leaves it: syncFrontRef) */
+   const over=!!S.ok&&si+1>=cur.steps.length;   /* B42 (the last read's lessons-3): the last step is right, so the lesson is done - he may leave at Go on, or before the end's words come */
+-  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:over?si+1:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
++  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
+   useEffect(keep,[li,si,done,over]);
+   useEffect(()=>{if(onSheet)onSheet(()=>pick?()=>setPick(false):null);},[pick]);useEffect(()=>()=>{if(onSheet)onSheet(()=>null);},[]);   /* HM16: the browser's Back closes the list that is open */
+   const next=()=>go(li,si+1);
+   const finish=(ok)=>{put({ok,wait:!!st.then,busy:false});
+-    if(si+1>=cur.steps.length){setDay(!guest&&!!(onDone&&onDone(li)));setDone(d=>d.includes(li)?d:[...d,li].sort((a,b)=>a-b));}   /* the tick and the day's lesson come with the last right move. They waited for Go on, or for the end's words a second later: who left there had to give the whole mate of lesson 10 again */
+     setSel(null);setMsg(null);setHint(false);setLit(false);setBub(true);if(!st.then)later(next,1100);};
+   const bad=(t,s)=>{setMsg({t:t||FS_NOT,s});setHint(false);setBub(true);};
+   const good=()=>{setMsg(null);setHint(false);};

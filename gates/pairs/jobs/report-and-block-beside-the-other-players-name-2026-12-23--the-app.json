@@ -3,10 +3,10 @@
  "about": "batch 18 #557 B2, ON8 (US-R385), THE SCREENS (CT_G570_ONLY=chat,phone2,call,friends,small; the rules, the bridge and the words are the first file's): the card under the three dots, the report, the chat's rules once for each account, the message that is not sent and why, Block and Unblock in the chat and in Friends, a stranger with no video button whose call does not ring, and the new pieces at 320 by 568. The cloud is a stand-in that keeps what the app sends. NOT COVERED: two real phones, and the service.",
  "gate": "gates/regress/570-report-and-block-beside-the-other-players-name.js",
  "env": {
-  "CT_G570_ONLY": "chat,phone2,call,friends,small"
+  "CT_G570_ONLY": "chat,phone2,call,friends,small,names"
  },
  "checks": [
-  "^(chat|phone2|call|friends|small) TC-ON8[p-x] "
+  "^(chat|phone2|call|friends|small|names|names kunal761|names se) TC-ON8[p-y] "
  ],
  "build": "auto",
  "situations": [
@@ -29,6 +29,14 @@
   {
    "name": "a-small-phone",
    "match": "^small "
+  },
+  {
+   "name": "names-other-players-read",
+   "match": "^names (kunal761|se) "
+  },
+  {
+   "name": "the-name-the-app-takes-for-him",
+   "match": "^names TC-ON8y "
   }
  ],
  "breaks": [
@@ -63,6 +71,22 @@
    "why": "after Block his messages are still shown, with the box to write to him",
    "mustFailIn": [
     "the-chat"
+   ]
+  },
+  {
+   "name": "a-rude-name-is-taken",
+   "patch": "breaks/570-a-rude-name-is-taken.diff",
+   "why": "only the chat asks the list of insults, so the same word is taken as a username and as a tournament's name, which every signed-in player sees",
+   "mustFailIn": [
+    "names-other-players-read"
+   ]
+  },
+  {
+   "name": "the-app-takes-a-rude-name-for-him",
+   "patch": "breaks/570-the-app-takes-a-rude-name-for-him.diff",
+   "why": "the app claims the username from his chess.com or Lichess name by itself, also when it holds a word of the list, and suggests it to him",
+   "mustFailIn": [
+    "the-name-the-app-takes-for-him"
    ]
   },
   {

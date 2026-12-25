@@ -1,0 +1,64 @@
+{
+ "job": "alerts-when-a-friend-moves-or-challenges-you-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-16, in node: functions/alerts.js and index.js over a database in memory, and the moves of 48 games against the form the rules ask for. Nothing a stranger or a blocked player writes reaches a lock screen, and a friend's own app cannot put a sentence there. NOT COVERED: the push service, a phone's lock screen, and that a move is legal.",
+ "gate": "gates/regress/582-alerts-friend-moves-challenges.js",
+ "env": {
+  "CT_G582_ONLY": "fn,x"
+ },
+ "checks": [
+  "^fn TC-ON6-(06|07|27|28|29|30|31) "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "who-may-reach-him",
+   "match": "^fn TC-ON6-(06|27|28) "
+  },
+  {
+   "name": "what-is-written-there",
+   "match": "^fn TC-ON6-(07|29|30) "
+  },
+  {
+   "name": "as-it-is-deployed",
+   "match": "^fn TC-ON6-31 "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-strangers-game-tells-him",
+   "patch": "breaks/on6-a-strangers-game-tells-him.diff",
+   "why": "whoever makes a game with him reaches his phone",
+   "mustFailIn": [
+    "who-may-reach-him",
+    "as-it-is-deployed"
+   ]
+  },
+  {
+   "name": "a-blocked-player-reaches-him",
+   "patch": "breaks/on6-a-blocked-player-reaches-him.diff",
+   "why": "the block is not asked before an alert",
+   "mustFailIn": [
+    "who-may-reach-him",
+    "as-it-is-deployed"
+   ]
+  },
+  {
+   "name": "any-text-is-a-move",
+   "patch": "breaks/on6-any-text-is-a-move.diff",
+   "why": "the last text of the move list is printed as it stands",
+   "mustFailIn": [
+    "what-is-written-there"
+   ]
+  },
+  {
+   "name": "the-request-says-its-own-name",
+   "patch": "breaks/on6-the-request-says-its-own-name.diff",
+   "why": "the alert says the name that the sender's client wrote into the request",
+   "mustFailIn": [
+    "what-is-written-there",
+    "as-it-is-deployed"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7749,7 +7749,7 @@
+   for(const s of R.spots||[]){const x=spotTally(rows.filter(r=>s.keys.has(r.k)));o['spot|'+s.id]={n:x.n,good:x.w+x.d/2,bad:x.l+x.d/2,cost:x.l+x.d/2,w:x.w,d:x.d,l:x.l,name:s.name};}
+   return o;}
+ const weekGain=(x,y)=>x.good-x.n*y.good/y.n;
+-function weekBetter(A,B){let b=null;for(const k of Object.keys(A)){const x=A[k],y=B[k];if(!y||x.n<WEEK_MIN||y.n<WEEK_MIN||weekGain(x,y)<WEEK_GAIN-1e-9)continue;const up=100*(x.good/x.n-y.good/y.n);if(up>=WEEK_UP-1e-9&&(!b||up>b.up+1e-9))b={k,up};}return b?b.k:null;}
++function weekBetter(A,B){let b=null;for(const k of Object.keys(A)){const x=A[k],y=B[k];if(!y||!x.n||!y.n)continue;const up=100*(x.good/x.n-y.good/y.n);if(up>=WEEK_UP-1e-9&&(!b||up>b.up+1e-9))b={k,up};}return b?b.k:null;}
+ function weekStill(A,B,not){let b=null;for(const k of Object.keys(A)){const x=A[k];if(k===not||!(x.cost>0))continue;const was=!!(B[k]&&B[k].bad>0);if(!b||x.cost>b.cost+1e-9||(was&&!b.was&&x.cost>b.cost-1e-9))b={k,cost:x.cost,was};}return b;}
+ /* THE WORDS. weekSaid: a topic's title and its sentence, as something that got better (good) or as something that is still there; lost: how many games he lost that week, so that "the games you lost" is said only
+    where it is all of them. */

@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2c7f19b9..e23ef0b9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11614,7 +11614,7 @@ function fsWhy(g,a,b,early){const p=fsAt(g,a),q=fsAt(g,b),n=PNAME[p.t],[r0,c0]=s
+   if(a===b)return 'That is the '+n+' itself. Tap a square it can go to.';
+   if(p.t!=='k'&&fsKing(g,'w')&&pseudoMoves(fsWhite(g),r0,c0).some(m=>m.tr===r1&&m.tc===c1))return isInCheck(g.board,'w')?'Your king is still in check then.':'Then your king would be in check.';
+   if(p.t==='p'){if(dr>0)return 'A pawn never goes back.';
+-    if(!dc)return q&&far===1?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':q&&far===2&&r0===6?'The '+nm(b)+' on '+b+' stops it.' /* B42 (lessons-10): a man further up the file stands in front of nothing: 'right in front of it' was said of a king six squares away */:r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
++    if(!dc)return q?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':q&&far===2&&r0===6?'The '+nm(b)+' on '+b+' stops it.' /* B42 (lessons-10): a man further up the file stands in front of nothing: 'right in front of it' was said of a king six squares away */:r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
+     if(dr===-1&&Math.abs(dc)===1)return early?'A pawn goes straight ahead. Only when it takes a black piece does it go diagonally: that is lesson 6.':'There is nothing to take there. A pawn goes diagonally only when it takes.';
+     return 'A pawn goes straight ahead, not to the side.';}
+   if(q&&q.c==='w'&&(p.t==='n'?Math.abs(dr*dc)===2:p.t==='k'?far===1:(x===''&&((p.t!=='b'&&str)||(p.t!=='r'&&dia)))))return 'Your own '+PNAME[q.t]+' stands there.';

@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4120,3 +4120,3 @@
+               c+=T2.k==='even'?' and material is even':T2.k==='down'?(', and '+be+' '+T2.txt+' down'):T2.k==='up'?(', and '+be+' '+T2.txt+' up'):'';}}
+-          if(y&&y.c===M&&!same&&loss3>=1){take3.cmp=c+'.';take3.cmpS=cS;}}}catch(e){}}}   /* loss3: '5.Qxd4 ... but ...Qxd4 takes your queen' of a queen White takes back on the next move (the second reader's finding 8) */   // cmpS: without the count, for a box that has no room for it (B1-13's 15.Bxd6)   /* RV50: a capture that promotes says both */
++          if(y&&y.c===M&&!same){take3.cmp=c+'.';take3.cmpS=cS;}}}catch(e){}}}   /* loss3: '5.Qxd4 ... but ...Qxd4 takes your queen' of a queen White takes back on the next move (the second reader's finding 8) */   // cmpS: without the count, for a box that has no room for it (B1-13's 15.Bxd6)   /* RV50: a capture that promotes says both */
+   if(w8only==='take')return take3||{w:'W8',t:null,RF,so,can,repPlayed};

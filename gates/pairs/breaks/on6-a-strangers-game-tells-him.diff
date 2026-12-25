@@ -1,0 +1,9 @@
+diff --git a/functions/alerts.js b/functions/alerts.js
+index e37bb1ec..523bf6a1 100644
+--- a/functions/alerts.js
++++ b/functions/alerts.js
+@@ -109,3 +109,3 @@ async function reach(store, from, to, code) {
+   if (f) return {name: String(f.name || "")};
+-  return code && (await store.holds(to, code)) ? {name: ""} : {why: "not-friends"};
++  return {name: ""};
+ }

@@ -3,7 +3,7 @@
  "about": "batch 18 #557 B9, LS31 (his pick A on question 277): First steps, lessons 6 to 10 and the way in - the words are the approved ones and what is right comes from the app's move rules; lesson 10 is won against the app's own king, a move that leaves the king no move or gives it the queen says so and is taken back; on a brand new phone Home's card and the Today card's Next open the course, the small line on lesson 1 goes to the first opening and ends the course as Home's next step, after lesson 10 the Italian Game is next; with progress saved Home is the same box by box whatever the course's place; a tap on the card before the lessons file is here says Loading the lessons and the course opens by itself when it comes (its words are in lessons.js) (TC-LS31a..x, gate 545). Graded in node, the walk on his phone and at 320x568, the way in on his phone, at 320x568 and on his phone held sideways with its real insets; the gate itself also walks 375x667, 820x1180, 812x375 and 568x320. NOT covered: Home against the tree before the job, box by box (the gate compares Home across the course's places); his look in the gallery set; whether a player who told the welcome that he plays should be offered the course (this seat reads: no). Since 24 Dec 2026 (the orchestrator's finding) the two situations known-*: who is brand new - a linked account of his with games, a game finished here and a rated online game say that he knows how the pieces move, so the card and Next are his first opening; an account he said is somebody else's and a typed name without games do not.",
  "gate": "gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js",
  "checks": [
-  "^TC-LS31[a-y] "
+  "^TC-LS31[a-z] "
  ],
  "build": "auto",
  "situations": [
@@ -61,7 +61,8 @@
     "CT_G545_ONLY": "known",
     "CT_G545_CELLS": "se"
    }
-  }
+  },
+  {"name": "leave-kunal761", "env": {"CT_G545_ONLY": "leave", "CT_G545_CELLS": "kunal761"}}
  ],
  "breaks": [
   {
@@ -136,7 +137,10 @@
     "known-kunal761",
     "known-se"
    ]
-  }
+  },
+  {"name": "the-tick-waits-for-go-on", "patch": "breaks/545-the-tick-waits-for-go-on.diff", "why": "the tree before: the tick and the day's lesson come only when he taps Go on, or a second after the last move, so a lesson left there is not done and asks for its last step again", "mustFailIn": ["leave-kunal761"]},
+  {"name": "two-puzzles-end-the-course", "patch": "breaks/545-two-puzzles-end-the-course.diff", "why": "the tree before: with a solved puzzle he is no new player any more, and Next takes him from lesson 2 of how the pieces move to the Italian Game", "mustFailIn": ["wayin-kunal761", "wayin-se", "wayin-sideways"]},
+  {"name": "a-king-six-squares-up-stands-in-front", "patch": "breaks/545-a-king-six-squares-up-stands-in-front.diff", "why": "the tree before: any man on the pawn's file is said to stand right in front of it, a king six squares up too", "mustFailIn": ["node"]}
  ],
  "timeoutSec": 1800
 }

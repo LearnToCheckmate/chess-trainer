@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7787,7 +7787,7 @@
+   if(T.length<2||!fresh)return '';T.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0));const two=T.slice(0,2),r=p.reply&&p.reply[k]&&_sanDesc(d.g2,p.reply[k]),x=r&&p.sol[k+1]&&_sanDesc(r.g2,p.sol[k+1]);
+   const falls=!!(x&&x.cap)&&two.some(q=>{const went=r.m.fr===q.r&&r.m.fc===q.c;return x.m.tr===(went?r.m.tr:q.r)&&x.m.tc===(went?r.m.tc:q.c);});
+   return falls||(SEEVAL[two[0].t]||0)>(SEEVAL[d.pc.t]||0)?'Your '+(PNAME[d.pc.t]||'piece')+' can attack '+two.map(q=>'the '+(PNAME[q.t]||'piece')+' on '+rc2sq(q.r,q.c)).join(' and ')+' at once.':'';}catch(e){return '';}}
+-const _pzForkOver=(cr)=>!cr||/^(save|defend|attack)$/.test(cr.k);   // the readings a fork's words stand before
++const _pzForkOver=(cr)=>false;   // the readings a fork's words stand before
+ function pzText(p){
+   if(!p)return {hint:'',explain:''};
+   const ext=!!p.ext&&!p.mine/* a drill card has its own (cardHint, brilHint) */&&/^lichess:/.test(p.id);   /* PZ21: the Daily puzzle and the online packs came with one line for every puzzle, 'Find the strongest forcing line: checks, captures and threats.', quiet answers too; their first hint is read from the position now, as their later ones are (PZ15) */

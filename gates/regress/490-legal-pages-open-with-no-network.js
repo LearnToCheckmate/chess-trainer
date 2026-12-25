@@ -52,7 +52,8 @@ L.run(async()=>{
   const w=worker(SW,site('v1'));await w.install();const asks=[...new Set(w.asked)];await w.activate();await w.keep();await w.rest();const kept=w.kept();const four=PAGES.map(([f])=>'./'+f);
   const gone=asks.filter(k=>!fs.existsSync(path.join(ROOT,k)));const app=SET.concat('./stockfish-18-lite-single.wasm');
   L.say(four.every(f=>kept.includes(f))&&app.every(f=>kept.includes(f)),'node TC-HM15a after one visit the worker has kept the four legal pages beside the app ('+kept.length+' files: missing '+(four.concat(app).filter(f=>!kept.includes(f)).join(', ')||'none')+')',kept);
-  L.say(asks.length>=7&&gone.length===0,'node TC-HM15a every file its install asks for is in the repository, so the install cannot fail on one ('+asks.length+' files; not there: '+(gone.join(', ')||'none')+')',{asks,gone});
+  const first=SET.concat('./manifest.webmanifest','./icon-192.png','./badge-96.png');   // WB14 (batch 18, B54): the install keeps one size of the icon and the alert's sign; it kept three sizes of the old one, seven files in all
+  L.say(first.every(f=>asks.includes(f))&&gone.length===0,'node TC-HM15a every file its install asks for is in the repository, so the install cannot fail on one ('+asks.length+' files; not there: '+(gone.join(', ')||'none')+')',{asks,gone});
   w.net(off);const got=[];for(const f of four)got.push([f,(await w.ask(f)).t]);
   L.say(got.every(([f,t])=>t==='['+f+' v1]'),'node TC-HM15b with no network each legal address gives its own page ('+got.map(([f,t])=>f+' -> '+(t||'nothing').slice(0,40)).join(', ')+')',got);
   const own=[];for(const a of ['./','./index.html','./?review=abc'])own.push([a,(await w.ask(a)).t]);

@@ -5,11 +5,12 @@ Cloud Functions for the feedback relay and Ask why. The board scan (`scanBoard`)
 Runtime: Node.js 24 (`engines.node` in `package.json`), since batch 18 AC24, jobs/the-server-part-runs-on-node-24-2026-12-24; it was 22. Google looks after
 Node 24 until 30 April 2028 and takes a deploy with it until 31 October 2028. For Node 22 the two days are 30 April and 31 October 2027, and Node 20 is gone since 30 October
 2026: a deploy on it stops with "Runtime Node.js 20 was decommissioned". (The days as Google's own deploy tool has them, firebase-tools 16.0.1.) So before April 2028 name the next
-one here and in `package.json`, and run the tests that run our functions under it first: gates 27, 126, 131, 348, 356, 358, 424, 447, 534, 569, 571, 582, 583, 596 and 617, their
+one here and in `package.json`, and run the tests that run our functions under it first: gates 27, 126, 131, 348, 356, 358, 424, 447, 534, 569, 571, 582, 583, 596, 617 and 628, their
 parts without a browser, and gate 357. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
 
-Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, and the first step of a deploy, the
-function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day.) What nobody has tried is
+Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, all green, and the first step of a deploy, the
+function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day. And with the notes, under both: fourteen,
+the same byte for byte.) What nobody has tried is
 the deploy itself: that is his.
 
 ## Before any deploy
@@ -25,7 +26,8 @@ the deploy itself: that is his.
 | `askWhy` | no. If the list shows one, it is the old one that asks Gemini | goes up on Node 24, in place of an old one: `claude/agents/sc7/his-steps.md` |
 | `accountLeftovers` | no | goes up on Node 24: `claude/agents/wb-b15/console-steps.md` |
 | `nightly` | no | goes up on Node 24 in the same command as `accountLeftovers`. One short run a night, 0 dollars a month; the app works without it, and what is past its time then goes later (its own part, below) |
-| `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
+| `sendNote`, `notePicture` | no | go up on Node 24 with the steps under The notes players send, below. From that day players see Report a problem, without a new version of the app |
+| `alertGame`, `alertRequest`, `alertStreak`, `alertNote` | no | go up on Node 24 with the steps under Alerts, below |
 | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
 | `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |
 
@@ -64,6 +66,9 @@ such tools are installed and changed with on 31 March 2027, and the paths writte
   are deleted." instead of "Your account and its data are deleted.".
 - It answers only once `users/{his ID}` is gone, and leaves the counts of the day itself. Otherwise anybody could set his own daily limits back to nothing by
   calling it.
+- It also takes him out of games and tournaments that stand in other players' names (the final read's AO-14, batch 18): wherever his ID still is in a seat or in a list of players. The app does
+  that first, with a player's rights; a changed app of another player could make it refuse for good. The other player keeps the game, with "Deleted player" in the seat. Where the function
+  is not deployed the app says how many are left.
 - Stripe's own customer is not touched. `delete-account.html` and `privacy.html` say what stays and for how long; their lines are true before and after the deploy.
 
 To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers,functions:nightly` (the next part says what the second one is), or
@@ -72,7 +77,7 @@ the two names behind the others of the sitting's command, after a comma. How to 
 
 ## What goes by itself once a day (nightly) - NOT LIVE - batch 18, the final read
 
-At half past eight UTC, in the same command as `accountLeftovers`, above. Two things:
+At half past eight UTC, in the same command as `accountLeftovers`, above. Three things:
 
 - **Play nearby.** Who turns it on stands there for 14 days. After that the app shows him to nobody, and his own phone removes his name and his area the next
   time he opens the app. Of a player who never comes back only our server may remove them (`firestore.rules`): every entry older than 14 days goes
@@ -81,18 +86,66 @@ At half past eight UTC, in the same command as `accountLeftovers`, above. Two th
   whether or not the account still stands. So `accountLeftovers` leaves the count of the day itself: a changed app could otherwise delete what it has here, make
   it again and begin the day's limits anew (gate 617). The twenty questions of Ask why are counted by person and not by account: under a code made from the
   number of the Google or Apple account behind the sign-in (`personOf`, `leftovers.js`), because an account that is deleted and made again gets a new ID.
+- **The notes players send**, twelve months old, with their pictures, and the day's book of who sent how many (`notes.js`, HM27: the next part).
 
 **What it costs: 0 dollars a month.** It is one short run a night, 30 a month, of two million free ones. It reads and removes only what is past its time, and 50,000 readings
 and 20,000 removals a day are free; past that, 100,000 old entries cost about 4 cents. Its clock is Google's Cloud Scheduler (if the tool asks whether it may switch that on, the
 answer is yes): three such clocks are free for each billing account, `alertStreak` has the other one, and a fourth would be 10 cents a month. (Google's price pages for Cloud Run,
 Firestore and Cloud Scheduler, read 24 Dec 2026.)
 
-**The app works without it.** Nothing waits for it and nobody sees a difference; what is past its time only goes later. An old entry in Play nearby is shown to nobody after 14 days and
+**The app works without it.** Nothing in the app waits for it and nobody sees a difference; what is past its time only goes later. An old entry in Play nearby is shown to nobody after 14 days and
 goes when its player next opens the app, signs out or deletes his account. A past day's number holds nobody back and goes when he deletes his account.
 
-**It goes up together with `accountLeftovers`, not after it.** That one leaves the numbers of the day itself, and the privacy page says that those go within three days: `nightly` is what
-does it. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
+**It goes up together with `accountLeftovers` and `sendNote`, not after them.** The first leaves the numbers of the day itself, and the privacy page says that those go within three days; the pages also say
+that a note goes after twelve months. `nightly` is what does both. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
 ends by itself after 14 days: today it promises only what is so without it.
+
+## The notes players send (sendNote, notePicture) - NOT LIVE - batch 18 HM26 and HM27
+
+jobs/a-player-reports-a-problem-2026-12-24 and jobs/his-list-of-the-players-notes-2026-12-24 (his answer A to question 327, 24 Dec 2026). A player taps Report a problem, writes a few
+words, and they arrive in the app under his own account: menu, Feedback. Files:
+
+- `note-shape.json` - what a note is: twelve fields, their lengths, the picture's sizes. The app and the function are held to it by gates 627 and 628.
+- `notes.js` - what is taken and what is refused, how many, what his list is handed, and when a note goes. No Firebase in it, so gate 628 runs it in plain Node.
+- `index.js` - `sendNote`: every note comes through it, from players who are signed in and from players who are not. It takes the account from the sign-in and never from the note, writes the note into
+  Firestore (`feedback`) and the picture into Storage (`feedback/`), and answers the same note twice with the same yes. Asked `{ask: "on"}` it says `{on: true}`: the app asks once a day, and players see
+  the button only once this has been answered. So the function is the switch: deployed is on, deleted is off (their buttons go within three days).
+- `notePicture`: one picture for his list. Storage itself lets nobody read or write (`storage.rules`), and `firestore.rules` lets his account alone read a note and set it to done: the one whose
+  `users/{uid}` carries `dev: true`, as for his other tools.
+- `alertNote`: "A player sent a note", to his phone, one an hour at most. It goes up with the other alerts.
+- `nightly` removes a note and its picture after twelve months; `accountLeftovers` removes them with a deleted account.
+
+How many: five a day for one player, five for one device that is not signed in, twenty for one internet address, two hundred an hour from everybody (a hundred and fifty of them not signed in, so that a
+stranger cannot shut the door on players with an account). The numbers are at the top of `notes.js`. To count, a device's address and its browser's line are made into a code with a secret of that day; we
+write the address itself nowhere, and the codes are thrown away the next morning at the latest. (Google's own log of requests holds the caller's address and browser for 30 days, for this function as for every
+other; the privacy page says so.)
+
+**What a stranger can cost in a day**, with a program that calls it from midnight to midnight:
+
+| | at the very most |
+|---|---|
+| what gets in: 4,800 notes with the largest picture, 9.6 GB | 3 cents that day, and 19 cents for each month they lie there. Emptying `feedback/out` in Storage ends that |
+| what is refused: one instance, busy all day | 80 cents |
+| the calls themselves, about 5 million | 200 cents. The first 2 million of a month are free |
+
+So under 3 dollars on the worst day, and nothing on a day of a hundred honest notes: all of it is inside the free allowance. Every function that is open to the web has the last line; the budget alert of
+10 dollars a month (below, Server reviews, step 7) tells him by email. (Google's prices for Cloud Run functions, Cloud Storage and Firestore in us-central1, read through the search tool on 24 Dec 2026: 0.40
+dollars a million calls, 0.000024 a processor second, 0.0000025 a GB second, 2 cents a GB and month, half a cent for a thousand uploads.)
+
+To deploy, in his one console sitting (OP16), about five minutes:
+
+1. **The place for the pictures.** Firebase console, Storage. If it says Get started, press it and take the location it proposes; the bucket is `chess-trainer-d3664.firebasestorage.app`. If files are listed, or an
+   empty list, it is there already.
+2. **The rules and the functions, in this order**, in the folder of the code: `firebase deploy --only firestore:rules,storage` and then
+   `firebase deploy --only functions:sendNote,functions:notePicture,functions:accountLeftovers,functions:nightly`. Behind them, after a comma, the names of the sitting's other functions.
+   If it asks for the value of a secret that is not in use, type none, Enter.
+3. **Try it.** Open the app on a phone where nobody is signed in: at the foot of Home stands Report a problem (it may take one more start of the app). Write "test", leave the picture ticked, Send. "Thank you, it
+   has arrived." is right.
+4. On his own phone, signed in: menu, Feedback, with a 1 beside it. The note, its picture, Done. If the list says that the notes cannot be read yet, the rules of step 2 are missing.
+5. **One look at the log**: Firebase console, Functions, sendNote, Logs. "ok, number 1 of this hour, with a picture; 1 address in the line" is right. If it says 2 addresses, tell the run: then Google writes one
+   more behind the caller's, and everybody would share the twenty a day of one address.
+
+To stop it: `firebase functions:delete sendNote --region us-central1`. What has arrived stays, and his list goes on reading it.
 
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 
@@ -149,7 +202,7 @@ To deploy (Kunal, after his OK on cost and cap):
    (`REVIEW_DEEPEST_PER_DAY`, its own counter `<uid>_review_deepest` in `_limits`; a refused Deepest costs none of the ten); at most 6 legs
    of 8 minutes per review; games over 400 half-moves refused; `maxInstances: 10` on `reviewRun`. Gate 356 TC-R555sr4, sr10 and sr11.
 
-## Alerts (alertGame, alertRequest, alertStreak) - NOT LIVE
+## Alerts (alertGame, alertRequest, alertStreak, alertNote) - NOT LIVE
 
 ON6, #557 batch 18, jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23 (his answer A to question 279, Wed 23 Dec 2026). "Your move" when a
 friend moves in a game over days, "<name> challenges you" for a game a friend made for you, and one for a friend request, each only to the phones that
@@ -159,7 +212,9 @@ has done the steps below. Files:
 
 - `alerts.js` - who is sent an alert, its words and the daily caps (60 alerts to one account, 20 challenges and requests caused by one account, 20,000
   for the whole project, one streak alert to one account in one of its days). It talks to the cloud through a store, so gates 582 and 583 run it with
-  stand-ins and never ask a real push service.
+  stand-ins and never ask a real push service. Nothing that a stranger or a blocked player writes reaches a lock screen (the final read's AO-16): "Your move" goes only between friends or
+  for a game in the receiver's own list, never past a block; a friend is called by the name in the friendship and anybody else "Your opponent"; a request says the sender's @username; a
+  move is printed only when it has the form of one.
 - `index.js` - `alertGame` (every write of `games/{code}`), `alertRequest` (a new `friendReqs/{id}`) and `alertStreak` (every quarter of an hour, by Cloud
   Scheduler), all behind the parameter `ALERTS`, which is `off`.
 - In the app: the Alerts page and the flag `ALERTS_DEFAULT` (chess.jsx, false), the bridge and `CT_VAPID_KEY` (index.html), and what a push shows (sw.js).
@@ -175,7 +230,7 @@ His steps, about 5 minutes, in the one console sitting after the landing (OP16):
 3. **Publish the rules**: `firebase deploy --only firestore:rules`, as the sitting already does. The alerts need the `pushTokens` block and the
    `here_` line of the `call` block.
 4. **Switch the functions on and deploy them.** In the folder `functions/` make a file named `.env.` followed by the project's ID (the ID is `projectId` in
-   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest,functions:alertStreak`. Anything other than `on` is off: nothing is read and
+   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest,functions:alertStreak,functions:alertNote`. Anything other than `on` is off: nothing is read and
    nothing is sent. (A parameter that has a default is not asked for at the deploy, so it has to stand in that file. This is how the Firebase
    documentation described it when last read; the page could not be opened from the build machine on 23 Dec 2026. If the deploy does ask, type `on`.)
    The first deploy of `alertStreak` switches on Google's Cloud Scheduler for the project; if the tool asks whether it may, the answer is yes. That one
