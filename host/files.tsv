@@ -1,9 +1,9 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 346 files, 13424 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 360 files, 13818 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	82674	page	the app's page
-app.js	2499240	ask	the app
-sw.js	12654	ask	the worker: no connection, and a new build whole or not at all
+app.js	2494538	ask	the app
+sw.js	12963	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	789	ask	the name and icon on a Home Screen
 icon-192.png	4270	ask	the icon
 icon-512.png	8556	ask	the icon
@@ -62,6 +62,20 @@ icons/bots-milo-1.webp	20750	year	one of his carved icons
 icons/bots-astrid-1.webp	23732	year	one of his carved icons
 icons/bots-viktor-1.webp	25386	year	one of his carved icons
 icons/bots-computer-1.webp	23046	year	one of his carved icons
+icons/home-large-discover-1.webp	36156	year	one of his carved icons
+icons/home-large-puzzles-1.webp	34244	year	one of his carved icons
+icons/home-large-review-1.webp	34476	year	one of his carved icons
+icons/home-large-play-1.webp	32246	year	one of his carved icons
+icons/learn-large-openings-1.webp	39980	year	one of his carved icons
+icons/learn-large-gambits-1.webp	31360	year	one of his carved icons
+icons/learn-large-endgames-1.webp	27162	year	one of his carved icons
+icons/learn-large-tactics-1.webp	32736	year	one of his carved icons
+icons/coach-elephant-1.webp	27564	year	one of his carved icons
+icons/coach-professor-1.webp	23490	year	one of his carved icons
+icons/coach-teacher-1.webp	21904	year	one of his carved icons
+icons/coach-trainer-1.webp	21256	year	one of his carved icons
+icons/coach-owl-1.webp	27002	year	one of his carved icons
+icons/coach-no-photo-1.webp	18742	year	one of his carved icons
 icons/newgame-online-1.webp	21784	year	one of his carved icons
 icons/newgame-computer-1.webp	20564	year	one of his carved icons
 icons/newgame-pass-and-play-1.webp	19336	year	one of his carved icons
