@@ -43,6 +43,8 @@
 // of the app are read through the words the script saw when it drew them, so a picture drawn from an older build is seen only by the build number the list names (a note).
 // Support is job WB3's page (support.html at the root), in the tree since 24 Dec 2026.
 // CONTROL-RECORD: 976b87b1 2026-12-24 total=6 red=1 scope=env:CT_G517_ONLY=files how=the break 517-a-counter-from-another-site-comes-in (a visitor counter's script in the page's head): TC-WB2b red, the other five green; and the break 517-the-headline-is-the-old-one-again: TC-WB2p red, the other five green. The lines that need a browser, and the third break, are the pairs run's.
+// CONTROL-RECORD: 7a98bf13 2026-12-25 total=6 red=1 scope=env:CT_G517_ONLY=files how=the break 517-a-counter-from-another-site-comes-in, again on the page with his picture at the top (WB17): TC-WB2b red, the other five green.
+// CONTROL-RECORD: 7a98bf13 2026-12-25 total=6 red=1 scope=env:CT_G517_ONLY=files how=the break 517-the-headline-is-the-old-one-again: TC-WB2p red, the other five green.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),C=require('../contrast'),W=require('../drive/showcase');
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PAGE=path.join(SITE,'index.html'),ONLY=process.env.CT_G517_ONLY||'';
 const HEAD='Learn chess. Understand why.',FIRST='Learn openings, solve puzzles, and see why a move in your game was a mistake.';

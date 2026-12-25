@@ -36,7 +36,8 @@
 // KNOW ITS LIMIT: headless Chromium with the harness's letters, wider than a phone's; that the page looks like the picture of question 335 is read by eye (the pictures of each run:
 // 557-wb17-<size>.png). A picture of another subject under the same file name is seen by its md5 only.
 // THE ENGINE BRANCH: nothing here asks an engine for anything.
-// CONTROL-RECORD: none yet.
+// CONTROL-RECORD: 7a98bf13 2026-12-25 total=4 red=1 scope=env:CT_G636_ONLY=files how=the break 636-the-size-is-not-written-down (the phone's picture has no size in the page and none in its style): TC-WB17a red, the other three green.
+// CONTROL-RECORD: 7a98bf13 2026-12-25 total=4 red=1 scope=env:CT_G636_ONLY=files how=the break 636-the-pictures-words-name-a-country (the words of the picture say where the fort stands): TC-WB17b red, the other three green.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib'),A=require('../app-settings'),HIS=require('../drive/his-picture');
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PARTS=['files','screen','slow','drawn'],ONLY=(process.env.CT_G636_ONLY||'').split(',').filter(Boolean),on=(k)=>!ONLY.length||ONLY.includes(k);
 const GEOS=[['390','390x844','under'],['se','320x568','under'],['w768h1024','768x1024','under'],['w1440h900','1440x900','behind'],['w812h375','812x375','behind'],['w1024h768','1024x768','behind']];
