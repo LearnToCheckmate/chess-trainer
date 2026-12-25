@@ -20,6 +20,10 @@
    "match": "^kunal761 TC-SC5v "
   },
   {
+   "name": "on its side, the app's loop",
+   "match": "^TC-SC5v "
+  },
+  {
    "name": "between the strips",
    "match": "^w812h375 TC-SC5w "
   },
@@ -90,7 +94,8 @@
    "patch": "breaks/580-a-picture-on-its-side-is-read-as-it-lies.diff",
    "why": "only the way the picture lies is read: a page of a book photographed flat, a quarter turn off, is told to be a wooden board, and one upside down gives a wrong position",
    "mustFailIn": [
-    "on its side"
+    "on its side",
+    "on its side, the app's loop"
    ]
   },
   {
@@ -98,7 +103,8 @@
    "patch": "breaks/580-the-picture-is-not-stood-upright.diff",
    "why": "the app asks which side is at the bottom of a picture that still lies on its side, so the answer he sees there is the wrong one",
    "mustFailIn": [
-    "on its side"
+    "on its side",
+    "on its side, the app's loop"
    ]
   },
   {

@@ -26,6 +26,8 @@
 //             is said to have none. Under a thumb the network does not take a square for empty.
 //    TC-SC5u  [SS11 of batch 18's final read, B43] pictures with no board (one grey, a grain, a window frame, soft clouds), read in each of the four ways the app reads them, give no position by the app's own rule:
 //             out of a grey wall came a white king on g1 and a black one on g8.
+//    TC-SC5v  [SS8] the app's own loop over the four ways (scanFindRead out of chess.jsx, over readings written here): a sure reading is the only one made; one that is not sure is made again up to four times and the
+//             surest is taken; none sure enough is no board; Close between two readings ends it. (In the browser: block T.)
 //  W (plain Node, sw.js through gates/drive/worker.js; CT_SW names another copy)
 //    TC-SC5f  the reader's file is asked for neither at the install nor behind it; once the page has asked for it, it is kept, and it is there with no network.
 //  A (the app at his phone, signed out)
@@ -131,6 +133,15 @@ function R(){
    for(const k in PICS){const g=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)g[y*W+x]=PICS[k](x,y);const c=X.find(g,W,H).corners;let known=0,what='';for(let t=0;t<4&&rule;t++){const r=X.read(g,W,H,c.slice(t).concat(c.slice(0,t))),v=rule.known(r.grid.map(q=>q?X.CLASSES[q]:''),r.top);if(v>=known){known=v;what=put(r.grid);}}out.push({k,known:+known.toFixed(2),what,poor:!!rule&&rule.poor(known)});}
    L.say(!!rule&&out.length===4&&out.every(x=>x.poor),'TC-SC5u a picture with no board gives no position: '+(rule?out.map(x=>x.k+' '+(x.poor?'is not a reading':'IS HANDED OUT AS '+x.what)+' ('+x.known+')').join(', '):'THE APP\'S RULE IS NOT FOUND '+no),out);}
 }
+// ════════ the app's loop over the four ways a picture can lie (SS8) ════════
+async function LOOP(){const app=fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8'),line=(re)=>(re.exec(app)||[''])[0],a=app.indexOf('  const scanFindRead=()=>{'),z=app.indexOf('    read(0);};\n',a),out=[];let no='';
+  const Q=[[0,0],[9,0],[9,9],[0,9]],go=(name,knowns,side,close)=>new Promise(done=>{const asked=[],was=[];let sf={corners:Q,busy:false};const pic={g:1,w:9,h:9,cv:{}},ref={current:pic};
+    const R={CLASSES:' PNBRQKpnbrqk',read:(g,w,h,c)=>{const k=Q.findIndex(p=>p[0]===c[0][0]&&p[1]===c[0][1]);asked.push(k);if(close===asked.length)ref.current=null;const v=knowns[k],grid=new Array(64).fill(0),top=new Array(64).fill(1);grid[0]=6;grid[1]=12;if(v!=='kings')grid[2]=1;top[0]=top[1]=top[2]=v==='kings'?0.7:v;return {grid,top,sure:new Array(64).fill(1)};},side:()=>({down:side})};
+    try{new Function('window','scanFind','setScanFind','scanPicRef','scanFindDone','scanLocalFens','scanUpright',[/^const SCAN_SURE=.*$/m,/^function scanKnown\(.*$/m,/^function scanPoor\(.*$/m].map(line).join('\n')+'\n'+app.slice(a,z+15)+'\nscanFindRead();')({CTBoardReader:R},sf,(f)=>{sf=f(sf);if(!sf.busy)was.push(sf.stage+(sf.src?' '+sf.src:''));},ref,(x,flip)=>was.push('board, '+(flip?'Black':'White')+' below'),()=>({w:{},b:{}}),(p,c,k)=>({g:1,w:9,h:9,cv:{toDataURL:()=>'turned '+k},corners:c}));}catch(e){no=no||one(e);}
+    setTimeout(()=>{out.push(name+': '+(asked.length||'no')+' read, '+(was.join(' then ')||'nothing'));done();},130);});
+  if(a<0||z<0)no='not found in chess.jsx';else{await go('sure at once',[.95,.5,.5,.5],'w');await go('on its side',[.57,.62,.48,.98],'b');await go('upside down',[.63,.49,.98,.58],'w');await go('pieces it knows less, upright',[.72,.5,.6,.5],'w');await go('wood',[.3,.4,.48,.2],'w');await go('two bare kings',['kings','kings','kings','kings'],'w');await go('no side told, on its side',[.5,.97,.5,.5],null);await go('no side told, upright',[.97,.5,.5,.5],null);await go('closed after the second',[.5,.5,.97,.5],'w',2);}
+  const WANT=['sure at once: 1 read, board, White below','on its side: 4 read, board, Black below','upside down: 3 read, board, White below','pieces it knows less, upright: 4 read, board, White below','wood: 4 read, poor','two bare kings: 4 read, poor','no side told, on its side: 2 read, side turned 1','no side told, upright: 1 read, side','closed after the second: 2 read, nothing'];
+  L.say(!no&&out.length===WANT.length&&WANT.every((w,i)=>w===out[i]),'TC-SC5v the app\'s loop: '+(no||out.join('; ')),out.filter((x,i)=>x!==WANT[i]));}
 // ════════ the worker ════════
 async function W(){const D=require('../drive/worker');const w=D.worker(SW,(a)=>D.file('['+a+']',{etag:'"1"'}));await w.install();await w.activate();await w.keep();const before=w.asked.filter(a=>/board-reader/.test(a)),kept0=w.kept().filter(a=>/board-reader/.test(a));
   L.say(w.asked.length>=8&&before.length===0&&kept0.length===0,'TC-SC5f neither the install nor what comes behind it asks for the reader\'s file ('+w.asked.length+' files asked for, of them the reader: '+before.length+')',w.asked);
@@ -253,7 +264,7 @@ async function SC(){for(const g of (process.env.CT_G580_GEOS||'kunal761,se,w812h
   L.say(rc.to==='check'&&!!c&&mk.includes('f3')&&mk.length<=8&&/marked square/.test(c.line||'')&&c.lineBox.sh<=c.lineBox.ch+1,T+'TC-SC5r Check the board marks the square under a thumb, and its line says to check it ('+mk.join(', ')+'; "'+(c&&c.line)+'")',{rc,mk});
   zero(b,g,'the screens');await b.close();}}
 L.run(async()=>{
-  if(ONLY.includes('R'))R();
+  if(ONLY.includes('R')){R();await LOOP();}
   if(ONLY.includes('W'))await W();
   if(ONLY.includes('A'))await A();
   if(ONLY.includes('T'))await TURN();
