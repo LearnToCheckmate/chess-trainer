@@ -180,7 +180,7 @@ const P=require('../drive/play');
 // build__1796689671409-q18-answer]: the game's moves box went above the opponent's bar and the two bars sit at their floor (the spare is the
 // moves box's and the foot's, no longer the bars'), so with the bar beside the board at 375x568 the fit gives the board 8 more: 304 (was 296),
 // measured on trial 3c77508f368e (f94a1df1's tree). A bigger board is his rule; 375x730 stays 353.
-const BOARD_W={kunal730:353,short375:304};
+const BOARD_W={kunal730:353,short375:353/* WB6 (batch 18): on a low page the board screens give way to the board; it was 304 */};
 
 const barStyle=(b)=>b.page.evaluate(()=>{
   const e=document.querySelector('[data-ct="eval-bar-v"]');

@@ -285,7 +285,9 @@ const LESSONS=[
 
                             note:'THE WORST CARD ON THE RECORD and the one this build does NOT fully fix. Its panel is 634.55 tall in a 568 viewport (-33.27..601.28), so 16.28px of the CTA is below the screen and 6.73px of the close X is above it. Added because the first draft of this gate EXCLUDED it while the header claimed the set included the worst - both antagonists vetoed that independently.'},
   {group:'Gambits', row:0, name:/^King.s Gambit$/,      note:'measured 506.41..550.41 at 320x568 on #496, 25% already on "Forward a move"; and at 375x568 all three of its sample points hit the close X, so a tap there CLOSED the lesson'},
-  {group:'Gambits', row:10,name:/^L.gal Trap$/,         note:'a second Gambits row, because 37 of 53 Gambits cards are affected and one row was not a sample of that'},
+  // batch 18: this card is read as a player sees it who has opened the notation page (ct_notation). LS39's line "New to these codes?" stands under the button and lifts it by half its
+  // 48 points, and with it no card at any size came down to the bar any more (B3G, 25 Dec 2026: 491.47 at 320x568 against 513, 448.89 at 320x520 against 465). Without it the longest does.
+  {group:'Gambits', row:10,name:/^L.gal Trap$/,store:{ct_notation:'1'}, note:'a second Gambits row, because 37 of 53 Gambits cards are affected and one row was not a sample of that'},
 ];
 
 // ---- the live modal layer, and every interactive element inside it ----------------------------------------
@@ -555,7 +557,7 @@ for(const geo of GEOS){
   // ── B and C: the headline over a RANGE of lessons, and the consequence by a real tap ────────────────────
   let measured=0,lost=0,reachingTheBar=0,capBound=0;const lostDetail=[];const mine=[];
   for(const card of LESSONS)mine.push(ST.play('B '+geo+' '+card.group+' '+card.row,async()=>{for(const ls of [card]){   // one round: the lines below are as they were, `continue` and all
-    const b=await L.launch({geo:L.geoKey(geo),name:'74B-'+geo+'-'+ls.group+ls.row});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'74B-'+geo+'-'+ls.group+ls.row,...(ls.store?{store:ls.store}:null)});await b.open();
     const o=await openHeld(b,ls.group,ls.name);
     if(!o.ok){L.say(false,'74 B0 ['+geo+'] could not reach '+ls.group+' row '+ls.row+' - a state this gate asserts over must be reachable, so this is a RED and not a skip',o);await b.close();continue;}
     L.say(ls.name.test(o.name||''),'74 B0b ['+geo+'] '+ls.group+' row '+ls.row+' is still '+ls.name+' ('+o.name+') - if the lesson list is reordered this gate must say so rather than silently measure another card',{got:o.name});
