@@ -4,7 +4,8 @@
  "gate": "gates/regress/143-no-movement.js",
  "checks": [
   "TC-R219c the toolbar buttons keep their place",
-  "TC-R219d the counter itself keeps its box"
+  "TC-R219d the counter itself keeps its box",
+  "TC-R219 PRECONDITION the board is found"
  ],
  "situations": [
   {
@@ -14,6 +15,10 @@
   {
    "name": "a phone held sideways",
    "match": "^761x375 sideways: "
+  },
+  {
+   "name": "a scaled window with room for the graph",
+   "match": "^1063x1381 @1\\.5: "
   }
  ],
  "breaks": [
@@ -24,6 +29,14 @@
    "mustFailIn": [
     "a computer's window",
     "a phone held sideways"
+   ]
+  },
+  {
+   "name": "no-graph-over-the-board-of-a-wide-window",
+   "patch": "breaks/b36-no-graph-over-the-board-of-a-wide-window.diff",
+   "why": "in a window of an upright iPad's shape the graph is not drawn whatever room the board leaves it",
+   "mustFailIn": [
+    "a scaled window with room for the graph"
    ]
   }
  ],

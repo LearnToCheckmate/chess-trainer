@@ -48,7 +48,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // #545 item (91): the eleven grading helpers #440 and #491 added. classify reads CLS_BANDS, so without them E.classify()
   // threw "CLS_BANDS is not defined" on every call.
   'winPct','winDrop','classifyByLoss','CLS_BANDS','GRADES2_DEFAULT','GRADES2','GRADE_VER','CLS_BANDS2','FORCED_CLS','BEST_CLS','classifyMove','clsByName','matesMover','mateLadder','DRILL_GRADES','drillGrade','ACC_RATE','ACC_CAP','ACC_CURVE','ACC_ANY','accCost','gameAcc',
-  'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','REV_TBLK','revStoreOf','revQ16At','revQuickOf','revQ16Plan','revQ16Fill','revQ16Want','revLossWinQ','REV_FORCED','REV_AGAIN','REV_ALONE','REV_AGAIN_DX','REV_AGAIN_NODES','_moveU','revBack','revHolds','revPairs','revAfter','revOver','onlyMoves','onlyBack','revLineAt','holdFirst','revGradePly','REV_AHEAD','revTen','revDoubt','REV_SEV','revSev','revAgainAsk','revAt','revRead','revGot','revEndLook','revLookAgain','revAskOn','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
+  'PNAME','brilGiveTxt','forkTargets','forkTxt','brilCardWhy','uciToMove','moveMotifs','moveGist','REV_TBLK','REVIEW_HASH_MB','REV_DCAP','REV_UCI_SETUP','revGoCmds','revStoreOf','revQ16At','revQuickOf','revQ16Plan','revQ16Fill','revQ16Want','revLossWinQ','REV_FORCED','REV_AGAIN','REV_ALONE','REV_AGAIN_DX','REV_AGAIN_NODES','_moveU','revBack','revHolds','revPairs','revAfter','revOver','onlyMoves','onlyBack','revLineAt','holdFirst','revGradePly','REV_AHEAD','revTen','revDoubt','REV_SEV','revSev','revAgainAsk','revAt','revRead','revGot','revEndLook','revLookAgain','revAskOn','sfGradePly','brilliantV1ok','_tallyBucket','_tallySplit','BOOK_CLS','effCls','effLabel','BOOK_BREAKS','bookBreaks','bookSound','gradeHist','START_PLACEMENT','evCacheWhole','regradeGame','moveHits','bestMove','styleBias',
   // #549 item (97): the mistakes-drill grader and its two sentences, so gate 17 and the disagreement measurement of job (106) run the
   // shipped functions (whyShape is the generator the accept sentence reuses).
   'whyShape','findMoveBySAN','whyBand','DRILL_RANK_DEPTH','_drillRankMax','_drillRank','_drillRankStore','ownRankWarm','DRILL_ACCEPT','drillAcceptMsg',
@@ -115,7 +115,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV57: the row a pasted game has in Your games (gate 448)
   'coachClean','pgnMovesFrom','PASTE_LONG','pasteBare','pasteId','pasteNamed','pasteSame','pasteRow','pasteAdd','_pdFmt','pasteDay','_gameMv','gameMv','pasteShown','glWhen',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
-  'COACHES' /* HM28: the coaches and coachOf, which stands in the same statement and which syncIsDefault asks */,'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','syncTooBig','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
+  'COACHES' /* HM28: the coaches and coachOf, which stands in the same statement and which syncIsDefault asks */,'NOTES_K' /* HM26: the names of the players notes, and in the same line NOTES_DB, which ctDeviceWipe asks */,'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','syncTooBig','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
   // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
   'runBestTidy','runBestOf','runMissTxt',
@@ -172,19 +172,30 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18, the final read AO-E and AO-Q (gate 622): an online game as one phone counts it - the flag, the end of a position, a move as the fields of the record, and the hand that knows whose clock runs since when, so the gate plays both phones with the shipped functions (no apostrophe here, gate 79 X1)
   'FLAG_GRACE_MS','ctOffline','flagEnd','onlineFlagEnd','onlineOut','onlineClocked','onlineAt','onlineOver','onlineGameAt','onlinePush','ONLINE_LATE_MS','onlineHand','REMATCH_MS','onlineAsks','onlineCounts','onlineRatedKey','onlineBack','onlineEndSay','onlineTakeBack','TOUR_MIN','TOUR_MAX','TOUR_COME_MS','TOUR_START_MS','TOUR_STALE_MS','tourLast','tourWhite','tourPairs','tourBye','tourKey','tourOfGame','tourRes','TOUR_PTS','tourPoints','tourRoundNow','tourTable','tourWinners','tourStale','tourMayStart','tourMe','tourTime','tourSay','tourStep','tourLong','tourAbsent','TOUR_GUESS','tourDue','tourHand',
   // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
-  'greatList','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
+  'greatList','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin',
+  // batch 18 LS47 (gate 629): a sentence of the app in the words a voice says, with the names of the men, and which of a phone s voices reads them (no apostrophe here, gate 79 X1)
+  '_SAN_NAME','SPOKEN_FOR','SPOKEN_ALSO','SPOKEN_AT','SPOKEN_MV','spokenFile','spoken','voiceWords','VOICE_TOY','voicePick','VOICE_LIVE','voiceLive','VOICE_K','voiceMode','VOICE_WAIT','VOICE_AGAIN','VOICE_LATE','VOICE_SETTLE','VOICE_RATE','VOX','voxTell','voxApi','voxVoice','voxShown','voxStop','voxHush','voxSay','voxOpen','voxMind','voxThen'];
 
 // #545 item (91), the part that stops this recurring: a STALE LIST IS A RED, NOT A SILENCE. For every exported block, any
 // identifier that is a top-level declaration of chess.jsx and is NOT in NAMES is a reference this module cannot satisfy,
 // so it throws HERE, at require time, naming it - instead of a ReferenceError on first call in whatever caller hits it.
 // Comments and string literals are stripped first so a name merely mentioned does not count. Measured at #545: 0 stale
 // references with the 51 names below; the pre-#545 list of 40 gives classify -> CLS_BANDS (measured), and a list missing only CLS_BANDS throws naming classify and clsByName.
+const strip=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'')
+  .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,'""');
+// REDS (batch 18, B60): AND A NAME THAT STANDS SECOND IN ITS LINE (const COACHES=[..],coachOf=..). It starts no block, so the check could not see that its line was not taken: HM28's coachOf,
+// which syncIsDefault asks, passed here and threw at test 514's first merge of two phones. SECOND says for each such name the first name of its line, which is the one to add.
+const SECOND=new Map();
+for(const [first,b] of blocks) if(/^(const|let|var)\s/.test(b.text)){
+  const t=strip(b.text).replace(/(^|[=(,:[!&|?{};\n]\s*)\/(?![*/])(?:[^\/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/g,'$1""');
+  for(let i=0,d=0;i<t.length;i++){const c=t[i]; if('([{'.includes(c)) d++; else if(')]}'.includes(c)) d--; else if(d===0&&c===';') break;
+    else if(d===0&&c===','){const m=/^,\s*([A-Za-z_$][\w$]*)\s*=(?![=>])/.exec(t.slice(i,i+80)); if(m&&!blocks.has(m[1])) SECOND.set(m[1],first);}}
+}
 function staleRefs(names){
   const top=new Set(blocks.keys()), inN=new Set(names), out=[];
-  const strip=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'')
-    .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,'""');
   for(const n of names){const b=blocks.get(n); if(!b) continue;
-    for(const id of new Set(strip(b.text).match(/[A-Za-z_$][\w$]*/g)||[])) if(id!==n&&top.has(id)&&!inN.has(id)) out.push(n+' -> '+id);}
+    for(const id of new Set(strip(b.text).match(/[A-Za-z_$][\w$]*/g)||[])) if(id!==n){
+      if(top.has(id)){if(!inN.has(id)) out.push(n+' -> '+id);} else if(SECOND.has(id)&&SECOND.get(id)!==n&&!inN.has(SECOND.get(id))) out.push(n+' -> '+id+' (in the line of '+SECOND.get(id)+')');}}
   return out;
 }
 // A CONTROL SOURCE MAY PREDATE A HELPER, AND THAT IS NOT THE SAME AS A STALE LIST [#546, item (16);

@@ -141,11 +141,15 @@ module.exports={READ,SCREENS,WIDE,LONG};
 if(require.main===module)L.run(async()=>{const names=Object.keys(SCREENS).filter(k=>!ONLY.length||ONLY.includes(k));if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G593_*: '+GEOS.join(',')+' '+names.join(',')+' - a part, never the suite');
   if(FROM)L.note('CT_G593_FROM: the checks alone, over readings kept in '+FROM+' - no browser, never the suite');
   L.say(LONG.length===120,'node: TC-LY39i DENOMINATOR the recorded game gives 60 moves ('+LONG.length+' half moves)',LONG.slice(0,4));
-  for(const geo of GEOS){const phone=PHONES.includes(geo),real=/r$/.test(geo),out={},full=/^w(1180h820|1024h768|1440h900)$/.test(geo),mine=names.filter(n=>phone?PHONE.includes(n):full||FEW.includes(n));
+  // ── TWO WINDOWS AT A TIME [batch 18, B60, 25 Dec 2026, #557] ── 688 of its 900 seconds on the second machine, alone, most of it settles with the machine idle. Each window is a block of gates/drive/stage.js now, two
+  // wide, in the order they always ran in, with browsers of its own as before. No L.say line and no wait is changed. CT_STAGE_SERIAL=1: one at a time.
+  const ST=require('../drive/stage')(L,{width:2});if(!FROM)await L.serve();   // two first launches at once would each start the bundle's server
+  for(const geo of GEOS)ST.play(geo,async()=>{const phone=PHONES.includes(geo),real=/r$/.test(geo),out={},full=/^w(1180h820|1024h768|1440h900)$/.test(geo),mine=names.filter(n=>phone?PHONE.includes(n):full||FEW.includes(n));
     if(FROM){for(const n of mine){if(n==='newgame'||n==='home')continue;let o=null;try{o=JSON.parse(fs.readFileSync(path.join(FROM,TAG+geo+'-'+n+'.json'),'utf8'));}catch(e){L.note(geo+' '+n+': no reading kept');continue;}one(geo,n,o,null,[],out);}}
     else await G591.walk(SCREENS,mine,{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g593'},async(b,n,err)=>{let o=null;const keep=async()=>{if(!KEEP)return;try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});if(o)fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}};
       if(n==='newgame'){let m=null;try{m=await b.page.evaluate(NEWGAME);}catch(e){err=err||String(e).slice(0,160);}await keep();newGame(geo,m,err,b.errs);return;}
       if(n==='home'){await keep();let m=null;try{m=await b.page.evaluate(PAWNS);}catch(e){err=err||String(e).slice(0,160);}L.say(!err&&(m===null||(m.read>=m.n*4&&m.none===0&&m.worst<=0.6)),geo+' home: TC-LY39l '+(m===null?'Home draws no small pieces at this size':'its '+m.n+' small pieces are whole for as long as they can be seen ('+m.read+' readings, the most any is cut '+m.worst+', in a box '+m.box+' tall)')+(err?' ('+err+')':''),m);return;}
       try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}await keep();one(geo,n,o,err,b.errs,out);if(n==='long'&&!phone)await walkLong(geo,b,o);});
-    if(!phone)all(geo,out);}
+    if(!phone)all(geo,out);});
+  await ST.all();
 },'G593');

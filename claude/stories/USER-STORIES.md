@@ -4070,7 +4070,7 @@ As the owner, I change the name, the address, the seller, the support email or t
 - A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
 - What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
 - Until the company exists the pages name the maker, by my word of 23 Dec 2026; the day it exists one value changes and every place says the company. No sentence says that the app is made by itself. (TC-WB1g, TC-WB1q)
-- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1u, TC-WB1s)
+- A link the app hands out today opens today: Share the app, the invite, a shared move or review, three minutes against a friend and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1u, TC-WB1s)
 - No page is a draft any more: the terms name the law of New Jersey, United States, the refunds page its 14 days, by my answer of 24 Dec 2026, and the menu's line about drafts has gone. (TC-WB1t)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
 - A phone or a computer that has opened the app before takes the new name and the new icon for its Home Screen after the next build it opens. An icon that stands on a Home Screen already keeps its name: that is the phone's. (TC-WB1r)
@@ -4706,6 +4706,20 @@ As somebody new to chess, I find out what a chess word means where I meet it, wi
 - A word that one of Strategy's ideas explains (the bishop pair, doubled pawns, a good or bad bishop, open files, the opposition, outposts, passed pawns) ends with the way there. The idea opens over what I was reading, and Back returns me to it; my own place in Strategy does not move. (TC-LS43d, TC-LS43m, TC-LS43n)
 - Read chess notation has a fourth tab, Words, with the whole list from A to Z. (TC-LS43n)
 - *Left as it is:* develop, a verb in every second note, and Tactics, whose cards explain their own word. Coach's take prints none of the 27 today (861 of its sentences over 46 stored games read, 24 Dec 2026); its words are marked the day one of them does.
+### US-R445 The coach reads the white bubble aloud
+*Added in batch 18 (#557, builder seat B49), jobs/the-coach-reads-aloud-2026-12-24 (LS47), from question 330 with its picture and Kunal's answer of 6:38pm ET, 24 Dec 2026: "Build it, off until he has heard it". The app speaks in short sentences in one white bubble, and nobody could listen to them. OFF FOR EVERYBODY: only the preview gallery has it, until he has heard it there.*
+As a player who looks at the board and not at the text, I let the coach read his sentence to me.
+- A small speaker stands in the white bubble wherever it holds a sentence: Review, lessons, First steps, Tactics, Strategy, puzzles, the drills, the great games. A tap reads it, a second tap stops it, and it is lit while it reads. (TC-LS47n)
+- It costs nothing: no line of the text moves for it, the bubble is as tall as before, and it is 44 by 44 for my finger and lies on no word, no other button and no part of the board. (TC-LS47l, TC-LS47m)
+- I hear moves in words: "queen to b3", "bishop takes f7, check", "castles", "pawn to e8 and becomes a queen", "knight from b to d2". No signs, no numbers in brackets, no letters where a word belongs, and grades by their names. (TC-LS47a, TC-LS47b, TC-LS47c, TC-LS47d, TC-LS47e)
+- It is my phone's own voice, in English, a little slower than usual. Nothing is sent anywhere: a voice that would send the words to a server is not used. (TC-LS47g)
+- The menu has a row Coach's voice under Sound, with On tap, Always and Off. Always reads each new bubble once as it comes up. My choice stays on this phone. (TC-LS47s, TC-LS47q)
+- The next bubble, a move, a sound of the app, another screen, the app in the background and a call stop it. Nothing is read twice, and nothing of the bubble before. (TC-LS47o, TC-LS47q)
+- With Always, a line that plays by itself waits until its sentence is read. (TC-LS47q)
+- On an iPhone nothing may speak before I have touched the page, so Always begins with my first tap. (TC-LS47p)
+- Where the phone has no voice, or it stays silent for two seconds, the speaker is gone and nothing else has changed. With a screen reader on there is no speaker, from its first press on: it reads the bubble itself. (TC-LS47i, TC-LS47r, TC-LS47u)
+- A screen reader hears the same words for a move as the coach's voice says. (TC-LS47t)
+- NOT PROVEN HERE: how his iPhone's own voice sounds. That is for his ear, in the gallery.
 ### US-R391 A side line tells me what it is before it plays
 *Added in batch 18 (#557, builder seat B5), jobs/side-lines-show-their-introduction-2026-12-23 (LS37), from the second app audit of 23 Dec 2026 (B2-18). All 49 side lines have an introduction in the lesson file, and a phone held upright never showed one: a line I picked began to play at once, and the More sheet had its plan only. And the heading over the lines asked "How does White reply?" in all 25 lessons, which was true of 8: in the other 17 at least one of the lines is Black's choice.*
 As a player who opens one of a lesson's other lines, I read what it is and what I am trying to do in it before it plays.

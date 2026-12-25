@@ -49,6 +49,14 @@
     "his phone 375x761",
     "320x568"
    ]
+  },
+  {
+   "name": "a-trade-is-counted-as-a-win",
+   "patch": "breaks/b36-443-a-trade-is-counted-as-a-win.diff",
+   "why": "what a line wins is named without what its side gives for it: a Miss says that the move it missed wins a queen where queens were traded",
+   "mustFailIn": [
+    "in node"
+   ]
   }
  ],
  "timeoutSec": 900

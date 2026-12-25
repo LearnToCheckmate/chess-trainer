@@ -104,6 +104,15 @@
     "kunal761",
     "se 320x568"
    ]
+  },
+  {
+   "name": "the-tiles-name-is-drawn-large",
+   "patch": "breaks/b36-181-the-tiles-name-is-drawn-large.diff",
+   "why": "the name on the Brilliant moves card is 16 on lines of 20: two lines of it take 40, and the card grows with it",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
   }
  ],
  "timeoutSec": 1500,

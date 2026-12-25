@@ -58,12 +58,14 @@ const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v
   'the preview gallery, a tool only a developer can start: one name it writes and takes away again before its example copy is used, and two notes for the next start of the page, which go with the tab (QA47)':'ct_galtry ct_galopen ct_gallog',
   'the notes he sends with Report a problem: how many today, the numbers of those sent with nobody signed in (Delete account hands them to our server), and whether sending is on (HM26, HM27)':'ct_notesday ct_notes_out ct_noteson',
   'the last sentence of a finished deletion, for the start of the app that follows it, which reads it and takes it away (AC23)':'ct_deldone',
+  'when the coach\'s voice reads on this phone (LS47, batch 18, B49)':'ct_voice',
   'a friend\'s game that is open from its link: the link, for this tab alone, so that a reload shows it again; gone when he leaves the game or closes the tab (RV86)':'ct_linktab',
-  'switches for tests and the preview':'ct_alertson ct_asklive ct_fblive ct_scanphone ct_pool ct_engdet ct_book_table ct_bril_lib ct_bril_rule ct_celebrate_ms ct_errrow ct_fullh ct_galaside ct_galstay ct_galtap ct_galx ct_grades2 ct_live_review ct_missed_bril ct_pro ct_protest ct_probe_ ct_review_two ct_schold ct_scmax ct_scsteps ct_srvreview ct_vc_noring ct_vc_timeout_ms ct_walkfrom ct_walkn'};
+  'switches for tests and the preview':'ct_alertson ct_asklive ct_voicelive ct_fblive ct_scanphone ct_pool ct_engdet ct_book_table ct_bril_lib ct_bril_rule ct_celebrate_ms ct_errrow ct_fullh ct_galaside ct_galstay ct_galtap ct_galx ct_grades2 ct_live_review ct_missed_bril ct_pro ct_protest ct_probe_ ct_review_two ct_schold ct_scmax ct_scsteps ct_srvreview ct_vc_noring ct_vc_timeout_ms ct_walkfrom ct_walkn'};
 // LS39 (batch 18, B9): ct_notation says that Read chess notation has been opened once here, so a lesson's first card stops saying where its codes are explained. It is never sent.
 // ON6 (batch 18, B19): ct_alertson is the gates' switch for the Alerts page (chess.jsx ALERTS), named with the other switches above.
 // SC5 (batch 18, B18): ct_scanphone is the gates' switch for the phone's own board reader (chess.jsx SCAN_PHONE), and is named there too.
 // SC7 (batch 18, B15): ct_asklive is the gates' switch that opens Ask why (chess.jsx ASK_LIVE).
+// LS47 (batch 18, B49): ct_voice is Coach's voice in the menu, a word kept on this device and never sent; ct_voicelive is the preview's and the gates' switch for the speaker (chess.jsx VOICE_LIVE).
 // WB4 (batch 18, B12): ct_moved and ct_movedin are KEPT ON THIS DEVICE AND NEVER SENT. Each holds a day and nothing he made: ct_moved, at the former address, that it was said and when it was
 // handed over; ct_movedin, at the new one, when that last arrived. SYNC_KEYS has neither (TC-AC6b goes red the day it does) and the hand over itself leaves both behind (moveKey), so the
 // page's two lists, which name what is his, stay as they are.
