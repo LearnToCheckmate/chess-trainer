@@ -4959,6 +4959,20 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+### US-R443 I can report a problem from where I am, and the screen goes along
+*Added in batch 18 (#557, builder seat B47), jobs/a-player-reports-a-problem-2026-12-24 (HM26), question 327 on the Desk with its picture, his answer A at 6:23pm ET on 24 Dec 2026: "As drawn: in the menu of every screen and at the foot of Home". The other half, his list of the notes and the function that takes them, is HM27's. It takes the place of the developer's Send feedback (#554).*
+As a player who finds something wrong while the app is new, I say so in one place, in my own words, without explaining where I was.
+- Report a problem stands in the menu beside Share the app on every screen, and at the foot of Home beside Look and feel. (TC-HM26f)
+- The sheet asks for nothing: four kinds (Something is broken, The chess is wrong, Hard to follow, An idea), words, a small picture of the screen I was on before the menu, and whether I want an answer. I can send it with none of them touched. (TC-HM26a, TC-HM26c)
+- What goes along is what the last line says and nothing more: the picture, the screen and its words, the position with its moves, the app's version, the size of my screen. No names, no list of my games, and my address only if I tick it. With the picture's tick out no picture leaves. (TC-HM26b, TC-HM26c)
+- The position that arrives is the one on my board: in a review with the move and its grade, in a lesson with its step, in a puzzle with its number. (TC-HM26b)
+- Without a connection my note waits on the device, also over a restart, and goes once when the line is back. The sheet says so. (TC-HM26d)
+- Five notes a day; the sixth is refused before I write it, with a kind line. (TC-HM26e)
+- When the app shows Something went wrong I can report it there with one tap; the error's text goes along. (TC-HM26h)
+- The menu opens as fast as before, and a picture I do not send is thrown away. (TC-HM26i)
+- Until the server's part is there I see no button and nothing is sent; only his own account sees it, and there the sheet shares the note. (TC-HM26g)
+- When I sign out, or delete my account, a note that still waits goes from the device; I am told before. (TC-HM26j)
+
 ### US-R439 My drills and the new trainings count for the day and the streak
 *Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*
 As a player who spends an evening on my own mistakes, I have done something for the day, and my streak goes on.
