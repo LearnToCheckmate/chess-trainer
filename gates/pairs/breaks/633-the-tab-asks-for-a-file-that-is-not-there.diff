@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index 86c1cd1..fd046e8 100644
+--- a/index.html
++++ b/index.html
+@@ -34,3 +34,3 @@
+   <!-- WB14 (#557, batch 18): the icon is his own picture, and every size of it is made by store/icon.js, which writes the ?v= as well: a new picture has a new address, or a phone keeps the old one -->
+-  <link rel="icon" href="./icon-32.png?v=d5ca69f0" type="image/png" sizes="32x32" />
++  <link rel="icon" href="./icon-16.png?v=d5ca69f0" type="image/png" sizes="32x32" />
+   <link rel="icon" href="./icon-48.png?v=0d8b00da" type="image/png" sizes="48x48" />

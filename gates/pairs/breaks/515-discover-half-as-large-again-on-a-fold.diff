@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16070,7 +16070,7 @@
+          last line ran 10 under the tab bar's edge. It is read off the page now: the words under both rows of pictures and the whole small row. offsetHeight: the pictures pop in, and that is no size of theirs */
+       const pg=g.parentElement,z0=padUp?(parseFloat(pg.style.zoom)||1):1,ptop=pg.getBoundingClientRect().top,head=(g.getBoundingClientRect().top-ptop)/z0;let z=PG_Z;
+       if(padUp&&nt&&g.children.length>4){const c=g.children,own=(t)=>t.offsetHeight-t.firstElementChild.offsetHeight,q=Math.max(own(c[0]),own(c[1]))+Math.max(own(c[2]),own(c[3]))+nt.offsetHeight;setDiscRest(r=>Math.abs(q-r)>1?q:r);
+-        z=Math.max(1,Math.min(PG_Z,Math.floor((lim-ptop)/(head+q+4*2+2*76)*100)/100));const m=discZRef.current,key=vp.w+'x'+vp.h+':'+safeBot;if(m.k!==key){m.k=key;m.n=0;}if(Math.abs(z-z0)>0.005&&m.n<3){m.n++;setDiscZ(z);}else z=z0;}
++        z=PG_Z;const m=discZRef.current,key=vp.w+'x'+vp.h+':'+safeBot;if(m.k!==key){m.k=key;m.n=0;}if(Math.abs(z-z0)>0.005&&m.n<3){m.n++;setDiscZ(z);}else z=z0;}
+       const row=padUp?Math.floor((lim-ptop-head*z)/z) /* LY38: the room of the whole grid, in the size it is drawn in; its rows share what is over (space-evenly) */:Math.floor((lim-g.getBoundingClientRect().top-6-(nt?nt.getBoundingClientRect().height+6:0))/2);
+       const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);};
+     const tick=()=>{run();if(++k<30)id=requestAnimationFrame(tick);};

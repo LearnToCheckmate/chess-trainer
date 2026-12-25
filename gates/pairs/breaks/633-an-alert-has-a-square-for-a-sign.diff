@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index cd96473..76096d9 100644
+--- a/sw.js
++++ b/sw.js
+@@ -202,3 +202,3 @@ const OWNER = './__alerts-owner';
+ const owner = () => caches.open(ALERTS).then((c) => c.match(OWNER)).then((r) => (r ? r.text() : null)).catch(() => null);
+-const ICON = './icon-192.png', BADGE = './badge-96.png';   // WB14: the badge is what Android puts into the line at the top, in one colour; without one it is the browser's own
++const ICON = './icon-192.png', BADGE = './icon-192.png';   // WB14: the badge is what Android puts into the line at the top, in one colour; without one it is the browser's own
+ const tagOf = (data) => (data.kind === 'request' ? 'req' : (data.code ? 'g-' + data.code : 'alert-' + (data.kind || 'x')));

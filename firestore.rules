@@ -1,5 +1,5 @@
 rules_version = '2';
-// Chess Trainer - Cloud Firestore security rules.
+// Cloud Firestore security rules.
 //
 // #550 SEC-03 [docs/security-privacy-2026-11-12; Kunal "All 20, serious first", 12 Nov 2026]: until this file there were no rules in
 // the repository at all - the live rules existed only in the Firebase console, unreviewable, unversioned and untested. This file is
