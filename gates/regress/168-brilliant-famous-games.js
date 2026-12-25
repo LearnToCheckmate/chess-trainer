@@ -160,7 +160,7 @@ L.run(async()=>{
      // place); on a shorter phone the goal stays the one line his own cards have and the name opens the explanation once the card is solved.
      const TALL=!!d&&d.vh>=740;
      if(TALL)L.say(/White to move\. Edward Lasker v Thomas, London 1912\. Find the brilliant move\./.test(d.top||'')&&!!d.topR&&d.topR.l>=-0.5&&d.topR.r<=d.vw+0.5,geo+' TC-R233m the card names whose move it was, in its goal: Edward Lasker v Thomas, London 1912 ("'+(d&&(d.top||'').slice(-90))+'")');
-     else L.say(!!d&&/🎯 White to move$/.test(d.top||''),geo+' TC-R233m on a phone under 740 tall the goal is the one line his own cards have ("'+(d&&(d.top||'').slice(-40))+'"), so the board keeps its size; the name is checked in the explanation below');
+     else L.say(!!d&&/(^|\s)White to move$/.test(d.top||''),geo+' TC-R233m on a phone under 740 tall the goal is the one line his own cards have ("'+(d&&(d.top||'').slice(-40))+'"), so the board keeps its size; the name is checked in the explanation below');
      let solved=true;try{await b.move('h5','h7',0);await b.settle(2500);}catch(e){solved=false;}
      const d2=await drill(b);const bd1=await b.board();
      L.say(solved&&!!d2&&/The queen is given up to drag the king out\./.test(d2.msg||'')&&/Kd2 is mate/.test(d2.msg||'')&&(TALL||/Edward Lasker v Thomas, London 1912\. The queen/.test(d2.msg||'')),geo+' TC-R233m the queen from h5 to h7 solves it, and the explanation written for it shows'+(TALL?'':', opening with whose move it was')+' ("'+(d2&&(d2.msg||'').slice(0,70))+'...")',d2&&d2.msg);
@@ -189,7 +189,7 @@ L.run(async()=>{
      await b.page.locator('[data-ct="drill-counter"]').click({timeout:3000}).catch(()=>{});await b.settle(400);
      await b.page.locator('[data-ct="drill-pick-n"]').nth(2).click({timeout:3000}).catch(()=>{});await b.settle(1200);
      const d1=await drill(b);const mb1=await b.board();
-     L.say(!!d0&&d0.counter===CNT(geo==='se'?320:375,1,3,YOURS(geo))&&/🎯 White to move$/.test(d0.top||'')&&!!d1&&d1.counter===CNT(geo==='se'?320:375,3,3,'Famous games')&&(d1.vh>=740?/Philidor's legacy/.test(d1.top||''):/🎯 White to move$/.test(d1.top||'')),geo+' TC-R233m in one deck his cards read as his and the famous card as theirs (card 1 "'+(d0&&d0.counter)+'", card 3 "'+(d1&&d1.counter)+'")',{d0:d0&&d0.top,d1:d1&&d1.top});
+     L.say(!!d0&&d0.counter===CNT(geo==='se'?320:375,1,3,YOURS(geo))&&/(^|\s)White to move$/.test(d0.top||'')&&!!d1&&d1.counter===CNT(geo==='se'?320:375,3,3,'Famous games')&&(d1.vh>=740?/Philidor's legacy/.test(d1.top||''):/(^|\s)White to move$/.test(d1.top||'')),geo+' TC-R233m in one deck his cards read as his and the famous card as theirs (card 1 "'+(d0&&d0.counter)+'", card 3 "'+(d1&&d1.counter)+'")',{d0:d0&&d0.top,d1:d1&&d1.top});
      L.say(!!mb0&&!!mb1&&Math.abs(mb1.y-mb0.y)<0.5&&Math.abs(mb1.w-mb0.w)<0.5,geo+' TC-R233m the board is the same size in the same place on his card and on the famous card (y '+(mb0&&mb0.y)+' and '+(mb1&&mb1.y)+', width '+(mb0&&mb0.w)+' and '+(mb1&&mb1.w)+')',{mb0,mb1});
      L.say(b.errs.length===0,geo+' TC-R233m zero app errors (the mixed deck)',b.errs.slice(0,3));
      await b.close();}

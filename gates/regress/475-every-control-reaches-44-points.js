@@ -263,12 +263,13 @@ async function legal(g){const b=await open(g,'legal');
   await b.close();}
 
 // ── the three screens only a signed-in player sees ──
+const TOUR=require('../drive/tour');   // PL19: the made-up tournaments
 const PEOPLE=()=>{try{const now=Date.now();const C=window.CTCloud;C.friendId=()=>'u-gate-pro';
   C.handleMine=async()=>'gateplayer';C.handleClaim=async h=>h;C.handleResolve=async()=>null;C.handlesOf=async()=>({u2:'astrid_99'});
   C.friendsWatch=(cb)=>{setTimeout(()=>{try{cb({incoming:[{id:'r1',from:'u5',fromName:'Rosa'}],friends:[{id:'f1',uid:'u2',name:'Astrid'}]});}catch(e){}},0);return ()=>{};};
   C.nearbyJoin=async()=>{};C.nearbyLeave=async()=>{};C.nearbyList=(geo,cb)=>{setTimeout(()=>{try{cb([{uid:'u9',name:'Viktor',geo,at:Date.now()}]);}catch(e){}},0);return ()=>{};};
-  C.tourList=(cb)=>{setTimeout(()=>{try{cb([{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+3600000,status:'upcoming',host:'u-gate-pro',players:[{uid:'u-gate-pro',name:'Gate'},{uid:'u2',name:'Rosa'}]},{id:'t2',name:'Sunday rapid',format:'swiss',tc:{init:300,inc:0},startAt:now+7200000,status:'upcoming',host:'u2',players:[{uid:'u2',name:'Rosa'}]}]);}catch(e){}},0);return ()=>{};};}catch(e){}};
-async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,store:{ct_pool:'3',ct_ccuser:'NorthPole77',ct_liuser:'southpole_1'}});
+  }catch(e){}};
+async function people(g){const b=await open(g,'people',{pro:true,init:{content:'('+PEOPLE+')();('+TOUR.put+')({uid:"u-gate-pro",name:"Gate"});'},store:{ct_pool:'3',ct_ccuser:'NorthPole77',ct_liuser:'southpole_1'}});
   const tile=async(re)=>{await b.page.evaluate(src=>{const re=new RegExp(src,'u');const x=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);if(!x)throw new Error('no tile '+src);x.scrollIntoView({block:'center'});x.click();},re);await b.settle(700);};
   // every button and box of the open layer, found from a word of its own; its header's two (44 already, gate 378) with them
   const all=async(word,tag,min)=>{const n=await b.page.evaluate(w=>{document.querySelectorAll('[data-g475]').forEach(e=>e.removeAttribute('data-g475'));const re=new RegExp(w);const a=[...document.querySelectorAll('div,span,button')].filter(e=>e.children.length===0&&re.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);
@@ -278,10 +279,9 @@ async function people(g){const b=await open(g,'people',{pro:true,init:PEOPLE,sto
     await P.tapBtn(b,/^Change$/,500);await all('^Your friends$','Friends, a new username',13);});
   await guard('j',g+' Play nearby',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F4CD} Play nearby$');await all('^Find other players in your area','Play nearby',5);
     await b.page.locator('input[placeholder="ZIP or postcode"]').fill('10001');await P.tapBtn(b,/^Use$/,700);await all('^Players near you$','Play nearby on',4);});
-  await guard('j',g+' Tournaments',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F3C6} Tournaments$');await all('^Friday blitz$','Tournaments',5);
-    await tile('^Friday blitz');await all('^PLAYERS','A tournament you host',3);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(500);
-    await tile('^Sunday rapid');await all('^PLAYERS','A tournament to join',3);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test(x.getAttribute('aria-label')||''));if(e)e.click();});await b.settle(500);
-    await tile('Create a tournament$');await all('^Format$','Create a tournament',9);});
+  await guard('j',g+' Tournaments',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F3C6} Tournaments$');await all('^Friday blitz$','Tournaments',7);const to=async(name,word,tag,min)=>{await TOUR.open(b,name);await all(word,tag,min);await b.tapCt('tour-back',500);};
+    await to('Friday blitz','^PLAYERS','A tournament you host',5);await to('Sunday rapid','^PLAYERS','A tournament to join',6);await to('Office league','^YOUR GAME NOW$','Your game of the round',5);await to('Thursday three','^You win!$|wins!$','A tournament that is over',4);
+    await b.tapCt('tour-create',500);await all('^CLOCK FOR EVERY GAME$','Create a tournament',13);});
   errs(b,g,'Friends, Play nearby and Tournaments');await b.close();}
 
 L.run(async()=>{

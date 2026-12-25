@@ -81,6 +81,7 @@ const GOOD={
   ct_daily:{date:'2026-11-20',count:2,streak:4},ct_daily3:{date:'2026-11-20',lesson:1,puz:1},ct_rating:{r:845,n:9},ct_rated:['g-1','g-2'],ct_coachtargets:['Italian Game','Ruy Lopez: Closed'],ct_coachtier:{cleared:1,swapsLeft:1,swapAt:TS},
   ct_coachgames:[{id:'c'+TS,pgn:'1. e4 e5',at:TS,notes:{}}],ct_keptgame:{v:1,id:'k1',at:TS,opp:'computer',pc:'w',elo:800,bot:null,tc:null,clk:null,start:null,began:true,mv:['e2e4'],fen:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1'},
   ct_regrade550:{before:2,after:2,dropped:0,checked:2,at:TS},ct_country:{'cc:oppone':'US','cc:opptwo':''},ct_galaside:{[GK]:{e:{[GK]:{cps:[20,31,18],at:TS}},p:{}}},ct_syncmeta:{t:{ct_mymistakes:TS},s:{ct_mymistakes:{[F1]:[TS,0]}}},
+  ct_tour:{id:'8201838956xabcdefgh',uid:'gate-uid'},ct_tourhide:['8201838956xhgfedcba'] /* PL19 (batch 18, B56): the tournament he is in, and the ones he hid */,
   'chesstrainer.progress.v1':{solved:{1:1,2:1},streak:3,streakAt:TS,best:7,xp:120,online:2,onlineIds:{aaa:1,bbb:1}}};
 const SET={ct_theme:'1',ct_skin:'0',ct_pieceSet:'spatial',ct_sound:'0',ct_hideEval:'0',ct_depth:'1',ct_elo:'1200',ct_lastlesson:'4',ct_ccuser:'',ct_liuser:'',ct_libmig549:'1',ct_libmig550:'1',ct_libmig557:'1' /* LS42 */,ct_evalmig361:'1',ct_evalmig550:'1',ct_evalunder:'1',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_demodone:'1',ct_coachfree:'2'};
 const good=()=>{const o=Object.assign({},SET);for(const k in GOOD)o[k]=JSON.stringify(GOOD[k]);return o;};

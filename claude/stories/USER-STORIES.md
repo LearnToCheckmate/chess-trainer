@@ -3209,6 +3209,7 @@ As a player waiting for my game's review, I watch the board step through my game
 - Stop asks once, Stop review or Keep going; Keep going leaves it running; Stop review goes straight back to my games list and no review arrives after it. (TC-R389)
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
+- When I have gone Home meanwhile, Home stays where it is under that card, and Later leaves me on Home. (TC-R557rr10)
 
 ### US-R437 While a review runs the board is as wide as my screen
 *Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
@@ -3409,7 +3410,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - The first time I finish a puzzle on a day it counts, for my streak, my day and my points. (TC-PZ17a)
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
-- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." (TC-PZ17l)
+- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." If I open it again and solve it by myself, it counts. (TC-PZ17l)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
 - A puzzle I finished with the answer shown earns no rank and keeps its points and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second points or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows, and knows whether I solved it or only saw the answer. A puzzle I solved on one phone is practice on the other; one I only finished with the answer shown still counts as solved when I solve it by myself on the other. (TC-PZ17i)
@@ -3985,6 +3986,7 @@ As a player on an Android phone, a foldable or a tablet, I see every screen whol
 - Every word is 12 points or more as it is drawn, and every button takes a tap over 44 points. (TC-WB6c, TC-WB6d)
 - The board takes the full width upright and the full height sideways; where a very short screen has no room for that, the names, the gaps and the counts give way before the board does. (TC-WB6e)
 - *Batch 18, builder seat B50, from the final read of 24 Dec 2026:* a game's board has the full width on the shortest pages too - a small phone in Chrome, an iPhone SE in Safari, half the screen of an iPad - and on an open fold it is as large as the page allows. The line that names Pass and Play goes up into the top row, the moves go behind their button and the two names stand on one line each before the board gives up anything. It is drawn at that size and in that place from the first moment. (TC-WB6r, TC-WB6s, TC-WB6t)
+- *The same, his answer of 8:37pm ET on 24 Dec 2026 ("the main thing is that the board is always full size"):* there an online game puts its list of moves behind the Moves button too, and the top row says whose move it is, with the time left of a game over days. The clocks, the pieces taken and the names stay. On every page with the room the list stands where it stood. In no online game held upright does the board move or shrink, from my first move to the end and a rematch: when the turn changes, a draw is offered or refused, I am asked whether I resign, the other's time runs out or the game is over. The words stand over the board, where "Your move" does, and their buttons in the place of the row; in a game over days the line under the board says "You can close the app" while the other thinks, and how it ended when it is over. (TC-WB6u, TC-WB6v, TC-WB6w)
 - *The same:* on an open fold and a small tablet Discover shows all seven of its pictures with their words above the tab bar, Puzzles is as wide as my screen and no wider, the rows round a puzzle's board give way before the board does, and New game held sideways on a small tablet has its two halves at full size. (TC-WB6b, TC-WB6c, TC-WB6d, TC-WB6e)
 - Back closes the sheet I opened, then goes back one screen at a time to Home, and then leaves the app. (TC-WB6f, TC-WB6g, TC-WB6h)
 - When I fold or open my phone I am where I was: the same game, lesson, puzzle or review, the same words, the whole board. (TC-WB6n, TC-WB6o, TC-WB6p)
@@ -4036,9 +4038,9 @@ As the owner, I change the name, the address, the seller, the support email or t
 - A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
 - What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
 - Until the company exists the pages name the maker, by my word of 23 Dec 2026; the day it exists one value changes and every place says the company. No sentence says that the app is made by itself. (TC-WB1g, TC-WB1q)
-- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1r, TC-WB1s)
+- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1u, TC-WB1s)
+- No page is a draft any more: the terms name the law of New Jersey, United States, the refunds page its 14 days, by my answer of 24 Dec 2026, and the menu's line about drafts has gone. (TC-WB1t)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
-- The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
 - A phone or a computer that has opened the app before takes the new name and the new icon for its Home Screen after the next build it opens. An icon that stands on a Home Screen already keeps its name: that is the phone's. (TC-WB1r)
 - The picture a shared link shows carries the app's own name, and no address: a message app writes the right one under it by itself. (TC-WB1d, TC-WB1o; the address went with WB17, US-R452)
 - With today's values nothing on a screen is different from before.
@@ -4846,10 +4848,8 @@ As a signed-in player, I can list players near me, by location or by ZIP, and ch
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament
-STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out the small sign-in pop-up asks 'Sign in to join tournaments' (batch 18 AC8; gates 425 and 439). The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
-As a signed-in player, I can create a tournament, see the list, join one and see its detail.
-- The list, a detail and the create form each open and each has a way back.
-- A join is shown in the detail and in the list.
+STATE: BUILT since batch 18 (PL19): US-R450 says what a tournament does, gate 634 plays it. Signed out the small sign-in pop-up asks 'Sign in to join tournaments' (batch 18 AC8; gates 425 and 439).
+As a signed-in player, I can create a tournament, see the list, join one, play it to its end and see its table.
 
 ## US-FT-09 - puzzles-paywall: Puzzles are not behind Pro
 STATE: NOT LIVE as a paywall, and that is the decision. `chess.jsx` `{false&&(...)}` (the full-screen paywall layer) is residue; the Puzzles tile is `pro:false`.
@@ -5083,7 +5083,7 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - What I offered and then closed the app on ends by itself: a rematch after five minutes, an invite to a game with a clock after an hour ("No game found with code ..."). An invite to a game over days stays. A rematch is taken up only while it is still offered, and only with a line. (TC-PL18m, TC-PL18n, TC-PL18i)
 - A game in which one of us never made a move leaves both ratings as they are. (TC-PL18n, TC-PL18t)
 - Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
-- "Start tournament now" starts it, and every player who joined reads the same pairings; it had never started one. (TC-PL18v) What a tournament does after that is not built: see NOT BUILT below.
+- (Tournaments: US-R450. "Start tournament now", which had never started one, is gone with the old page.)
 - Cancel ends a Quick match at whatever moment I tap it, and nobody is paired with me afterwards. Where another player was quicker there is a game with both of us in it, and I am shown it; if I have begun a game with a friend meanwhile, the other one is given up at once, so nobody waits for me in it. (TC-PL18y, TC-PL18aa)
 - Quick match pairs me with a player who is there. Whoever has closed the app, or whose phone sleeps, is out of the queue after a minute and a half; when he is back he is in it again. An entry of the older app counts for ten minutes. (TC-PL18z)
 - I closed the app in a running game with a clock: opened again, the app is in it. The card says when it is my move, my clock has lost the time I was away, and my move counts. If the game has ended meanwhile I read it in one line ("Your online game with Sam is over. You lost on time."), and it is counted in my rating, once. The same for an invite of mine that a friend takes up while the app is closed. (TC-PL18ab, TC-PL18ad)
@@ -5094,10 +5094,32 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - The button Friend at the end of an online game says what happened, in the Friends sheet's words: "Sam had already asked you. You are now friends." where he had. (TC-PL18ah)
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
-- NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
+- Found on the way: a tournament ended at its first list of pairings. It is built now, as one kind: US-R450.
+
+### US-R450 A tournament in which everybody plays everybody once
+*Added in batch 18 (#557, builder seat B56), jobs/a-tournament-that-works-2026-12-24, Kunal's answer to question 338, 7:25pm ET Thu 24 Dec 2026: "Build them now, one kind: everybody plays everybody." Until then a tournament ended at Start: no game opened, no result counted, there was no table and no end; and two of its three kinds, knockout and Swiss, had no second round. Those two are gone from the page.*
+As a signed-in player, I make a tournament or join one, play one game against every other player, and see who won.
+- THE LIST has Create, my own tournaments, and those that wait for players. I give a name and pick the clock for every game: the clocks an online game has. (TC-PL19s, TC-PL19x)
+- THE ROOM shows who is in it and what is still needed. From three players on the host sees Start; eight is the most. After the start nobody else can join. (TC-PL19s, TC-PL19m)
+- THE RUNNING ROUND shows my game with Play, the table, and the round's games. A game is an ordinary online game: a line that drops, a clock that runs out, a closed app and a resignation count in it as in every other one (US-R438). When both of us are there the board comes up by itself. (TC-PL19s, TC-PL19x)
+- I have five minutes to come to my game. Who does not come loses it, and the point goes to who was there; where nobody came nobody gets a point. What the page says I have left is the server's time, also on a phone whose clock is wrong. (TC-PL19f, TC-PL19i, TC-PL19j)
+- With an odd number of players one has no game in a round, and the page says so. (TC-PL19a, TC-PL19s)
+- The next round opens for everybody with the last result of the round. Nobody has to start it, and no host is needed: when he leaves before the start the next player is the host, and when his phone sleeps any of us can start it after ten minutes. (TC-PL19g)
+- A round opens while I am somewhere else in the app: a card says whom I meet and how long there is, and brings me there. While a clock of mine runs in another game it covers nothing: a line at the edge tells me, and again in the last minute. On the card with the result of my last game the next round is one line of it. With the alerts on, my phone tells me when my opponent waits in our game. (TC-PL19v, TC-PL19ab, TC-PL19x, TC-PL19aa)
+- One online game at a time: while another one runs the round's Play says so, and while my opponent is awaited in the tournament no other online game begins. (TC-PL19ac)
+- One tournament at a time: I leave the one I am in before I make or join another. One that nobody has started for a day holds nobody. (TC-PL19ad)
+- THE TABLE: points, then the result between the two, then wins; who is equal in all three shares the place. (TC-PL19c)
+- I can leave in the middle: what I had not finished counts as lost, what I had played stands, and the others go on. When I delete my account my place reads "Deleted player". (TC-PL19f, TC-PL19q)
+- No result is lost or counted twice, whatever a line does; and nobody can write one that is not his game's, the next round before its time, or the end of a game for the other player. (TC-PL19h, TC-PL19l, TC-PL19m)
+- THE END names the winner; the table stays, with every game. In place of Rematch a finished game leads back to the tournament. (TC-PL19s, TC-PL19x, TC-PL19y)
+- A tournament's name goes by the list of insults; I can report it, and hide the tournament. Those of a player I blocked are not shown, and I cannot join one in which somebody has blocked me. (TC-PL19u, TC-PL19m)
+- Until the server's part is there the page says "Tournaments open soon.", and nothing else; from the day it is, everything works without another version of the app. (TC-PL19t, TC-PL19n)
+- WHAT IT COSTS: a tournament of eight (28 games) is about 380 readings, 165 writings and 110 readings by the rules, beside the moves, which cost what every online game's cost. (TC-PL19p)
+- WHAT A CHEATER CAN STILL DO: with a changed app, claim a draw by the position (stalemate, too little left to mate) in his own game, as in every online game; only a replay of the moves on the server could tell.
+- NOT PROVEN HERE: the service itself and real phones. To see it, once the rules are published: three phones, a tournament with 1 minute; one of them goes into airplane mode during round 2.
 
 ### US-R448 My carved icons are the signs of the app
-*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game.*
+*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game. The same evening, on question 344 and its second picture, his answers from 8:15pm to 8:19pm ET: the coach and the player without a photo have portraits of their own, his page is of one style, and the bullseye goes everywhere.*
 As a player I see the carved pictures wherever the app drew a sign for the same thing, and nothing else of the screen has moved for them.
 - Home's four tiles, the coach's row and page, the streak card and the days in a row, the cards of Discover, the trainings on Review and Puzzles, the ranks, the badges, the opponents and the six ways of New game show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
 - Where I choose my opponent the portraits are large, 88 points on my phone, three and two, each with name and strength, and Start game is still in sight on the smallest phone, whoever I choose. (TC-HM28n)
@@ -5110,7 +5132,11 @@ As a player I see the carved pictures wherever the app drew a sign for the same 
 - A picture that does not come leaves the sign that was there, and takes its place when it comes after all. (TC-HM28i)
 - Once I have opened the app with a connection all of them are there without one. (TC-HM28b, TC-HM28k)
 - They are in each of the three styles. (TC-HM28l)
-- The coach is the elephant. In the menu, Coach look, I can still choose one of the four drawn faces, and the elephant again. (TC-HM28m)
+- The coach is the elephant. In the menu, Coach look, I choose one of five carved portraits, each with its name whole under it: Elephant, Professor, Teacher, Trainer, Owl. Whoever had one of the four drawn men has the elephant, and whoever had the owl has the owl. What I choose goes with my account. (TC-HM28m, TC-HM28q)
+- The coach's page is of one style. My coach stands on top and once more beside his pick, the mastery plan has the medal of its level, and every row and every line of today's plan has its carved picture, with room before the words. (TC-HM28r)
+- Where I have no photo of my own I am the pawn in its gold ring: on the door to my account, in my account and in the menu. So are my friends, the players of a tournament and whoever I play online. Signed out, the door keeps its waving hand. (TC-HM28s)
+- The bullseye is nowhere. A goal and a task are said in words. (TC-HM28t)
+- Where a tile is drawn large, on an iPad, a computer or on Discover, it shows a larger cut of the same picture, so it is as sharp as a small one. A phone asks for that cut only where it needs it. (TC-HM28u)
 - A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
 - NOT PROVEN HERE: how the pictures look on a real phone's screen.
 ### US-R449 My own picture is the app's icon, everywhere

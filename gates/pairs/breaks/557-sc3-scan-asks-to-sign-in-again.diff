@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 654468ea..24e402e9 100644
+index d2ed71a..b9ac8b4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10975,3 +10975,3 @@ function AppMain(){
-     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
+@@ -14568,3 +14568,3 @@ function AppMain(){
+     if(k==='tourney'){tourGo('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
 -  const openScan=(cam)=>{setScanMsg('');const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};   // SC5: the phone reads the picture itself, so nobody is asked to sign in and no connection is needed (but for the reader's file, once: scanFile)
 +  const openScan=(cam)=>{setScanMsg('');if(!cloudUserRef.current){setSignAsk('Sign in to scan a board');return;}const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};   // SC5: the phone reads the picture itself, so nobody is asked to sign in and no connection is needed (but for the reader's file, once: scanFile)
    useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out
