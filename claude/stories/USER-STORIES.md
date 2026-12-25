@@ -5083,7 +5083,7 @@ As the one whose app it is, I see my picture wherever the app shows its icon, an
 - The Home Screen of an iPhone, an iPad and an Android phone, the tab of a browser, an alert, the foot of a picture shared from a review, and the two store projects all show it. (TC-WB14b, TC-WB14d, TC-WB14e, TC-WB14f, TC-WB14m, TC-RV80g)
 - The elephant is never drawn again or changed: every size is my picture made smaller, by one script from my one file. (TC-WB14a, TC-WB14g)
 - An Android phone cuts its own shape out of an icon, round on many. There the piece stands a little smaller on the same red, so no ear, no battlement and no step of the foot is cut. (TC-WB14h, TC-WB14i)
-- Where a phone draws its icons in one colour, and in the small sign of an alert, it is the outline of the piece. (TC-WB14d, TC-WB14j)
+- Where a phone draws its icons in one colour, and in the small sign of an alert, the elephant is parted from the fort by a thin gap, so I see its ears, tusks and trunk. (TC-WB14d, TC-WB14j)
 - My picture is large and the app stays quick: the file itself is never loaded by a player, and the first visit waits for one small size of it. (TC-WB14a, TC-WB14k)
 - An icon already on a Home Screen stays the old one until it is taken off and added again. That is how phones do it. After that the new one comes at once, because each picture has an address of its own. (TC-WB14c)
 - Nothing the old icon was is left. (TC-WB14l)
