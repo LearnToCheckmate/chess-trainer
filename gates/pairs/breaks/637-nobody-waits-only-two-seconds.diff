@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 84258f0e..7ec1cfb4 100644
+index d3cb8d83..e04279aa 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11586,3 +11586,3 @@ function QueenGlyph({idp='q',style}){
+@@ -11793,3 +11793,3 @@ function QueenGlyph({idp='q',style}){
         START_CALM; then the last picture is there instead, and after the second time that is all until the app is started again (_startSlow). */
 -const START_T=4.1,START_WAIT=2000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
 +const START_T=4.1,START_WAIT=200000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));

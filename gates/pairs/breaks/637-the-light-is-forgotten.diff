@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 84258f0e..8df50fa5 100644
+index d3cb8d83..1194b6f5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11626,3 +11626,3 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil
+@@ -11833,3 +11833,3 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil
    const to=(i,x,y,o,r,s)=>{const e=E[i].style;e.transform='translate('+(x*k).toFixed(2)+'px,'+(y*k).toFixed(2)+'px)'+(r?' rotate('+r.toFixed(3)+'deg)':'')+(s!==undefined?' scale('+s.toFixed(3)+')':'');e.opacity=o;};
 -  E[0].style.opacity=S.glow;to(1,S.under[0],0,S.on?1:0,0,S.under[1]);S.pawns.forEach(([X,Y,R,o,s,so],i)=>{to(2+2*i,X,0,so,0,s);to(3+2*i,X,Y,o,R);});S.dust.forEach((d,i)=>{if(d)to(10+i,d[0],d[1],d[3],0,d[2]);else E[10+i].style.opacity=0;});to(N,S.x,S.y,S.on?1:faint,S.r);
 +  to(1,S.under[0],0,S.on?1:0,0,S.under[1]);S.pawns.forEach(([X,Y,R,o,s,so],i)=>{to(2+2*i,X,0,so,0,s);to(3+2*i,X,Y,o,R);});S.dust.forEach((d,i)=>{if(d)to(10+i,d[0],d[1],d[3],0,d[2]);else E[10+i].style.opacity=0;});to(N,S.x,S.y,S.on?1:faint,S.r);

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 84258f0e..c2b2ce00 100644
+index d3cb8d83..00f684ad 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11669,3 +11669,3 @@ function HomeIntro({big,compact,force,whole,hold,fit=1}){   /* whole [batch 18 L
+@@ -11876,3 +11876,3 @@ function HomeIntro({big,compact,force,whole,hold,fit=1}){   /* whole [batch 18 L
    },[]);
 -  if(show!==2)return(<div className="ct-intro" style={{position:'relative',width:'100%',height:stageH,marginBottom:big?6:2,pointerEvents:'none'}}>{show===1&&<StartScene h={stageH} calm={calm}/>}</div>);
 +  if(show!==2)return(<div className="ct-intro" style={{position:'relative',width:'100%',height:show?stageH:0,marginBottom:big?6:2,pointerEvents:'none'}}>{show===1&&<StartScene h={stageH} calm={calm}/>}</div>);

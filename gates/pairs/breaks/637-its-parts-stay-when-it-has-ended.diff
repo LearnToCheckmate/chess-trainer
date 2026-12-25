@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 84258f0e..15088f67 100644
+index d3cb8d83..04d7a84a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11647,3 +11647,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u
+@@ -11854,3 +11854,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u
        <div style={startBox(START_PARTS[0],k)}/><div style={startBox(START_PARTS[1],k)}/><div style={startBox(START_PARTS[N],k)}><img src={carvedUrl('stands')} alt="" draggable={false} decoding="sync" style={START_FULL}/></div></div>
 -    {!end&&<div ref={box} style={{...frame(side),overflow:'hidden'}}/>}</div>);}
 +    {<div ref={box} style={{...frame(side),overflow:'hidden'}}/>}</div>);}
