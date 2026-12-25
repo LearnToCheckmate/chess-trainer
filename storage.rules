@@ -1,5 +1,5 @@
 rules_version = '2';
-// Chess Trainer - Cloud Storage security rules.
+// Cloud Storage security rules.
 //
 // NOBODY READS OR WRITES HERE FROM THE APP. The only thing Storage holds is the picture of the screen that goes with a note a player sends (Report a problem: HM26 and HM27, batch 18; his answer A to
 // question 327, 24 Dec 2026). The server's function sendNote puts it there, for a player who is signed in and for one who is not, and notePicture hands it to his account's list; both work with the

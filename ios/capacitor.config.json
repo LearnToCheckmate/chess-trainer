@@ -1,6 +1,6 @@
 {
-  "appId": "com.example.app",
-  "appName": "Chess Trainer",
+  "appId": "com.chesssidekick.app",
+  "appName": "Chess Sidekick",
   "webDir": "www",
   "backgroundColor": "#0e0e12",
   "loggingBehavior": "debug",
