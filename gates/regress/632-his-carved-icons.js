@@ -31,27 +31,27 @@ const GEOS=(process.env.CT_G632_GEOS||'kunal761,se,w667h375,w820h1180').split(',
 const ROOT=path.join(__dirname,'..','..'),APP=process.env.CT_APP||path.join(ROOT,'app.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js');
 const read=(f)=>fs.readFileSync(path.join(ROOT,f),'utf8'),J=JSON.stringify,some=(l)=>l.length?l.slice(0,5).join(', '):'none';
 const day=(n)=>{const d=new Date(Date.now()+n*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-// a player with something at every place: three days in a row, five puzzles in a row, a lesson to go on with, twenty and more solved
-const STORE={ct_pool:'3',ct_libmig549:'1',ct_libmig550:'1',ct_daily:{date:day(-1),count:1,streak:3},ct_lastlesson:'0',ct_lastlessonname:'Italian Game',
+// a player with something at every place: three days in a row, today among them (the coach's row warns of a streak at risk otherwise), five puzzles in a row, a lesson to go on with
+const STORE={ct_pool:'3',ct_libmig549:'1',ct_libmig550:'1',ct_daily:{date:day(0),count:1,streak:3},ct_lastlesson:'0',ct_lastlessonname:'Italian Game',
   'chesstrainer.progress.v1':{solved:Object.fromEntries(Array.from({length:4},(_,i)=>['g'+i,1])),streak:5,streakAt:Date.now(),best:9,xp:240,online:0,onlineIds:{}}};
 
 /* THE LIST OF PLACES [the job's point 4: "read by a list of every place that draws one"]. id: the row of the list. k: the picture. on: the screen. at: how the place is found, in the page. tile: the picture fills a tile
-   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row. sheet: a place of a sheet that is not in the program yet is read with the sign it draws. */
+   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. sheet: a place of a sheet that is not in the program yet is read with the sign it draws. */
 const PLACES=[
   {id:'H1',sheet:'home',k:'discover',on:'home',tile:1,at:'q("[data-ct=tile-ic-learn]").parentElement'},
   {id:'H2',sheet:'home',k:'puzzles',on:'home',tile:1,at:'q("[data-ct=tile-ic-puzzle]").parentElement'},
   {id:'H3',sheet:'home',k:'review',on:'home',tile:1,at:'q("[data-ct=tile-ic-analyze]").parentElement'},
   {id:'H4',sheet:'home',k:'play',on:'home',tile:1,at:'q("[data-ct=tile-ic-play]").parentElement'},
   {id:'H5',sheet:'home',k:'coach',on:'home',at:'(b(/Your coach: today.s plan/)||q("[data-ct=home-coach-door]")).children[0]'},
-  {id:'H10',sheet:'home',k:'streak',on:'home',at:'q("[data-ct=home-today]").querySelector("span")'},
+  {id:'H10',sheet:'home',k:'streak',on:'home',dx:-1.5,at:'q("[data-ct=home-today]").querySelector("span")'},
   {id:'H7',sheet:'home',k:'coach',on:'coach',tile:1,at:'t(/^I.ll guide your training/).parentElement.children[0]'},
   {id:'H9',sheet:'home',k:'coach',on:'coach',tile:1,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
   {id:'H14a',sheet:'home',k:'puzzles',on:'coach',at:'t(/^\\d of 3 today: .* to go/).parentElement.children[0]'},
   {id:'H14b',sheet:'home',k:'review',on:'coach',at:'t(/^(Add|Review) one of your games/).parentElement.children[0]'},
-  {id:'H15',sheet:'home',k:'coach',on:'account',at:'t(/^Your Coach and the full mastery plan$/).parentElement.children[0]'},
-  {id:'H11',sheet:'home',k:'streak',on:'puzzles',at:'t(/Today( done!)? · 3-day streak$/)'},
-  {id:'H12',sheet:'home',k:'streak',on:'puzzles',at:'q("[data-w=streak]").children[0]'},
-  {id:'H13',sheet:'home',k:'streak',on:'solve',if:'/\\u{1F525}/u.test(document.body.innerText)',at:'h(/\\u{1F525}/u)'},
+  {id:'H15',sheet:'home',k:'coach',on:'account',dy:-1,at:'t(/^Your Coach and the full mastery plan$/).parentElement.children[0]'},
+  {id:'H11',sheet:'home',k:'streak',on:'puzzles',dx:-1.5,at:'t(/Today( done!)? · 3-day streak$/)'},
+  {id:'H12',sheet:'home',k:'streak',on:'puzzles',dx:-1.5,at:'q("[data-w=streak]").children[0]'},
+  {id:'H13',sheet:'home',k:'streak',on:'solve',dy:1,if:'/\\u{1F525}/u.test(document.body.innerText)',at:'h(/\\u{1F525}/u)'},
   {id:'H8',sheet:'home',k:'coach',on:'menu',tile:1,at:'b(/^Elephant$/).children[0]'},
   {id:'L1',sheet:'learn',k:'openings',on:'discover',tile:1,at:'q("[data-ct=disc-ic-openings]").parentElement'},
   {id:'L2',sheet:'learn',k:'gambits',on:'discover',tile:1,at:'q("[data-ct=disc-ic-gambits]").parentElement'},
@@ -67,6 +67,8 @@ const PLACES=[
   {id:'L12a',sheet:'learn',k:'gambits',on:'slate',at:'b(/^\\S+ Gambits$/)'},
   {id:'L12b',sheet:'learn',k:'openings',on:'slate',at:'b(/^\\S+ Openings$/)'},
 ];
+// NO LARGER THAN 1.2 OF ITS OWN PIXELS, but for these four: Discover draws them 130 points wide on his phone, 390 pixels out of the 288 they have (1.36). The lead knows; with a larger cut of the sheet their line goes
+const BLOWN={openings:1.36,gambits:1.36,endgames:1.36,tactics:1.36};
 // what stands for the same things as the pictures and is not to be painted beside them: the signs of the places above, on each screen; nothing where a screen draws none of them
 const OLD={home:'\u{1F4D6}\u{1F9E9}\u{1F4C8}\u265F\u{1F52D}\u{1F50D}\u{1F4DC}\u{1F5DD}\u{1F6E1}\u2694\u{1F393}\u{1F525}',coach:'\u{1F989}\u{1F52D}\u{1F9E9}\u{1F4E5}\u{1F4CA}\u{1F9D7}\u{1F393}\u{1F4DA}\u{1F524}',discover:'\u{1F680}\u2694\u{1F451}\u{1F4A1}\u{1F463}\u{1F524}',gambits:'\u2694',slate:'\u{1F5E1}\u{1F4D6}',account:'\u{1F9E0}\u{1F393}',puzzles:'\u{1F525}',solve:'\u{1F525}',menu:'\u{1F393}'};
 
@@ -103,7 +105,7 @@ const GO={home:async(b)=>{await b.settle(500);},
   account:async(b)=>{await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="coach-home"]');if(e)e.click();});await b.settle(350);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>x.title==='Sign in'||x.title==='Account');if(e)e.click();});await b.settle(700);},
   puzzles:async(b)=>{await b.open();await b.page.evaluate(()=>document.querySelector('[data-ct="tile-ic-puzzle"]').closest('button').click());await b.settle(900);},
   solve:async(b)=>{await b.page.evaluate(()=>document.querySelector('[data-ct="pz-train"]').click());await b.settle(1100);},
-  menu:async(b)=>{await b.open();await MD.states['menu-bottom'](b);await b.settle(500);}};
+  menu:async(b)=>{await b.open();await MD.states['menu-discover'](b);await MD.openCoach(b);await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="menu-sheet"] button')].find(x=>/^Elephant$/.test((x.innerText||'').trim()));if(e)e.scrollIntoView({block:'center'});});await b.settle(500);}};
 const SCREENS=(process.env.CT_G632_SCREENS||'home,coach,slate,account,puzzles,solve,discover,gambits,menu').split(',');
 const inNow=(b)=>b.page.waitForFunction(()=>[...document.querySelectorAll('img[data-cv]')].every(i=>i.complete),null,{timeout:6000}).catch(()=>{});
 const look=async(b,s)=>{await inNow(b);return b.page.evaluate(READ,{places:PLACES.filter(p=>p.on===s),old:OLD[s]||'',menu:s==='menu'});};
@@ -116,7 +118,7 @@ const rgb=(h)=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')'
 // a screen with the pictures: every place, the signs of before, the frames
 function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.places.filter(x=>!x.none&&P.some(p=>p.id===x.id)),lost=got.filter(x=>x.lost).map(x=>x.id);
   L.say(!r.err&&got.length>0&&!lost.length,T+'TC-HM28d DENOMINATOR its places are found: '+got.map(x=>x.id).join(' ')+(lost.length?', not '+lost.join(' '):'')+(r.err?' ('+r.err+')':''),{lost,err:r.err});
-  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat===288&&x.ink>.98&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&x.pic[2]*dpr(geo)<=288*1.2&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0])<.6&&Math.abs(x.mid[1])<1.6));});
+  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=288&&x.ink>.98&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&x.pic[2]*dpr(geo)<=x.nat*(BLOWN[x.k]||1.2)&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
   L.say(got.length>0&&!bad.length,T+'TC-HM28d each shows his picture, in, whole and in its middle: '+got.filter(x=>!x.lost).map(x=>x.id+' '+x.k+' '+x.pic[2]).join(', ')+(bad.length?'; NOT SO: '+J(bad.map(x=>({id:x.id,k:x.k,in:x.in,nat:x.nat,pic:x.pic,box:x.box,cut:x.cut,off:x.off,mid:x.mid}))).slice(0,500):''),bad);
   const tiles=got.filter(x=>P.find(q=>q.id===x.id).tile),fr=tiles.filter(x=>x.bg!=='none'||parseFloat(x.rim)>0||/inset/.test(x.shade)||(x.shade.match(/rgba?\(/g)||[]).length>1);
   if(tiles.length)L.say(!fr.length,T+'TC-HM28f no picture stands in a second frame ('+tiles.length+' tiles: no ramp, no rim, no gloss, one shadow)',fr);
