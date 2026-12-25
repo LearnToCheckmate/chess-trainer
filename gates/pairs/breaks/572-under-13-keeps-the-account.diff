@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 03d4d0ab..0e436d02 100644
+index a443710..01a4b63 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6180,5 +6180,5 @@ const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.
-    It becomes ONE WORD, held in this variable while the page lives: it is in no storage, in no request and in no log (gate 572). Two things read it and nothing else: under 13, a parent's yes that is
-    missing, and an age that has to be known and is not (AGE_SHUT) close the account and all that needs one - online games, chat, calls, friends, tournaments; anything under 18 closes Ask why. */
+@@ -6730,3 +6730,3 @@ const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.
+    word at all, 18 and over too, keeps Support the app away (AC25). */
 -const AGE_SHUT=['under13','wait','no','hidden','unknown'];
 +const AGE_SHUT=['wait','no','hidden','unknown'];
  const AGE=(()=>{let w='',at='',hear=null;const num=v=>typeof v==='number'&&v>=0;
-   /* {lower, upper} is the age group, an end that is not there is null; change is a parent's answer to a change of the app ('pending', 'declined'); say is 'hidden' (not shared) or 'unknown'
