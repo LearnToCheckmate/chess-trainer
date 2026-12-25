@@ -10,7 +10,7 @@
 //  app's own puzzles, and over banks this file makes worse by hand.
 //   TC-PZ27a DENOMINATOR every puzzle a run can show has three letters of its own, out of its id, its position and its answer, whatever its place in the list; an id of another kind has none.
 //   TC-PZ27b THERE AND BACK: 300 runs of every kind come back with their score, their time left, what ended them and their puzzles in their order, thirty more behind the last one, none twice and none easier than
-//            the one before it while there are harder ones; the letters are RV86's 64, the last one is never - or _, and with its address no link reaches 400, 84 puzzles shown or 112.
+//            the one before it while there are harder ones, none he was shown this week, also when the link is made after midnight; the letters are RV86's 64, the last one is never - or _, and with its address no link reaches 400, 84 puzzles shown or 112.
 //   TC-PZ27c THE LINKS OF 24 DEC 2026: links written on that day over a small bank kept here open today as they did then. If this line is red, a link somebody sent has stopped opening.
 //   TC-PZ27d a link that is cut, changed, of a later version or another kind is refused, and so is one whose check is right and that no run can have made: nothing solved, more solved than it has puzzles, more
 //            time left than there is, a puzzle twice, an end that is none, letters over; each at once and none stops the app.
@@ -41,7 +41,7 @@
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
 //   VISITS: in Node runs from 1 to 109 solved that end in each of the four ways, seven days of them, sent back and forth; banks with puzzles missing, moved about and changed; links made worse at every letter. In the
 //   browser scores of 1 to 4, all four doors into the app, no share list, one that fails and one he closes.
-//   NEVER VISITS: a real chat app and what it does with a link; the store apps; two phones at once; larger system text; a run of fourteen by hand (the words of 14 and 16 are read in Node).
+//   NEVER VISITS: an online game with a running clock beside a link (gate 618's own line, the same sentence); a real chat app and what it does with a link; the store apps; two phones at once; larger system text; a run of fourteen by hand (the words of 14 and 16 are read in Node).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: a run asks no engine, so there is none to choose; every launch passes ct_pool '3'.
 // HOW A PART IS RUN: CT_G631_ONLY=node or sizes,friend,says,over,bad; CT_G631_GEOS=kunal761,se,... for the sizes.
 // KNOW ITS LIMIT: what the phone's share list does with the line and the link is the phone's; here a stand-in keeps what it was handed.
@@ -91,6 +91,9 @@ function node(){const T='node: TC-PZ27';if(!L.say(!APP.err&&!!R.runWrite&&APP.BA
      if(!/^AR[\w-]+[A-D]$/.test(t))say('its letters: '+t.slice(0,8)+'...'+t.slice(-3));if((R.APP_SET.address+'#g='+t).length>=400)say((R.APP_SET.address+'#g='+t).length+' letters');}
    L.say(runs===300&&Object.keys(ends).length===4&&!bad.length&&harder>50&&R.RUN_MORE===30,T+'b 300 runs of 1 to 109 solved, ended by '+Object.entries(ends).map(([a,n])=>a+' '+n).join(', ')+', come back with score, clock, end and puzzles in their order, thirty more behind them that go on climbing; '+Math.min(...len)+' to '+Math.max(...len)+' letters, under 400 with the address ('+bad.length+' do not'+few(bad)+')',{bad:bad.length,harder});
    const r=ran(R,{solves:14,end:'miss',seed:5});L.say(back(R,r).length+R.APP_SET.address.length+3<=210&&back(R,{...r,n:0})===''&&back(R,{...r,n:120,ids:R.RUN_PZ.slice(0,R.RUN_ROOM+1).map(p=>p.id)})===''&&!R.runPopTxt({...r,ids:R.RUN_PZ.slice(0,R.RUN_ROOM+1).map(p=>p.id)}).rows.some(x=>x[0]==='send'),T+'b 14 solved are '+(back(R,r).length+R.APP_SET.address.length+3)+' letters with the address; nothing solved, and more puzzles than a link holds, make none and are offered none');}
+  // the thirty more are none he was shown this week, whether the link is made on the day of the run or two minutes after midnight
+  {const seen={};for(let k=0;k<12;k++)ran(R,{solves:12+k,end:'miss',seed:300+k,seen,day:19995+(k>>1)});const was=Object.keys(seen).length,r=ran(R,{solves:14,end:'time',seed:333,seen,day:20000}),bad=[20000,20001].flatMap(day=>{const q=R.runRead(back(R,r,{seen,day,seed:day}));return q?q.list.slice(r.ids.length).filter(id=>seen[id]!==undefined).concat(q.list.length-r.ids.length===30?[]:['not thirty']):['refused'];});
+   L.say(was>150&&!bad.length,T+'b after a week with '+was+' puzzles the thirty more hold none he was shown, made on the day or two minutes after midnight'+few(bad),bad);}
   // ── c: the links that went out, over a bank of their own
   {const K=APP.load(OLD_BANK),bad=SENT.map(([t,w])=>{const q=K.runRead(t),g=q?q.vs.n+' '+q.vs.left+' '+q.vs.over+' '+q.list.join(' '):'refused';return g===w?'':w+' is now '+g;}).filter(Boolean);L.say(SENT.length>=3&&!bad.length,T+'c '+SENT.length+' links written on 24 Dec 2026 open as they did then',bad);}
   // ── d: damage
@@ -200,7 +203,8 @@ async function over(){const T='kunal761: TC-PZ27x ',KG=require('../drive/kept'),
   await K.link(t,1000);await b.page.goBack();await b.settle(900);const h=await K.read();L.say(h.tiles.length===3&&!h.pop&&!h.box&&!h.home&&h.addr==='index.html',T+'and the phone\'s own Back leads from the pop-up to Puzzles, as the arrow does',{tiles:h.tiles.length,pop:!!h.pop});
   await K.tap('pz-three',600);await K.solve();const r0=await K.read(),r1=await K.link(t,700);
   L.say(r0.n==='1'&&/^2:/.test(r1.clock)&&r1.id===r0.id&&!r1.pop&&r1.notes==='Your clock is running. Tap the link again when it has stopped.'&&r1.addr==='index.html',T+'not over his own running clock: his run goes on ('+r1.clock+'), and "'+r1.notes+'"',{id:[r0.id,r1.id],pop:!!r1.pop});
-  await K.tap('run-stop',500);const r2=await K.link(t,900);L.say(up(r2)&&r2.best&&r2.best.n===12,T+'over the end of his own run it opens',{head:r2.head});
+  await b.page.evaluate(()=>window.__hide(true));await b.settle(200);await b.page.evaluate(()=>window.__hide(false));await b.settle(300);const w0=await K.read(),w1=await K.link(t,700);await K.tap('pz-back',500);await K.tap('pz-three',600);await K.solve();const e0=await K.tap('run-stop',500),r2=await K.link(t,900);
+  L.say(w0.head==='Paused'&&up(w1)&&e0.head==='1 solved'&&up(r2)&&r2.best&&r2.best.n===12,T+'over his own run when its clock stands, as it does when he comes from the chat, and over its end the link opens',{was:[w0.head,e0.head],head:[w1.head,r2.head]});
   // a friend's game is up, its board turned; then the run
   const G=LK.load(E),gt=G.linkWrite({...LK.game(E,'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6'),ply:5,grade:'Best',turned:true,names:null}),f=await K.link(gt,1200),r3=await K.link(t,1000);await K.tap('pz-back',500);await b.tab('Review');await b.settle(700);const v=await K.read();
   L.say(f.link&&!f.pop&&up(r3)&&!r3.link&&!v.link,T+'over a friend\'s game with Black at the foot: the run opens with its own puzzle the right way round, and the game is gone from Review',{game:f.link,after:v.link});
