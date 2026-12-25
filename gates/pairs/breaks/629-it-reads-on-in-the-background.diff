@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11060,7 +11060,7 @@ function voxMind(){if(VOX.minds||!voiceLive())return;VOX.minds=true;let key=0,ha
+@@ -11094,7 +11094,7 @@ function voxMind(){if(VOX.minds||!voiceLive())return;VOX.minds=true;let key=0,ha
    W.addEventListener('keydown',()=>{key=Date.now();},true);W.addEventListener('touchstart',()=>{hand=Date.now();},{capture:true,passive:true});
    W.addEventListener('pointerdown',(e)=>{if(e.isTrusted&&(droid?e.pointerType==='mouse'&&e.width===1&&e.height===1&&e.pressure===0:e.width===0&&e.height===0))reader();else hand=Date.now();},true);
    W.addEventListener('click',(e)=>{if(!e.isTrusted||!voiceLive())return;const t=Date.now();if(e.detail===0&&t-key>1500&&t-hand>1500){reader();return;}if(voiceMode()==='always')voxOpen();},true);
