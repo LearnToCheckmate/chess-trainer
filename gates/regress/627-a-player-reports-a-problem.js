@@ -4,9 +4,9 @@
 // WHY [HM26, batch 18 #557, seat B47; jobs/a-player-reports-a-problem-2026-12-24; question 327 on the Desk, Kunal's answer A of Thu 24 Dec 2026, 6:23pm ET: 'As drawn: in the menu of every screen and at the foot
 // of Home'. His question: 'should we have a way for users to give us feedback conveniently if they find an issue?']. Most of it stood since #554 and showed on his account only, and nothing of it was ever sent.
 // WHAT IT ASSERTS. The page is the bundle under test with index.html; the server is a stand-in in the page (window.CTCloud.feedbackSend and feedbackOn), which keeps what arrives over a reload of the tab.
-//  a  from Home, a review, a lesson, a puzzle, a game against the computer and the page Your openings, by the menu's button: the picture that arrives is the screen as it was before the menu opened - compared point by point with a
+//  a  from Home, a review, a lesson, a puzzle, a game against the computer, the page Your openings and a game a friend sent, by the menu's button: the picture that arrives is the screen as it was before the menu opened - compared point by point with a
 //     photograph of the page taken before, and against one of the page with the menu open, which it must not be - and drawn at twice the screen's points;
-//  b  the position that arrives is the one on the board, read piece by piece from the pictures on its squares ('' from Home, where there is no board); the line says the screen, and in its place the lesson, the
+//  b  the position that arrives is the one on the board, read piece by piece from the pictures on its squares ('' from Home, where there is no board, and from a friend's game, which goes to nobody); the line says the screen, and in its place the lesson, the
 //     puzzle's number, the move, its grade and the sentence; and no name of a player stands in it;
 //  c  with the picture's tick out no picture leaves, with the email tick out no address; ticked, the account's own address goes, or signed out the one typed in; what is no address is asked for again and
 //     nothing is sent; the last line of the sheet names what goes along, and changes with the ticks;
@@ -23,7 +23,7 @@
 //  k  (no browser) the app's line NOTE and index.html's hand-over agree with functions/note-shape.json, the one shape the function is held to as well; index.html runs as it is, on a stand-in for the SDK;
 //  m  zero app errors.
 // HOW IT IS RUN IN PIECES: CT_G627_PART=node,places,ticks,line,fit,switch,his,error (any of them), CT_G627_GEO=kunal761,se,w667h375,w820h1180, CT_G627_PLACE='a review' (one place alone). What does not change
-// with the size of the screen - the count of the day, an answer that is lost, the sign-out, three of the six places - is read at his phone only. With neither: everything that a suite run needs (places, ticks and line at
+// with the size of the screen - the count of the day, an answer that is lost, the sign-out, four of the seven places - is read at his phone only. With neither: everything that a suite run needs (places, ticks and line at
 // his phone and 320x568, fit at all four, switch, his and error at his phone).
 // WHAT IT CANNOT SAY: that Safari draws the picture as Chromium does (a page drawn into a picture is each browser's own); and nothing about the service itself: the function, the rules and his list are gate 628's.
 const L=require('../lib');const fs=require('fs'),path=require('path');
@@ -80,7 +80,10 @@ const PLACES=[
   {k:'a game against the computer',short:1,go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true},
   /* DR22's page over the list has a board of its own; its door is the harness's, so it is opened as his account */
   {k:'your openings',short:1,dev:true,store:()=>M.STORE(),go:async b=>{await until(b,()=>!!window.__ctSpots&&!!window.__ctGmap,8000);await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots"]').waitFor({state:'visible',timeout:9000});await b.settle(700);
-    await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6','Nf3','g6']));await b.page.locator('[data-ct="gmap-move"]').first().waitFor({state:'visible',timeout:9000});await b.settle(1500);},screen:/screen=Your openings/,has:[/move=2\u2026 g6/,/moves=d4 Nf6 Nf3 g6$/],board:true}];
+    await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6','Nf3','g6']));await b.page.locator('[data-ct="gmap-move"]').first().waitFor({state:'visible',timeout:9000});await b.settle(1500);},screen:/screen=Your openings/,has:[/move=2\u2026 g6/,/moves=d4 Nf6 Nf3 g6$/],board:true},
+  /* RV86's promise: a game a friend sent goes to no server. The link is gate 618's long one */
+  {k:'a shared game',short:1,go:async b=>{await b.page.evaluate(()=>{location.hash='#g=AGf7_EAQNIJIiOQbRaLYdeGofiCHaVWJIPcgWWOHdMhBaaLJfZXClNRZcEIAIDEZBogbHBFJqifBHSDJAcAKAKCDDKCKENRDiBNFADDPADCQACCJ';});await b.page.locator('[data-ct="link-bubble"]').first().waitFor({state:'visible',timeout:12000});await b.settle(900);},
+    screen:/screen=A shared game/,has:[],not:/(move|moves|grade|said|number)=/,board:false,none:'the game is a friend\'s, and it goes to nobody'}];
 
 /* ── k: no browser ── */
 async function node(){
@@ -114,7 +117,7 @@ async function place(geo,pl){const Q=geo+' '+pl.k+': ';let b=null;try{
     const S1=pic?await same(b,pic,before):null,S2=pic?await same(b,pic,menu):null,z=await b.page.evaluate(()=>[innerWidth,innerHeight]);
     L.say(got&&!!S1&&S1.share>=0.95&&S2.share<S1.share-0.15&&S1.a[0]===z[0]*2&&S1.a[1]===z[1]*2&&x.pic.type==='image/png'&&x.pic.size<=SHAPE.picture.bytes,Q+'TC-HM26a the picture that arrived is the screen before the menu: '+(S1?pct(S1.share)+' of '+S1.n+' points are the same as on the page before, '+pct(S2.share)+' as on the page with the menu open; '+S1.a.join('x')+' for a screen of '+z.join('x')+', '+x.pic.size+' bytes':'NONE ARRIVED'),{S1,S2,pic:x&&x.pic});
     const fen=String(d.fen||''),form=fen===''||new RegExp(SHAPE.fen).test(fen);
-    L.say(ok&&N.length===1&&form&&(pl.board?bd.split('/').length===8&&/[kK]/.test(bd)&&fen.split(' ')[0]===bd:fen===''),Q+'TC-HM26b the position is the one on the board: '+(pl.board?'on its squares '+bd+', in the note '+(fen||'NOTHING'):'there is none, and the note has '+(fen?'ONE, '+fen:'none')),{bd,fen,said});
+    L.say(ok&&N.length===1&&form&&(pl.board?bd.split('/').length===8&&/[kK]/.test(bd)&&fen.split(' ')[0]===bd:fen===''),Q+'TC-HM26b the position is the one on the board: '+(pl.board?'on its squares '+bd+', in the note '+(fen||'NOTHING'):(pl.none||'there is none')+', and the note has '+(fen?'ONE, '+fen:'none')),{bd,fen,said});
     const c=String(d.ctx||''),miss=pl.has.filter(r=>!r.test(c)).map(String);
     L.say(pl.screen.test(c)&&/^build=#\d+/.test(c)&&c.indexOf('size='+z.join('x'))>0&&miss.length===0&&!(pl.not&&pl.not.test(c))&&!/sam|rivers|carlsen|morphy|karl|isouard/i.test(c),Q+'TC-HM26b the line says where he was'+(miss.length?' BUT NOT '+miss.join(' '):'')+', and names nobody: "'+c.slice(0,260)+(c.length>260?'\u2026':'')+'"',{c});
     L.say(Object.keys(d).sort().join(' ')==='build ctx fen id kind note reply ts'&&new RegExp(SHAPE.id).test(d.id)&&d.kind===''&&d.note===''&&d.reply===''&&d.build==='#'+(c.match(/^build=#(\d+)/)||[])[1]&&Math.abs(Date.now()-d.ts)<120000&&/arrived/.test(said||''),Q+'TC-HM26b none of the four kinds and no word were needed; the note has the keys of the shape, its own id and the time, and the sheet says "'+said+'"',d);

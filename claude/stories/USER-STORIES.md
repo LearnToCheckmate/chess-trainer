@@ -3577,6 +3577,20 @@ As a player looking at a review, I can send the move I am on, or the whole revie
 - At the foot is the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
 - Where a browser cannot share a file the picture is saved instead, and one line says so. If the share list does not open, one line says so and my next tap saves the picture; if I close the list myself, nothing happens. (TC-RV80m)
 - With the symbol pieces the picture's board is drawn in those signs, and the picture is the same one at every screen size, upright or sideways. (TC-RV80o, TC-RV80q)
+### US-R435 A friend who taps my shared picture's link sees the game at once
+*Added in batch 18 (#557, helper B32), jobs/a-shared-game-opens-with-one-tap-2026-12-24 (RV86), his answer A on question 319 of Thu 24 Dec 2026 ("yes, as drawn"), on the picture the Desk holds for that question. A shared picture went out with the app's plain address, so the friend who tapped it landed on Home. The moves travel in the link now, about one letter each, behind the #, which no browser sends to a server.*
+As a player who shares a move or a review, I send a link that opens the game itself; as the friend who gets it, I see the game with one tap, with no account and nothing to install.
+- The share sheet ends in "The link that goes with it opens this game. Nothing is uploaded." With one move the link opens the game at that move, my way round; with the whole review it opens at the start. (TC-RV86g, TC-RV86h)
+- No name is in the link unless I switched Add names on for this picture. (TC-RV86e, TC-RV86g)
+- My friend sees the game on Review's own moves screen: the board as it was on mine, the grade on the move, a white bubble "A friend sent you this move." with one line on what the move did, and "Review the whole game". (TC-RV86i)
+- If the phone loads the page again while the game is up, as an iPhone does when my friend comes back from the chat, the game is still there. (TC-RV86i)
+- The arrows go through the whole game. The other moves have no grade, because nobody has reviewed the game on that phone, and away from the move that was sent the bubble names it. Nothing jumps. (TC-RV86j)
+- The board is as large as the screen allows, the sentence stands whole in its bubble, no word is cut or under 12 points and every button takes a tap of 44, on his phone, on a small, a short and a tall one, sideways and on an iPad. (TC-RV86k)
+- Nobody but the two of them has the game: it goes to no server, and no error report holds it. (TC-RV86l)
+- Looking changes nothing of my friend's own: no account, no saved game, no streak. Back leads to Home and the address is clean again. A game, a drill or a lesson that was under way is still there. (TC-RV86n, TC-RV86o)
+- "Review the whole game" runs the review on that phone, and from then on the game is a pasted game in Your games, which can be removed there. (TC-RV86o)
+- A link that is cut or damaged says so in one line and opens Home, and nothing on the phone has changed. (TC-RV86d, TC-RV86m)
+- A link sent today opens in five years: the way the moves are written is fixed, and links of the first day are kept and opened again on every test. (TC-RV86a, TC-RV86b, TC-RV86c)
 ### US-R406 On an iPad held upright every screen with a board looks the same
 *Added in batch 18 (#557, builder seat B20), jobs/ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23 (LY37), his answer A on question 282 of Wed 23 Dec 2026 ("yes, one rule for every screen with a board on an upright iPad"), on the picture the Desk holds for that question. Each screen had its own widths: Puzzles' card and buttons were 440 wide under a board of 820, Tactics' task stood at the top of an empty box, and Review had Back and More in the opponent's bar and its board at 78, where every other board starts at 226.*
 As a player with an iPad held upright, I find the board, the card and the buttons in the same place on every screen.
