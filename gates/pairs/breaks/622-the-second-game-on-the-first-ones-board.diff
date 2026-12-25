@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 14e9412..3c16371 100644
+index 1910615..be61d8a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16619,5 +16619,5 @@ function AppMain(){
+@@ -16696,5 +16696,5 @@ function AppMain(){
        }else if(!preMvRef.current)setPreMv(mine);
      }
 -  },[mode,opponent,myColor,onlineGame?onlineRatedKey(onlineGame):''/* AO-17: another game with as many moves is another board */,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);

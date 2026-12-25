@@ -1,11 +1,11 @@
 diff --git a/firestore.rules b/firestore.rules
-index 07b7bca..50ba2a5 100644
+index 95c68ab..8cdf6ec 100644
 --- a/firestore.rules
 +++ b/firestore.rules
-@@ -74,5 +74,5 @@ service cloud.firestore {
-               && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
-                    && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
--               || (added.size() == 0 && n.size() < o.size() && (leaves('w') || leaves('b')))));
-+               || (added.size() == 0 && n.size() < o.size())));
+@@ -76,5 +76,5 @@ service cloud.firestore {
+           && ((added.size() == 1 && o.removeAll(n).size() == 0 && added[0].uid == me()
+                && shortStr(added[0].get('text', ''), 240) && shortStr(added[0].get('name', ''), 80))
+-           || (added.size() == 0 && n.size() < o.size() && (leaves('w') || leaves('b'))));
++           || (added.size() == 0 && n.size() < o.size()));
        }
        function leaves(s) { return seatUid(resource.data, s) == me() && request.resource.data[s].get('name', '') == 'Deleted player'; }
