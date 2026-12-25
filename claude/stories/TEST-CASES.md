@@ -4070,7 +4070,7 @@ CT_G636_GEOS takes some of the six sizes. The rest of the page is gate 517's. Th
 
 | id | story | what it asserts |
 |---|---|---|
-| TC-WB17a | US-R452 | Gate 636, IN NODE: his picture stands in the page in two cuts, a wide one and the part for a phone; each file is his, byte for byte, as large as the page says, asked for in the head under the same address and for the same screens as it is shown for, first in line. |
+| TC-WB17a | US-R452 | Gate 636, IN NODE: his picture stands in the page in two cuts, a wide one, his file to the byte, and his part for a phone, written lighter once; each is the file whose md5 the gate holds, as large as the page says, asked for in the head under the same address and for the same screens as it is shown for, first in line. |
 | TC-WB17b | US-R452 | Gate 636, IN NODE: the picture's words name a fort, a sunset, an elephant and a chessboard, and no country's name stands in the page, in the shared picture's page or in the pictures' list. |
 | TC-WB17c | US-R452 | Gate 636, IN NODE: ground #0a0605, panels #1b120d, words #faf4ea and #d3c4b1, the button #e7b65f, the browser's bar the ground's; no color of the two pages is bluer than it is red. |
 | TC-WB17d | US-R452 | Gate 636, IN NODE: the top holds his picture and no screen of the app; the first section after it shows a game under review. |

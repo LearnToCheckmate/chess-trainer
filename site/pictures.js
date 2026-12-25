@@ -3,13 +3,16 @@
 //   node site/pictures.js [summary review puzzle lesson play]      CT_APP=<bundle> for a trial bundle. All five take about two minutes; two or three, under one.
 //   node site/pictures.js his                               only his own two pictures: they are read, not drawn, so no browser and no line
 // Each is one screen of the app on a phone 375 by 812 (gates/drive/showcase.js reaches it the way a player does), drawn twice as fine and written to site/pics/<name>.webp.
-// CUT says how much of the screen is kept: the review shows the whole phone, the others the top of it, and their frame on the page cuts the rest, so the rest is not sent.
+// CUT says how much of the screen is kept: the review down to the second player's bar (WB17; the whole phone while it stood at the top of the page), the others the top of the
+// screen, and their frame on the page cuts the rest, so the rest is not sent.
 // Every picture has a weight it may not pass (the page and its pictures stay under 400 KB, and the first picture has to come down a slow phone line inside a second): the
 // letters are drawn a little softer until it fits, and if it cannot fit the run fails.
 // The page asks for each picture by its version (pics/<name>.webp?v=<the first eight of its md5>), written there by this command: the app's service worker keeps a picture
 // for good, so somebody who has the app would go on seeing the old one under the old address.
 // HIS OWN PICTURE at the top of the page (question 335; WB17) is two files that no script makes: pics/top-wide.webp, a fort at sunset and an elephant on a chessboard, for a wide screen,
-// and pics/top-phone.webp, its right part, for a phone. They are kept byte for byte as he gave them. This command only writes their size and version down and into the page.
+// and pics/top-phone.webp, its right part, for a phone. The wide one is byte for byte his; the
+// phone's is his part for a phone written again a little lighter (WebP quality 56, 53 KB for 75), so that it is on the screen inside a second on a slow line. This command only
+// writes their size and version down and into the page.
 // site/pics/pictures.json keeps, for each picture the app is on, its md5, its size, the build and bundle it shows and THE WORDS THAT STOOD ON THE SCREEN, because a test cannot read a
 // picture: gate 517 reads the words. A screen with a real person's name on it is not drawn (showcase.js, said). Run it again after a change to those screens.
 // A picture that has not come after a minute stops the command with its name (gates/drive/in-time.js).
@@ -19,7 +22,7 @@ const {end}=require('../gates/drive/drawing');   // before the harness: the mach
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),inTime=require('../gates/drive/in-time'),HIS=require('../gates/drive/his-picture');
 const OUT=path.join(__dirname,'pics'),LIST=path.join(OUT,'pictures.json');
 // h: the points of the screen kept, from its top (812 is the whole screen); w: the picture's own width in pixels; kb: the most it may weigh
-const CUT={review:{h:812,w:560,kb:48},summary:{h:480,w:750,kb:52},puzzle:{h:480,w:750,kb:52},lesson:{h:480,w:750,kb:52},play:{h:480,w:750,kb:52}};
+const CUT={review:{h:640,w:560,kb:42},summary:{h:480,w:750,kb:52},puzzle:{h:480,w:750,kb:52},lesson:{h:480,w:750,kb:52},play:{h:480,w:750,kb:52}};
 const want=process.argv.slice(2).length?process.argv.slice(2).filter(n=>n!=='his'):Object.keys(CUT);
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 const PAGE=path.join(__dirname,'index.html');

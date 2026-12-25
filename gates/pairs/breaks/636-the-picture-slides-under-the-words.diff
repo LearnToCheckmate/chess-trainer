@@ -1,0 +1,8 @@
+diff --git a/site/index.html b/site/index.html
+--- a/site/index.html
++++ b/site/index.html
+@@ -30,3 +30,3 @@
+ .hero .in{padding-top:26px}
+-.art{display:block;position:relative;margin-top:18px;aspect-ratio:792/881;overflow:hidden}
++.art{display:block;position:relative;margin-top:-70px;aspect-ratio:792/881;overflow:hidden}
+ .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;color:transparent}

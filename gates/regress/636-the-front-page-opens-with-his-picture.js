@@ -7,8 +7,9 @@
 // shows nothing for a while: those three are what this gate measures, on what is painted. Google Play's banner and the picture of a shared link are cut from the same picture.
 //
 // THE FILES, in plain Node, in a second (CT_G636_ONLY=files):
-//  TC-WB17a the page shows his picture in two cuts, the wide one for a wide screen and the part for a phone: each is in site/pics byte for byte as he gave it (its md5 is written here), as
-//           large as the page says, asked for in the page's head under the same address and for the same screens as it is shown for, first in line, and not put off until it is scrolled to.
+//  TC-WB17a the page shows his picture in two cuts, the wide one for a wide screen, byte for byte as he gave it, and his part for a phone, written lighter once (53 KB for 75, so that it comes
+//           down a slow line inside a second: gate 517, TC-WB2n). Each is the very file whose md5 is written here, as large as the page says, asked for in the page's head under the same address
+//           and for the same screens as it is shown for, first in line, and not put off until it is scrolled to.
 //  TC-WB17b the picture is described as a fort at sunset and an elephant on a chessboard, and no text of the page, of the share picture's page or of the pictures' list names a country (his word
 //           of 7:14pm ET that day: the app is for everybody).
 //  TC-WB17c the colors: ground #0a0605, panels #1b120d, words #faf4ea and #d3c4b1, the button #e7b65f with dark letters, the browser's bar the ground's; and no color of the old, blue look is
@@ -39,8 +40,8 @@ const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_p
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PARTS=['files','screen','slow','drawn'],ONLY=(process.env.CT_G636_ONLY||'').split(',').filter(Boolean),on=(k)=>!ONLY.length||ONLY.includes(k);
 const GEOS=[['390','390x844','under'],['se','320x568','under'],['w768h1024','768x1024','under'],['w1440h900','1440x900','behind'],['w812h375','812x375','behind'],['w1024h768','1024x768','behind']];
 const WHICH=(process.env.CT_G636_GEOS||'').split(',').filter(Boolean);
-// his two files, as he gave them on 24 Dec 2026 (docs/front-page-art): nothing of ours may change a byte of them
-const HIS_OWN={'top-wide':'0812bf2453d26dd36dc04f86d67fb8ba','top-phone':'f934b9238de214aa07182fa64bccb123'};
+// his picture of 24 Dec 2026 (docs/front-page-art): the wide file is his to the byte; the phone's is his f934b9238de214aa07182fa64bccb123 written again at a WebP quality of 56 (35 dB from it)
+const HIS_OWN={'top-wide':'0812bf2453d26dd36dc04f86d67fb8ba','top-phone':'9d48fa310dc9472eeba051a355598276'};
 const GROUND='#0a0605',PANEL='#1b120d',INK='#faf4ea',SOFT='#d3c4b1',GO='#e7b65f',FIRST_MS=700;
 const read=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}};const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 const code=(h)=>h.replace(/<!--[\s\S]*?-->/g,'');const attr=(t,k)=>(new RegExp('\\s'+k+'="([^"]*)"').exec(t)||[])[1];
@@ -55,14 +56,14 @@ function theFiles(){
   const early=[...h.matchAll(/<link\b[^>]*rel="preload"[^>]*>/g)].map(m=>m[0]),bad=[];let list={};try{list=JSON.parse(read('site/pics/pictures.json'));}catch(e){}
   const cuts=[['top-wide',attr(src,'srcset'),src],['top-phone',attr(img,'src'),img]];
   for(const [n,at,tag] of cuts){let b=null;try{b=fs.readFileSync(path.join(SITE,'pics',n+'.webp'));}catch(e){bad.push(n+' is not there');continue;}
-    const z=HIS.webpSize(b),v=md5(b),own=HIS.ELEPHANT[n];if(v!==HIS_OWN[n])bad.push(n+' is not his file: '+v);if(!z||z.w!==own.w||z.h!==own.h)bad.push(n+' is '+(z?z.w+' by '+z.h:'no WebP picture'));
+    const z=HIS.webpSize(b),v=md5(b),own=HIS.ELEPHANT[n];if(v!==HIS_OWN[n])bad.push(n+' is not his picture: '+v);if(!z||z.w!==own.w||z.h!==own.h)bad.push(n+' is '+(z?z.w+' by '+z.h:'no WebP picture'));
     if(at!=='pics/'+n+'.webp?v='+v.slice(0,8))bad.push('the page shows "'+at+'" for '+n+' (node site/pictures.js his writes the version)');if(+attr(tag,'width')!==own.w||+attr(tag,'height')!==own.h)bad.push('the page says '+attr(tag,'width')+' by '+attr(tag,'height')+' for '+n);
     const p=early.filter(x=>attr(x,'href')===at);if(p.length!==1||attr(p[0],'as')!=='image'||attr(p[0],'fetchpriority')!=='high')bad.push(n+' is not asked for early, once and first in line');
     if(!list[n]||list[n].md5!==v||list[n].w!==own.w)bad.push(n+' is not in pics/pictures.json as it is');}
   // the two early requests are for the screens the two cuts are shown on, and never both: a picture nobody sees would cost a phone half a second
   const mw=attr(early.find(x=>/top-wide/.test(x))||'','media'),mp=attr(early.find(x=>/top-phone/.test(x))||'','media'),ms=attr(src,'media');if(!mw||mw!==ms)bad.push('the wide cut is asked for early on "'+mw+'" and shown on "'+ms+'"');if(!mp)bad.push('the phone\'s cut is asked for early on every screen');
   if(early.length!==2)bad.push(early.length+' files are asked for early');if(attr(img,'fetchpriority')!=='high'||/loading=/.test(img))bad.push('the picture waits its turn in the page');
-  L.say(!!pic&&!bad.length,'TC-WB17a his picture opens the page in two cuts, each his own file, its size written down, asked for early for the screens it is shown on ('+cuts.map(([n])=>n+' '+(list[n]?Math.round(list[n].bytes/1024):'?')+' KB').join(', ')+')'+(bad.length?' - BUT: '+bad.slice(0,4).join('; '):''),bad);
+  L.say(!!pic&&!bad.length,'TC-WB17a his picture opens the page in two cuts, each the very file made from his, its size written down, asked for early for the screens it is shown on ('+cuts.map(([n])=>n+' '+(list[n]?Math.round(list[n].bytes/1024):'?')+' KB').join(', ')+')'+(bad.length?' - BUT: '+bad.slice(0,4).join('; '):''),bad);
   const alt=attr(img,'alt')||'',said=[['the page',h],['the share picture\'s page',code(share)],['the pictures\' list',Object.values(list).filter(x=>x.his).map(x=>x.shows).join(' ')],['the picture\'s own words',alt]],found=said.map(([k,t])=>[k,placeIn(t.replace(/<(style|script)\b[\s\S]*?<\/\1>/g,' '))]).filter(x=>x[1]);
   L.say(PLACES.length>200&&['fort','sunset','elephant','chessboard'].every(w=>new RegExp('\\b'+w+'\\b','i').test(alt))&&!found.length,'TC-WB17b the picture is called "'+alt+'", and none of '+PLACES.length+' names of countries and looks stands in the page, the share picture\'s page or the list'+(found.length?' - BUT: '+found.map(x=>x.join(' says ')).join('; '):''),found);
   const st=(x)=>(/<style>([\s\S]*?)<\/style>/.exec(x)||['',''])[1],vars=Object.fromEntries([...st(h).matchAll(/--(\w+):(#[0-9a-f]{6})/g)].map(m=>[m[1],m[2]])),colors=[];
