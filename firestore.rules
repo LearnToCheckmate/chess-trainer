@@ -183,13 +183,13 @@ service cloud.firestore {
       // the older app as well, which writes blind. RESIDUAL: what the older app sends in one go when its line is back - its late move and, right behind it, the other's loss on time - still goes through.
       function resultStands() {
         let was = resource.data.get('result', null);
-        let is = request.resource.data.get('result', null);
+        let next = request.resource.data.get('result', null);   // (its name was a word of this language, which a compiler may refuse, and the whole file with it: gate 622 TC-PL18aj asks every name)
         let n = resource.data.get('moves', []).size();
         let m = request.resource.data.get('moves', []).size();
         return was != null
-          ? (is == was && !('moves' in changed()) && !('endBy' in changed())) || (is == null && m == 0 && request.resource.data.status == 'active')
+          ? (next == was && !('moves' in changed()) && !('endBy' in changed())) || (next == null && m == 0 && request.resource.data.status == 'active')
           : (!('moves' in changed()) || m == n + 1)
-            && (is == null || request.resource.data.get('endBy', '') != 'time' || is == '1/2-1/2' || is == (n % 2 == 0 ? '0-1' : '1-0'));
+            && (next == null || request.resource.data.get('endBy', '') != 'time' || next == '1/2-1/2' || next == (n % 2 == 0 ? '0-1' : '1-0'));
       }
       // ON8: WHAT A BLOCK STOPS IN A GAME THE TWO ARE IN ALREADY: a message, an offer of another game, starting one again, and a new name or picture in a
       // seat (only the "Deleted player" of a deletion still goes in). Moves, the clock, a draw offer and resigning go on, so a game that was running when

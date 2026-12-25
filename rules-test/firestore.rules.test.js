@@ -1,12 +1,14 @@
 'use strict';
 // rules-test/firestore.rules.test.js - EMULATOR TESTS FOR ../firestore.rules. #550 SEC-03..09 and SEC-16
-// [docs/security-privacy-2026-11-12; Kunal "All 20, serious first"]. Batch 18 ON4 added the two 'usernames: ...' cases (not run here either).
+// [docs/security-privacy-2026-11-12; Kunal "All 20, serious first"]. Batch 18 ON4 added the two 'usernames: ...' cases.
 //
-// NOT RUN IN THE BUILD SANDBOX, SAID PLAINLY: the Firestore emulator is a Java download from Google's servers, which the build container
-// does not have and may not fetch, so these cases were written and reasoned through but never executed. Run them before publishing the
-// rules (Java 11+ and network for the first npm install):
+// WHERE THESE RUN: on Google's own Firestore emulator (a Java download from its servers), which can be fetched on the build machine. LAST RUN THERE: Thu 24 Dec 2026, 10:29pm ET (v1.19.8), the 41 cases of that day on
+// the rules of that day with their one wrong name changed: 40 green, and one red by its own fault ('a move has the form of a move' asked for a list inside a list, which the SDK refuses before it is sent; it asks for
+// another wrong form since). Before that #551 had run the 15 cases of 18 Nov 2026 (gates/pairs/checks/pro-grant.sh). It is not part of the full test, which has no network: run them there after any change of the
+// rules and before publishing (Java 11+, the network for the first npm install):
 //   cd rules-test && npm install
 //   npx firebase emulators:exec --only firestore --project demo-ct "node --test firestore.rules.test.js"
+// Where a case below says "not run here (no emulator)", that was written by a build that did not try to fetch it.
 // SINCE ON8 (batch 18) EVERY CASE HERE ALSO RUNS IN THE BUILD: gates/drive/rules.js reads firestore.rules and answers each request as the rules say, in Node, and gate 570
 // runs this file on it (TC-ON8a). That is a reading of the rules' language and not the service: the emulator above stays the last word before publishing.
 // Every case writes its own fixtures with security rules disabled, then acts as a named user. 'u-a' and 'u-b' are the two players;
@@ -509,7 +511,7 @@ test('games: a game begins with no move and no result, and the note after a refu
 test('games: a move has the form of a move', async () => {
   const at = async (moves) => { await seed((db) => setDoc(doc(db, 'games/G1'), game({moves: ['e4', 'e5']}))); return updateDoc(doc(as('u-a'), 'games/G1'), {moves, moveAt: 2, updatedAt: 2}); };
   for (const m of ['Nf3', 'd4', 'exd6', 'O-O', 'O-O-O+', 'e8=Q#', 'fxg8=N', 'Nbd7', 'R1e2', 'Qh4xe1+', 'Bb5+']) await assertSucceeds(at(['e4', 'e5', m]));
-  for (const m of ['you idiot!!!', 'I know where you live', '', 'e9', 'Qh4 idiot', 5, null, {a: 1}, ['e4']]) await assertFails(at(['e4', 'e5', m]));
+  for (const m of ['you idiot!!!', 'I know where you live', '', 'e9', 'Qh4 idiot', 5, null, {a: 1}, true]) await assertFails(at(['e4', 'e5', m]));
   await assertFails(at({a: 1, b: 2, c: 3}));
 });
 // batch 18, the final read's AO-E and AO-Q (gate 622): a result stands, the moves only get longer, and a loss on time is the loss of the player whose move it is. Every write below is one the app makes, the one
