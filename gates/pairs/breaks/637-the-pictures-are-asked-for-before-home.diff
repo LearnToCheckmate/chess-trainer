@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84258f0e..d5257164 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24,3 +24,3 @@ function carvedAsk(k){if(!CARVED[k]||_cvIm[k]||typeof Image==='undefined')return
+   i.onload=()=>{clearTimeout(t);carvedTell(k,1);};i.onerror=()=>{clearTimeout(t);_cvIm[k]=null;carvedTell(k,2);};i.src=carvedUrl(k);}
+-if(typeof window!=='undefined'){for(const k of ['discover','puzzles','review','play','coach','streak'])carvedAsk(k);window.addEventListener('online',()=>{for(const k in _cvAt)if(_cvAt[k]===2)carvedAsk(k);});}
++if(typeof window!=='undefined'){for(const k of ['discover','puzzles','review','play','coach','streak','elephant','stands'])carvedAsk(k);window.addEventListener('online',()=>{for(const k in _cvAt)if(_cvAt[k]===2)carvedAsk(k);});}
+ // is the picture of k drawn at this place? now false: the place is behind another screen, so nothing is asked for yet

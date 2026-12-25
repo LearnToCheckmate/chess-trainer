@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84258f0e..a8443c6a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11647,3 +11647,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u
+       <div style={startBox(START_PARTS[0],k)}/><div style={startBox(START_PARTS[1],k)}/><div style={startBox(START_PARTS[N],k)}><img src={carvedUrl('stands')} alt="" draggable={false} decoding="sync" style={START_FULL}/></div></div>
+-    {!end&&<div ref={box} style={{...frame(side),overflow:'hidden'}}/>}</div>);}
++    {!end&&<div ref={box} style={{...frame(side)}}/>}</div>);}
+ // The scene that opens Home: the elephant and the pawns (HM30, above). Where its pictures are not in, a queen drops in and topples a row of pawns, as she did before.

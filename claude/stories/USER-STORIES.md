@@ -5220,6 +5220,20 @@ As a player I see one hand's drawings everywhere, and no emoji of my phone.
 - After the first start the pictures are there without a connection. One that does not come leaves the emoji, and takes its place when it comes after all. (TC-HM31k, TC-HM31l)
 - A new message needs nothing: the app draws my picture for its sign by itself, and a sign without a picture is a red test. (TC-HM31c)
 
+### US-R453 At the start the elephant knocks out the pawns
+*Added in batch 18 (#557, builder seat B62), jobs/the-elephant-knocks-out-the-pawns-2026-12-24 (HM30), questions 339 and 340: his idea, his drawings of the elephant and the pawn, and his answer A at 9:07pm ET on 24 Dec 2026, on the scene in motion on his own Home.*
+As a player I see the elephant when I open the app: it walks in from the right, faster and faster, knocks three pawns away and stops in the middle; the fourth pawn falls over by itself, the elephant lifts its trunk, a soft light comes up, and it stays.
+- It is the scene I said yes to, part by part and moment by moment. (TC-HM30a, TC-HM30b)
+- It plays whenever Home opens, and again when I tap it. (TC-HM30d, TC-HM30g)
+- It never keeps me waiting: whatever I tap does its work at once, and the scene ends with that tap. (TC-HM30d)
+- Nothing else of Home moves for it. (TC-HM30c)
+- It is as large as the room allows, on my phone, an iPad and a computer, and never cut. (TC-HM30i, TC-HM30j)
+- It runs smoothly on a slow phone. If the app is still busy with its start the elephant waits until the phone has time for it; on a phone that is too slow for it, it just stands there. When it has ended nothing of it costs anything any more. (TC-HM30e)
+- If I have asked my phone for less motion, the elephant just stands there, too. (TC-HM30f)
+- Home does not wait for the pictures. If they are not there in two seconds the queen plays as before, and the elephant comes the next time. (TC-HM30g)
+- Once I have opened the app with a connection it plays without one, too. (TC-HM30m)
+- A new player sees it when the welcome is gone, not under it. (TC-HM30k)
+- NOT PROVEN HERE: how it looks and runs on a real phone.
 ### US-R449 My own picture is the app's icon, everywhere
 *Added in batch 18 (#557, builder seat B54), jobs/the-new-icon-2026-12-23 (WB14), question 305 and his own picture of 23 Dec 2026: the head of an ivory elephant in front of a golden fort that is a rook, on red. He made it himself and sent the file on 24 Dec. It takes the place of a white pawn on blue.*
 As the one whose app it is, I see my picture wherever the app shows its icon, and nothing of the old one.

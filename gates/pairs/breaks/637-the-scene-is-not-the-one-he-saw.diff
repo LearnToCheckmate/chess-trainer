@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84258f0e..a0a9881b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11587,3 +11587,3 @@ function QueenGlyph({idp='q',style}){
+ const START_T=4.1,START_WAIT=2000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
+-function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_cl(u);return u*u*(3-2*u);};
++function startAt(x0){const T0=.55,T1=1.6,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_cl(u);return u*u*(3-2*u);};
+   const ex=(t)=>{const p=_cl((t-T0)/(T1-T0));return x0*(1-(p<.72?p*p*.55/.5184:.55+.45*(1-Math.pow(1-(p-.72)/.28,2))));},xb=ex(TL);

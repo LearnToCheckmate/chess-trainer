@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 84258f0e..f347cff1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11639,3 +11639,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u
+     const step=(ms)=>{if(off)return;const d=last?ms-last:0;last=ms;t+=Math.min(.05,d/1000);if(t>=START_T)return stop();   // a page nobody sees gets no frame, and goes on where it was
+-      if(gaps){if(d)gaps.push(d);if(t>=.5){if(!startLate(gaps.slice(-20)))gaps=null;else if((wait+=d)<START_CALM)t=.499;else{_startSlow++;return stop();}}}
++      if(gaps){if(d)gaps.push(d);if(t>=.5){if(gaps)gaps=null;else if((wait+=d)<START_CALM)t=.499;else{_startSlow++;return stop();}}}
+       fit();const S=at(t);if(gaps){S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;}startPut(E,S,tall.current/92,gaps?.004:0);raf=requestAnimationFrame(step);};
