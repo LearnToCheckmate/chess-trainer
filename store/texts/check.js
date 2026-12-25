@@ -8,7 +8,7 @@
 //                                      the claims, and write the page. Only a figure in a line that makes that claim changes; a number written as a word is named for a person
 //
 // THE NAME IS A VALUE, NOT A WORD OF THIS FILE: {name} stands in the texts, app-settings.json holds it, and every length is held for the name of today AND for a name of
-// texts.json's nameRoom letters (the longest on his list; the name was not final on 23 Dec 2026), so another name of that length or less changes no verdict.
+// texts.json's nameRoom letters (the longest on his list of 23 Dec 2026; he picked the name on 24 Dec, question 321), so another name of that length or less changes no verdict.
 // texts.json holds two versions. Each line of a text names the claims it makes; each claim has its proof in the code or on our privacy or support page, and the
 // screen it can be seen on. A number in a text is counted here from the app's own data, so a new lesson turns the old number red.
 // Gate 522 runs this file, opens those screens in the app and draws the page. What a script cannot hold: which of the two is the better text. That is Kunal's to say.

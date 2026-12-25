@@ -1,9 +1,11 @@
 {
-  "name": "Chess Trainer",
-  "shortName": "Chess",
+  "name": "Chess Sidekick",
+  "shortName": "Sidekick",
   "address": "https://learntocheckmate.github.io/chess-trainer/",
   "formerAddress": "",
+  "nextAddress": "https://chesssidekick.com/",
   "seller": "",
-  "email": "",
-  "package": ""
+  "maker": "Open File Studio",
+  "email": "help@chesssidekick.com",
+  "package": "com.chesssidekick.app"
 }

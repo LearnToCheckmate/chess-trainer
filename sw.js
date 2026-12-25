@@ -18,7 +18,9 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long the app may tak
 // so a first visit cut short on a slow line kept nothing at all. It now stores, all or nothing, what the app needs to open: Home, the lessons, the puzzles and the drills. What
 // comes behind it is stored file by file (keepRest), asked for by the page at every open (a message, kind 'keep'; index.html) and by every page this worker hands out. What is
 // there is not asked for again, what did not arrive is asked for at the next open, and a file that fails stops nothing.
-const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+// WB14 (#557 batch 18, B54): of the icon the install keeps the one size the app uses by itself (an alert, the foot of a shared picture) and the alert's small sign. The large ones and the Home
+// Screen's are his picture now and weigh 200 KB together; a phone asks for them only when the app is put on a Home Screen, which needs a connection anyway.
+const ASSETS = ['./manifest.webmanifest','./icon-192.png','./badge-96.png'];
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
 // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
 const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
@@ -196,29 +198,29 @@ self.addEventListener('fetch', (e) => {
 //    (index.html alertsOwner: the account's ID, '' once it signed out, or 'off' once he has turned the last alert off, AC22). An alert addressed to somebody else
 //    says only that alerts are off here; and with '' or 'off' the phone takes itself off the push service, so nothing more is sent to it. With no record at all
 //    the alert is shown.
-//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge) or Friends (./?friends=1).
+//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge), Friends (./?friends=1) or, HM27, his list of the players' notes (./?notes=1).
 //    An app that is open is told instead (a message of kind 'alert') and brought to the front.
 const ALERTS = 'ct-alerts';   // not swept at activate (see there): it outlives every version of CACHE
 const OWNER = './__alerts-owner';
 const owner = () => caches.open(ALERTS).then((c) => c.match(OWNER)).then((r) => (r ? r.text() : null)).catch(() => null);
-const ICON = './icon-192.png';
+const ICON = './icon-192.png', BADGE = './badge-96.png';   // WB14: the badge is what Android puts into the line at the top, in one colour; without one it is the browser's own
 const tagOf = (data) => (data.kind === 'request' ? 'req' : (data.code ? 'g-' + data.code : 'alert-' + (data.kind || 'x')));
 const showAlert = (n, data) => owner().then((own) => {
   if (data.to && own !== null && own !== data.to) {
     const body = own === 'off' ? 'You can turn them on again under Menu, Alerts.' : 'Sign in and turn them on again under Menu, Alerts.';
-    const off = () => self.registration.showNotification('Alerts are off on this phone', {body, icon: ICON, tag: 'alerts-off', data: {kind: 'off'}});
+    const off = () => self.registration.showNotification('Alerts are off on this phone', {body, icon: ICON, badge: BADGE, tag: 'alerts-off', data: {kind: 'off'}});
     if (own !== '' && own !== 'off') return off();
     return self.registration.pushManager.getSubscription().then((s) => (s ? s.unsubscribe() : null)).catch(() => {}).then(off);
   }
   const tag = tagOf(data);
   return self.registration.getNotifications({tag}).then((old) => { old.forEach((o) => o.close()); }).catch(() => {})
-    .then(() => self.registration.showNotification(n.title || data.title || 'Open the app', {body: n.body || data.body || '', icon: ICON, tag, renotify: true,
+    .then(() => self.registration.showNotification(n.title || data.title || 'Open the app', {body: n.body || data.body || '', icon: ICON, badge: BADGE, tag, renotify: true,
       data: {kind: data.kind || '', code: data.code || ''}}));
 });
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const n = d.notification || {}, data = d.data || {};
-  if (data.kind === 'review-ready') { e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: ICON, tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}})); return; }
+  if (data.kind === 'review-ready') { e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: ICON, badge: BADGE, tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}})); return; }
   e.waitUntil(showAlert(n, data));
 });
 self.addEventListener('notificationclick', (e) => {
@@ -227,7 +229,7 @@ self.addEventListener('notificationclick', (e) => {
   const alert = nd.kind !== undefined;   // an alert carries its kind; the review's notification carries its job
   const id = nd.jobId || '';
   const url = !alert ? './?review=' + encodeURIComponent(id)
-    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : './';
+    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : nd.kind === 'note' ? './?notes=1' : './';
   const msg = alert ? {kind: 'alert', open: nd.kind, code: nd.code || ''} : {kind: 'review-ready', jobId: id};
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((cs) => {
     for (const c of cs) { if ('focus' in c) { c.postMessage(msg); return c.focus(); } }

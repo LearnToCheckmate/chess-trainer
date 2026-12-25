@@ -2,7 +2,7 @@
  "job": "his-three-main-openings-go-on-where-his-games-begin-2026-12-23",
  "about": "LS40 (#557, batch 18 B11; his answer A on question 286, 23 Dec 2026, part 1; the second app audit's B2-09 and its recheck). Seven side lines more: the Colle against ...g6, against ...Bf5 or ...Bg4, and the e4 push; the Rosen Trap after 3.Bf4, after 3.e4 and after 5.Nc3; the Rousseau after 4.O-O; none of them is a Book move of a review. And a lesson's first card says how his own games in it went, from five games on, with the reply he loses to; its side lines stand on it. Gate 589 reads the lines in Node with the app's own rules and gate 526's readers, the counting over a made-up player whose results are added up by hand and over his 40 games of the repository, every taught move with the app's own engine at depth 18, and the card, the side lines on it and the More sheet on the screen at 375x761 with his insets and at 320x568. NOT covered: his own games (neither they nor the figures over them are in the repository; claude/agents/LS40-557.md has the line that reads them), whether a reason is a good one for a beginner, his own phone.",
  "gate": "gates/regress/589-three-lessons-go-on-where-his-games-begin.js",
- "checks": ["^TC-LS40[a-s] "],
+ "checks": ["^TC-LS40[a-w] "],
  "build": "auto",
  "situations": [
   {"name": "the seven side lines", "match": "^TC-LS40a "},
@@ -14,7 +14,12 @@
   {"name": "every taught move by the engine", "match": "^TC-LS40h "},
   {"name": "the score at each line's end", "match": "^TC-LS40i "},
   {"name": "on his phone", "match": "^TC-LS40[j-s] kunal761 "},
-  {"name": "on the smallest phone", "match": "^TC-LS40[j-s] se "}
+  {"name": "on the smallest phone", "match": "^TC-LS40[j-s] se "},
+  {"name": "a mark he had stays", "match": "^TC-LS40t "},
+  {"name": "no mark is given away", "match": "^TC-LS40u "},
+  {"name": "the mark on two phones", "match": "^TC-LS40v "},
+  {"name": "the marks on his phone", "match": "^TC-LS40w kunal761 "},
+  {"name": "the marks on the smallest phone", "match": "^TC-LS40w se "}
  ],
  "breaks": [
   {
@@ -58,7 +63,9 @@
    "patch": "breaks/589-a-line-cut-in-half.diff",
    "why": "the plan's box takes 26 parts in 100 of the screen's height, as before, and at 320x568 its last line is cut in half",
    "mustFailIn": ["on the smallest phone"]
-  }
+  },
+  {"name": "more-lines-take-the-mark", "patch": "breaks/589-more-lines-take-the-mark.diff", "why": "the tree before: a lesson is learned only while each of its lines has a clean run, so the Colle, the Rosen Trap and the Rousseau fall from Mastered to In progress with their new lines, and a lesson that is a line now loses its star", "mustFailIn": ["a mark he had stays", "no mark is given away", "the mark on two phones", "the marks on his phone", "the marks on the smallest phone"]},
+  {"name": "the-mark-is-lost-between-two-phones", "patch": "breaks/589-the-mark-is-lost-between-two-phones.diff", "why": "the pull keeps this phone's own word on whether the lesson was learned, so a clean run made on a new phone before his days had come takes the mark away", "mustFailIn": ["the mark on two phones"]}
  ],
  "timeoutSec": 1800
 }

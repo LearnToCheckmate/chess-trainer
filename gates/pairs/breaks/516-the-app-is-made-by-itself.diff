@@ -1,0 +1,9 @@
+diff --git a/support.html b/support.html
+index 8863582..98d9cdd 100644
+--- a/support.html
++++ b/support.html
+@@ -42,3 +42,3 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ <div class="reach">
+-<p data-s="s-reach">Our email address: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span><br>You are writing to <span data-app="seller" data-app-else="{maker}">Open File Studio</span>.</p>
++<p data-s="s-reach">Our email address: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span><br><span data-app="name">Chess Sidekick</span> is run by <span data-app="seller" data-app-else="{name}">Chess Sidekick</span>.</p>
+ <p data-s="s-report">The quickest way is in the app: tap <strong>Report a problem</strong> in the menu, or at the foot of Home. It sends us your words with a picture of the screen you were on. If your app does not show it yet, write to us.</p>

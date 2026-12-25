@@ -32,7 +32,7 @@
 //   overlay-play-live    ... then ✕ and a Pass & Play game: the overlay strip over the live board (board/sq/gap numbers)
 //   menu-sound-off       'Sound' toggled OFF
 //   menu-signin          'Sign in with Google' tapped (no network here): the message under the button
-//   menu-share           '📣 Share Chess Trainer' tapped (clipboard fallback message)
+//   menu-share           'Share the app' tapped (clipboard fallback message)
 //   feedback-home        Home's button Report a problem -> its sheet (HM26, batch 18: it was the 💬 button and the sheet 'Send feedback')
 //   feedback-menu        menu -> 'Report a problem' -> the same sheet from the menu
 //   feedback-typed       ... a note typed and 'Copy' pressed (sending is not on in a gate that does not say so: his own account copies or shares)

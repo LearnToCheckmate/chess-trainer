@@ -1,0 +1,11 @@
+diff --git a/functions/notes.js b/functions/notes.js
+index cec4f95..2bf82be 100644
+--- a/functions/notes.js
++++ b/functions/notes.js
+@@ -111,5 +111,5 @@ async function send(store, data, who, now) {
+   if (a.err) throw {code: "invalid-argument", message: SAY.bad};
+   const id = a.note.id, uid = who.uid || "", full = (w) => ({code: "resource-exhausted", message: SAY[w], details: {wait: w}}), there = await store.get(id);
+-  if (there) return {out: !there.uid, n: 0, picture: false};
++
+   const first = count(await store.book(), who, now);
+   if (first.wait) throw full(first.wait);
