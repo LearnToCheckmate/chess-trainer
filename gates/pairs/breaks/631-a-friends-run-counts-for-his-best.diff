@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b9e1d973..7bc2a74b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17391,5 +17391,5 @@ function AppMain(){
+   const runHere=mode==='puzzle'&&pzView==='browse'&&!homeScreen&&!coachOpen&&!!(curPuz&&curPuz.run),pzRun=runHere?run:null;
+   const runSet=(r)=>{runRef.current=r;setRun(r);return r;};
+-  const runKeep=(r)=>{if(!r||r.demo||r.vs||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};
++  const runKeep=(r)=>{if(!r||r.demo||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};
+   const runEnd=(r0)=>{const b=runBestRef.current,r=b&&b.n>r0.n&&b.n>(r0.was?r0.was.n:0)?{...r0,was:b}/* a higher one came from his other phone meanwhile */:r0;runSet(r);runKeep(r);setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(r.over!=='stop'&&!document.hidden)playSfx('end');repaint();};
+   const runGive=(r0)=>{if(r0.over){runEnd(r0);return;}const now=Date.now(),day=dayNo(now);let S=runSeenRef.current;if(!S){try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}}

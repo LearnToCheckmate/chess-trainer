@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index b9e1d973..a6e7df5d 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9575,5 +9575,5 @@ const runSign=(p)=>{const m=/^([cg])(\d+)$/.exec(p.id),n=m?+m[2]+(m[1]==='g'?64:
+ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.list||[]).slice(k)).slice(0,RUN_ROOM);if(!r.n||k>RUN_ROOM)return '';
+   while(ids.length<Math.min(k+RUN_MORE,RUN_ROOM))ids.push(runPick({n:r.n+ids.length-k+1,ids},seen,today,rnd()).id);   // as if each had been solved
+-  return linkSeal(LINK_RUN,linkTwo(r.n)+linkTwo(Math.ceil(r.left/1000))+ids.map(id=>runSign(PZ[pzIx(id)])).join('')+LINK_ABC[RUN_ENDS.indexOf(r.over)]);}
++  return linkSeal(LINK_RUN,linkTwo(r.n)+linkTwo(Math.ceil(r.left/1000))+ids.sort().map(id=>runSign(PZ[pzIx(id)])).join('')+LINK_ABC[RUN_ENDS.indexOf(r.over)]);}
+ /* the letters -> {list: the puzzles by their ids, vs: {n, left, over}}; null for a link that linkOpen refuses, that holds something else or that no run of the app's can have made */
+ function runRead(s){const o=linkOpen(s);if(!o||o.kind!==LINK_RUN)return null;const t=o.t,two=(i)=>LINK_ABC.indexOf(t[i])*64+LINK_ABC.indexOf(t[i+1]),P=t.slice(4,-1).match(/.../g)||[],n=two(0),left=two(2),over=RUN_ENDS[LINK_ABC.indexOf(t[t.length-1])];
