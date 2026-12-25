@@ -4,13 +4,13 @@
  "gate": "gates/regress/578-novice-opens-with-the-simplest-boards.js",
  "env": {},
  "checks": [
-  "TC-PZ24[a-m]"
+  "TC-PZ24[a-n]"
  ],
  "build": "auto",
  "situations": [
   {
    "name": "the-order",
-   "match": "^node: TC-PZ24[a-f] "
+   "match": "^node: TC-PZ24[a-fn] "
   },
   {
    "name": "the-ranks",
@@ -38,6 +38,14 @@
     "the-order",
     "his-phone",
     "se"
+   ]
+  },
+  {
+   "name": "the-fork-board-is-a-dead-draw",
+   "patch": "breaks/578-the-fork-board-is-a-dead-draw.diff",
+   "why": "the fork board has no pawn again, as before the final read (puzzles-tactics-5): 'win the queen' leaves king and knight against a bare king",
+   "mustFailIn": [
+    "the-order"
    ]
   },
   {

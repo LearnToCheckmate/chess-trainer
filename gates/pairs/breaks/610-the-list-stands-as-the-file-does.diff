@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index eca81e85..405356cf 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10554,7 +10554,7 @@ function greatLoad(){if(typeof window==='undefined'||typeof document==='undefine
+   _greatP=p;p.catch(()=>{if(_greatP===p)_greatP=null;});return p;}
+ /* the page's one list (his word of 24 Dec 2026, 7:14pm ET: the app is international, no text names a country for its look or its order; it was two shelves with a title each): by year, the oldest
+    first, and two of one year as they stand in the file */
+-const greatList=(L)=>(Array.isArray(L)?L:[]).filter(G=>G&&Array.isArray(G.find)&&G.find.length).sort((a,b)=>a.year-b.year);
++const greatList=(L)=>(Array.isArray(L)?L:[]).filter(G=>G&&Array.isArray(G.find)&&G.find.length);
+ function greatWalk(G){try{let g=initGame();const at=[g],mv=[];for(const s of String(G.moves).trim().split(/\s+/)){const m=findMoveBySAN(g,s);if(!m)return null;mv.push(m);g=makeMove(g,m);at.push(g);}return {at,mv,sans:g.history.map(h=>h.san)};}catch(e){return null;}}
+ /* a move in words, as the picture has it: 'Knight to e5', 'Rook takes d7', 'Queen to b8, check' */
+ function greatMove(g,m){const p=g.board[m.fr][m.fc],cap=g.board[m.tr][m.tc]||m.epCap,s=getStatus(makeMove(g,m)),n=(t)=>PNAME[t];

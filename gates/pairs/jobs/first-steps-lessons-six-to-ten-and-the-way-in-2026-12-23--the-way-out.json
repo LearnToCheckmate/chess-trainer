@@ -1,0 +1,13 @@
+{
+ "job": "first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23",
+ "about": "LS31, a red of the check round of 24 Dec 2026 (B33): on the smallest phone the small line 'I know how the pieces move', the way out of the course for somebody who knows the game, was the fifth line of a bubble that shows four, so it lay under the fold and a finger met nothing there. It stands under the words now and does not scroll with them. Graded by gate 545's lines t at 320x568, the way in: the line is 44 to a finger, a tap opens the Italian Game, and Home's card follows. The machine's letters are wider than the phone's; on narrower ones the line was on the fourth line and still is.",
+ "gate": "gates/regress/545-first-steps-lessons-six-to-ten-and-the-way-in.js",
+ "checks": ["TC-LS31t se "],
+ "build": "auto",
+ "situations": [{"name": "small", "env": {"CT_G545_CELLS": "se", "CT_G545_ONLY": "wayin"}, "match": "^TC-LS31t se "}],
+ "breaks": [
+  {"name": "the-way-out-lies-under-the-fold", "patch": "breaks/545-the-way-out-lies-under-the-fold.diff",
+   "why": "the small line scrolls away with the words again, under the fold of the bubble at 320x568", "mustFailIn": ["small"]}
+ ],
+ "timeoutSec": 600
+}

@@ -5,11 +5,12 @@ Cloud Functions for the feedback relay and Ask why. The board scan (`scanBoard`)
 Runtime: Node.js 24 (`engines.node` in `package.json`), since batch 18 AC24, jobs/the-server-part-runs-on-node-24-2026-12-24; it was 22. Google looks after
 Node 24 until 30 April 2028 and takes a deploy with it until 31 October 2028. For Node 22 the two days are 30 April and 31 October 2027, and Node 20 is gone since 30 October
 2026: a deploy on it stops with "Runtime Node.js 20 was decommissioned". (The days as Google's own deploy tool has them, firebase-tools 16.0.1.) So before April 2028 name the next
-one here and in `package.json`, and run the tests that run our functions under it first: gates 27, 126, 131, 348, 356, 358, 424, 447, 534, 569, 571, 582, 583, 596 and 617, their
+one here and in `package.json`, and run the tests that run our functions under it first: gates 27, 126, 131, 348, 356, 358, 424, 447, 534, 569, 571, 582, 583, 596, 617 and 628, their
 parts without a browser, and gate 357. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
 
-Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, and the first step of a deploy, the
-function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day.) What nobody has tried is
+Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, all green, and the first step of a deploy, the
+function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day. And with the notes, under both: fourteen,
+the same byte for byte.) What nobody has tried is
 the deploy itself: that is his.
 
 ## Before any deploy
@@ -25,7 +26,8 @@ the deploy itself: that is his.
 | `askWhy` | no. If the list shows one, it is the old one that asks Gemini | goes up on Node 24, in place of an old one: `claude/agents/sc7/his-steps.md` |
 | `accountLeftovers` | no | goes up on Node 24: `claude/agents/wb-b15/console-steps.md` |
 | `nightly` | no | goes up on Node 24 in the same command as `accountLeftovers`. One short run a night, 0 dollars a month; the app works without it, and what is past its time then goes later (its own part, below) |
-| `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
+| `sendNote`, `notePicture` | no | go up on Node 24 with the steps under The notes players send, below. From that day players see Report a problem, without a new version of the app |
+| `alertGame`, `alertRequest`, `alertStreak`, `alertNote` | no | go up on Node 24 with the steps under Alerts, below |
 | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
 | `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |
 
@@ -97,6 +99,53 @@ goes when its player next opens the app, signs out or deletes his account. A pas
 does it. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
 ends by itself after 14 days: today it promises only what is so without it.
 
+## The notes players send (sendNote, notePicture) - NOT LIVE - batch 18 HM26 and HM27
+
+jobs/a-player-reports-a-problem-2026-12-24 and jobs/his-list-of-the-players-notes-2026-12-24 (his answer A to question 327, 24 Dec 2026). A player taps Report a problem, writes a few
+words, and they arrive in the app under his own account: menu, Feedback. Files:
+
+- `note-shape.json` - what a note is: twelve fields, their lengths, the picture's sizes. The app and the function are held to it by gates 627 and 628.
+- `notes.js` - what is taken and what is refused, how many, what his list is handed, and when a note goes. No Firebase in it, so gate 628 runs it in plain Node.
+- `index.js` - `sendNote`: every note comes through it, from players who are signed in and from players who are not. It takes the account from the sign-in and never from the note, writes the note into
+  Firestore (`feedback`) and the picture into Storage (`feedback/`), and answers the same note twice with the same yes. Asked `{ask: "on"}` it says `{on: true}`: the app asks once a day, and players see
+  the button only once this has been answered. So the function is the switch: deployed is on, deleted is off (their buttons go within three days).
+- `notePicture`: one picture for his list. Storage itself lets nobody read or write (`storage.rules`), and `firestore.rules` lets his account alone read a note and set it to done: the one whose
+  `users/{uid}` carries `dev: true`, as for his other tools.
+- `alertNote`: "A player sent a note", to his phone, one an hour at most. It goes up with the other alerts.
+- `nightly` removes a note and its picture after twelve months; `accountLeftovers` removes them with a deleted account.
+
+How many: five a day for one player, five for one device that is not signed in, twenty for one internet address, two hundred an hour from everybody (a hundred and fifty of them not signed in, so that a
+stranger cannot shut the door on players with an account). The numbers are at the top of `notes.js`. To count, a device's address and its browser's line are made into a code with a secret of that day; we
+write the address itself nowhere, and the codes are thrown away the next morning at the latest. (Google's own log of requests holds the caller's address and browser for 30 days, for this function as for every
+other; the privacy page says so.)
+
+**What a stranger can cost in a day**, with a program that calls it from midnight to midnight:
+
+| | at the very most |
+|---|---|
+| what gets in: 4,800 notes with the largest picture, 9.6 GB | 3 cents that day, and 19 cents for each month they lie there. Emptying `feedback/out` in Storage ends that |
+| what is refused: one instance, busy all day | 80 cents |
+| the calls themselves, about 5 million | 200 cents. The first 2 million of a month are free |
+
+So under 3 dollars on the worst day, and nothing on a day of a hundred honest notes: all of it is inside the free allowance. Every function that is open to the web has the last line; the budget alert of
+10 dollars a month (below, Server reviews, step 7) tells him by email. (Google's prices for Cloud Run functions, Cloud Storage and Firestore in us-central1, read through the search tool on 24 Dec 2026: 0.40
+dollars a million calls, 0.000024 a processor second, 0.0000025 a GB second, 2 cents a GB and month, half a cent for a thousand uploads.)
+
+To deploy, in his one console sitting (OP16), about five minutes:
+
+1. **The place for the pictures.** Firebase console, Storage. If it says Get started, press it and take the location it proposes; the bucket is `chess-trainer-d3664.firebasestorage.app`. If files are listed, or an
+   empty list, it is there already.
+2. **The rules and the functions, in this order**, in the folder of the code: `firebase deploy --only firestore:rules,storage` and then
+   `firebase deploy --only functions:sendNote,functions:notePicture,functions:accountLeftovers,functions:nightly`. Behind them, after a comma, the names of the sitting's other functions.
+   If it asks for the value of a secret that is not in use, type none, Enter.
+3. **Try it.** Open the app on a phone where nobody is signed in: at the foot of Home stands Report a problem (it may take one more start of the app). Write "test", leave the picture ticked, Send. "Thank you, it
+   has arrived." is right.
+4. On his own phone, signed in: menu, Feedback, with a 1 beside it. The note, its picture, Done. If the list says that the notes cannot be read yet, the rules of step 2 are missing.
+5. **One look at the log**: Firebase console, Functions, sendNote, Logs. "ok, number 1 of this hour, with a picture; 1 address in the line" is right. If it says 2 addresses, tell the run: then Google writes one
+   more behind the caller's, and everybody would share the twenty a day of one address.
+
+To stop it: `firebase functions:delete sendNote --region us-central1`. What has arrived stays, and his list goes on reading it.
+
 ## Ask why on Claude (askWhy) - NOT LIVE - batch 18 SC7
 
 jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (his answer A to question 292, 23 Dec 2026). Review's Ask why sends one question
@@ -152,7 +201,7 @@ To deploy (Kunal, after his OK on cost and cap):
    (`REVIEW_DEEPEST_PER_DAY`, its own counter `<uid>_review_deepest` in `_limits`; a refused Deepest costs none of the ten); at most 6 legs
    of 8 minutes per review; games over 400 half-moves refused; `maxInstances: 10` on `reviewRun`. Gate 356 TC-R555sr4, sr10 and sr11.
 
-## Alerts (alertGame, alertRequest, alertStreak) - NOT LIVE
+## Alerts (alertGame, alertRequest, alertStreak, alertNote) - NOT LIVE
 
 ON6, #557 batch 18, jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23 (his answer A to question 279, Wed 23 Dec 2026). "Your move" when a
 friend moves in a game over days, "<name> challenges you" for a game a friend made for you, and one for a friend request, each only to the phones that
@@ -180,7 +229,7 @@ His steps, about 5 minutes, in the one console sitting after the landing (OP16):
 3. **Publish the rules**: `firebase deploy --only firestore:rules`, as the sitting already does. The alerts need the `pushTokens` block and the
    `here_` line of the `call` block.
 4. **Switch the functions on and deploy them.** In the folder `functions/` make a file named `.env.` followed by the project's ID (the ID is `projectId` in
-   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest,functions:alertStreak`. Anything other than `on` is off: nothing is read and
+   index.html's Firebase settings, and `firebase use` prints it) with the one line `ALERTS=on`, then run `firebase deploy --only functions:alertGame,functions:alertRequest,functions:alertStreak,functions:alertNote`. Anything other than `on` is off: nothing is read and
    nothing is sent. (A parameter that has a default is not asked for at the deploy, so it has to stand in that file. This is how the Firebase
    documentation described it when last read; the page could not be opened from the build machine on 23 Dec 2026. If the deploy does ask, type `on`.)
    The first deploy of `alertStreak` switches on Google's Cloud Scheduler for the project; if the tool asks whether it may, the answer is yes. That one
