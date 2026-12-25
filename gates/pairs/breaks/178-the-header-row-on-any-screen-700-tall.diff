@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 927ff93..4adcb9e 100644
+index 447e19e..89a5a02 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12143,3 +12143,3 @@ function AppMain(){
-     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot,padUp]);
+@@ -15317,3 +15317,3 @@ function AppMain(){
+     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot,padUp,linkUp,hideEval]);
 -  const revHead=revStream&&revFit.head;
 +  const revHead=revStream&&vp.h>=700;
    /* #555 B2, his q19 answer B (docs/run-answers build__1796689671409-q19-answer, 9:37pm EST Wed 9 Dec 2026): on the analysis board, where
