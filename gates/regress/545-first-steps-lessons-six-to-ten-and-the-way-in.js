@@ -79,7 +79,7 @@ const BOXES=(b)=>b.page.evaluate(()=>{const h=[...document.querySelectorAll('div
 const ST=require('../drive/stage')(L,{width:2});
 // Home's Today card is under a finger, or no longer; ms is how long after the tap it was read before
 const HOME=()=>[...document.querySelectorAll('button')].some(e=>{if(!/Today [0-3] of 3/.test(e.innerText||''))return false;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));});
-const home=(b,ms)=>F.until(b,HOME,null,ms,200),left=async(b,ms)=>{const t0=Date.now();while(Date.now()-t0<ms&&await b.page.evaluate(HOME))await b.settle(40);await b.settle(250);};
+const home=async(b,ms)=>{const t0=Date.now();await F.until(b,HOME,null,ms,200);await F.pace(b,t0);},left=async(b,ms)=>{const t0=Date.now();while(Date.now()-t0<ms&&await b.page.evaluate(HOME))await b.settle(40);await b.settle(250);await F.pace(b,t0);};
 L.run(async()=>{
   const N=(!PART||PART==='node')?F.node({tc:TC,from:FROM,to:TO}):{D:F.words()};
   if(PART==='node'){L.note('CT_G545_ONLY=node: the browser lines were not run');return;}
