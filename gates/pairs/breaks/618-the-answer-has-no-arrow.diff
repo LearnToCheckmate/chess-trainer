@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index fe497641..8b80712f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20521,5 +20521,5 @@ function AppMain(){
+   useEffect(()=>{setRevLineSel(null);},[ply,anaMode,engOn,mode]);
+   useEffect(()=>{
+-    if(!REV_LINE_CARDS_ON||!(engOn||(revStream&&!padUp)||landRev||linkUp)||!inReview||(linkUp&&!(ply>0&&ply===review.fromLink.ply)) /* RV86: no three best moves beside a friend's game; only at the move he sent they are asked for, and the board draws the first one's arrow */||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
++    if(!REV_LINE_CARDS_ON||!(engOn||(revStream&&!padUp)||landRev||linkUp)||!inReview||linkUp /* RV86: no three best moves beside a friend's game; only at the move he sent they are asked for, and the board draws the first one's arrow */||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
+     const pos=review.positions[ply];if(!pos){setRevLines(null);return;}
+     let legal=[];try{legal=getLegal(pos);}catch(e){}

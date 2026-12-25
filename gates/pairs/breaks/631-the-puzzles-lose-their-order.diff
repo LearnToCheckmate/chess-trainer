@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 305b30e8..feca8a6a 100644
+index fe497641..e26eb4d9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -9653,5 +9653,5 @@ const runSign=(p)=>{const m=/^([cg])(\d+)$/.exec(p.id),n=m?+m[2]+(m[1]==='g'?64:
