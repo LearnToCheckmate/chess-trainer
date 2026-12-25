@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5363360e..c85cf144 100644
+index 701a98f..bf962a7 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12129,3 +12129,3 @@ function AppMain(){
-   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+@@ -13642,3 +13642,3 @@ function AppMain(){
+   const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive;   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees (a card about it puts ct_fblive '1' into its example copy) */
 -  const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
 +  const askOn=((devOn&&!GAL.on)||ASK_LIVE);   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
    const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
