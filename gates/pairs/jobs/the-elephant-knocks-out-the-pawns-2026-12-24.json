@@ -92,7 +92,7 @@
   {
    "name": "its-parts-stay-when-it-has-ended",
    "patch": "breaks/637-its-parts-stay-when-it-has-ended.diff",
-   "why": "the pawns, the dust and the three windows on the sheet stay on the page when the scene has ended",
+   "why": "the pawns, the dust and the windows on the sheet stay on the page when the scene has ended",
    "mustFailIn": [
     "his phone upright",
     "the smallest phone",

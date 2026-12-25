@@ -11494,9 +11494,9 @@ function QueenGlyph({idp='q',style}){
        part of its drawing from 32, 16 on; the pawn stands in the trunk's cell), and icons/start-stands, the last, which stays, and so is in the picture that goes with a report (HM26). Their two lines in CARVED have a
        ground no place shows. Nobody asks for them before Home stands. They have START_WAIT from then on, 2 seconds; are they not in by then, or do they not come, the queen plays as before, and the next time Home
        opens the elephant is there.
-     StartScene: 24 boxes over the stage, made for the scene and gone with it, but for the light, the shadow and the elephant. Each frame puts them where startAt says, by place, turn and clearness alone, and moves the
-       sheet behind the elephant's window. Slowed four times that is 3 of the 16 thousandths of a second a frame has (one canvas took 14, a picture of its own for each drawing 4). The box round them is as wide as the
-       window and cuts what is outside it, so Home is never wider for it, and nothing of Home is measured again.
+     StartScene: 24 boxes over the stage, made for the scene and gone with it. Each frame puts them where startAt says, by place, turn and clearness alone, and moves the sheet behind the elephant's window. Slowed four
+       times that is 3 of the 16 thousandths of a second a frame has (one canvas took 14, a picture of its own for each drawing 4). They stand in a tree of their own (a shadow root) in one box as wide as the window,
+       which cuts what is outside: Home is never wider for them, and nothing that reads or measures the page meets them. What stays is an ordinary picture on the page, with the same shadow and the same light.
      IT ENDS at START_T, or at once with a touch anywhere: the touch does what it does, and the last picture stands. A touch on the scene when it stands plays it again. When it has ended nothing of it runs.
      Whoever asked his phone for less motion sees the last picture, and nothing moves. The first half second, in which the elephant is not there yet, is used to put up every drawing once, too faint to be seen: so none
        has to be unpacked on the way, and a phone on which half of these frames come late could not show fifty a second: it gets the last picture, until the app is started again (_startSlow). */
@@ -11531,9 +11531,12 @@ const START_PARTS=(()=>{const oval=(w,h,b,g)=>[w,h,w/2,b,()=>({borderRadius:'50%
   return [oval(237.8,164,-16,'ellipse at center,rgba(240,196,110,.27),rgba(240,196,110,0) 66%'),oval(520*START_K*.82,10,3,'ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 70%'),
     ...START_PX.flatMap(()=>[oval(START_PW*1.3,6,5,'ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 70%'),pawn]),...Array.from({length:13},()=>oval(24,24,2,'circle,rgba(226,196,150,.6),rgba(226,196,150,0) 68%')),
     [520*START_K,380*START_K,285*START_K,8-24*START_K,(k)=>({transformOrigin:28500/520+'% '+35600/380+'%',filter:'drop-shadow(0 '+5*k+'px '+7*k+'px rgba(0,0,0,.5))'})]];})();
-// a window on the sheet, where the ink of a drawing is; and the one on the trunk, which turns
-const START_CELL={position:'absolute',left:3200/390+'%',top:1600/285+'%',width:33600/390+'%',height:25600/285+'%',background:"url('"+carvedUrl('elephant')+"') 0 0/500% 500%",opacity:0};
-const START_TRUNK={...START_CELL,width:17000/390+'%',background:"url('"+carvedUrl('elephant')+"') "+1344/15.1+'% 100%/'+168000/170+'% 500%',transformOrigin:(.2788*390-32)/1.7+'% '+(.3263*285-16)/2.56+'%'};
+const startBox=([w,h,x,b,look],k)=>({position:'absolute',left:'calc(50% - '+x*k+'px)',bottom:(20+b)*k+'px',width:w*k+'px',height:h*k+'px',...look(k)});   // in a frame that goes from 60 over the stage to 20 under it
+const START_FULL={position:'absolute',left:0,top:0,width:'100%',height:'100%'};
+// two windows on the sheet, where the ink of a drawing is, one on the trunk, which turns, and the last drawing: what the elephant's box holds while the scene is on
+const START_CELL={position:'absolute',left:3200/390+'%',top:1600/285+'%',width:33600/390+'%',height:25600/285+'%',background:"url('"+carvedUrl('elephant')+"') 0 0/500% 500%"};
+const START_VIEWS=[START_CELL,START_CELL,{...START_CELL,width:17000/390+'%',background:"url('"+carvedUrl('elephant')+"') "+1344/15.1+'% 100%/'+168000/170+'% 500%',transformOrigin:(.2788*390-32)/1.7+'% '+(.3263*285-16)/2.56+'%'},{...START_FULL,background:"url('"+carvedUrl('stands')+"') 0 0/100% 100%"}];
+function startMake(root,k){const mk=(into,css)=>{const e=document.createElement('div');Object.assign(e.style,css,{opacity:0});into.appendChild(e);return e;};root.replaceChildren();const E=START_PARTS.map(p=>mk(root,{...startBox(p,k),willChange:'transform,opacity'}));START_VIEWS.forEach(v=>mk(E[E.length-1],v));return E;}
 // puts the parts (E) where they are at a moment (S, startAt's numbers) on a stage k times as tall. faint: how clear the elephant is while its drawings are only being unpacked
 function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].children].map(e=>e.style),two=S.pics.filter(p=>p[0]<24),of=(n)=>(S.pics.find(p=>p[0]===n)||[0,0])[1];
   const to=(i,x,y,o,r,s)=>{const e=E[i].style;e.transform='translate('+(x*k).toFixed(2)+'px,'+(y*k).toFixed(2)+'px)'+(r?' rotate('+r.toFixed(3)+'deg)':'')+(s!==undefined?' scale('+s.toFixed(3)+')':'');e.opacity=o;};
@@ -11545,22 +11548,22 @@ const lessMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: red
 const startAsk=(k)=>{if(_cvAt[k]===2&&!_cvIm[k])_cvAt[k]=0;carvedAsk(k);};   // one that did not come the last time has another chance
 const startLate=(g)=>{g.sort((a,b)=>a-b);const m=g[g.length>>1];return m>22&&!(g[0]>31&&m<35);};   // half of the frames come late. A phone that saves its battery gives everything thirty a second, and evenly: that is not late
 function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=useState(0),box=useRef(null),fit=useRef(null),now=useRef(h);now.current=h;
-  useEffect(()=>{if(end)return;let off=false,raf=0,at=null,t=0,last=0,was=0,n=0,gaps=[];const E=[...box.current.children],put=(S,faint)=>startPut(E,S,now.current/92,faint||0);
-    const stop=()=>{if(off)return;off=true;cancelAnimationFrame(raf);put(startAt(262)(START_T));setEnd(true);},touch=(e)=>{_startCut=e.timeStamp;stop();};
+  useEffect(()=>{if(end)return;const c=box.current,root=c.shadowRoot||c.attachShadow({mode:'open'});let off=false,raf=0,E=null,at=null,t=0,last=0,was=0,n=0,gaps=[];
+    const stop=()=>{if(!off){off=true;cancelAnimationFrame(raf);setEnd(true);}},touch=(e)=>{_startCut=e.timeStamp;stop();};
     // side: how far the window goes on beside the stage, in the stage's own points (Home may be drawn larger, homeFit)
-    fit.current=()=>{if(off)return;const st=box.current.parentElement,q=st.getBoundingClientRect(),zoom=q.height/now.current||1,s=st.closest('[data-ct="home-scroller"]'),l=s?s.getBoundingClientRect().left:0,W=s?s.clientWidth:window.innerWidth,m=Math.max(0,Math.min(q.left-l,l+W-q.right))/zoom;
-      setSide(m);at=startAt(Math.max(262,(q.width/zoom/2+m)/(now.current/92)+50));};
+    fit.current=()=>{if(off)return;const H=now.current,k=H/92,st=c.closest('.ct-intro'),q=st.getBoundingClientRect(),zoom=q.height/H||1,s=st.closest('[data-ct="home-scroller"]'),l=s?s.getBoundingClientRect().left:0,W=s?s.clientWidth:window.innerWidth,m=Math.max(0,Math.min(q.left-l,l+W-q.right))/zoom;
+      setSide(m);at=startAt(Math.max(262,(q.width/zoom/2+m)/k+50));E=startMake(root,k);};
     const step=(ms)=>{if(off)return;if(last)t+=Math.min(.05,(ms-last)/1000);last=ms;if(t>=START_T)return stop();   // a page nobody sees gets no frame, and goes on where it was
-      const S=at(t);if(t<.5){const p=performance.now();if(was)gaps.push(p-was);was=p;S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;put(S,.004);}
-      else{if(gaps){const g=gaps;gaps=null;if(g.length>9&&startLate(g)){_startSlow=true;return stop();}}put(S);}raf=requestAnimationFrame(step);};
+      const S=at(t),k=now.current/92;if(t<.5){const p=performance.now();if(was)gaps.push(p-was);was=p;S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;startPut(E,S,k,.004);}
+      else{if(gaps){const g=gaps;gaps=null;if(g.length>5&&startLate(g)){_startSlow=true;return stop();}}startPut(E,S,k,0);}raf=requestAnimationFrame(step);};
     window.addEventListener('pointerdown',touch,true);window.addEventListener('keydown',touch,true);window.addEventListener('resize',fit.current);fit.current();
     Promise.all(['elephant','stands'].map(k=>{const i=_cvIm[k];return i&&i.decode?i.decode().catch(()=>{}):null;})).then(()=>{if(!off)raf=requestAnimationFrame(step);});
     return()=>{off=true;cancelAnimationFrame(raf);window.removeEventListener('pointerdown',touch,true);window.removeEventListener('keydown',touch,true);window.removeEventListener('resize',fit.current);};},[end]);
   useEffect(()=>{if(!end&&fit.current)fit.current();},[h]);
-  const k=h/92,N=START_PARTS.length-1,m=end?0:-side;
-  return(<div ref={box} data-ct="home-elephant" data-end={end?'1':undefined} aria-hidden="true" style={{position:'absolute',left:m,right:m,top:-60*k,height:172*k,overflow:end?'visible':'hidden'}}>
-    {START_PARTS.map(([w,t,x,b,look],i)=>end&&i>1&&i<N?null:(<div key={i} style={{position:'absolute',left:'calc(50% - '+x*k+'px)',bottom:(20+b)*k,width:w*k,height:t*k,opacity:end?1:0,willChange:end?undefined:'transform,opacity',...look(k)}}>
-      {i===N&&<>{!end&&<><div style={START_CELL}/><div style={START_CELL}/><div style={START_TRUNK}/></>}<img src={carvedUrl('stands')} alt="" draggable={false} decoding="sync" style={{position:'absolute',left:0,top:0,width:'100%',height:'100%',opacity:end?1:0}}/></>}</div>))}</div>);}
+  const k=h/92,N=START_PARTS.length-1,frame=(m)=>({position:'absolute',left:-m,right:-m,top:-60*k,height:172*k}),on=end?1:0;
+  return(<div data-ct="home-elephant" data-end={end?'1':undefined} aria-hidden="true"><div style={{...frame(0),opacity:on}}>
+      <div style={startBox(START_PARTS[0],k)}/><div style={startBox(START_PARTS[1],k)}/><div style={startBox(START_PARTS[N],k)}><img src={carvedUrl('stands')} alt="" draggable={false} decoding="sync" style={START_FULL}/></div></div>
+    {!end&&<div ref={box} style={{...frame(side),overflow:'hidden'}}/>}</div>);}
 // The scene that opens Home: the elephant and the pawns (HM30, above). Where its pictures are not in, a queen drops in and topples a row of pawns, as she did before.
 function HomeIntro({big,compact,force,whole,hold,fit=1}){   /* whole [batch 18 LY39, his A on question 284: 'the row of small pieces on Home is cut by the streak card: show it whole or not at all']: on an iPad and a computer the toppling pawns lie down on the line they stand on; on a phone they sink 14 under it as they fade, as they did */   /* fit (batch 18 WB6): 1 as drawn, down to 0 where Home needs the room - the stage 92 to 24, the pieces with it */
   const qH=compact?19+33*fit:(big?84:64), qW=qH*56/66;
