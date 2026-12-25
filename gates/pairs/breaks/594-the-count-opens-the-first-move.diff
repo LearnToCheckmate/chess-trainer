@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 4a98464..c78e74c 100644
+index 275b3c6..1624bcb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -10609,7 +10609,7 @@ function SumMoments({graph,rows,total,onGo,onAll,fit,narrow}){

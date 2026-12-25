@@ -22484,7 +22484,7 @@ function AppMain(){
   const [wholeSee,setWholeSee]=useState(null);   // the list that is open: {kind, pick}
   /* RV88: the page's model, its reading, its doors (rivals, above) */
   const rivalModel=()=>{const asks=rivalAsks(rival.id),playing=asks||rivalPlays(rival.id),K=playing?null:spotKept(),P=rivalPage({name:rivalMet(rival.id).name,rows:rivalRows(rival.id),now:Date.now(),...(playing?{playing}:{a:(k)=>gmapIo.current.seen(k),w:K.w,l:K.l})});return asks?{...P,turn:null}:P;};
-  const rivalShow=(id,from)=>{setMenuOpen(false);setRevMore(false);setDots(null);if(from==='game')setOnTalkOpen(false);setRival({id,from});};
+  const rivalShow=(id,from)=>{setMenuOpen(false);setRevMore(false);setRevAuto(false);/* the page covers the review it is opened from: the game does not play on behind it */setDots(null);if(from==='game')setOnTalkOpen(false);setRival({id,from});};
   useEffect(()=>{if(harnessDev)window.__ctRival=(id,from)=>rivalShow(id,from||'rev');});   // the page without its doors, for the gates
   const rivalLeave=()=>{if(rival.from==='rev')return false;setFriendsOpen(false);setHomeScreen(false);setMode('analyze');setRival({...rival,from:'rev'});return true;};
   const rivalDoor=(T)=>{if(T.k==='let')return {t:LET_DOOR,say:lookWait?'Reading your games\u2026':'',go:()=>{const f=()=>startLook('spots');if(rivalLeave())setTimeout(f,60);/* a round opens only on the screen it was asked for on */else f();}};
@@ -27240,7 +27240,7 @@ function AppMain(){
            the best-move and why chips) and the explanation (with the engine line when it is on) move into a sheet - one tap on the 'why' chip at the
            end of the move strip, or on the current move in the strip, opens it. The same elements, drawn in the sheet instead of the band. */
         const _revTall=revStream&&revFit.head;   /* #555 B2 one board height: the tall phones (700 and over), where the board reaches 226 */
-        const _revCov=menuOpen||acctOpen||signAsk||lookOpen||skinOpen||themeOpen||fbOpen||friendsOpen||achvOpen||nearbyOpen||tourOpen||alertsOpen||!!stratOver||!!pnAt;   /* what can be up over Review and stands lower than the why bubble (see there) */
+        const _revCov=menuOpen||acctOpen||signAsk||lookOpen||skinOpen||themeOpen||fbOpen||friendsOpen||achvOpen||nearbyOpen||tourOpen||alertsOpen||!!stratOver||!!pnAt||rivalUp||gmapUp;   /* what can be up over Review and stands lower than the why bubble (see there) */
         const _q19=revStream&&!wide&&!anaMode;const _q19Side=vp.w<360||vp.h<700||padUp||graphSize==='full';   /* #555 B2 (jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04, his q24 A): on the graph's FULL setting the three cards share one 44 row at every height (each a 44 tap, all three in view, and under a short fit the graph under them gets the rest); Half and Off keep the rule below, unchanged */   /* #554 card 100: side by side in one 44 row under 360 wide (the lead's call) AND under 700 tall - at 375x679 the stacked 85 took Review's settled board from 341 to 333 (gate 15 DSK shrink floor); on his phone (375x761) they stack */
         /* #554 q19 C: THE THREE SHORT CARDS - rank, first move, score - one line each, stacked (28 tall) at 360 wide and up, side by side in one 44 row
            under 360 (the lead's call: the band is 63px at 320x568). The height is fixed whatever they hold (waiting, ready, fewer lines, a line
