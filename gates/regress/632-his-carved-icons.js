@@ -36,14 +36,14 @@ const STORE={ct_pool:'3',ct_libmig549:'1',ct_libmig550:'1',ct_daily:{date:day(0)
   'chesstrainer.progress.v1':{solved:Object.fromEntries(Array.from({length:4},(_,i)=>['g'+i,1])),streak:5,streakAt:Date.now(),best:9,xp:240,online:0,onlineIds:{}}};
 
 /* THE LIST OF PLACES [the job's point 4: "read by a list of every place that draws one"]. id: the row of the list. k: the picture. on: the screen. at: how the place is found, in the page. tile: the picture fills a tile
-   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. sheet: a place of a sheet that is not in the program yet is read with the sign it draws. */
+   (its box is the tile's); without it the picture stands over the middle of the sign's own room in a row, dx and dy beside it where a word or the edge of the line is near. px: its side on his phone, as in the picture he said yes to. sheet: a place of a sheet that is not in the program yet is read with the sign it draws. */
 const PLACES=[
   {id:'H1',sheet:'home',k:'discover',on:'home',tile:1,at:'q("[data-ct=tile-ic-learn]").parentElement'},
   {id:'H2',sheet:'home',k:'puzzles',on:'home',tile:1,at:'q("[data-ct=tile-ic-puzzle]").parentElement'},
   {id:'H3',sheet:'home',k:'review',on:'home',tile:1,at:'q("[data-ct=tile-ic-analyze]").parentElement'},
   {id:'H4',sheet:'home',k:'play',on:'home',tile:1,at:'q("[data-ct=tile-ic-play]").parentElement'},
-  {id:'H5',sheet:'home',k:'coach',on:'home',at:'(b(/Your coach: today.s plan/)||q("[data-ct=home-coach-door]")).children[0]'},
-  {id:'H10',sheet:'home',k:'streak',on:'home',dx:-1.5,at:'q("[data-ct=home-today]").querySelector("span")'},
+  {id:'H5',sheet:'home',k:'coach',on:'home',px:35,at:'(b(/Your coach: today.s plan/)||q("[data-ct=home-coach-door]")).children[0]'},
+  {id:'H10',sheet:'home',k:'streak',on:'home',px:24,at:'q("[data-ct=home-today]").querySelector("span")'},
   {id:'H7',sheet:'home',k:'coach',on:'coach',tile:1,at:'t(/^I.ll guide your training/).parentElement.children[0]'},
   {id:'H9',sheet:'home',k:'coach',on:'coach',tile:1,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
   {id:'H14a',sheet:'home',k:'puzzles',on:'coach',at:'t(/^\\d of 3 today: .* to go/).parentElement.children[0]'},
@@ -118,7 +118,7 @@ const rgb=(h)=>'rgb('+[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')+')'
 // a screen with the pictures: every place, the signs of before, the frames
 function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&TABLE[p.k]),got=r.places.filter(x=>!x.none&&P.some(p=>p.id===x.id)),lost=got.filter(x=>x.lost).map(x=>x.id);
   L.say(!r.err&&got.length>0&&!lost.length,T+'TC-HM28d DENOMINATOR its places are found: '+got.map(x=>x.id).join(' ')+(lost.length?', not '+lost.join(' '):'')+(r.err?' ('+r.err+')':''),{lost,err:r.err});
-  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=288&&x.ink>.98&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&x.pic[2]*dpr(geo)<=x.nat*(BLOWN[x.k]||1.2)&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
+  const bad=got.filter(x=>!x.lost).filter(x=>{const p=P.find(q=>q.id===x.id);return !(x.k===p.k&&x.in&&x.nat>=288&&x.ink>.98&&!x.cut&&!x.off&&x.pic[2]===x.pic[3]&&!(p.px&&geo==='kunal761'&&x.pic[2]!==p.px)&&x.pic[2]*dpr(geo)<=x.nat*(BLOWN[x.k]||1.2)&&(p.tile?Math.abs(x.pic[0]-x.box[0])<.1&&Math.abs(x.pic[1]-x.box[1])<.1&&Math.abs(x.pic[2]-x.box[2])<.1&&Math.abs(x.pic[3]-x.box[3])<.1:x.mid&&Math.abs(x.mid[0]-(p.dx||0))<.6&&Math.abs(x.mid[1]-(p.dy||0))<.6));});
   L.say(got.length>0&&!bad.length,T+'TC-HM28d each shows his picture, in, whole and in its middle: '+got.filter(x=>!x.lost).map(x=>x.id+' '+x.k+' '+x.pic[2]).join(', ')+(bad.length?'; NOT SO: '+J(bad.map(x=>({id:x.id,k:x.k,in:x.in,nat:x.nat,pic:x.pic,box:x.box,cut:x.cut,off:x.off,mid:x.mid}))).slice(0,500):''),bad);
   const tiles=got.filter(x=>P.find(q=>q.id===x.id).tile),fr=tiles.filter(x=>x.bg!=='none'||parseFloat(x.rim)>0||/inset/.test(x.shade)||(x.shade.match(/rgba?\(/g)||[]).length>1);
   if(tiles.length)L.say(!fr.length,T+'TC-HM28f no picture stands in a second frame ('+tiles.length+' tiles: no ramp, no rim, no gloss, one shadow)',fr);
