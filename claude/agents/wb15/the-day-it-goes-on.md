@@ -24,7 +24,8 @@ name it already, the app and its pages do not. Today nothing in the app or on a 
 2. `app-settings.json`: `address` = what `nextAddress` says, `formerAddress` = `https://learntocheckmate.github.io/chess-trainer/`; `nextAddress` stays as it is. The seller too, if the company exists. A file
    that mixes the three up is refused by the build and by gate 516 (TC-WB1r).
 3. Build. It writes the pages, `app.js` and `host/files.tsv`. Commit all of it.
-4. `node gates/draw-share-picture.js`: the picture a shared link shows has the address drawn on it, and the build says that it is old. Then `node host/build.js list`: the picture has another size.
+4. Nothing to draw: the picture a shared link shows (`og-card.jpg`) carries the name and no address since WB17. If the build says that it is old all the same, `node gates/draw-share-picture.js`, then
+   `node host/build.js list`: the picture has another size.
 5. The suite, then the landing. Both places are served from that one landing: Cloudflare builds the folder, GitHub's page of this repository serves the root as it does today.
 6. He opens today's address: "We have a new home", one tap. That is step 6 of his page. THE CODE IS STILL OPEN then, and so is the new address in it; from here on that is no secret.
 7. BEFORE STEP 7, best on a day before: THE TRIAL. Kunal or the orchestrator does it, NOT this machine, which has no account there and changes nothing at GitHub. GitHub does not say who answers at a folder

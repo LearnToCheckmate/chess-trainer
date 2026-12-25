@@ -1,10 +1,10 @@
 {
  "job": "the-store-text-names-what-is-new-2026-12-24",
- "about": "batch 18 #557 B58, WB16 (his question 332, yes on 24 Dec 2026): First steps, 3 minutes, Great games and Trouble spots have a line of their own in both store texts and on the front page, each with its claim, its number counted from the app and its screen; the fifth, a photo of a real board, waits, because the app says itself that it cannot read one yet: gate 522, parts table and claims. NOT covered: the pictures of the stores and the front page, which are taken again after the last job that changes a screen.",
+ "about": "batch 18 #557 B58, WB16 (his question 332, yes on 24 Dec 2026): First steps, 3 minutes, Great games, Trouble spots and the photo of a board in a book or on a screen have a line of their own in both store texts and on the front page, each with its claim, its number counted from the app and its screen; his own words for the photo, a real board, wait, because the app says itself that it cannot read one yet: gate 522, parts table and claims. NOT covered: the pictures of the stores and the front page, which are taken again after the last job that changes a screen.",
  "gate": "gates/regress/522-the-store-answers-and-texts-are-true.js",
  "env": {
   "CT_G522_ONLY": "table,claims",
-  "CT_G522_AT": "firststeps,run3,great,spots"
+  "CT_G522_AT": "firststeps,run3,great,setup,spots"
  },
  "checks": [
   "^TC-WB16[a-d] "

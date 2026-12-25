@@ -5,4 +5,4 @@ diff --git a/store/texts/texts.json b/store/texts/texts.json
     "id": "realboard",
 -   "on": false,
 +   "on": true,
-    "why": "His line of question 332 (yes, 24 Dec 2026). Not true yet: of a wooden board the app says itself that it cannot read it. While those words stand in the app the line cannot be switched on.",
+    "why": "His own words for the fifth line of question 332 (yes, 24 Dec 2026). Not true yet: of a wooden board the app says itself that it cannot read it. While those words stand in the app the line cannot be switched on; when the reader for wooden boards is ready, it takes the place of the line below.",

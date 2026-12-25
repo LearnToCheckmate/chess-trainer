@@ -16,8 +16,8 @@
 //  TC-WB11a the texts fit both stores;  TC-WB11b every line names its claims and each claim its proof;  TC-WB11c the numbers are the app's;  TC-WB11d nobody else is named where it is not allowed;
 //  TC-WB11e the stores' rules for such texts;  TC-WB11f short sentences;  TC-WB11g the page is current;  TC-WB11i the line over each picture for the stores.
 //  WHAT IS NEW [WB16, batch 18, B58; jobs/the-store-text-names-what-is-new-2026-12-24; his question 332, yes on 24 Dec 2026]: TC-WB16a each new thing has a line of its own in both texts and one on
-//  the front page, with its claim;  TC-WB16b the front page's panel is current;  TC-WB16c the line that is not true yet (a photo of a real board) stands nowhere, and is whole for the day it is.
-//  TC-WB16d (in the app) each of the new claims on its screen: First steps, 3 minutes, Great games, and Trouble spots of a made-up player with fifty games (gates/drive/map-games.js).
+//  the front page, with its claim;  TC-WB16b the front page's panel is current;  TC-WB16c the words that are not true yet (a photo of a real board) stand nowhere, and are whole for the day they are.
+//  TC-WB16d (in the app) each of the new claims on its screen: First steps, 3 minutes, Great games, the two photo buttons, and Trouble spots of a made-up player with fifty games (gates/drive/map-games.js).
 // THE PAGES AS DRAWN: TC-WB9m whole, nothing sideways, no letters under 13;  TC-WB9n contrast;  TC-WB9o each button takes a tap of 44;  TC-WB9p Copy puts exactly that text on the clipboard;
 //  TC-WB9q each picture for the reviewers is there, in its part;  TC-WB9r no page error.
 // THE APP: TC-WB11h each claim of the texts is on the screen it names, signed out;  TC-WB9l the five things the reviewers' notes say work without an account do, with the game from the notes, and
