@@ -18740,6 +18740,7 @@ function AppMain(){
     if(sfAnaRef.current&&sfAnaReadyRef.current){resolve(true);return;}
     if(!sfAnaRef.current){
       try{
+        sfAnaPingRef.current=0;   // a new engine owes no answer to an old one's question
         const w=new Worker('./stockfish-18-lite-single.js');
         w.onmessage=(e)=>{const msg=String(e.data||'');if(engMsg(S_ANA,msg))return;/* #549 item (26) A2-R2/A2-R3: a search anaIdle stopped or gave up on - not this search's output */if(msg==='readyok'&&S_ANA.ping.current>0){S_ANA.ping.current--;const _c=sfAnaCbRef.current;if(_c&&_c.tick)_c.tick();return;}/* RV68: it lives (sfEval1's question; UCI answers in order, so this comes before any later isready's) */if(msg==='readyok'){sfAnaReadyRef.current=true;const _s=sfAnaSyncRef.current;if(_s){sfAnaSyncRef.current=null;try{_s();}catch(_e){}}return;}const cb=sfAnaCbRef.current;if(!cb)return;if(cb.tick)cb.tick();/* #549 item (30): any output from this search is progress */if(msg.startsWith('info')&&msg.indexOf(' score ')!==-1){const pvm=msg.match(/ multipv (\d+)/);const mpv=pvm?parseInt(pvm[1],10):1;const mm=msg.match(/score mate (-?\d+)/),cm=msg.match(/score cp (-?\d+)/);const _p1=msg.match(/ pv (\S+)/);const _fm=_p1?_p1[1]:null;const _dm=msg.match(/ depth (\d+)/);const _dp=_dm?parseInt(_dm[1],10):null; /* #549 item (26): the depth rides along so sfBestLine can tell its own search's output from the previous one's */if(mm)cb.score({mate:parseInt(mm[1],10),cp:null,mpv:mpv,first:_fm,depth:_dp});else if(cm)cb.score({mate:null,cp:parseInt(cm[1],10),mpv:mpv,first:_fm,depth:_dp});if(cb.pv&&mpv===1){const pi=msg.indexOf(' pv ');if(pi!==-1)cb.pv(msg.slice(pi+4).trim().split(/\s+/));}}else if(msg.startsWith('bestmove')){cb.best(msg.split(' ')[1]);}};
         w.onerror=()=>{sfAnaRef.current=null;sfAnaReadyRef.current=false;sfAnaGoRef.current=0;sfAnaOwedRef.current=0;sfAnaPingRef.current=0;sfAnaStopWaitRef.current=null;};
@@ -18858,7 +18859,7 @@ function AppMain(){
        long endgame said nothing for 10.7 s here, a minute on a phone six times slower - so after 4 quiet seconds the engine is asked 'isready', which it answers in the middle of a search,
        and the answer counts as progress. Without it a phone with no review engines lost those searches: the first pass ended in 'engine stopped', the second look in the first numbers. */
     const to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_ceil){finish(null,false);return;}
-      if(depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
+      if(depth&&_on&&!_asked&&_q>4000&&sfAnaRef.current===w/* the engine that died in the middle of this search is not asked: nobody would answer, and the next engine's first 'readyok' was taken for that answer, so it never counted as started - Try again on a stopped review waited two minutes at 'Starting the chess engine' (B63, gate 110) */){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
     /* #511, ANTAGONIST A's F4, UPHELD: INSTALL THE CALLBACK ONLY WHEN OUR OWN SEARCH IS ABOUT TO START.
        This assignment used to sit BEFORE anaIdle, and anaIdle posts `stop` and waits for `readyok` - so the
        PREVIOUS search's `bestmove` arrives in between and the message handler hands it to whatever callback is
