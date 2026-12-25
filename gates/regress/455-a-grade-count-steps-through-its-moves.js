@@ -33,7 +33,8 @@
 //           have fitted; where not even one fits (568x320) it says only how many there are, 'Skills: 7 in this game'. The tap opens the full panel as before.
 //  TC-RV56i zero app errors.
 // Geometries: kunal761 (his phone), se (320x568), w812h375r (his phone sideways with his real insets, L.launch realInsets 0,21,47,47), w568h320 (one slot
-// for the graph and the list, RV42) and the laptop w1280h800 (the list of every move). CT_G455_GEOS narrows a run (a subset is never the whole gate).
+// for the graph and the list, RV42) and the laptop w1280h800 (the list of every move: the chip stands in the head of the list, beside All moves and Key moments) and an iPad on its
+// side w1180h820 (a column of 340: the chip has that head to itself while a grade is walked). CT_G455_GEOS narrows a run (a subset is never the whole gate).
 // CT_G455_SHOT=<folder> also saves a picture of the first count's first move and, sideways, of the summary.
 // CONTROLS: gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=57 red=40 scope=trial:0703b77537ad how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json, break the-tap-opens-the-first-and-says-nothing: the tree before: a tap on White's 3 Brilliants opens the first of them every time, and nothing on the screen says there are two more or takes him to them - red: TC-RV56b, TC-RV56c, TC-RV56f, TC-RV56g, TC-RV56d, TC-RV56e; the real code (bundle 55eeaa550b58) 57 of 57 in the same run
@@ -43,12 +44,12 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=57 red=2 scope=trial:20af431b13f5 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json, break the-chip-pushes-the-rows: upright the chip makes the moves row 8 points taller, so the rows and the board move when a count is tapped and move back at the next step - red: TC-RV56e; the real code (bundle 55eeaa550b58) 57 of 57 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=57 red=3 scope=trial:c9dc787c5976 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-grade-count-steps-through-its-moves-2026-12-23.json, break the-skills-line-ends-in-dots: the sideways summary's Skills line lists every skill again and ends in three dots where the room runs out, cutting a name - red: TC-RV56h; the real code (bundle 55eeaa550b58) 57 of 57 in the same run
 const L=require('../lib');const R=require('../drive/review');
-const GEOS=(process.env.CT_G455_GEOS||'kunal761,se,w812h375r,w568h320,w1280h800').split(',');
+const GEOS=(process.env.CT_G455_GEOS||'kunal761,se,w812h375r,w568h320,w1280h800,w1180h820').split(',');
 const SHOT=process.env.CT_G455_SHOT||process.env.CT_SHOTS||'';   // where its pictures go: this gate's own folder (then drawn at twice the size), else the run's
 const ALL={kunal761:1};
 const SOME=[['White','Brilliant'],['Black','Inaccuracy'],['Black','Blunder']];
 const GR=['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Miss','Mistake','Blunder'];
-const GRAPH={kunal761:[1,1],se:[0,0],w812h375r:[1,1],w568h320:[1,0],w1280h800:[1,1]};   // [on the move as it stands, while the walk is on]
+const GRAPH={kunal761:[1,1],se:[0,0],w812h375r:[1,1],w568h320:[1,0],w1280h800:[1,1],w1180h820:[1,1]};   // [on the move as it stands, while the walk is on]
 const ROWS=['board','eval','pbar-top','pbar-bottom','eval-graph','rev-side-slot','rev-side-slot-switch','strip-row','rev-why-chip','rev-row1','rev-list','rev-move-line'];
 // the counts of the summary, by where they stand
 function counts(GR){

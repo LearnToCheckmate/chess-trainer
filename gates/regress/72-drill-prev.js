@@ -513,7 +513,7 @@ L.run(async()=>{
   // per #391: en passant, an ordinary capture, a promotion, a castle and a quiet move, each with the hint it must and must not get.
   {let M=null,why='';
    try{const fs=require('fs'),path=require('path'),es=require('esbuild');const src=fs.readFileSync(path.join(__dirname,'..','..','chess.jsx'),'utf8');
-     const end=src.indexOf('\nfunction explainAnno(');const body=src.slice(src.indexOf('\n')+1,end);
+     const end=src.indexOf('\nfunction explainAnno(');const body=src.slice(src.indexOf('\nimport ')+1,end).replace(/^import [^\n]*\n/,'');   // from behind the import line, which is not the first any more (HM31 says in the first which function makes the elements)
      const js=es.transformSync(body,{loader:'jsx',format:'cjs'}).code;
      const W=global.window;global.window=new Proxy({},{get:(t,k)=>t[k]!==undefined?t[k]:/^(add|remove)EventListener$/.test(String(k))?()=>{}/* batch 18 (LS47): the voice listens to the page from the first moment on */:({OPENINGS:[],MORE:[],ENDGAMES:[]})});
      try{M=new Function('React','memo','useState',js+';return {fromFEN,getLegal,mistakeHint};')({createElement(){}},x=>x,()=>[]);}finally{global.window=W;}

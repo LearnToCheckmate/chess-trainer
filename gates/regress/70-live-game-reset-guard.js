@@ -505,7 +505,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
         const t1=await tryTap(()=>tapPill(c,k));const a=await pills(c);const am=Object.keys(a).filter(x=>amber(a[x].bg));const p1=await P.plies(c);const w=await warnRow(c);
         if(/Online/.test(k)){   /* PL10 and PL16 (batch 18): a game online does not take the kept game's place, so this pill has nothing to ask: one tap opens Online, and the game waits */
           await c.settle(700);const held=await c.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_keptgame')||'null').mv.length;}catch(e){return null;}});
-          r={k,free:true,ok:t1,p0,held,armed:am,text:w?(w.t||'').trim():null,page:await c.page.evaluate(()=>/Quick match/.test(document.body.innerText))};}
+          r={k,free:true,ok:t1,p0,held,armed:am,text:w?(w.t||'').trim():null,page:await c.page.evaluate(()=>/then share a code/.test(document.body.innerText))/* the Online page of somebody who is not signed in */};}
         else{const t2=await tryTap(()=>tapPill(c,k));await c.settle(700);const p2=await P.plies(c);
         r={k,ok:t1&&t2,p0,p1,armed:am,text:w?(w.t||'').trim():null,p2};}}catch(e){r.err=String(e).slice(0,100);}
       ylist[at]=r;await c.close();};
