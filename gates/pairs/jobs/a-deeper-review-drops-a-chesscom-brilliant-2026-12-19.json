@@ -14,7 +14,9 @@
   {"name": "the-cap-is-never-waived", "patch": "breaks/417-the-cap-is-never-waived.diff",
    "why": "the 220-centipawn cap is asked however far ahead the mover is, so 33.Reg6+ on the numbers the waiver was chosen on (960 and 1500 centipawns behind 33.Re3, White still +7.71 and +11.27) loses its label", "mustFailIn": ["kunal761", "small"]},
   {"name": "the-line-is-8-21-everywhere", "patch": "breaks/417-the-line-is-8-21-everywhere.diff",
-   "why": "the line is the top of the Good band on every level's own numbers (option D): 38...Kb5, which chess.com grades an Inaccuracy, and 19.Nf1 on the app's numbers become Brilliant", "mustFailIn": ["kunal761", "small"]}
+   "why": "the line is the top of the Good band on every level's own numbers (option D): 38...Kb5, which chess.com grades an Inaccuracy, and 19.Nf1 on the app's numbers become Brilliant", "mustFailIn": ["kunal761", "small"]},
+  {"name": "a-review-that-had-its-second-look-is-looked-at-again", "patch": "breaks/b36-a-review-that-had-its-second-look-is-looked-at-again.diff",
+   "why": "a stored review that has had its second look is looked at again behind the open review: the engine is asked where every grade is to come from saved numbers (TC-BR417h, #557)", "mustFailIn": ["kunal761"]}
  ],
  "timeoutSec": 2400
 }

@@ -95,6 +95,7 @@ async function streakRoom(){
 L.run(async()=>{
   await L.serve();const alone=[];   // two first launches at once would each start the bundle's server; `alone`: the blocks that read every frame, driven after the others
   if(process.env.CT_G39_ONLY==='streakroom'){await streakRoom();await ST.all();return;}
+  const SHOWN=process.env.CT_G39_ONLY==='shown';if(SHOWN){const p0=ST.play;ST.play=(n,f)=>/^R /.test(n)?p0(n,f):undefined;}   // the finish without and with the answer shown (R0 to R5) alone, for its pairs: a part, never the whole gate
   for(const [geo,wantH] of [['kunal730',30],['se',30],['390',74]]){ST.play('no streak yet '+geo,async()=>{
     // ---- no streak yet: the fresh-store case, which is what a new user sees
     const b=await L.launch({geo:L.geoKey(geo),name:'pzstreak-'+geo,store:{}});await b.open();
@@ -204,7 +205,7 @@ L.run(async()=>{
         L.say(!!line&&/You saw the answer/.test(line)&&!/nicely done/i.test(line),tag+': R4b TC-PZ-SHOWN the revealed finish does not say "nicely done" beside "not counted as solved"',{line});
         // R4c [#550, the orchestrator's a10 on questions build__1794388896663-q10, from Kunal's show-no-rank of 11 Oct 2026]: the line
         // says plainly what a revealed finish earns - no rank - and what it still counts for - XP and the streak - matching R2 and R3.
-        L.say(!!line&&/does not count toward your rank/i.test(line)&&/streak/i.test(line) /* RE-KEYED batch 18 HM21, row 56: 'You saw the answer, so this one does not count toward your rank. It does keep your streak.' - the sentence no longer names the XP */,tag+': R4c TC-PZ-SHOWN the revealed finish says it earns no rank and still counts for XP and the streak',{line});
+        L.say(!!line&&/^\u{1F441} You saw the answer, so this one does not count toward your rank\. It does keep your streak\.(?: |$)/u.test(line.replace(/\s+/g,' '))&&!/\bXP\b/.test(line) /* RE-KEYED batch 18 HM21, row 56: the sentence no longer names the XP. [#557 B36, 24 Dec 2026] the two sentences that took its place are asked for word for word: with 'streak' anywhere in the line, one that said the streak was lost passed */,tag+': R4c TC-PZ-SHOWN the revealed finish says that it does not count toward his rank and that it keeps his streak, in those words ("'+String(line).slice(0,110)+'")',{line});
       }
       L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,tag+': R5 no app error beyond the allowed engine trap',b.errs.slice(0,2));
       await b.close();
@@ -540,7 +541,7 @@ L.run(async()=>{
     L.say(b.errs.length===0,'TC-PZ-NOJUMP '+gk+' zero app errors',b.errs.slice(0,2));await b.close();}
   );
   await ST.all();
-  for(const block of alone)await block();   // TC-PZ-BURST and TC-PZ-NOJUMP: one browser on the machine, as before
+  for(const block of SHOWN?[]:alone)await block();   // TC-PZ-BURST and TC-PZ-NOJUMP: one browser on the machine, as before
 },'PZ-STREAK');
 // SELECTOR-OPENED: pz-celebrate reading=presence round 4: the layer is found by structure and this hook must be its name
 // CONTROL-RECORD: e34f295 2026-11-13 total=229 red=20 scope=trial:fd8ef12dfdf0 how=#550 #432 sweep (lead): c39, pz-streak renamed AND the fill shown with any message (so it stays beside the wrong-move verdict) - the old gate passed 'the streak fill steps back out of the box for it' at kunal730 and 390 (211/16); the re-keyed line, which also counts the fill by its words and width, red at both (209/20), with the new PRECONDITION red where the hook is gone. NOT SHOWN ABLE TO FAIL BY THIS CONTROL: the no-hint line and the se a42 line, which use the same count but whose states this control leaves without a fill; on t183 d3fde42f0182 229/0
