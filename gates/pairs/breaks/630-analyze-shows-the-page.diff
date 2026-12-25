@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f3110e2..87bbe16 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22786,3 +22786,3 @@ function AppMain(){
+   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn&&!gmapList/* DR22: his games of one position are shown in the list under it */;
+-  const rivalOver=!!rival&&!coachOpen&&(rival.from==='friends'?friendsOpen:!homeScreen&&(rival.from==='game'?mode==='play':mode==='analyze'&&!analyzing&&!(review&&(review.fromDrill||review.fromLink))/* the board of Analyze this position, out of a practice this page began, and a game a friend's link brought: the page does not stand over it */))&&!!rivalMet(rival.id);   // RV88: is the screen its page lies over up
++  const rivalOver=!!rival&&!coachOpen&&(rival.from==='friends'?friendsOpen:!homeScreen&&(rival.from==='game'?mode==='play':mode==='analyze'&&!analyzing))&&!!rivalMet(rival.id);   // RV88: is the screen its page lies over up
+   const _gmapHome=!homeScreen&&!coachOpen&&(!gmap?false:gmap.from==='spots'?spotsOpen&&spotOn:gmap.from==='rival'?rivalOver:mode==='learn'&&learnGroup==='train'&&openIdx===null),gmapUp=_gmapHome&&!gmap.gone,rivalUp=rivalOver&&!gmap&&!spotsUp,rivalWay=!!rival&&!spotsOpen&&!!rivalMet(rival.id)/* a training of its button leads back to it */,spotGo=spotOn&&!gmapUp&&!rivalUp/* the page over it asks the one engine itself */;

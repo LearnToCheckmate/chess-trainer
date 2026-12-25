@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 40316dc..213a3cf 100644
+--- a/index.html
++++ b/index.html
+@@ -553,5 +553,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       const _codesNow = function(d){ const all=_codesOf(d), tour=function(c){ return c.indexOf('-')>0; }; return all.filter(function(c){ return !tour(c); }).slice(-40).concat(all.filter(tour).slice(-8)); };
+       C._gameList = async function(){ const u=auth.currentUser; if(!u) return []; const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+-        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesNow(snap.exists()?snap.data():null));
++        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesOf(snap.exists()?snap.data():null).slice(-40));
+         out.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); }); return out; };
+       let _last=null; const _loadIt=C._load; C._load = async function(){ const d=await _loadIt(), u=auth.currentUser; _last=u&&d ? {uid:u.uid, codes:_codesOf(d).slice(-2)} : null; return d; };

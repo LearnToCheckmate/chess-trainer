@@ -80,6 +80,22 @@
    "mustFailIn": [
     "four pages"
    ]
+  },
+  {
+   "name": "the-card-lies-under-the-page",
+   "patch": "breaks/634-the-card-lies-under-the-page.diff",
+   "why": "chess.jsx: the card that a round, a game or a match has begun is at layer 520, as it was: Friends, Play nearby and the tournaments (540) and Alerts (546) lie over it, and nobody sees it",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-board-stays-away-from-the-list",
+   "patch": "breaks/634-the-board-stays-away-from-the-list.diff",
+   "why": "chess.jsx: the board comes up by itself only from the page of that one tournament, as it was: on the list his clock runs while the page says Round 1 of 3",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600

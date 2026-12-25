@@ -151,6 +151,22 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "his-running-game-is-sorted-by-time",
+   "patch": "breaks/622-his-running-game-is-sorted-by-time.diff",
+   "why": "chess.jsx: the list of his online games is the last eight that changed, as it was: after two tournaments in one evening his game over days, with his move in it, is not on it",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "tournaments-push-his-other-games-out",
+   "patch": "breaks/622-tournaments-push-his-other-games-out.diff",
+   "why": "index.html: the account is asked for the last forty games of whatever kind, as it was: six evenings of tournaments, and an older game over days that still runs is not asked for any more",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300

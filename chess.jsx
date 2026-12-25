@@ -311,6 +311,14 @@ const onlineCounts=(og)=>(og.moves||[]).length>1;
 const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)&&age(g)<7*864e5),rated=(s)=>!!s&&typeof s.rating==='number';
   const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&!g.tour/* PL19: that one waits on the tournament's page */&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
   return g?{id:g.id,color:me(g)}:null;};
+/* batch 18 PL18 (B64, the last read's O-17): WHICH OF HIS ONLINE GAMES THE LIST SHOWS, AND IN WHICH ORDER. It drew the eight that had changed last: after one evening of tournaments, or of quick games, his game over
+   days with his move in it was on no screen of the app, and he lost it on time. So the games that run come first, his move before theirs, and every one of them is shown; then the invites somebody can still take up;
+   then what is over, the last played first, up to eight rows together. gs: as the account has them, the last changed first. What nobody goes on with stands among the finished ones: an invite to a game with a clock
+   after an hour (AO-3), such a game after a day (its time is over, whoever comes to write that), and a game or an invite without one after a month. */
+const ONLINE_ROWS=8;
+const onlineRows=(gs,uid,now)=>{const kind=(g)=>{const idle=now-(g.updatedAt||g.createdAt||0),waits=g.status==='waiting'||!g.w||!g.b;if(g.result!=null||g.status==='over'||idle>(!onlineClocked(g)?30*864e5:waits?3600000:864e5))return 3;
+    return waits?2:((g.moves||[]).length%2?'b':'w')===(g.w.uid===uid?'w':'b')?0:1;},l=(gs||[]).filter(Boolean).map((g,i)=>({g,i,k:kind(g)})).sort((a,b)=>a.k-b.k||a.i-b.i);
+  return l.slice(0,Math.max(ONLINE_ROWS,l.filter(x=>x.k<2).length)).map(x=>x.g);};
 // an online game that ended while its board was not in front of him
 const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};
 function onlineTakeBack(C,og,me,there,again){if(!C||!C.gameBack||!og||!(og.status==='waiting'||og.result!=null&&og.rematchBy===me))return;let n=0;
@@ -1847,8 +1855,8 @@ function useTour(user,netOn,ARef){
   // which tournament he is in: the one he looks at, once he stands in its list; no longer when it is over, when he has left, or when it is gone
   useEffect(()=>{if(rec&&uid&&rec.status!=='over'&&!tourDead(rec,H.now())&&rec.ids.indexOf(uid)>=0&&tourMe(rec,uid,null).is!=='left'&&inId!==rec.id)keepIn(rec.id);});
   useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourDead(t,B.now())||tourMe(t,uid,null).is==='left')keepIn(null);});
-  // the two are in it: the game goes on the board. He sits at the page, or a card tells him
-  const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen&&tourSel===inId);});
+  // the two are in it: the game goes on the board. He is on the tournaments' page, whichever part of it, or a card tells him
+  const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen);});
   const go=(v,id)=>{setTourMsg('');setTourAsk(null);setTourBusy(false);setTourSel(v==='detail'?id:null);setTourView(v);};
   const fail=(e,what)=>{const c=(e&&(e.code||e.message))||'';setTourMsg(ctOffline()?'You are offline. '+NET_NEEDS.tourney+'.':c==='no answer'||c==='unavailable'?'No answer yet. Check your connection and try again.':what);};
   const doing=async(f,what)=>{if(ARef.current.needNet('tourney',()=>doing(f,what)))return;setTourBusy(true);setTourMsg('');try{await netWait(f(C()));}catch(e){fail(e,typeof what==='function'?what(e):what);}setTourBusy(false);};
@@ -1875,7 +1883,7 @@ function useTour(user,netOn,ARef){
   const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
   // a round has opened and he is somewhere else in the app
   const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
-  const show=(id)=>{go('detail',id);setTourHas(true);setTourOpen(true);};
+  const show=(id)=>{ARef.current.shut();go('detail',id);setTourHas(true);setTourOpen(true);};   // what else is open is put away: Friends and its kind stand over this page
   const waits=mineNow&&mineNow.is==='wait'&&B.now()<B.t.roundAt+TOUR_COME_MS?'You are waiting for '+mineNow.name+' in '+B.t.name+'. Play that game first.':'';
   return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourWaits:waits,tourShow:show,tourDrop:()=>keepIn(null),tourHideIt:hide,
     page:{me:user,open:tourHas,view:look&&rec===undefined?'wait':tourView,tours:{mine:tours.mine.filter(t=>tourHide.indexOf(t.id)<0),open:tours.open.filter(t=>tourHide.indexOf(t.id)<0&&!(ARef.current.blocks||{})[t.host]&&t.ids.indexOf(uid)<0)},t:look?rec:null,g:H?H.g:null,now:H?H.now():Date.now(),msg:tourMsg,busy:tourBusy,name:tourName,setName:setTourName,tc:tourTc,setTc:setTourTc,ask:tourAsk,setAsk:setTourAsk,go,make,join,leave,start,play}};}
@@ -14572,6 +14580,7 @@ function AppMain(){
   /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+  const [rival,setRival]=useState(null),[,rivalTick]=useState(0);   // RV88, the page You and one opponent: {id, from}. It stands here because the card that calls him to his online game asks whether a page is over the board
   const [supportOpen,setSupportOpen]=useState(false);const supportUp=SUPPORT_ON&&!STORE_APP&&!ageWord;   /* AC25: an age group comes from a store's app alone, so any word of one says that this is one; and so nobody whom the app knows to be under 18 is ever asked for money */
   const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive;   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees (a card about it puts ct_fblive '1' into its example copy) */
   const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
@@ -15523,7 +15532,7 @@ function AppMain(){
     return ()=>{window.removeEventListener('error',onErr);window.removeEventListener('unhandledrejection',onRej);};
   },[]);
   /* PL19: tournaments (useTour): the page, his part in the one he is in, wherever he is in the app; what it needs of the app is in tourActRef, set beside the online game's own functions */
-  const tourActRef=useRef({needNet:()=>false,blocks:{},rating:()=>({}),busy:()=>false,enter(){},resign(){}}),TOUR=useTour(cloudUser,netOn,tourActRef),{tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo}=TOUR;
+  const tourActRef=useRef({needNet:()=>false,shut(){},blocks:{},rating:()=>({}),busy:()=>false,enter(){},resign(){}}),TOUR=useTour(cloudUser,netOn,tourActRef),{tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo}=TOUR;
   /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
   useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
   // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
@@ -16393,7 +16402,13 @@ function AppMain(){
      PL16 (jobs/four-faults-of-online-play-beside-another-game-2026-12-23): a match found while he is elsewhere is told by the same card, whichever side he has and with or without a clock
      (onNew: that game's id). And a rematch keeps its game's id, so the key counts it (onlineRatedKey): after Later its first moves came without a word. */
   const [onLater,setOnLater]=useState(''),[onNew,setOnNew]=useState('');const _onN=(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,_onKey=onlineGame?onlineRatedKey(onlineGame)+':'+_onN:'';
-  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup,_onMine=(_onN%2===0)===(myColor==='w');
+  /* batch 18 PL19 (B64, the last read's O-8): A PAGE THAT COVERS THE SCREEN. Friends, Play nearby, Tournaments and the other pages of their kind (layers 540 to 546) stand over whatever he was doing, over
+     his online game's board too. The card was drawn under them (520), or not at all where that board lay under the page: the clock ran, and he lost on time without a word.
+     _pageUp: one of them is up, so no board is in front of him. _callZ: the card's layer, over every page, and over the sheet that is open when it comes (the menu is 1000, the others 1100); a sheet he
+     opens afterwards stands over it. pagesShut: what Go to the game and Go there put away. */
+  const _pageUp=tourOpen||friendsOpen||nearbyOpen||alertsOpen||achvOpen||coachOpen||!!rival/* RV88: You and one opponent, opened from the three dots of this game too */||!!pnAt||!!stratOver||!!scanFind||!!scanCheck,_sheetUp=menuOpen||supportOpen||acctOpen||themeOpen||skinOpen||lookOpen||fbOpen||rulesAsk||!!signAsk||!!dots||!!report||!!scanFind||!!scanCheck||(tourOpen&&!!TOUR.page.ask);
+  const pagesShut=()=>{setRival(null);for(const f of [setMenuOpen,setSupportOpen,setAcctOpen,setThemeOpen,setSkinOpen,setLookOpen,setFbOpen,setRulesAsk,setCoachOpen,setTourOpen,setFriendsOpen,setNearbyOpen,setAlertsOpen,setAchvOpen])f(false);for(const f of [setSignAsk,setDots,setReport,setScanCheck])f(null);setStratOver(0);if(pnAt)pnAct.close();if(scanFind)scanFindClose();};
+  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup&&!_pageUp,_onMine=(_onN%2===0)===(myColor==='w');
   const _onAway=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!myColor&&!_onFront,_onLive=_onAway&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
   const onPreRef=useRef(null);   // PL16: the premove of the online game, {k: the game, pm}: sent when the reply comes, wherever he is
   const _onNew=_onAway&&onNew===onlineGame.id&&!(_onN&&_onLive),_onCall=_onNew||(_onLive&&_onMine&&onLater!==_onKey&&!(onPreRef.current&&onPreRef.current.k===onlineRatedKey(onlineGame)));
@@ -16409,7 +16424,7 @@ function AppMain(){
   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false),rrBusyRef=useRef(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
   /* PL19: a round has opened and he is somewhere else in the app. At the finished game of that tournament the card over the board is the result's own, with the way back on it: it says so itself (_tourNext), and
      no second card lies over it (seen on four pages, 24 Dec 2026) */
-  const _tourNext=TOUR.tourCall&&onlineGame&&onlineGame.result&&onlineGame.tour===TOUR.tourCall.t.id&&_onFront?TOUR.tourCall:null,_tourCall=!_onCall&&!menuOpen&&!_tourNext?TOUR.tourCall:null;
+  const _tourNext=TOUR.tourCall&&onlineGame&&onlineGame.result&&onlineGame.tour===TOUR.tourCall.t.id&&_onFront?TOUR.tourCall:null,_tourCall=!_onCall&&!_tourNext?TOUR.tourCall:null;
   useLayoutEffect(()=>{if(!_rrOn&&!_onCall&&!_tourCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
@@ -21159,13 +21174,13 @@ function AppMain(){
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
   /* Go to the game: the online game's board, from wherever he is (the card of PZ18, and a tournament) */
-  const onlineFront=()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);setTourOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+  const onlineFront=()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();pagesShut();if(libWait)libLeave();_restoreLiveSettings();
     if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
     setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
   /* PL19: a game of a tournament that runs is the online game from here on, whatever screen he is on (as a match that is found, above); front: he is at the tournament, so its board comes up at once, else the card
      says so. busy: another online game's clock runs. resign: he leaves the tournament with this game running. */
-  tourActRef.current={needNet,blocks,rating:()=>({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}),busy:()=>{const g=onlineGameRef.current;return !!g&&g.status==='active'&&!g.result&&onlineClocked(g)&&!tourOfGame(g.id);},
+  tourActRef.current={needNet,blocks,shut:pagesShut,rating:()=>({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}),busy:()=>{const g=onlineGameRef.current;return !!g&&g.status==='active'&&!g.result&&onlineClocked(g)&&!tourOfGame(g.id);},
     enter:(id,color,front)=>{const g=onlineGameRef.current;if(!g||g.id!==id){onlineEndSearch();setPreMv(null);setOnlineErr('');setMyColor(color);onHand.begin(id);onlineWatch(id,color);if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});}
       if(front)onlineFront();else setOnNew(id);},
     resign:async(id,white)=>{const v=white?'0-1':'1-0';await window.CTCloud.gamePush(id,{result:v,status:'over',endBy:'resign',resignedBy:white?'w':'b',drawBy:null},{g:0});return v;}};
@@ -21821,7 +21836,8 @@ function AppMain(){
      clock runs (a puzzle, In your head, Look twice, a game without a clock) it comes at once, as he approved it. */
   const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):gameResult?!resultCardGone:!!timeCtrl&&timeCtrl.kind!=='corr'&&!!clock.run));rrBusyRef.current=rrBusy;
   /* PL19: his round of a tournament has begun while a clock of his runs (another game, a race): that card waits as well, and a line at the edge tells him, when the round opens and when a minute is left */
-  const _tourUp=!!_tourCall&&!rrBusy,tourTold=useRef('');useEffect(()=>{const c=_tourCall;if(!c||!rrBusy)return;const k=c.t.id+':'+c.t.round+(c.left<60000?' last':'');if(tourTold.current===k)return;tourTold.current=k;toast((c.m.is==='called'?c.m.name+' is waiting for you in '+c.t.name:'Round '+c.t.round+' of '+c.t.name+' has begun')+'. Start within '+tourTime(c.left)+'.','info',8000);});
+  const _tourUp=!!_tourCall&&!rrBusy,_callK=_onCall?_onKey:_tourUp?_tourCall.t.id+':'+_tourCall.t.round+_tourCall.m.is:'',callZRef=useRef({k:'',z:547});if(callZRef.current.k!==_callK)callZRef.current={k:_callK,z:_sheetUp?1101:547};
+  const tourTold=useRef('');useEffect(()=>{const c=_tourCall;if(!c||!rrBusy)return;const k=c.t.id+':'+c.t.round+(c.left<60000?' last':'');if(tourTold.current===k)return;tourTold.current=k;toast((c.m.is==='called'?c.m.name+' is waiting for you in '+c.t.name:'Round '+c.t.round+' of '+c.t.name+' has begun')+'. Start within '+tourTime(c.left)+'.','info',8000);});
   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);
   const dispFen=toFEN(boardGame);
   useEffect(()=>{if(sfEval&&sfEval.fen&&mode==='play'&&opponent==='computer'){playEvRef.current[sfEval.fen]=sfEval.mate!=null?(sfEval.mate>0?10:-10):Math.max(-99,Math.min(99,sfEval.cp/100));}},[sfEval,mode,opponent]);   /* #550 a36 */
@@ -22744,7 +22760,6 @@ function AppMain(){
        rivalDoor    the button of the last card: the practice of the trouble spot that holds most of those games, else the map of Your openings at that place; Look twice; the wins that got away.
        rivalLeave   he goes on to one of those and Back leads to the page again. Each of them ends over Review, so a page that stood over Friends or over a finished game stands over Review from then on.
      Whatever else he goes to ends it. Nothing of it is stored but what was read of the games, where Trouble spots keeps it. */
-  const [rival,setRival]=useState(null),[,rivalTick]=useState(0);   // {id, from}
   const rivalsRef=useRef(null),rivals=()=>{const all=glWaitRef.current||ccGames,m=rivalsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ)return m;const by=new Map(),of=new Map(),mine=ccAccts.filter(id=>!acctNotMine(id));
     for(const g of all||[]){const x=g&&rivalOf(g,g.src==='pg'?null:hisGame(g),mine);if(!x)continue;const o=by.get(x.id)||{id:x.id,name:x.name,at:x.at,G:[]};if(x.at>=o.at){o.at=x.at;o.name=x.name;}o.G.push([g,x]);by.set(x.id,o);of.set(gkey(g),x.id);}
     return rivalsRef.current={all,n:glNew,mine:acctMine,ask:acctAskQ,by,of};};
@@ -22769,7 +22784,7 @@ function AppMain(){
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
   const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn&&!gmapList/* DR22: his games of one position are shown in the list under it */;
-  const rivalOver=!!rival&&!coachOpen&&(rival.from==='friends'?friendsOpen:!homeScreen&&(rival.from==='game'?mode==='play':mode==='analyze'&&!analyzing))&&!!rivalMet(rival.id);   // RV88: is the screen its page lies over up
+  const rivalOver=!!rival&&!coachOpen&&(rival.from==='friends'?friendsOpen:!homeScreen&&(rival.from==='game'?mode==='play':mode==='analyze'&&!analyzing&&!(review&&(review.fromDrill||review.fromLink))/* the board of Analyze this position, out of a practice this page began, and a game a friend's link brought: the page does not stand over it */))&&!!rivalMet(rival.id);   // RV88: is the screen its page lies over up
   const _gmapHome=!homeScreen&&!coachOpen&&(!gmap?false:gmap.from==='spots'?spotsOpen&&spotOn:gmap.from==='rival'?rivalOver:mode==='learn'&&learnGroup==='train'&&openIdx===null),gmapUp=_gmapHome&&!gmap.gone,rivalUp=rivalOver&&!gmap&&!spotsUp,rivalWay=!!rival&&!spotsOpen&&!!rivalMet(rival.id)/* a training of its button leads back to it */,spotGo=spotOn&&!gmapUp&&!rivalUp/* the page over it asks the one engine itself */;
   const [weekOpen,setWeekOpen]=useState(false),weekUp=weekOpen&&spotOn&&!spotsUp&&!gmapList;   // HM25: the page Your week, a layer over the list as Trouble spots is; DR22: his games of one position are shown in the list under both
   /* an online game of his with a running clock, looked away from between two moves: the engine keeps out of its way until it is over (the final read, 24 Dec 2026). A game by days goes on for days, so it is none */
@@ -22948,7 +22963,7 @@ function AppMain(){
     (async()=>{await rest(350);for(let no=0;!dead&&no<3;){const T=rivalTurn({rows,a:(k)=>gmapIo.current.seen(k),w:K.w,l:K.l}),r=T&&T.k==='reading'?row.get(T.need[0]):null;if(!r)break;const ok=T.step===1?await after(r):await whole(r,held.get(r.k));if(dead)return;if(!ok){no++;await rest(400);continue;}no=0;rivalTick(x=>x+1);await rest(20);}keep();})();
     return()=>{dead=true;keep();spotHush();};},[rivalGo,rival&&rival.id,ccGames,glNew,acctMine,acctAskQ]);
   const rivalPlaysRef=useRef(rivalPlays);rivalPlaysRef.current=rivalPlays;
-  useLayoutEffect(()=>{if(!rival||rivalUp)return;if(!homeScreen&&!coachOpen&&((gmap&&gmap.from==='rival')||spotsOpen||(mode==='puzzle'&&mistakeMode)))return;setRival(null);});
+  useLayoutEffect(()=>{if(!rival||rivalUp)return;if(!homeScreen&&!coachOpen&&((gmap&&gmap.from==='rival')||spotsOpen||(mode==='puzzle'&&mistakeMode)||(mode==='analyze'&&mistakeMode&&review&&review.fromDrill)/* and back from that board the practice still leads to the page */))return;setRival(null);});
   const awayPlayRef=useRef(null);   // the practice of both, put here by its own block (DR16): {door: the small words beside the button, open}
   const wholeCard=(kind)=>{const wins=kind==='wins',t=spotS?(wins?spotS.away:spotS.ends):null,st=wins?awayCard(t):endCard(t);if(!st)return null;const on=st==='on',ct=(wins?'away':'ends'),P=awayPlayRef.current,going=t.read<t.of,clk=on&&wins?awayClock(t):'',
       name=wins?'Wins that got away':'Level endings',count=!on?'Reading your games\u2026':wins?spotCount(t):spotCount(t).replace(/ game/,' ending'),line=!on?'Games where you were three pawns ahead, and what became of them.':wins?awaySay(t):endSay(t),corner=going?t.read+' of '+t.of+' read':'Both colors',
@@ -28204,7 +28219,7 @@ function AppMain(){
             {myGamesLoading&&!myGames&&<div style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.58)'}}>Loading…</div>}
             {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}{myGamesBad&&_again('↻ Try again')/* AO-10: beside its sentence, above a list from before */}
             <div style={{display:'flex',flexDirection:'column',gap:6}}>
-              {(myGames||[]).slice(0,8).map(g=>{
+              {onlineRows(myGames,cloudUser.uid,Date.now()).map(g=>{
                 const myC=(g.w&&g.w.uid===cloudUser.uid)?'w':'b';
                 const oppNm=((myC==='w'?(g.b&&g.b.name):(g.w&&g.w.name))||'').trim()||'(waiting for opponent)';
                 const mvs=g.moves||[];const turn=mvs.length%2===0?'w':'b';
@@ -29544,7 +29559,7 @@ function AppMain(){
         const _H=vp.h,_W=vw;const _cw=Math.round(Math.min(360,_W-24,rrAt?Math.max(264,rrAt.w-40):360));
         const _cx=rrAt?rrAt.x:_W/2;const _cy=rrAt?rrAt.y:(safeTop+(_H-safeBot))/2;
         const _l=Math.max(12,Math.min(_W-12-_cw,_cx-_cw/2));
-        const _box={position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'};
+        const _box={position:'fixed',left:_l,top:_cy,transform:'translateY(-50%)',width:_cw,boxSizing:'border-box',zIndex:_onCall||_tourUp?callZRef.current.z/* O-8 */:520,display:'flex',flexDirection:'column',gap:4,padding:'14px 16px 16px',borderRadius:16,background:'#10201a',border:'2px solid #4caf7a',boxShadow:'0 0 0 4px rgba(0,0,0,.28),0 12px 32px rgba(0,0,0,.55)'};
         const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
         if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
           return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
@@ -29565,7 +29580,7 @@ function AppMain(){
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>
           <div data-ct="rev-ready-game" style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{/* the whole line, wrapping: a long name must not hide the time class and the result */}{[revReady.who,...(revReady.sub||[])].join(' \u00b7 ')}</div>
           <div style={{display:'flex',gap:10,marginTop:10}}>
-            <button data-ct="rev-ready-open" onClick={()=>{const r=revReady,o=drillAnaRef.current?dropAnaBoard().review:review;setRevReady(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');if(r.put&&(!o||o.pgn!==r.pgn))r.put();}} style={_go}>Open the review</button>
+            <button data-ct="rev-ready-open" onClick={()=>{const r=revReady,o=drillAnaRef.current?dropAnaBoard().review:review;setRevReady(null);setMenuOpen(false);setCoachOpen(false);setRival(null);setHomeScreen(false);setMode('analyze');if(r.put&&(!o||o.pgn!==r.pgn))r.put();}} style={_go}>Open the review</button>
             <button data-ct="rev-ready-later" onClick={()=>setRevReady(null)} style={_not}>Later</button>
           </div>
         </div>);})()}

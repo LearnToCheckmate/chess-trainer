@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 11f2373..27219eb 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -21204,5 +21204,5 @@ function AppMain(){
+   const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):gameResult?!resultCardGone:!!timeCtrl&&timeCtrl.kind!=='corr'&&!!clock.run));rrBusyRef.current=rrBusy;
+   /* PL19: his round of a tournament has begun while a clock of his runs (another game, a race): that card waits as well, and a line at the edge tells him, when the round opens and when a minute is left */
+-  const _tourUp=!!_tourCall&&!rrBusy,_callK=_onCall?_onKey:_tourUp?_tourCall.t.id+':'+_tourCall.t.round+_tourCall.m.is:'',callZRef=useRef({k:'',z:547});if(callZRef.current.k!==_callK)callZRef.current={k:_callK,z:_sheetUp?1101:547};
++  const _tourUp=!!_tourCall&&!rrBusy,_callK=_onCall?_onKey:_tourUp?_tourCall.t.id+':'+_tourCall.t.round+_tourCall.m.is:'',callZRef=useRef({k:'',z:520});if(callZRef.current.k!==_callK)callZRef.current={k:_callK,z:520};
+   const tourTold=useRef('');useEffect(()=>{const c=_tourCall;if(!c||!rrBusy)return;const k=c.t.id+':'+c.t.round+(c.left<60000?' last':'');if(tourTold.current===k)return;tourTold.current=k;toast((c.m.is==='called'?c.m.name+' is waiting for you in '+c.t.name:'Round '+c.t.round+' of '+c.t.name+' has begun')+'. Start within '+tourTime(c.left)+'.','info',8000);});
+   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);

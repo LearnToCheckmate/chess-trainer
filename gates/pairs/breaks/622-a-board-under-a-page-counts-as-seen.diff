@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 11f2373..8d723b1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -15838,5 +15838,5 @@ function AppMain(){
+   const _pageUp=tourOpen||friendsOpen||nearbyOpen||alertsOpen||achvOpen||coachOpen||!!pnAt||!!stratOver||!!scanFind||!!scanCheck,_sheetUp=menuOpen||acctOpen||themeOpen||skinOpen||lookOpen||fbOpen||rulesAsk||!!signAsk||!!dots||!!report||!!scanFind||!!scanCheck||(tourOpen&&!!TOUR.page.ask);
+   const pagesShut=()=>{for(const f of [setMenuOpen,setAcctOpen,setThemeOpen,setSkinOpen,setLookOpen,setFbOpen,setRulesAsk,setCoachOpen,setTourOpen,setFriendsOpen,setNearbyOpen,setAlertsOpen,setAchvOpen])f(false);for(const f of [setSignAsk,setDots,setReport,setScanCheck])f(null);setStratOver(0);if(pnAt)pnAct.close();if(scanFind)scanFindClose();};
+-  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup&&!_pageUp,_onMine=(_onN%2===0)===(myColor==='w');
++  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup,_onMine=(_onN%2===0)===(myColor==='w');
+   const _onAway=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!myColor&&!_onFront,_onLive=_onAway&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
+   const onPreRef=useRef(null);   // PL16: the premove of the online game, {k: the game, pm}: sent when the reply comes, wherever he is
