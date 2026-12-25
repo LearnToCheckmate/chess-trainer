@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a2e25b0d..db4d78a5 100644
+index 52071a34..89b16992 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11106,5 +11106,5 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+@@ -11081,5 +11081,5 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
  const SUPPORT_PAY=[['5','$5'],['10','$10'],['25','$25'],['Another','Another amount']].map(([k,t])=>({k,t,to:APP_SET['support'+k]||''}));
 -const SUPPORT_ON=SUPPORT_PAY.every(p=>p.to);

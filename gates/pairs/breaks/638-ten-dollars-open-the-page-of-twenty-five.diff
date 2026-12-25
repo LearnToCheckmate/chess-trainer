@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a2e25b0d..2b07bb4f 100644
+index 52071a34..de0daf15 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11105,5 +11105,5 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+@@ -11080,5 +11080,5 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
     'No ads' is said because it is so today. Nothing here, or anywhere, says that it stays so (his word at 8:21pm ET that day).
     ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
 -const SUPPORT_PAY=[['5','$5'],['10','$10'],['25','$25'],['Another','Another amount']].map(([k,t])=>({k,t,to:APP_SET['support'+k]||''}));

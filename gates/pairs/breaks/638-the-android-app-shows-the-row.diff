@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a2e25b0d..a2bcab33 100644
+index 52071a34..23b5df06 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14087,5 +14087,5 @@ function AppMain(){
+@@ -14062,5 +14062,5 @@ function AppMain(){
    const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
    const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
 -  const [supportOpen,setSupportOpen]=useState(false);const supportUp=SUPPORT_ON&&!STORE_APP&&!ageWord;   /* AC25: an age group comes from a store's app alone, so any word of one says that this is one; and so nobody whom the app knows to be under 18 is ever asked for money */
