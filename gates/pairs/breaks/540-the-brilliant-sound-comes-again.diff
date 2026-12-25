@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0ff082f..ffbb3ba 100644
+index 2633606..2a3eeec 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -23112,7 +23112,7 @@ function AppMain(){

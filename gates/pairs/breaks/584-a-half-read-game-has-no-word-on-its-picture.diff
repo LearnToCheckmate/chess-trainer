@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0ff082f..76700fb 100644
+index 2633606..95f5fa4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -10121,7 +10121,7 @@ function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_s

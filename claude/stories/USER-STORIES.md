@@ -2925,6 +2925,7 @@ As a player reading why a move got its grade on my upright phone, I see one bubb
 - It stays up while I step through the game, its tail goes to each move, also with the board turned; the cross closes it and "why" opens it. (TC-RV64f)
 - Only one white bubble is on the screen: with a best move's line open, "why" closes that line. (TC-RV64g)
 - It lies over nothing I open: while the menu, Look and feel, Style or any other sheet is up it is away, and it is back when that closes. (TC-RV64j) [batch 18, B46: the second reader's finding 3]
+- When I close it, what stood under it is free to tap again: the three best moves, also on a short phone. (TC-RV64l) [batch 18, B46]
 - While I type a question to Ask why, the arrow keys move in the box and the game stays on the move I ask about. (TC-RV64k) [batch 18, B46: the second reader's finding 9]
 - Where the phone has the room I see the sentence and both buttons at once; on a shorter one the text scrolls inside, with a fade while there is more. (TC-RV64h, TC-RV61c, TC-RV61d, TC-RV61e)
 - Held sideways nothing changes: the sentence is in the bubble beside the board. (TC-RV64i)

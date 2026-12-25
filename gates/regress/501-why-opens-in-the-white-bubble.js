@@ -9,7 +9,7 @@
 //   larger system text.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. The reviews are recorded; the play-out's words, the engine's line and the best three moves are the app's live engine's, waited for:
 // what they say is not asserted, only where they stand.
-// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..k. US-R311.
+// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..l. US-R311.
 //
 // WHY [batch 18, jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; Kunal's answer A, 'white bubble', on question 274, Wed 23 Dec 2026, from the app audit's A3-12]: Review
 // spoke in two boxes. The best moves' lines (RV39) and sideways Review (RV42) use a white bubble whose tail points at the move; upright, 'why' opened a dark sheet with no tail, two pills in
@@ -25,6 +25,7 @@
 //   i  sideways the sentence is in its own bubble as before, and this one is not on the screen
 //   j  [the second reader's finding 3, 24 Dec 2026] with it up, the menu, then Look and feel, then Style: it is on none of them, and it is back when they are closed. It lay over Look and feel's
 //      piece sets, none of which took a tap at its middle (375x761 and 320x568)
+//   l  [B46, 25 Dec 2026] he steps with it up and then closes it: the three best moves under the board take their taps. At 320x568 the graph stayed drawn over them until his next step
 //   k  [finding 9] a question half typed in Ask why: the arrow keys are the box's, and the game stands on the move the question is about (375x761)
 // THE INSTRUMENT finds the box by the hooks the sheet had (rev-grade-sheet, rev-why-txt, rev-ask-open), the tail by the pixels under the board's edge and the grounds by computed style, never
 // by a hook the change added (#432). RV61's own lines on the same box are gate 477's.
@@ -112,6 +113,9 @@ L.run(async()=>{
     let turned=null;try{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false))await b.tapCt('rev-flip',500);else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}await b.settle(600);turned=await rd();}catch(e){L.note(P+String(e).slice(0,140));}
     const u5=turned?await tail(turned):[];if(turned)await st('22.f3 turned',turned);L.say(!!turned&&turned.flip===true&&n1.flip===false&&inFile(turned,u5),P+'TC-RV64f with the board turned the tail is in the '+(turned&&fl(turned))+' file where it stands now ('+JSON.stringify(u5)+')',{flip:turned&&turned.flip,runs:u5});
     // ── one bubble at a time (where the why chip is over the board) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+    if(cn==='kunal761'||cn==='se'||cn==='w375h667'){await RV.gradeSheet(b,true);await b.page.locator('[aria-label="Previous move"]').first().click();await b.settle(500);await RV.gradeSheet(b,false);await b.page.waitForFunction(()=>document.querySelectorAll('[data-ct="rev-line-card"][role="button"]').length>=2,null,{timeout:15000}).catch(()=>{});await b.settle(500);
+      const l=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>e.getBoundingClientRect().width>1).map(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2),o=h&&h.closest('[data-ct]');return h&&(h===e||e.contains(h))?'':(o?o.getAttribute('data-ct'):h?h.tagName:'nothing');}));await st('stepped with it up, then closed',await rd());
+      L.say(l.length>=2&&l.every(x=>!x),P+'TC-RV64l he steps with it up, then closes it: '+(l.every(x=>!x)?'the '+l.length+' best moves under the board take their taps':'over the best moves lies '+l.filter(Boolean).join(', ')),l);}
     if(cn==='kunal761'||cn==='se'){await RV.gradeSheet(b,true);const j0=!!(await rd()).b,on=[];let j1=null;try{
         for(const [nm,go] of [['the menu',()=>b.tapCt('rev-menu',450)],['Look and feel',()=>b.tapCt('menu-look',500)],['Style',()=>b.tapText(/^Style \u00b7 fonts/,{wait:500})]]){await go();const m=await rd();on.push([nm,!!m.b]);if(nm!=='Style')await st('under '+nm,m);}
         await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button[aria-label="Close"]')].filter(x=>x.getBoundingClientRect().width>1).pop();if(e)e.click();});await b.settle(500);j1=await rd();}catch(e){L.note(P+'the sheets: '+String(e&&e.message||e).slice(0,160));}

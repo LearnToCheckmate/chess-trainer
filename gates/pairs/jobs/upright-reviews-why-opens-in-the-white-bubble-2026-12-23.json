@@ -64,6 +64,14 @@
    ]
   },
   {
+   "name": "the-graph-stays-over-the-best-moves",
+   "patch": "breaks/501-the-graph-stays-over-the-best-moves.diff",
+   "why": "the graph's band is measured by the words in the white bubble, so after the bubble is closed at a move the graph lies over the three best moves on a short phone",
+   "mustFailIn": [
+    "320x568"
+   ]
+  },
+  {
    "name": "the-arrow-keys-step-the-game-while-he-types",
    "patch": "breaks/501-the-arrow-keys-step-the-game-while-he-types.diff",
    "why": "the arrow keys step the game also from a text box and under a sheet, so his question goes out about another move",
