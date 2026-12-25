@@ -107,7 +107,7 @@ async function node(){
   L.say(!/firebase-storage\.js|collection\(db,'feedback'\)|doc\(db,'feedback'/.test(fs.readFileSync(path.join(L.ROOT,'index.html'),'utf8').replace(/[^\n]*notes(Watch|Page)[^\n]*/g,'')),'node TC-HM26k the app writes no note and no picture past that function: index.html loads no Storage library');}
 
 /* ── a and b ── */
-async function places(geo){for(const pl of PLACES){if(PLACE.length?!PLACE.includes(pl.k):(geo!==FULL&&pl.short))continue;const Q=geo+' '+pl.k+': ';let b=null;try{
+async function place(geo,pl){const Q=geo+' '+pl.k+': ';let b=null;try{
     b=await launch({geo,name:'places',dev:pl.dev,store:pl.store?pl.store():{}});await pl.go(b);const before=(await b.page.screenshot()).toString('base64'),bd=pl.board?await board(b):'';
     await openMenu(b);const menu=(await b.page.screenshot()).toString('base64');await tapCt(b,'menu-problem');await until(b,()=>!!document.querySelector('[data-ct="problem"]'),4000);const got=await drawn(b);await b.settle(200);
     const ok=await send(b),said=await txt(b,'problem-say'),N=await notes(b),x=N[0]||null,d=x?x.d:{};const pic=await b.page.evaluate(()=>window.__pic);
@@ -120,7 +120,7 @@ async function places(geo){for(const pl of PLACES){if(PLACE.length?!PLACE.includ
     L.say(Object.keys(d).sort().join(' ')==='build ctx fen id kind note reply ts'&&new RegExp(SHAPE.id).test(d.id)&&d.kind===''&&d.note===''&&d.reply===''&&d.build==='#'+(c.match(/^build=#(\d+)/)||[])[1]&&Math.abs(Date.now()-d.ts)<120000&&/arrived/.test(said||''),Q+'TC-HM26b none of the four kinds and no word were needed; the note has the keys of the shape, its own id and the time, and the sheet says "'+said+'"',d);
     L.say(b.errs.length===0,Q+'TC-HM26m zero app errors',b.errs.slice(0,3));}
   catch(e){L.say(false,Q+'TC-HM26a the note was sent ('+String(e).slice(0,200)+')');}
-  if(b)await b.browser.close();}}
+  if(b)await b.browser.close();}
 
 /* ── c, e and i ── */
 async function ticks(geo){const Q=geo+': ';let b=null;
@@ -148,7 +148,8 @@ async function ticks(geo){const Q=geo+': ';let b=null;
     L.say(Object.keys(five.notes).length===5&&!!no&&/five notes today/.test(no)&&/tomorrow/.test(no)&&!can&&six.tries===five.tries&&Object.keys(six.notes).length===5,Q+'TC-HM26e five notes went today; the sixth is refused before he writes a word: "'+no+'", and nothing more was sent ('+six.tries+' tries for 5 notes)',{five:Object.keys(five.notes).length,can});}
     L.say(b.errs.length===0,Q+'TC-HM26m zero app errors',b.errs.slice(0,3));}
   catch(e){L.say(false,Q+'TC-HM26c the ticks were tried ('+String(e).slice(0,200)+')');}
-  if(b)await b.browser.close();
+  if(b)await b.browser.close();}
+async function ticksOut(geo){const Q=geo+': ';let b=null;
   try{b=await launch({geo,name:'ticks-out'});await b.home();await b.settle(700);await openSheet(b);await tapCt(b,'problem-pic');await tapCt(b,'problem-mail');await b.page.locator('[data-ct="problem-addr"]').fill('sam.rivers at example');await tapCt(b,'problem-send');await b.settle(700);const ask=await txt(b,'problem-addr-say'),n0=(await srv(b)).tries;
     await b.page.locator('[data-ct="problem-addr"]').fill(' '+MAIL+' ');await send(b);const N=await notes(b),x=N[0]||{d:{}};const out=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_notes_out')||'[]'));
     L.say(!!ask&&/check the address/.test(ask)&&n0===0,Q+'TC-HM26c signed out he types his address; what is none is asked for again ("'+ask+'") and nothing was sent ('+n0+' tries)');
@@ -196,7 +197,7 @@ const ROW=(sels)=>{const r1=v=>Math.round(v*10)/10,out=[];for(const s of sels){c
 const fits=(m)=>{const a=m.out,bad=[];for(const x of a){if(x.none){bad.push(x.s+' is not there');continue;}if(!x.hit)bad.push(x.t+' is covered');if(x.rw<43.5||x.rh<43.5)bad.push(x.t+' takes a tap over '+x.rw+'x'+x.rh);if(x.px<11.9)bad.push(x.t+' has words of '+x.px);if(x.cut)bad.push(x.t+' is cut');if(x.l<-0.5||x.r>m.vw+0.5)bad.push(x.t+' stands over the edge ('+x.l+'..'+x.r+' of '+m.vw+')');}
   for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];if(!p.none&&!q.none&&p.l<q.r-0.5&&q.l<p.r-0.5&&p.t0<q.b-0.5&&q.t0<p.b-0.5)bad.push(p.t+' lies over '+q.t);}if(m.side>1)bad.push('the page scrolls sideways by '+m.side);return bad;};
 const SIZES={kunal761:[[375,761,'100'],[300,609,'125'],[250,507,'150']],se:[[320,568,'100'],[256,454,'125'],[213,379,'150']],w667h375:[[667,375,'100'],[534,300,'125'],[568,320,'the smallest phone']],w820h1180:[[820,1180,'100'],[1180,820,'sideways'],[656,944,'125']]};
-async function fit(geo){for(const dev of [false,true]){let b=null;const who=dev?'his account':'a player';
+async function fit(geo,dev){let b=null;const who=dev?'his account':'a player';
     try{b=await launch({geo,name:'fit',dev,user:dev?SAM:null});
       for(const [w,h,say] of (dev?SIZES[geo].slice(0,2):SIZES[geo])){const Q=geo+' '+w+'x'+h+' ('+say+(/^\d+$/.test(say)?' percent text':'')+'), '+who+': ';await b.page.setViewportSize({width:w,height:h});await b.settle(700);if(!await b.onHome())await b.home();await b.settle(1200);
         const see=(s)=>b.page.evaluate((s)=>{const e=document.querySelector(s);if(e)e.scrollIntoView({block:'nearest'});},s);
@@ -212,7 +213,7 @@ async function fit(geo){for(const dev of [false,true]){let b=null;const who=dev?
         await tapCt(b,'problem-close');await b.settle(450);}
       L.say(b.errs.length===0,geo+', '+who+': TC-HM26m zero app errors',b.errs.slice(0,3));}
     catch(e){L.say(false,geo+', '+who+': TC-HM26f every size was seen ('+String(e).slice(0,200)+')');}
-    if(b)await b.browser.close();}}
+    if(b)await b.browser.close();}
 
 /* ── g ── */
 const both=(b)=>b.page.evaluate(()=>({home:!!document.querySelector('[data-ct="home-problem"]'),menu:!!document.querySelector('[data-ct="menu-problem"]'),any:/Report a problem|Send feedback/i.test(document.body.innerText||'')}));
@@ -253,19 +254,24 @@ async function broken(geo){const Q=geo+': ';let b=null;
     L.say(String(x.d.fen||'').split(' ')[0]===bd&&/k/.test(bd),Q+'TC-HM26h and the position that was on the board: '+x.d.fen,{bd});
     L.say(!!S1&&S1.share>=0.95,Q+'TC-HM26h and a picture of the page ('+(S1?pct(S1.share)+' of it the same':'NONE')+')',S1);}
   catch(e){L.say(false,Q+'TC-HM26h the error page was tried ('+String(e).slice(0,200)+')');}
-  if(b)await b.browser.close();
+  if(b)await b.browser.close();}
+async function brokenOff(geo){const Q=geo+': ';let b=null;
   try{b=await launch({geo,name:'error-off',live:false,on:false});await b.page.evaluate(()=>{const om=Array.prototype.map;Array.prototype.map=function(...a){if(window.__boom)throw new Error('gate 627');return om.apply(this,a);};window.__boom=1;});await b.page.evaluate(()=>window.dispatchEvent(new Event('resize')));await b.page.setViewportSize({width:374,height:760});await until(b,()=>{if(document.querySelector('[data-ct="app-error"]')){window.__boom=0;return true;}return false;},6000);await b.settle(300);
     const t=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="app-error"]');return e?e.innerText:null;});L.say(!!t&&/Something went wrong/.test(t)&&/Reload/.test(t)&&!/Report a problem/.test(t),Q+'TC-HM26h while sending is not on a player\'s error page is as it was: "'+String(t).replace(/\s+/g,' ').slice(0,120)+'"');}
   catch(e){L.say(false,Q+'TC-HM26h the error page with the switch off was tried ('+String(e).slice(0,200)+')');}
   if(b)await b.browser.close();}
 
+/* two of the parts at a time (gates/drive/stage.js), each in its own browser */
 L.run(async()=>{
   if(part('node'))await node();
-  if(part('places'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761','se']))await places(g);
-  if(part('ticks'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761','se']))await ticks(g);
-  if(part('line'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761','se']))await waits(g);
-  if(part('fit'))for(const g of geos(Object.keys(SIZES)))await fit(g);
-  if(part('switch'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761']))await onoff(g);
-  if(part('his'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761']))await his(g);
-  if(part('error'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761']))await broken(g);
+  const ST=require('../drive/stage')(L,{width:2}),all=Object.keys(SIZES),two=GEO.length?all:['kunal761','se'],one=GEO.length?all:['kunal761'];let n=0;
+  const play=(p,d,f)=>{if(part(p))for(const g of geos(d))for(const [say,go] of f(g)){n++;ST.play(p+' '+g+say,go);}};
+  play('places',two,g=>PLACES.filter(pl=>PLACE.length?PLACE.includes(pl.k):(g===FULL||!pl.short)).map(pl=>[' '+pl.k,()=>place(g,pl)]));
+  play('ticks',two,g=>[['',()=>ticks(g)],[' signed out',()=>ticksOut(g)]]);
+  play('line',two,g=>[['',()=>waits(g)]]);
+  play('fit',all,g=>[[' a player',()=>fit(g,false)],[' his account',()=>fit(g,true)]]);
+  play('switch',one,g=>[['',()=>onoff(g)]]);
+  play('his',one,g=>[['',()=>his(g)]]);
+  play('error',one,g=>[['',()=>broken(g)],[' off',()=>brokenOff(g)]]);
+  if(n){await L.serve();await ST.all();}
 });
