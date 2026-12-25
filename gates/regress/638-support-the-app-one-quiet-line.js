@@ -36,7 +36,10 @@
 //   TC-AC25o zero app errors, every launch.
 // KNOW ITS LIMIT: that Chrome names the Android app as the page before is Chrome's to say and is tried on a phone with the store app; whether an iPhone brings him back into the app's own window or into the
 // sheet of Safari over it is iOS's. That the sheet looks like the picture of question 342 is read by eye.
-// NO CONTROL HAS RUN YET.
+// CONTROL-RECORD: 54bdebce 2026-12-25 total=15 red=2 scope=env:CT_G638_ONLY=node how=#557 AC25 (batch 18, B61), the break the-iphone-app-keeps-the-links (ios/build-web.js hands the links on): both lines of TC-AC25e red, nothing else
+// CONTROL-RECORD: 54bdebce 2026-12-25 total=15 red=1 scope=env:CT_G638_ONLY=node how=#557 AC25 (batch 18, B61), the break the-refund-sentence-stands-without-the-links (gates/app-settings.js): TC-AC25b red, nothing else
+// CONTROL-RECORD: 54bdebce 2026-12-25 total=15 red=1 scope=env:CT_G638_ONLY=node how=#557 AC25 (batch 18, B61), the break the-sheet-comes-by-itself (chess.jsx opens it a moment after the start): TC-AC25d red, nothing else
+// NOT RUN YET: the four breaks of the parts in a browser (menu, pay, stores): the-row-stands-without-the-links, ten-dollars-open-the-page-of-twenty-five, the-thanks-are-kept, the-android-app-shows-the-row.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const L=require('../lib');const A=require('../app-settings'),known=require('../drive/switch-names');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),J=JSON.stringify;const read=(f)=>fs.readFileSync(path.isAbsolute(f)?f:path.join(ROOT,f),'utf8');
 const PARTS=['node','menu','pay','stores'],ONLY=(process.env.CT_G638_ONLY||PARTS.join(',')).split(',').filter(Boolean),ALL=['kunal761','se','w667h375','w820h1180','w1440h900'],GEOS=(process.env.CT_G638_GEOS||ALL.join(',')).split(',').filter(Boolean);
