@@ -51,7 +51,7 @@ new step is written for it; the lead decides whether it still needs a look.
 A step holds until everything its words name is on the screen, then 3 to 7 seconds, as long as its words take to read once; while it is on its way the bar says "Next: ...". It plays on an
 example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), so his own are neither read nor written. The words below are the app's own.
 
-### iPhone upright (41 cards, 183 steps)
+### iPhone upright (42 cards, 186 steps)
 
 | card | steps, in the words on the bar | jobs |
 |---|---|---|
@@ -68,7 +68,7 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | MIS Practice mistakes | 1. Practice mistakes, the first of the boxes over your games, says how many are due today 2. The drill’s kinds of mistake are as tall as a button; the empty ones share one faded chip 3. The mistakes drill: Hint says what is on the board 4. A small slip is answered with what it gives away, and the bar shows it, the drill’s name beside the bar 5. The right move, then Next: a drill of one card has its own last words 6. With nothing due the box stays, faded, and a tap says when the next card comes back | DR6 DR9 DR10 DR4 DR3 DR7 DR8 LY26 |
 | MOV The move screen of a review | 1. The graph at the top; under the board the three best lines, here after 4.2 seconds 2. A best line opened: its words stand whole in a white bubble 3. The board turned round for Black: the score is still White’s 4. A brilliant move you missed, then Show me: its line plays with nothing over the board, and leaves nothing on it | RV5 RV14 RV25 RV29 RV39 RV9 RV47 RV76 BR8 RV63 |
 | SHR Share a move or a whole review as a picture | 1. In a review, More, then Share a picture: this move or the whole review. No names, unless you switch them on 2. The picture of a move: the grade, the reason, the board as you have it, and at its foot your new icon 3. The picture of the whole review: the result, both accuracies, the graph and the counts | RV80 WB14 |
-| WHY What a review says of a move | 1. Why opens in the white bubble under the board, its tail at the move. Here: a swap of queens is not a queen won 2. A pawn that becomes a queen is said first 3. A blunder names what is lost first: the queen, to the knight 4. Double check and mate next move: the sentence leads with the mate 5. An old review is looked at again when you open it: one line says which grades changed 6. A good move says first what it does: here a fork, both pieces named, and what it wins | RV64 RV49 RV50 RV51 RV58 RV61 RV32 RV7 RV73 RV81 RV74 RV82 |
+| WHY What a review says of a move | 1. Why opens in the white bubble, its tail at the move. Here: a swap of queens is not a queen won 2. A pawn that becomes a queen is said first 3. A blunder names what is lost first: the queen, to the knight 4. Double check and mate next move: the sentence leads with the mate 5. An old review is looked at again when you open it: one line says which grades changed 6. A good move says first what it does: here a fork, both pieces named, and what it wins | RV64 RV49 RV50 RV51 RV58 RV61 RV32 RV7 RV73 RV81 RV74 RV82 |
 | GIP Look at a game while you play it | 1. In a game, More then Analyze: the moves so far, the opening they reached, and Back to your game 2. Back to your game: the same board and moves, and both clocks as they were | PL12 PL8 PL13 |
 | LIS Your games | 1. Your games sit higher: adding games is one folded row. !! is the other player’s brilliant move; faint counts are a first guess 2. New games come in while you read: the list stays still, and a button says how many 3. Add games, opened: both accounts were read again as you came in 4. Filter, then Won: only the games you won. A Deep review still says Deep after Quick is picked 5. A review you left part way: its card says how far it got, and a tap goes on from there 6. A small ? above your games says what the four marks on a game mean | RV41 RV28 RV19 RV20 RV60 RV24 RV30 SP3 RV48 RV33 RV23 RV27 RV72 RV75 |
 | SWP Your games still being played | 1. A game still being played opens at its last move; the dots say it is 1 of 3 2. A finger across the board goes to the next one, 2 of 3 | RV46 RV37 |
@@ -77,7 +77,8 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | TOU Tournaments, from Create to the winner | 1. One kind of tournament: everybody plays everybody once, 3 to 8 players. Create one, or join one that waits 2. Who is here, and what is still needed. Whoever has no photo is a pawn. From three players on the host starts it 3. A round: your game with Play, the table, and the other games. Who does not come within five minutes loses it 4. The end: the winner, and the table stays. With equal points the game between the two decides, then the wins | PL19 HM28 |
 | ONL An online game keeps its board | 1. An online game: the board as wide as the phone, both names and clocks, and the buttons under it 2. A few moves later, mate: the result lies over the board, and the board has not moved 3. A rematch: the next game begins on the same board, in the same place | WB6 |
 | LNK What a friend sees who taps your link | 1. The link beside your picture opens that very move: its badge, why, and a gold arrow for the answer 2. A whole review sent: the game from its start, who won, and the opening. One button reviews it for them 3. A link that lost its end on the way: one line says so, over their Home | RV86 |
-| ICO Your carved pictures | 1. Your carved pictures: the four tiles of Home, the streak, and the Coach’s elephant 2. Discover: your pictures on all seven doors 3. Puzzles: your pictures on two of the trainings, and your medals on the road 4. Your opponents: five carved heads, larger than they were 5. The Coach’s page in one style, with the elephant as his face 6. Coach look, in the menu: five carved coaches to choose from | HM28 |
+| ICO Your carved pictures | 1. Your carved pictures: the four tiles of Home, the streak, and the Coach’s elephant 2. Discover: your pictures on all seven doors 3. Puzzles: your pictures on the trainings, and your medals on the road 4. Your opponents: five carved heads, larger than they were 5. The Coach’s page in one style, with the elephant as his face 6. Coach look, in the menu: five carved coaches to choose from | HM28 |
+| STY Your elephant at the start, your small signs, and your four carved sets | 1. Home opens with your elephant: it knocks the pawns over and stays. A touch on its empty stage plays it again 2. Your small signs stand wherever an emoji was: here the bulb of a hint 3. Look and feel has a new row under the small board: four carved sets, pieces and board together. The Fort is free | HM30 HM31 HM29 |
 | TRB Trouble spots, and your own games on a lesson’s card | 1. Home names a new trouble spot once, where your games go wrong 2. Over your games are three boxes. The third, Trouble spots, says how many positions are due today 3. Where your games go worst: your results, the move you miss most, and in green, how it went since you practiced 4. A tap on one shows the games behind it, and each opens its review 5. Practice this: a position from your own games. The question says how often you missed the right move there 6. The right move: the other side answers as in your own games, and you play on 7. At the end: how many you found. One you miss comes back once, some days later 8. A lesson’s first card says how your own games with it went, and which answer gives you the most trouble 9. Train your openings: From your games has a row for each opening, with your color, how many games and your score 10. A trap goes on where the other side does not fall for it: here the line When White plays 3.e4, with its own card | DR12 DR13 DR14 LS40 DR17 |
 | LET What you let through | 1. First on Trouble spots, a new card: in how many games a move of yours let the other side win something at once 2. Behind the numbers are those games, each with the move and what it let through 3. The button opens Look twice, and moves of your own come first. This one was yours: is it safe? 4. Not safe: one sentence says why, and the arrow shows the answer you did not see | DR21 |
 | WIN Wins that got away, and winning one now | 1. Next on Trouble spots: the games you stood three pawns ahead in, and how often the players you meet win theirs 2. A tap opens the games behind the numbers. Under Lost each says which move let the win go, with the score before and after it 3. A game opens at that very move: a pawn was taken, and mate in two was missed 4. Win them now: the board before that move, against the app, to the end 5. The same move again: it stops you there, says what the move did, and offers Try again 6. Try again: the check, the app’s one answer, and mate. Then the bubble says what it took | DR15 DR16 |
@@ -128,18 +129,18 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | WID An iPad held sideways, and the computer | 1. A game: the board, and one column beside it with both players and the moves in two columns 2. A puzzle: the same column. The buttons are icons, then Previous, the count and Next, 12 over the edge 3. New game in two halves: who you play at the left, how at the right 4. A review’s summary fills the screen: the graph and the key moments stand under the table 5. A tap on a key moment opens it. The white bubble has a place of its own: it covers neither the name nor the best moves | LY39 LY40 |
 
 The iPad items play their own card first and then the phone's cards on the iPad's screen: PAD and the upright cards, WID and the sideways ones. The computer
-item plays WID and the upright cards less four that are the phone's own: WAI and RDY (the long review and its card), SWP (a finger across the board) and GIP (a
-look at a game in progress).
+item plays WID and the upright cards less five that are the phone's own: WAI and RDY (the long review and its card), SWP (a finger across the board), GIP (a
+look at a game in progress) and VRV (the speaker in a review's bubble, which the bubble beside the board does not have).
 
 ### How long each item plays
 
 | recording item | cards | steps | plays for | seconds a card |
 |---|---|---|---|---|
-| iPhone upright | 36 | 175 | 15 min 56 s | FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 34, TAC 59, PUZ 43, RDY 17, MIS 31, MOV 22, SHR 20, WHY 49, GIP 11, LIS 30, SWP 9, ACC 11, REP 30, TOU 21, ONL 17, LNK 18, ICO 24, TRB 59, LET 20, WIN 35, FAS 20, END 23, LKT 30, TMN 22, VSF 19, MND 27, GRT 35, MAP 21, WEK 30, ONE 15 |
-| iPhone sideways | 13 | 66 | 5 min 47 s | WEL 21, SRE 26, SWH 19, SLE 26, STA 11, SPU 31, SPL 26, SOU 26, BRX 28, PAS 14, HED 44, SEV 31, SNW 44 |
-| iPad upright | 37 | 181 | 16 min 23 s | PAD 27, FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 34, TAC 59, PUZ 43, RDY 17, MIS 31, MOV 22, SHR 20, WHY 49, GIP 11, LIS 30, SWP 9, ACC 11, REP 30, TOU 21, ONL 17, LNK 18, ICO 24, TRB 59, LET 20, WIN 35, FAS 20, END 23, LKT 30, TMN 22, VSF 19, MND 27, GRT 35, MAP 21, WEK 30, ONE 15 |
-| iPad sideways | 14 | 71 | 6 min 13 s | WID 27, WEL 21, SRE 26, SWH 19, SLE 26, STA 11, SPU 31, SPL 26, SOU 26, BRX 28, PAS 14, HED 44, SEV 31, SNW 44 |
-| the computer screen | 33 | 172 | 15 min 39 s | WID 27, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 34, TAC 59, PUZ 43, MIS 31, MOV 22, SHR 20, WHY 49, LIS 30, ACC 11, REP 30, TOU 21, ONL 17, LNK 18, ICO 24, TRB 59, LET 20, WIN 35, FAS 20, END 23, LKT 30, TMN 22, VSF 19, MND 27, GRT 35, MAP 21, WEK 30, ONE 15 |
+| iPhone upright | 37 | 178 | 16 min 12 s | FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 34, TAC 59, PUZ 43, RDY 17, MIS 31, MOV 22, SHR 20, WHY 49, GIP 11, LIS 30, SWP 9, ACC 11, REP 30, TOU 21, ONL 19, LNK 17, ICO 24, STY 17, TRB 59, LET 20, WIN 35, FAS 20, END 23, LKT 30, TMN 22, VSF 19, MND 27, GRT 35, MAP 21, WEK 30, ONE 14 |
+| iPhone sideways | 13 | 66 | 5 min 47 s | WEL 18, SRE 25, SWH 18, SLE 34, STA 10, SPU 31, SPL 28, SOU 24, BRX 35, PAS 14, HED 39, SEV 31, SNW 41 |
+| iPad upright | 38 | 184 | 16 min 39 s | PAD 27, FST 25, LES 19, NEW 14, WAI 7, LSL 60, WRD 30, KEP 34, TAC 59, PUZ 43, RDY 17, MIS 31, MOV 22, SHR 20, WHY 49, GIP 11, LIS 30, SWP 9, ACC 11, REP 30, TOU 21, ONL 19, LNK 17, ICO 24, STY 17, TRB 59, LET 20, WIN 35, FAS 20, END 23, LKT 30, TMN 22, VSF 19, MND 27, GRT 35, MAP 21, WEK 30, ONE 14 |
+| iPad sideways | 14 | 71 | 6 min 13 s | WID 27, WEL 18, SRE 25, SWH 18, SLE 34, STA 10, SPU 31, SPL 28, SOU 24, BRX 35, PAS 14, HED 39, SEV 31, SNW 41 |
+| the computer screen | 34 | 175 | 15 min 55 s | WID 27, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 34, TAC 59, PUZ 43, MIS 31, MOV 22, SHR 20, WHY 49, LIS 30, ACC 11, REP 30, TOU 21, ONL 19, LNK 17, ICO 24, STY 17, TRB 59, LET 20, WIN 35, FAS 20, END 23, LKT 30, TMN 22, VSF 19, MND 27, GRT 35, MAP 21, WEK 30, ONE 14 |
 
 The five cards of LS47 (VRV, VLS, VHN, VAL and VST, 8 steps, after GRT on the upright items and on the computer) are not in these sums: each stands until the phone's own voice is through, about a minute together.
 
@@ -147,25 +148,19 @@ Worked out from the holds in the app and the time each step took to come up on t
 
 ### What has been walked
 
-In headless Chromium, the app at its real pace but the holds six times shorter, card by card, on 24 December. "Walked" means: every thing a step's words name was on the
+In headless Chromium, the app at its real pace but the holds four times shorter, card by card, on 25 December (B63). "Walked" means: every thing a step's words name was on the
 screen, the app raised no error, and the picture was looked at.
 
-| size | which cards | |
-|---|---|---|
-| 375x761, his phone upright | all 31 cards, 142 steps | TRB, WIN, FAS, END, LKT, TMN, MND and GRT on the evening's trees; TAC, PUZ, RDY, MIS, LSL, WAI, WHY and LIS on the afternoon's, the others on the morning's; VRV, VLS, VHN, VAL and VST in the night, with a voice of our own in the place of the phone's (headless Chromium has none) |
-| 761x375, his phone sideways | all 12 cards, 60 steps | SEV and SOU on the evening's trees; WEL, HED, BRX, SWH and SRE on the afternoon's, the others on the morning's |
-| 820x1180, an iPad upright | PAD, 5 steps | the phone's cards on the iPad: not walked |
-| 1180x820, an iPad sideways | WID, 5 steps | the phone's cards on the iPad: not walked |
-| 1440x900, the computer | nothing | |
-| 320x568 and 568x320, the smallest phones | nothing | the list TIGHT of gate 468 (which captions stand on part of the thing they name there) is from the set of 23 December |
+| size | which cards |
+|---|---|
+| 375x761, his phone upright | all 42 cards, 186 steps |
+| 320x568, the smallest phone | all 42 cards; where the bar has no room of its own it stands on a thing it names, and gate 468 (TIGHT) says which |
+| 761x375 and 568x320, a phone sideways | all 13 cards, 66 steps |
+| 820x1180, an iPad upright | PAD, 6 steps; the phone's cards run there in gate 397 at a quick pace, not looked at |
+| 1180x820 and 1440x900, an iPad on its side and a computer | WID, 5 steps; the phone's cards in gate 397; WRD, TAC, MIS, MOV and WHY looked at on the computer |
 
-RDY was read with its long game cut at move 34 (68 of 103 half-moves), so that the walk did not wait two minutes for the review. Gate 468 itself has not run on this set: it reads the
-same steps with its own selectors, and his own storage before and after.
-
-The games are nobody's (his word of 24 December): the Opera Game and two more famous old ones, opening lines, and made-up games. `claude/agents/qa47/made/` says how each was made.
-The evening's cards play on 29 made-up games beside the 75 of the trouble spots: the app's own engine played both sides with weaker picks, and the app's own readers read them
-(which wins got away, which endings stood level, which move cost a lost game most), so what a card says of a game is what the app itself would say. The twelve great games are the
-app's own, with the names they are known by.
+ON A WIDE WINDOW TWO THINGS OF A PHONE HAVE NO PLACE YET: the button that plays a brilliant move you missed (MOV-4 names the words beside the board there), and the speaker in a
+review's bubble (VRV is not in the computer's recording).
 
 ## 3. The gates that went with the cards, and the line that takes each assertion over
 

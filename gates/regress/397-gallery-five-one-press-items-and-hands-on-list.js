@@ -33,7 +33,7 @@ const KEYS=['up','sw','pdu','pds','dsk'];
 const NAMES={up:/iPhone/,sw:/iPhone/,pdu:/iPad upright/,pds:/iPad sideways/,dsk:/computer screen/};
 const GEO={up:'kunal761',sw:'w761h375',pdu:'w820h1180',pds:'w1180h820',dsk:'w1100h800'};
 const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND-OUT','HND-SHR','HND-ICN','HND-WEB','HND-SCN','HND-CPY','HND-PRV','HND-LTX','HND-CC'];   /* RE-KEYED [batch 18 QA47, B7]: + Copy moves in a lesson (LS4, it needs a real finger) and what is synced (AC6); [batch 18 SC5, B18]: + sharing a picture (RV80), which this list did not have yet, and three pictures of his own for the scan (SC5); [batch 18, B66]: + the new icon on his Home Screen (WB14) and the front page of the website (WB17), which are no screens of the app */
-const NOT_DESK=['WAI','RDY','SWP','GIP'];   /* RE-KEYED: what the computer item leaves out - the long review and its card, a finger across the board, the game he plays while he looks */
+const NOT_DESK=['WAI','RDY','SWP','GIP','VRV'];   /* RE-KEYED: what the computer item leaves out - the long review and its card, a finger across the board, the game he plays while he looks, and the speaker in a review's bubble, which the one beside the board does not have */
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
 L.run(async()=>{await L.serve();
   if(!ONLY.length||ONLY.includes('static'))ST.play('static',async()=>{

@@ -14347,7 +14347,7 @@ const GAL_CARDS=[
     {l:'The picture of a move: the grade, the reason, the board as you have it, and at its foot your new icon',fn:(A)=>{A.picture('move');},on:()=>[galCt('gal-pic')],t:6000},
     {l:'The picture of the whole review: the result, both accuracies, the graph and the counts',fn:(A)=>{A.picture('review');},on:()=>[galCt('gal-pic')],t:6000}]},
   {id:'WHY',g:'up',jobs:'RV64,RV49,RV50,RV51,RV58,RV61,RV32,RV7,RV73,RV81,RV74,RV82',c:'What a review says of a move',steps:[
-    {l:'Why opens in the white bubble, its tail at the move. Here: a swap of queens is not a queen won',fn:(A)=>A.why('swap',3),on:()=>[galWhy(/takes the queen back/),galCt('rev-grade-tail')||galCt('rev-side-bubble-tail'),galBoard()]},
+    {l:'Why opens in the white bubble, its tail at the move. Here: a swap of queens is not a queen won',fn:(A)=>A.why('swap',3),on:()=>[galWhy(/takes the queen back/),...(galWide()?[]:[galCt('rev-grade-tail')])/* its tail is drawn beside the box there */,galBoard()]},
     {l:'A pawn that becomes a queen is said first',fn:(A)=>A.why('queen',2),on:()=>[galWhy(/makes a new queen/),galBoard()]},
     {l:'A blunder names what is lost first: the queen, to the knight',fn:(A)=>A.why('lost',2),on:()=>[galWhy(/queen on h5 can be taken/),galBoard()]},
     {l:'Double check and mate next move: the sentence leads with the mate',fn:(A)=>A.why('dbl',3),on:()=>[galWhy(/double check, and mate comes next move/),galBoard()]},
@@ -14595,7 +14595,7 @@ GAL_CARDS.reduce((w,c)=>(c.world=c.w||w),'all');
 /* THE ONE-PRESS ITEMS (his rules of Sat 19 Dec: "one-click items ... different machines, different landscapes", "try to just make those moves automatically
    yourself"): one for the phone upright and one for it sideways; the iPad's two and the computer's play the same cards on their own screens, less the ones
    that are the phone's own. The two phone items open with a test sound and the ringer line. */
-const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=['WAI','RDY','SWP','GIP'],pd=GAL_CARDS.filter(c=>c.g==='pd'),wd=GAL_CARDS.filter(c=>c.g==='wd');   /* what only an iPad and a computer have is played first there */
+const GAL_ITEMS=(()=>{const up=GAL_CARDS.filter(c=>c.g==='up'),sw=GAL_CARDS.filter(c=>c.g==='sw');const no=['WAI','RDY','SWP','GIP','VRV'/* no speaker in the bubble beside the board */],pd=GAL_CARDS.filter(c=>c.g==='pd'),wd=GAL_CARDS.filter(c=>c.g==='wd');   /* what only an iPad and a computer have is played first there */
   return [{k:'up',t:'iPhone upright',cards:up,snd:1,start:'RECORD UPRIGHT: keep the phone upright to the end. Put it down. It runs on example games, not on yours.',next:' Next: turn the phone sideways and press Record sideways.'},
     {k:'sw',t:'iPhone sideways',cards:sw,snd:1,start:'RECORD SIDEWAYS: keep the phone sideways to the end. Put it down. It runs on example games, not on yours.',next:''},
     {k:'pdu',t:'iPad upright',cards:pd.concat(up),start:'RECORD IPAD UPRIGHT: keep the iPad upright to the end. Put it down.',next:''},
