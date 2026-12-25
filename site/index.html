@@ -47,6 +47,7 @@ p{margin-top:12px;color:var(--soft);max-width:36em}.lead{font-size:18px;margin-t
 .pan .cut img{display:block;width:100%;height:auto}
 /* right below his picture the app's own screen: a game under review, down to the second player's bar. Its summary stands beside it where there is room */
 .first .cut{aspect-ratio:auto;max-height:none}.first .more{display:none}
+.list ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px 44px}.list li{padding-left:16px;border-left:3px solid var(--go);color:var(--soft)}.list b{display:block;color:var(--ink);font-size:18px}
 .last{position:relative;overflow:hidden;text-align:center;padding:64px 0 150px;background:linear-gradient(var(--bg),#24170e)}.last p{margin-left:auto;margin-right:auto}.last .in{position:relative}
 footer{background:#060302;padding:22px 0 calc(24px + env(safe-area-inset-bottom,0px))}
 footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;text-decoration:none;color:#e9dfd1}footer nav a:hover{text-decoration:underline}footer p{font-size:14px;color:#b3a18c}
@@ -61,6 +62,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
  .wide.flip{flex-direction:row-reverse}.wide.flip .cut{margin:56px 0 0 56px}
  .pan>div{padding:48px 48px 34px}.pan .cut{width:min(78%,390px);max-height:400px}
  .first .cut{flex-basis:290px;max-height:none}
+ .list ul{grid-template-columns:1fr 1fr;margin-top:26px}.list b{font-size:20px}
  .last{padding:96px 0 220px}
  footer .in{display:flex;justify-content:space-between;align-items:center}footer p{margin:0}
 }
@@ -104,6 +106,14 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
 <section class="pan"><div><h2>Your mistakes become practice</h2><p>The positions you got wrong come back as exercises. And there are 890 puzzles, each with a hint.</p></div><span class="cut"><img src="pics/puzzle.webp?v=86dfa111" width="750" height="960" loading="lazy" alt="A puzzle in the app: the board, and above it what to find"></span></section>
 <section class="pan"><div><h2>Lessons you play on the board</h2><p>Watch an opening move by move, with a short note beside each move. Then play the moves yourself, and the app tells you when one is wrong.</p></div><span class="cut"><img src="pics/lesson.webp?v=971b1946" width="750" height="960" loading="lazy" alt="A lesson in the app: a move of an opening on the board, and the note that explains it"></span></section>
 <section class="pan wide flip"><div><h2>A game when you want one</h2><p>Play the computer at the strength you choose, or play a friend.</p></div><span class="cut"><img src="pics/play.webp?v=bfe2a3ca" width="750" height="960" loading="lazy" alt="A game against the computer in the app"></span></section>
+<!-- more in the app: written by "node store/texts/check.js write" from store/texts/texts.json, front; a line comes in there, not here -->
+<section class="pan wide list"><div><h2>More in the app</h2><ul>
+<li><b>First steps</b> Ten short lessons for somebody who has never played.</li>
+<li><b>3 minutes against the clock</b> How many puzzles can you solve?</li>
+<li><b>Twelve great games</b> Play through them yourself and find the winner's moves.</li>
+<li><b>Trouble spots</b> The openings that cost you the most, found in your own games, with practice.</li>
+</ul></div></section>
+<!-- end of more in the app -->
 </main>
 <section class="last"><div class="floor" aria-hidden="true"></div><div class="in"><h2>Your first lesson takes two minutes</h2><p>It runs in the browser, on a phone, a tablet or a computer. Put it on your Home Screen and it opens like any other app.</p><a class="go" href="../">Open the app</a></div></section>
 <footer><div class="in"><nav aria-label="About"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../support.html">Support</a><a href="../delete-account.html">Delete account</a></nav><p>© 2026 <span data-app="name">Chess Trainer</span></p></div></footer>

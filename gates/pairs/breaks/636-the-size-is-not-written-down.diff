@@ -8,7 +8,7 @@ diff --git a/site/index.html b/site/index.html
 +.art{display:block;position:relative;margin-top:18px;overflow:hidden}
 +.art img{display:block;width:100%;height:auto;object-fit:cover;object-position:100% 50%;color:transparent}
  .art::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(10,6,5,.7) 4%,rgba(10,6,5,.46) 10%,rgba(10,6,5,.18) 19%,rgba(10,6,5,0) 30%),linear-gradient(0deg,var(--bg),rgba(10,6,5,0) 9%)}
-@@ -99,3 +99,3 @@
+@@ -101,3 +101,3 @@
  </div>
 -<picture class="art"><source media="(min-width:760px),(min-width:560px) and (min-aspect-ratio:1/1)" srcset="pics/top-wide.webp?v=0812bf24" width="1672" height="941"><img src="pics/top-phone.webp?v=9d48fa31" width="792" height="881" fetchpriority="high" alt="A fort at sunset, and in front of it an elephant on a chessboard, carved in stone"></picture>
 +<picture class="art"><source media="(min-width:760px),(min-width:560px) and (min-aspect-ratio:1/1)" srcset="pics/top-wide.webp?v=0812bf24" width="1672" height="941"><img src="pics/top-phone.webp?v=9d48fa31" fetchpriority="high" alt="A fort at sunset, and in front of it an elephant on a chessboard, carved in stone"></picture>

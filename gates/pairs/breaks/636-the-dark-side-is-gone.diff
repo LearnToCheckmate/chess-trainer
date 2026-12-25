@@ -1,7 +1,7 @@
 diff --git a/site/index.html b/site/index.html
 --- a/site/index.html
 +++ b/site/index.html
-@@ -82,3 +82,3 @@
+@@ -84,3 +84,3 @@
   .art img{object-position:100% 45%}
 - .art::after{background:linear-gradient(90deg,var(--bg),rgba(10,6,5,0) 9%),linear-gradient(0deg,var(--bg),rgba(10,6,5,0) 9%),linear-gradient(90deg,rgba(10,6,5,.78),rgba(10,6,5,.62) 28%,rgba(10,6,5,.36) 44%,rgba(10,6,5,0) 60%)}
 + .art::after{background:linear-gradient(90deg,var(--bg),rgba(10,6,5,0) 9%),linear-gradient(0deg,var(--bg),rgba(10,6,5,0) 9%)}
