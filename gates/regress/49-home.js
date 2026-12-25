@@ -318,7 +318,7 @@ const TILES=(b)=>b.page.evaluate(()=>{
     if(!btn)return {k,found:false};
     const r=btn.getBoundingClientRect(),br=box.getBoundingClientRect();
     const lines=(btn.innerText||'').trim().split('\n').map(x=>x.trim()).filter(Boolean);
-    return {k,found:true,glyph:(ic.innerText||'').trim(),ink:ic.getAttribute('data-ink'),
+    return {k,found:true,glyph:(ic.innerText||'').trim(),ink:ic.getAttribute('data-ink'),pic:((box.querySelector('img[data-cv]')||{}).complete&&box.querySelector('img[data-cv]').naturalWidth>0)?box.querySelector('img[data-cv]').getAttribute('data-cv'):'',
       label:lines[1]||'',sub:lines[2]||'',
       x:r1(r.left),y:r1(r.top),w:r1(r.width),h:r1(r.height),right:r1(r.right),bottom:r1(r.bottom),
       boxW:r1(br.width),boxH:r1(br.height)};});});
@@ -523,7 +523,7 @@ const SUBS_AT=(geo)=>geo==='se'?[SUBS[0],'890 puzzles','Review your games',SUBS[
 // RE-PINNED at #553 card 92 (his pick '(a) Pawn'; Amber: flags/amber-553-classic-play-tile-pawn): Classic's Play is the pawn ♟️ now, MEASURED
 // 1.11 at all four widths (se, kunal730, 390, 430) on trial t4 (d249426cfb0c) - the value Playful's same pawn read at #550, re-measured here
 // rather than carried. The other three are unchanged.
-const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'};
+const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'},PICS={learn:'discover',puzzle:'puzzles',analyze:'review',play:'play'};
 // The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether its words survived was a question
 // about the WIDTH. Measured with the fresh-store recommendation it carried until HM18, "New to chess? Lock in the endgame basics":
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
@@ -635,8 +635,12 @@ const blkB=async(geo)=>{
     geo+': TC-HM-013 and each carries its own subtitle - the only text on this screen that says what is behind a tile',t.map(x=>x.sub));
   L.say(t.every(x=>near(x.boxW,ICONBOX[geo])&&near(x.boxH,ICONBOX[geo])),
     geo+': TC-HM-014 every tile\'s icon box is '+ICONBOX[geo]+'x'+ICONBOX[geo]+' - 80x80 at full size (84 until #550 AUD-H01\'s 80pt icons), scaled with the column where Home is fitted to the window (#553) - the tiles do not grow with the phone, the gaps do',t.map(x=>x.k+':'+x.boxW+'x'+x.boxH).join(' '));
-  L.say(t.every(x=>x.ink===INK[x.k]),
-    geo+': TC-HM-015 and each glyph carries its measured ink scale (#366 y3b: the app measures the glyph on THIS device rather than trusting the font) - 📖 1.06, 🧩 1, 📈 0.99, ♟️ 1.11 (Classic, #550 item (68); the pawn since #553 card 92), identical at all four widths',t.map(x=>x.k+':'+x.ink).join(' '));
+  /* RE-KEYED batch 18 HM28 (his answer to question 333, 24 Dec 2026): each tile holds his carved picture, and the app no longer measures a glyph nobody sees. The scales are read where the pictures do not come, below */
+  L.say(t.every(x=>x.pic===PICS[x.k]&&x.ink===null),
+    geo+': TC-HM-015 each tile holds his carved picture - discover, puzzles, review, play (HM28) - and the sign under it is not measured',t.map(x=>x.k+':'+x.pic+' '+x.ink).join(' '));
+  {const o=await launch({geo,name:'home-b-signs-'+geo});await o.ctx.route(/\/icons\//,r=>r.abort());await o.open();await H.states['home'](o);const u=await TILES(o);
+  L.say(u.length===4&&u.every(x=>x.ink===INK[x.k]&&!x.pic),
+    geo+': TC-HM-015 where his pictures do not come each glyph carries its measured ink scale (#366 y3b: the app measures the glyph on THIS device rather than trusting the font) - 📖 1.06, 🧩 1, 📈 0.99, ♟️ 1.11 (Classic, #550 item (68); the pawn since #553 card 92), identical at all four widths',u.map(x=>x.k+':'+x.ink).join(' '));await o.close();}
   L.say(t.every(x=>near(x.x,W[x.k].x)&&near(x.y,W[x.k].y)&&near(x.w,W[x.k].w)&&near(x.h,W[x.k].h,1)),
     geo+': TC-HM-016 and each tile is the rect measured for THIS geometry, before any tap - '+JSON.stringify(W),{measured:t.map(x=>x.k+' '+x.x+','+x.y+' '+x.w+'x'+x.h),want:W});
   L.say(t.every(x=>x.x>=-0.5&&x.right<=vw+0.5),
@@ -1214,7 +1218,7 @@ const HOME_ROSTER=[
   {id:'home-look',     kind:'sheet'                }, // the Look and feel picker, [data-ct="look"], drawn over Home
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                }, // 🎬 the preview gallery (dev)
-  {id:'home-feedback', kind:'sheet'                }, // 💬 the feedback sheet
+  {id:'home-problem',  kind:'sheet'                }, // Report a problem's sheet (RE-KEYED batch 18 HM26: it was the developer's 💬, home-feedback)
   {id:'intro',         kind:'sheet'                }, // the animated title block: it carries an onclick and does not navigate
 ];
 // THE EARNED ROSTER. Same loop, same kinds, same assertions - a roster and a seed, which is what the job asked
@@ -1235,7 +1239,7 @@ const HOME_ROSTER_EARNED=[
   {id:'home-look',     kind:'sheet'                },
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                },
-  {id:'home-feedback', kind:'sheet'                },
+  {id:'home-problem',  kind:'sheet'                },
   {id:'intro',         kind:'sheet'                },
 ];
 // THE EARNED SEED IS THE ONE BLOCK E ALREADY USES, deliberately, so this block introduces no new fixture to

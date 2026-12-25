@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11336,7 +11336,7 @@
+   useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);let ro=null;if(typeof ResizeObserver!=='undefined'&&inRef.current){ro=new ResizeObserver(f);ro.observe(inRef.current);}/* a text size changed after layout re-sizes the words without a render: measure again from them */return()=>{window.removeEventListener('resize',f);if(ro)ro.disconnect();};},[!!W]);   /* LS43: a word's line is another text box */
+   useLayoutEffect(()=>{try{const el=ref.current;if(!el||!el.parentElement)return;const ar=el.parentElement.getBoundingClientRect();let room,min=44,top=0,tx=null,ty=null,tl=MVB_TAIL;
+     if(side){const t0=topAt?topAt():null;top=t0==null?0:Math.max(0,Math.round((t0-ar.top)*2)/2);const bot=botAt?botAt():null;room=Math.max(44,Math.floor(((bot==null?window.innerHeight:bot)-ar.top-top)*2)/2);}
+-    else{const t0=topAt?topAt():null,all=ar.top-(t0==null?0:t0);if(all-MVB_TAIL<44)tl=0;   /* WB6 (#557 B50): on the lowest pages (360x512) there are 44 points between the top row and the board, the least a bubble takes: there it has no tail, so it covers nothing of the row */
++    else{const t0=topAt?topAt():null,all=ar.top-(t0==null?0:t0);if(all-MVB_TAIL<44)tl=MVB_TAIL;   /* WB6 (#557 B50): on the lowest pages (360x512) there are 44 points between the top row and the board, the least a bubble takes: there it has no tail, so it covers nothing of the row */
+       room=Math.max(44,Math.floor((all-tl)*2)/2);}
+     const rim=()=>{const was=el.style.minHeight;if((full&&!side)||fix)el.style.minHeight='0px';const h=el.offsetHeight-txtRef.current.offsetHeight;el.style.minHeight=was;return h;};   /* what is not text; a bubble that takes the whole room (full, DR16: one height for a short line and a long one) is measured without the part it leaves empty */
+     if(end&&inRef.current&&txtRef.current){const i=inRef.current,t=txtRef.current,st=t.scrollTop,ln=small?MVB_LN2:MVB_LN,b=i.querySelector('[data-end="btn"]');const put=(all)=>{i.style.marginRight=all?'-32px':'0px';if(b){b.style.bottom=all?'-4px':'0px';b.style.right=all?'-4px':'0px';}return endLay(i,all?32:0,ln,all?36:46,all?84:46,all?4:0);};

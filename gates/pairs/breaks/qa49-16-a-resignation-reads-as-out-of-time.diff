@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..2eb8138 100644
+index 8ea4973..09b64cf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15801,3 +15801,3 @@ function AppMain(){
+@@ -20642,3 +20642,3 @@ function AppMain(){
    const _flagWho=playEnd&&playEnd.side?(opponent==='computer'?(playEnd.side===pColor?'you':((botById(selBot)&&botById(selBot).name)||'the computer')):(playEnd.side==='w'?'White':'Black')):'';   /* PL11: who had too little left when the other's time ran out */
 -  const gameResult=_gameOver?{head:(playEnd?(playEnd.reason==='off'?'Game called off' /* PL14 */:playEnd.reason==='draw'?'Draw':playEnd.reason==='time'?'Time!':'Resigned'):(_gameTermStatus==='checkmate'?'Checkmate!':'Stalemate')),sub:(playEnd&&playEnd.reason==='off')?(playEnd.by==='time'?'Time ran out before your first move':''):(playEnd&&playEnd.reason==='draw')?(playEnd.by==='fifty'?'50 moves with no capture or pawn move':playEnd.by==='agreed'?'Draw agreed':playEnd.by==='material'?'Too few pieces left to checkmate':playEnd.by==='dead'?'Nobody can checkmate any more':playEnd.by==='time'?flagDrawTxt(_flagWho,playEnd.left) /* PL11 */:'Same position three times'):_winTxt,line:(playEnd&&playEnd.reason==='draw'&&playEnd.by==='time')?flagDrawLine(_flagWho):null}:null;
 +  const gameResult=_gameOver?{head:(playEnd?(playEnd.reason==='off'?'Game called off' /* PL14 */:playEnd.reason==='draw'?'Draw':(playEnd.reason==='time'||playEnd.reason==='resign')?'Time!':'Resigned'):(_gameTermStatus==='checkmate'?'Checkmate!':'Stalemate')),sub:(playEnd&&playEnd.reason==='off')?(playEnd.by==='time'?'Time ran out before your first move':''):(playEnd&&playEnd.reason==='draw')?(playEnd.by==='fifty'?'50 moves with no capture or pawn move':playEnd.by==='agreed'?'Draw agreed':playEnd.by==='material'?'Too few pieces left to checkmate':playEnd.by==='dead'?'Nobody can checkmate any more':playEnd.by==='time'?flagDrawTxt(_flagWho,playEnd.left) /* PL11 */:'Same position three times'):_winTxt,line:(playEnd&&playEnd.reason==='draw'&&playEnd.by==='time')?flagDrawLine(_flagWho):null}:null;
-   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);
+   /* the final read of batch 18 (puzzles-tactics-1): WHILE A CLOCK OF HIS RUNS IN FRONT OF HIM, OR THE RESULT OF WHAT HE HAS JUST PLAYED STANDS ON THE BOARD, the review-ready card waits: 3 minutes from its

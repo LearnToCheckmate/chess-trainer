@@ -1,0 +1,11 @@
+diff --git a/functions/notes.js b/functions/notes.js
+index cec4f95..ecc6ad8 100644
+--- a/functions/notes.js
++++ b/functions/notes.js
+@@ -137,5 +137,5 @@ async function picture(store, data) {
+ // ---- when they go ----
+ const all = async (jobs) => { const bad = (await Promise.allSettled(jobs)).filter((x) => x.status === "rejected"); if (bad.length) throw bad[0].reason; };
+-const goes = async (store, x) => { if (x.picture && PATH.test(x.picture)) await store.drop(x.picture); await store.gone(x.id); };
++const goes = async (store, x) => { await store.gone(x.id); };
+ // WITH A DELETED ACCOUNT (./leftovers.js asks for it): every note that came with his sign-in, its picture, and whatever else lies in his folder. And the notes he sent while he was signed out, as far as they
+ // can be known to be his: nothing in such a note says whose it is, so the phone names them itself (ids, the numbers it kept of what it sent so: ct_notes_out, the newest fifty). A number is 20 letters and

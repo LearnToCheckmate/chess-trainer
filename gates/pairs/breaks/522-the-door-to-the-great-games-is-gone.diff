@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -27819,4 +27819,3 @@
+                 </div>
+-              </button>);};const two=[tile({k:'first',icon:'\u{1F463}',tint:['#38bdf8','#0369a1'],label:'First steps',sub:'How the pieces move, in ten short lessons',short:'New to chess'}),tile({k:'notation',icon:'\u{1F524}',tint:['#f59e0b','#b45309'],label:'Read chess notation',sub:'Squares, pieces & move symbols',short:'The basics'}),
+-                tile({k:'great',icon:'\u{1F3C6}',tint:['#f2c14e','#8a5a12'],label:'Great games',sub:'Find the winner\'s moves in famous games',short:'Find the moves'})];   /* LS45: the door to the page Great games */
++              </button>);};const two=[tile({k:'first',icon:'\u{1F463}',tint:['#38bdf8','#0369a1'],label:'First steps',sub:'How the pieces move, in ten short lessons',short:'New to chess'}),tile({k:'notation',icon:'\u{1F524}',tint:['#f59e0b','#b45309'],label:'Read chess notation',sub:'Squares, pieces & move symbols',short:'The basics'})];   /* LS45: the door to the page Great games */
+                 return pageRail?two:<div ref={discNoteRef} data-ct="disc-small" style={{gridColumn:'1 / -1',display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:6}}>{two}</div>;})()}

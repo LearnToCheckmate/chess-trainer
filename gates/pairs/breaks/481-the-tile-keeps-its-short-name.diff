@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 51b4d02..a9a4967 100644
+index 1b32d5e..e79759b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25436,3 +25436,3 @@ function AppMain(){
-             <div ref={discGridRef} data-ct="discover-tiles" style={{display:'grid',gridTemplateColumns:pageRail?'repeat(7,minmax(0,1fr))':'1fr 1fr',rowGap:6,columnGap:pageRail&&vp.w<720?4:10,width:'100%',maxWidth:pageRail?620/* LS45: seven stand in the row */:padUp?Math.round(vp.w*0.9/PG_Z):380,margin:'0 auto',...(discRowH?(padUp?{height:discRowH,rowGap:0,gridTemplateRows:'auto auto auto',alignContent:'space-evenly'}:{gridTemplateRows:discRowH+'px '+discRowH+'px auto'}):null)}}>
+@@ -27439,3 +27439,3 @@ function AppMain(){
+             <div ref={discGridRef} data-ct="discover-tiles" style={{display:'grid',gridTemplateColumns:pageRail?'repeat(7,minmax(0,1fr))':'1fr 1fr',rowGap:6,columnGap:pageRail&&vp.w<720?4:10,width:'100%',maxWidth:pageRail?620/* LS45: seven stand in the row */:padUp?Math.round(vp.w*0.9/discZ):380,margin:'0 auto',...(discRowH?(padUp?{height:discRowH,rowGap:0,gridTemplateRows:'auto auto auto',alignContent:'space-evenly'}:{gridTemplateRows:discRowH+'px '+discRowH+'px auto'}):null)}}>
 -              {[{key:'openings',label:'Openings',icon:'🚀',tint:['#3b82f6','#1d4ed8']},{key:'gambits',label:'Gambits & Traps' /* batch 18 LS21 (the app audit's A5-13): the page it opens and a lesson's count box say the same */,icon:'⚔️',tint:['#ef4444','#b91c1c']},{key:'endgames',label:'Endgames',icon:'👑',tint:['#a855f7','#7c3aed']},{key:'tactics',label:'Tactics & strategy',icon:'💡',tint:['#10b981','#047857'],isNew:true}].map((t,gi)=>{const n=t.isNew?null:LIB.filter(o=>groupOf(o.cat)===t.key).length;if(!t.isNew&&!n)return null;return(
 +              {[{key:'openings',label:'Openings',icon:'🚀',tint:['#3b82f6','#1d4ed8']},{key:'gambits',label:'Gambits' /* batch 18 LS21 (the app audit's A5-13): the page it opens and a lesson's count box say the same */,icon:'⚔️',tint:['#ef4444','#b91c1c']},{key:'endgames',label:'Endgames',icon:'👑',tint:['#a855f7','#7c3aed']},{key:'tactics',label:'Tactics & strategy',icon:'💡',tint:['#10b981','#047857'],isNew:true}].map((t,gi)=>{const n=t.isNew?null:LIB.filter(o=>groupOf(o.cat)===t.key).length;if(!t.isNew&&!n)return null;return(
                  <button key={t.key} onClick={()=>setLearnGroup(t.key)} style={{background:'transparent',border:'none',padding:'12px 4px',cursor:'pointer',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:pageRail?'flex-start':'center',color:'inherit'}}>

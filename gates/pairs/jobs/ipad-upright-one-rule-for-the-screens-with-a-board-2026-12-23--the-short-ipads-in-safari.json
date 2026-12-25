@@ -1,0 +1,36 @@
+{
+ "job": "ipad-upright-one-rule-for-the-screens-with-a-board-2026-12-23--the-short-ipads-in-safari",
+ "about": "Batch 18 LY37 (question 48, answered on 24 Dec 2026: take it as drawn; claude/agents/shots/557-question-short-ipads-in-safari.png), gate 585's lines TC-TS12t and TC-TS12x on two of its ideas (8 passed pawns, 16 the opposition, the two longest lessons of the five) at 810x1010 and 768x954, what Safari leaves of the two shorter iPads: the two tabs of Tactics and Strategy stand beside the count in the top row; the card hides nothing of the lesson, the goal or the task; the board stands where it stood. NOT covered here: the other sixteen ideas (the whole runs of gates 585, 586 and 587 have them), his look on his own iPad.",
+ "gate": "gates/regress/585-strategy-ends-with-your-turn.js",
+ "checks": [
+  "TC-TS12[tx]"
+ ],
+ "env": {
+  "CT_G585_BLOCKS": "screen",
+  "CT_G585_GEOS": "ipad810s,ipad768s",
+  "CT_G585_IDEAS": "8,16"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the 10.2-inch iPad in Safari",
+   "match": "^ipad810s: "
+  },
+  {
+   "name": "the shortest iPad in Safari",
+   "match": "^ipad768s: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "in-safari-the-tabs-stay-in-the-card",
+   "patch": "breaks/585-in-safari-the-tabs-stay-in-the-card.diff",
+   "why": "the row of the two tabs is under the words of the card again, as it was in Safari until this change: the lesson is cut and fades",
+   "mustFailIn": [
+    "the 10.2-inch iPad in Safari",
+    "the shortest iPad in Safari"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 9bbdfddc..4444e7e4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -42,3 +42,3 @@ const carvedShade=(s)=>'0 '+Math.min(6,s*.075)+'px '+Math.min(14,s*.175)+'px rgb
+ function CarvedTile({k,s,now,style,hook,sign,sf,old,children}){const on=useCarved(k,now);
+-  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:_cvR(k,s),boxShadow:carvedShade(s),opacity:1}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
++  return on?(<div style={{...style}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
+     :(<div style={style}>{old()}{children}</div>);}

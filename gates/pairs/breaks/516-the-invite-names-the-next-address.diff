@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -27001,3 +27001,3 @@
+             <div style={{display:sideThin?'contents':'flex',gap:8}}>
+-              <button onClick={()=>{try{const link=APP_SET.address+'?g='+(og.code||og.id);navigator.clipboard.writeText(link);setOnlineInfo('Invite link copied: send it to your friend!');}catch(e){setOnlineInfo('Could not copy the link: share the code instead.');}}} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),flex:sideThin?'1 1 100%':1,...(sideThin?{padding:'9px 8px'}:null),fontWeight:800}}>🔗 Copy invite link</button>
++              <button onClick={()=>{try{const link='https://chesssidekick.com/'+'?g='+(og.code||og.id);navigator.clipboard.writeText(link);setOnlineInfo('Invite link copied: send it to your friend!');}catch(e){setOnlineInfo('Could not copy the link: share the code instead.');}}} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),flex:sideThin?'1 1 100%':1,...(sideThin?{padding:'9px 8px'}:null),fontWeight:800}}>🔗 Copy invite link</button>
+               <button onClick={()=>{try{navigator.clipboard.writeText(og.code||og.id);setOnlineInfo('Code copied!');}catch(e){}}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.2)','#fff'),...(sideThin?{flex:'1 1 auto',padding:'9px 8px'}:null)}}>📋 Code</button>

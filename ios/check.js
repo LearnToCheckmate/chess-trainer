@@ -69,8 +69,8 @@ const target=(of('PBXNativeTarget')[0]||[])[1]||{},lists=(k)=>((O[k]||{}).buildC
 // 2. the name and the numbers
 const C=config('ios/App/App.xcconfig'),id=C.PRODUCT_BUNDLE_IDENTIFIER||'',K_NAME=()=>(json('ios/capacitor.config.json')||{}).appName;
 say(id===(S.package||STAND_IN)&&/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(id),'the bundle ID is the package name of app-settings.json, and one Apple takes (letters, digits, - and points; no _): '+id,id);
-// The word under the icon is the short name of app-settings.json, the same value the website's manifest and the Google Play project show there. His answer 304 B of 23 Dec 2026:
-// it is the whole name once the name is final, so the short name is then written equal to the name, in that one file. The 30 letters are Apple's length for an app's name (rule 2.3.7).
+// The word under the icon is the short name of app-settings.json, the same value the website's manifest and the Google Play project show there. His answer 321 of 24 Dec 2026:
+// a short name of its own, for the whole name does not fit under an icon. The 30 letters are Apple's length for an app's name (rule 2.3.7).
 say(C.APP_DISPLAY_NAME===S.shortName&&S.name.length<=30&&K_NAME()===S.name,'the word under the icon is the short name of app-settings.json, and the app\'s name has 30 letters at most: "'+C.APP_DISPLAY_NAME+'", "'+S.name+'"',JSON.stringify([C.APP_DISPLAY_NAME,S.shortName,S.name]));
 say(/^\d+(\.\d+){1,2}$/.test(C.MARKETING_VERSION||'')&&/^[1-9]\d*$/.test(C.CURRENT_PROJECT_VERSION||'')&&/\n#include\? "Version\.xcconfig"\s*$/.test(read('ios/App/App.xcconfig')),'the version people see is '+C.MARKETING_VERSION+'; the build number is the website\'s, from the file ios/build-web.js writes',JSON.stringify(C));
 
@@ -91,8 +91,8 @@ const K=json('ios/capacitor.config.json')||{};
   say(!sb.error&&hex===ground.toLowerCase()&&String(K.backgroundColor).toLowerCase()===hex,'the start screen has the colour the page has while it loads: '+ground,sb.error||JSON.stringify([ground,hex,K.backgroundColor]));
   say(!all(sb,'imageView').length&&!all(sb,'label').length&&!!sb.at&&sb.at.launchScreen==='YES','and nothing else on it: Apple asks for no logo and no words there');}
 say(I.UIStatusBarStyle==='UIStatusBarStyleLightContent'&&K.plugins&&K.plugins.SystemBars&&K.plugins.SystemBars.style==='DARK'&&/status-bar-style" content="black-translucent"/.test(page)&&/viewport-fit=cover/.test(page)&&K.ios&&K.ios.contentInset==='never','white time and battery over the app, which fills the whole screen and keeps clear of the edges itself',JSON.stringify([I.UIStatusBarStyle,K.plugins,K.ios]));
-{const T=require(path.join(__dirname,'..','store','icon.js')),f='Assets.xcassets/AppIcon.appiconset/',c=json(APP+f+'Contents.json')||{images:[]},same=T.sameIcon(),b=T.compare(ROOT).filter(r=>/^ios\//.test(r.file)&&!r.ok);
-  say(same.ok&&!b.length&&c.images.length===1&&has(APP+f+c.images[0].filename)&&tc.every(q=>q.buildSettings.ASSETCATALOG_COMPILER_APPICON_NAME==='AppIcon'),'the icon is the app\'s own, drawn at 1024 by 1024, square and not see-through',same.why+' '+b.map(r=>r.file+' '+r.why).join('; '));}
+{const T=require(path.join(__dirname,'..','store','icon.js')),f='Assets.xcassets/AppIcon.appiconset/',c=json(APP+f+'Contents.json')||{images:[]},same=T.isHis(),b=T.compare(ROOT,/^ios\//).filter(r=>!r.ok);
+  say(same.ok&&!b.length&&c.images.length===1&&has(APP+f+c.images[0].filename)&&tc.every(q=>q.buildSettings.ASSETCATALOG_COMPILER_APPICON_NAME==='AppIcon'),'the icon is the app\'s own, his picture (store/icon-source.png), at 1024 by 1024, square and not see-through',same.why+' '+b.map(r=>r.file+' '+r.why).join('; '));}
 
 // 5. Capacitor's settings
 const KNOWN={appId:1,appName:1,webDir:1,backgroundColor:1,loggingBehavior:1,zoomEnabled:1,ios:1,plugins:1},KIOS=['path','contentInset','allowsLinkPreview'];
@@ -120,6 +120,8 @@ say(!K.server,'the app is inside: no address of a website stands where the app w
   const rd=(/\bREADER_FILE='([\w.-]+)'/.exec(read('chess.jsx')||'')||[])[1];say(!!rd&&k.includes(rd),'the board reader, which the web app fetches at the first photo of a board, is in the app too ('+(rd||'chess.jsx names none')+')',e||'not in it');
   // [WB15, batch 18, B29: the flags were left out, so a player's bar had none; the test build on GitHub's Mac takes only the folders its list names]
   const fl=k.filter(f=>/^flags\/[a-z-]+\.png$/.test(f)),fk=B.flags(read('chess.jsx')||''),lost=fk.filter(f=>!fl.includes(f));say(fk.length>200&&!lost.length&&/\n            \/flags\/\n/.test(read('ios/iphone-test-build.yml')||''),'the flags the app draws beside a player\'s name are in the app too ('+fl.length+' of '+fk.length+'), and the test build on GitHub takes their folder along',lost.length?'not in it: '+none(lost.slice(0,6)):'ios/iphone-test-build.yml does not name /flags/');
+  // [HM28, batch 18, B53: his carved icons are files of the app too, named in chess.jsx's table CARVED and kept by the worker]
+  const cv=[...((/\nconst CARVED=\{(.*)\};\n/.exec(read('chess.jsx')||'')||[])[1]||'').matchAll(/\['([\w-]+)','#/g)].map(m=>'icons/'+m[1]+'.webp'),noCv=cv.filter(f=>!k.includes(f));say(cv.length>=6&&!noCv.length&&/\n            \/icons\/\n/.test(read('ios/iphone-test-build.yml')||''),'his carved icons are in the app too ('+(cv.length-noCv.length)+' of '+cv.length+'), and the test build on GitHub takes their folder along',noCv.length?'not in it: '+none(noCv.slice(0,6)):'ios/iphone-test-build.yml does not name /icons/');
   if((k.absent||[]).length)console.log('     the website\'s worker also names '+k.absent.join(', ')+', which this tree does not have yet: it comes in with the page itself');}
 // Google's sign in is on when its number for this app stands in ios/switches.json. Apple's has ONE switch for the website and the apps together, in the website's own page
 // (index.html, appleSignIn), which ios/build-web.js reads [WB8, batch 18].

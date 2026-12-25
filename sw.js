@@ -18,16 +18,23 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long the app may tak
 // so a first visit cut short on a slow line kept nothing at all. It now stores, all or nothing, what the app needs to open: Home, the lessons, the puzzles and the drills. What
 // comes behind it is stored file by file (keepRest), asked for by the page at every open (a message, kind 'keep'; index.html) and by every page this worker hands out. What is
 // there is not asked for again, what did not arrive is asked for at the next open, and a file that fails stops nothing.
-const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+// WB14 (#557 batch 18, B54): of the icon the install keeps the one size the app uses by itself (an alert, the foot of a shared picture) and the alert's small sign. The large ones and the Home
+// Screen's are his picture now and weigh 200 KB together; a phone asks for them only when the app is put on a Home Screen, which needs a connection anyway.
+// THEY ARE ASKED FOR AGAIN BEHIND A NEW BUILD, like the pages of text (batch 18, SS4 of the final read; gate 161 TC-WB1r). The manifest is the name a phone takes for its Home Screen, and a phone that had
+// opened the app once kept the old one for good, for this worker does not change with it. (A picture that changes has another address besides: the mark behind it, WB14.)
+const ASSETS = ['./manifest.webmanifest','./icon-192.png','./badge-96.png'];
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
 // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
 const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
 // #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the pages of text open with no network. Behind a new build they are
-// asked for again (keepPages), so a kept page is never older than the app beside it.
+// asked for again (keepPages), so a kept page is no older than the app beside it but for the moment that takes.
 const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
 // #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:
-// behind the app, so the page opens with no network, and asked for again behind a new build, so a kept one is never older than the app beside it.
+// behind the app, so the page opens with no network, and asked for again behind a new build, as they are.
 const GAMES = './great-games.js';
+// #557 HM28 (batch 18, B53; story US-R448, gate 632): his carved icons are files of their own (chess.jsx, CARVED, names the same ones; the gate holds the two lists and the folder together). They are kept like the
+// engine: behind the app and before the engine, so they are there with no connection, and never asked for again under the same name. A picture that changes gets a new number at the end of its name.
+const ICONS = ['home-discover-1', 'home-puzzles-1', 'home-review-1', 'home-play-1', 'home-coach-1', 'home-streak-1', 'learn-openings-1', 'learn-gambits-1', 'learn-endgames-1', 'learn-tactics-1', 'learn-first-steps-1', 'learn-notation-1', 'learn2-great-games-1', 'learn2-your-openings-1', 'train-mistakes-1', 'train-brilliant-1', 'train-trouble-spots-1', 'train-look-twice-1', 'train-in-your-head-1', 'train-three-minutes-1', 'train-your-week-1', 'train-one-opponent-1', 'ranks-novice-1', 'ranks-apprentice-1', 'ranks-student-1', 'ranks-adept-1', 'ranks-skilled-1', 'ranks-expert-1', 'ranks-master-1', 'ranks-grandmaster-1', 'badges-first-solve-1', 'badges-sharp-eye-1', 'badges-tactician-1', 'badges-on-a-roll-1', 'badges-habit-forming-1', 'badges-student-1', 'badges-theorist-1', 'badges-self-aware-1', 'badges-analyst-1', 'badges-brilliant-1', 'bots-pip-1', 'bots-rosa-1', 'bots-milo-1', 'bots-astrid-1', 'bots-viktor-1', 'bots-computer-1', 'newgame-online-1', 'newgame-computer-1', 'newgame-pass-and-play-1', 'newgame-friends-1', 'newgame-nearby-1', 'newgame-tournaments-1'].map((n) => './icons/' + n + '.webp');
 // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
 // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
 // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
@@ -44,10 +51,14 @@ const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']])
 const AGE = 'cache-control', ASK = 'no-cache';
 const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
-const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
-const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
+const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);
+// Where the line went while they came in, the old ones stayed beside the new app until another build came (batch 18, the final read; gate 161 TC-WB12s). So LATE stands in the store until each is in, with the number
+// of openings that have asked for them; the fifth is the last, for a phone with no room, or a page that is gone.
+const LATE = './pages-late';
+const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
+const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});
 let resting = null;   // one round at a time
-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));
 // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
 // opened a second copy of the app. Any other page says there is no connection; a file that is not a page fails, as a file does.
@@ -115,7 +126,7 @@ async function openApp(e) {
   const r = await Promise.race([got, new Promise((ok) => setTimeout(ok, FRESH_WAIT_MS))]);
   if (r && typeof r === 'object') held = r;
   if (r === 'new') { const next = (await sets()).filter((x) => x.whole).pop(); if (next && next.k !== now) { await caches.delete(now); now = next.k; } }
-  if (r === 'new' || whole.length > 1) later(keepPages());
+  if (r === 'new' || whole.length > 1) later(keepPages(1)); else if (r === 'same') later(latePages());   // an opening with no connection is not one that has asked
   return fromSet(SET[0]);
 }
 
@@ -193,29 +204,29 @@ self.addEventListener('fetch', (e) => {
 //    (index.html alertsOwner: the account's ID, '' once it signed out, or 'off' once he has turned the last alert off, AC22). An alert addressed to somebody else
 //    says only that alerts are off here; and with '' or 'off' the phone takes itself off the push service, so nothing more is sent to it. With no record at all
 //    the alert is shown.
-//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge) or Friends (./?friends=1).
+//  - A TAP opens the game (./?g=<code>, the invite link's own road: his seat if he has one, the free seat of a challenge), Friends (./?friends=1) or, HM27, his list of the players' notes (./?notes=1).
 //    An app that is open is told instead (a message of kind 'alert') and brought to the front.
 const ALERTS = 'ct-alerts';   // not swept at activate (see there): it outlives every version of CACHE
 const OWNER = './__alerts-owner';
 const owner = () => caches.open(ALERTS).then((c) => c.match(OWNER)).then((r) => (r ? r.text() : null)).catch(() => null);
-const ICON = './icon-192.png';
+const ICON = './icon-192.png', BADGE = './badge-96.png';   // WB14: the badge is what Android puts into the line at the top, in one colour; without one it is the browser's own
 const tagOf = (data) => (data.kind === 'request' ? 'req' : (data.code ? 'g-' + data.code : 'alert-' + (data.kind || 'x')));
 const showAlert = (n, data) => owner().then((own) => {
   if (data.to && own !== null && own !== data.to) {
     const body = own === 'off' ? 'You can turn them on again under Menu, Alerts.' : 'Sign in and turn them on again under Menu, Alerts.';
-    const off = () => self.registration.showNotification('Alerts are off on this phone', {body, icon: ICON, tag: 'alerts-off', data: {kind: 'off'}});
+    const off = () => self.registration.showNotification('Alerts are off on this phone', {body, icon: ICON, badge: BADGE, tag: 'alerts-off', data: {kind: 'off'}});
     if (own !== '' && own !== 'off') return off();
     return self.registration.pushManager.getSubscription().then((s) => (s ? s.unsubscribe() : null)).catch(() => {}).then(off);
   }
   const tag = tagOf(data);
   return self.registration.getNotifications({tag}).then((old) => { old.forEach((o) => o.close()); }).catch(() => {})
-    .then(() => self.registration.showNotification(n.title || data.title || 'Open the app', {body: n.body || data.body || '', icon: ICON, tag, renotify: true,
+    .then(() => self.registration.showNotification(n.title || data.title || 'Open the app', {body: n.body || data.body || '', icon: ICON, badge: BADGE, tag, renotify: true,
       data: {kind: data.kind || '', code: data.code || ''}}));
 });
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   const n = d.notification || {}, data = d.data || {};
-  if (data.kind === 'review-ready') { e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: ICON, tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}})); return; }
+  if (data.kind === 'review-ready') { e.waitUntil(self.registration.showNotification(n.title || 'Your review is ready', {body: n.body || '', icon: ICON, badge: BADGE, tag: 'review-' + (data.jobId || ''), data: {jobId: data.jobId || ''}})); return; }
   e.waitUntil(showAlert(n, data));
 });
 self.addEventListener('notificationclick', (e) => {
@@ -224,7 +235,7 @@ self.addEventListener('notificationclick', (e) => {
   const alert = nd.kind !== undefined;   // an alert carries its kind; the review's notification carries its job
   const id = nd.jobId || '';
   const url = !alert ? './?review=' + encodeURIComponent(id)
-    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : './';
+    : ((nd.kind === 'move' || nd.kind === 'ask') && nd.code) ? './?g=' + encodeURIComponent(nd.code) : nd.kind === 'request' ? './?friends=1' : nd.kind === 'note' ? './?notes=1' : './';
   const msg = alert ? {kind: 'alert', open: nd.kind, code: nd.code || ''} : {kind: 'review-ready', jobId: id};
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then((cs) => {
     for (const c of cs) { if ('focus' in c) { c.postMessage(msg); return c.focus(); } }

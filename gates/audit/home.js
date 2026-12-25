@@ -46,9 +46,9 @@ async function homeChrome(b){return b.page.evaluate(()=>{
   return o;});}
 
 // the Discover screen: the header edges, the group cards, the band under them, the tab bar
-async function discoverChrome(b){return b.page.evaluate(()=>{
+async function discoverChrome(b){return b.page.evaluate((NAME)=>{
   const r1=(x)=>Math.round(x*10)/10;const rc=(e)=>{const r=e.getBoundingClientRect();return {x:r1(r.left),y:r1(r.top),w:r1(r.width),h:r1(r.height),bottom:r1(r.bottom),right:r1(r.right)};};const o={};
-  const hdr=[...document.querySelectorAll('div')].find(d=>/CHESS TRAINER/.test((d.innerText||'').trim())&&d.getBoundingClientRect().height<40&&d.getBoundingClientRect().height>10);
+  const hdr=[...document.querySelectorAll('div')].find(d=>(d.innerText||'').trim().includes(NAME)&&d.getBoundingClientRect().height<40&&d.getBoundingClientRect().height>10);
   if(hdr){o.header=rc(hdr);const w=document.createTreeWalker(hdr,NodeFilter.SHOW_TEXT);let n,first=null;while((n=w.nextNode())){if((n.textContent||'').trim()){const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(r.width>0&&(!first||r.left<first.x))first={t:n.textContent.trim().slice(0,14),x:r1(r.left)};}}o.header.firstText=first;o.header.leftGap=first?first.x:null;}
   const menu=[...document.querySelectorAll('button')].find(x=>/^☰$/.test((x.innerText||'').trim()));if(menu){o.menu=rc(menu);o.menu.rightGap=r1(innerWidth-o.menu.right);}
   const root=document.getElementById('root').firstElementChild;const rs=getComputedStyle(root);o.rootPad=rs.paddingLeft+'/'+rs.paddingRight;
@@ -57,7 +57,7 @@ async function discoverChrome(b){return b.page.evaluate(()=>{
   const bar=document.querySelector('div[style*="position: fixed"][style*="bottom: 0px"]');if(bar){const bs=getComputedStyle(bar);o.bar=Object.assign(rc(bar),{pb:bs.paddingBottom,pt:bs.paddingTop,minH:bs.minHeight});o.tabs=[...bar.querySelectorAll('button')].map(x=>{const lab=[...x.querySelectorAll('span,div')].find(e=>e.children.length===0&&(e.innerText||'').trim());return Object.assign(rc(x),{t:(x.innerText||'').trim(),labelFs:lab?getComputedStyle(lab).fontSize:null});});}
   if(cards.length&&o.bar)o.band=r1(o.bar.y-Math.max(...o.cards.map(c=>c.bottom)));
   const q=[...document.querySelectorAll('div')].find(d=>d.children.length===0&&/What do you want to learn/.test(d.innerText||''));if(q)o.question=Object.assign(rc(q),{fs:getComputedStyle(q).fontSize});
-  return o;});}
+  return o;},require('../app-settings').appName().toUpperCase());}
 
 // a lesson list: rows, heights, clipped text, the group header
 async function listChrome(b){return b.page.evaluate(()=>{

@@ -60,7 +60,7 @@ L.run(async()=>{
   // reads back) and all four tiles were found. Then no two skins paint the same four glyphs.
   const homes=[];
   for(let i=0;i<(SK?SK.length:3);i++){
-    const h=await L.launch(L.geoOpts({geo:GEO,name:'skin-home-'+i,pro:true,store:{ct_skin:String(i)}}));   /* pro: Playful and Medieval are Pro skins, so without a subscriber Home paints Classic whatever ct_skin says (skEff) */await h.open();await h.settle(600);
+    const h=await L.launch(L.geoOpts({geo:GEO,name:'skin-home-'+i,pro:true,store:{ct_skin:String(i)}}));   /* pro: Playful and Medieval are Pro skins, so without a subscriber Home paints Classic whatever ct_skin says (skEff) */await h.ctx.route(/\/icons\//,r=>r.abort());   /* RE-KEYED batch 18 HM28 (his answer to question 333, 24 Dec 2026): his carved icons stand on Home in every style (gate 632, TC-HM28l). A style's own four signs are what stands there where a picture does not come, so they are read with his pictures refused */await h.open();await h.settle(600);
     const r=await h.page.evaluate(()=>{const want=['Discover','Puzzles','Review','Play'];const out={};
       for(const w of want){const x=[...document.querySelectorAll('button')].find(e=>{const q=e.getBoundingClientRect();if(q.width<1)return false;
         const kids=[...e.children];return kids.length>=2&&(kids[1].innerText||'').trim()===w;});

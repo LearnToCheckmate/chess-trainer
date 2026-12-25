@@ -1,0 +1,95 @@
+{
+ "job": "the-front-page-gets-his-elephant-at-the-top-2026-12-24",
+ "about": "batch 18 #557 B58, WB17 (his question 335, 24 Dec 2026: his fort and the elephant on a chessboard): gate 636. Graded: his picture in two cuts, its size written down and asked for early; no country named; the colors; no screen of the app in the top and the game under review right below; and at 390x844, 320x568, 768x1024, 1440x900, 812x375 and 1024x768 the elephant whole and no line on it, every line at 4.5 to 1 at every point behind it on what is painted, nothing jumping when the picture comes, the page without the picture, nothing cut, no letter under 12, buttons of 44; once the words on a slow line; and the one command that draws the banner and the shared link's picture. NOT covered: that the page looks like the picture of question 335, which is read by eye; his Safari; the rest of the page (gate 517).",
+ "gate": "gates/regress/636-the-front-page-opens-with-his-picture.js",
+ "checks": [
+  "^TC-WB17"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-files",
+   "match": "^TC-WB17[abcd] "
+  },
+  {
+   "name": "phone",
+   "match": "^TC-WB17[e-k] (DENOMINATOR )?390x844 "
+  },
+  {
+   "name": "smallest-phone",
+   "match": "^TC-WB17[e-k] (DENOMINATOR )?320x568 "
+  },
+  {
+   "name": "ipad-upright",
+   "match": "^TC-WB17[e-k] (DENOMINATOR )?768x1024 "
+  },
+  {
+   "name": "computer",
+   "match": "^TC-WB17[e-k] (DENOMINATOR )?1440x900 "
+  },
+  {
+   "name": "phone-sideways",
+   "match": "^TC-WB17[e-k] (DENOMINATOR )?812x375 "
+  },
+  {
+   "name": "ipad-sideways",
+   "match": "^TC-WB17[e-k] (DENOMINATOR )?1024x768 "
+  },
+  {
+   "name": "slow-line",
+   "match": "^TC-WB17l "
+  },
+  {
+   "name": "the-command",
+   "match": "^TC-WB17[mn] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-dark-side-is-gone",
+   "patch": "breaks/636-the-dark-side-is-gone.diff",
+   "why": "the veil from the left is taken off the picture on a wide screen, so the headline stands on a bright sky and a bright wall",
+   "mustFailIn": [
+    "computer",
+    "phone-sideways",
+    "ipad-sideways"
+   ]
+  },
+  {
+   "name": "the-size-is-not-written-down",
+   "patch": "breaks/636-the-size-is-not-written-down.diff",
+   "why": "the phone's picture has no size in the page and none in its style, so the page grows by 400 points when it comes",
+   "mustFailIn": [
+    "the-files",
+    "phone",
+    "smallest-phone"
+   ]
+  },
+  {
+   "name": "the-picture-slides-under-the-words",
+   "patch": "breaks/636-the-picture-slides-under-the-words.diff",
+   "why": "the picture is drawn 88 points higher on a phone, so Open the app and the line under it stand on it",
+   "mustFailIn": [
+    "phone",
+    "smallest-phone"
+   ]
+  },
+  {
+   "name": "the-banner-cuts-the-tower",
+   "patch": "breaks/636-the-banner-cuts-the-tower.diff",
+   "why": "the banner and the shared link's picture take the lower end of his picture, and the top of the tower is cut off",
+   "mustFailIn": [
+    "the-command"
+   ]
+  },
+  {
+   "name": "the-pictures-words-name-a-country",
+   "patch": "breaks/636-the-pictures-words-name-a-country.diff",
+   "why": "the words of the picture name a country, which he does not want for the look: the app is for everybody",
+   "mustFailIn": [
+    "the-files"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
