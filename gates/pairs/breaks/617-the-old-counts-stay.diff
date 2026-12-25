@@ -1,8 +1,11 @@
 diff --git a/functions/index.js b/functions/index.js
+index 3f88a05..e73fd37 100644
 --- a/functions/index.js
 +++ b/functions/index.js
-@@ -600,3 +600,3 @@
+@@ -666,5 +666,5 @@ exports.nightly = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", regio
+       return n; };
      const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", Date.now() - NEARBY_DAYS * 86400000));
 -    const counts = await clearOut(_fs().collection("_limits").where("day", "<", utcDay(Date.now() - 86400000)));   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)
 +    const counts = 0;   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)
-     if (nearby || counts) logger.info("nightly", {nearby, counts});
+     const notes = await NT.old(noteStore, Date.now()).catch((e) => { logger.error("nightly, the notes", (e && e.code) || "no code"); return null; });   // (3): what is past its time waits for the next night
+     if (nearby || counts || (notes && (notes.notes || notes.pictures))) logger.info("nightly", {nearby, counts, notes});

@@ -1,0 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 2755ffe..3b592e0 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -412,5 +412,5 @@ service cloud.firestore {
+     match /feedback/{id} {
+       function hisAccount() { return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.get('dev', false) == true; }
+-      allow read: if hisAccount();
++      allow read: if signedIn();
+       allow update: if hisAccount() && changed().hasOnly(['status']) && request.resource.data.status in ['open', 'done'];
+       allow create, delete: if false;

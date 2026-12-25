@@ -1,0 +1,82 @@
+{
+ "job": "his-list-of-the-players-notes-2026-12-24",
+ "about": "HM27 (#557, batch 18, B48; question 327 on the Desk, his answer A of Thu 24 Dec 2026): the notes players send. This half needs no browser: gate 628 drives functions/index.js over a stand-in for the database, the picture store and the push service, asks the rules' own test file as an attacker would, and reads index.html's own reading side. The list on the screen is graded in his-list-of-the-players-notes-2026-12-24--page.json. NOT covered: Google's own front door (which address it writes last), the bucket, and the deployed functions; those are seen at his sitting.",
+ "gate": "gates/regress/628-his-list-of-the-players-notes.js",
+ "env": {
+  "CT_G628_ONLY": "shape,send,rules,picture,gone,alert,bridge,words"
+ },
+ "checks": [
+  "TC-HM27[a-q] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "what a note is",
+   "match": "^shape "
+  },
+  {
+   "name": "sending",
+   "match": "^send "
+  },
+  {
+   "name": "the rules",
+   "match": "^rules "
+  },
+  {
+   "name": "a picture for his list",
+   "match": "^picture "
+  },
+  {
+   "name": "when they go",
+   "match": "^gone "
+  },
+  {
+   "name": "the alert",
+   "match": "^alert "
+  },
+  {
+   "name": "the app's own reading",
+   "match": "^bridge "
+  },
+  {
+   "name": "the papers",
+   "match": "^words "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "any-account-reads-the-notes",
+   "patch": "breaks/628-any-account-reads-the-notes.diff",
+   "why": "the rules let every signed-in player read what other players sent, and only the app hides the list",
+   "mustFailIn": [
+    "the rules",
+    "the app's own reading"
+   ]
+  },
+  {
+   "name": "a-note-whose-answer-was-lost-is-refused",
+   "patch": "breaks/628-a-note-whose-answer-was-lost-is-refused.diff",
+   "why": "a note that has arrived is not looked for first: sent again because its answer was lost, the fifth of the day is refused, and the app holds it for tomorrow though it is here",
+   "mustFailIn": [
+    "sending"
+   ]
+  },
+  {
+   "name": "a-note-that-goes-leaves-its-picture",
+   "patch": "breaks/628-a-note-that-goes-leaves-its-picture.diff",
+   "why": "with a deleted account the note goes and the picture of the screen, which it sent signed out, stays",
+   "mustFailIn": [
+    "when they go"
+   ]
+  },
+  {
+   "name": "the-address-is-kept",
+   "patch": "breaks/628-the-address-is-kept.diff",
+   "why": "the book the limits are counted in holds the sender's address and his browser's line as they are, and not a code of the day",
+   "mustFailIn": [
+    "sending"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}
