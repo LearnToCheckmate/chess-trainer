@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 52071a3..69ecbf0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6180,7 +6180,7 @@
-      progress, no lesson learned or practised, no demo watched) - read from the store at mount, so a returning player never sees it, not
-      even for a frame while the progress loads. The pick writes ct_welcome (new / club / strong, or 'skip'), sets the computer's strength
+@@ -14074,3 +14074,3 @@ function AppMain(){
       (ct_elo) and the lesson Home's NEW HERE card opens (ct_firstlesson). */
 -  const [welcomeOn,setWelcomeOn]=useState(()=>{try{if(localStorage.getItem('ct_welcome'))return false;
 +  const [welcomeOn,setWelcomeOn]=useState(()=>{try{
-     /* EARNED, read by VALUE and not by the key being there: the app writes an empty puzzle progress ({solved:{}, xp:0 ...}) at its first
-        mount, so 'the key exists' made the second open of a player who never picked look like a returning player's (gate 993's pairs break
-        asked-on-every-open came out BLIND on exactly that) */
+     if(SUPPORT_ON&&/[?&]open=thanks(&|$)/.test(window.location.search))return false;   // AC25: Stripe can bring him back into a browser that knows nothing of him yet (the sheet of Safari over the app on his Home Screen): Home and the line of thanks
