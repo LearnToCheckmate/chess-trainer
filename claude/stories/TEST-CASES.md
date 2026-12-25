@@ -4216,3 +4216,26 @@ into site/index.html. A line that is not true yet waits there under "waiting", w
 | TC-WB16b | US-R335 | Gate 522, IN NODE: the front page's panel "More in the app" says what texts.json says. |
 | TC-WB16c | US-R335 | Gate 522, IN NODE: a line that waits is in no text, no claim and not on the front page; it is whole, with its reason, claim, screen and proof, and fits both stores with a name of 16 letters; at most one is on, and none while the app still says the opposite ("Wooden boards cannot be read yet"). |
 | TC-WB16d | US-R335 | Gate 522, at 375x761, signed out: each of the five is on the screen its claim names - lesson 1 of 10; 3 minutes; twelve games on two shelves; the trouble spot of a made-up player with fifty games, with its practice button; the two photo buttons of a new game with what they can read. |
+
+## Registered at batch 18 from the gate's own source - SUPPORT THE APP, ONE QUIET LINE (gates/regress/638-support-the-app-one-quiet-line.js)
+
+AC25, jobs/support-the-app-one-quiet-line-2026-12-24 (question 342 and its picture). Gate 638 holds two apps at once: the one under test, with no links, and one it builds itself from the same tree with four made-up links (CT_SETTINGS,
+gates/build.sh). CT_G638_ONLY=node,menu,pay,stores runs some parts, CT_G638_GEOS some sizes; node needs no browser and takes five seconds. Stripe is a page of the gate's own at Stripe's address; no payment is made. On the day the four
+real links are filled in, the gate builds the app without them for the other side, and every line stays as it is.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-AC25a | US-R454 | Gate 638, IN NODE: app-settings.json takes four links of buy.stripe.com or none and refuses ten mistakes (three of four, one twice, a Donate link, another website, no https); a link of Stripe's test page stops a build and is taken by a trial; the bundle under test holds what the file holds, and the server's functions get none of it. |
+| TC-AC25b | US-R454 | Gate 638, IN NODE: without the links no page of the website or the app says a word of it that a reader could see; the website's line has no address and is not drawn, and the two sentences are empty and take no room. |
+| TC-AC25c | US-R454 | Gate 638, IN NODE: with the links the website's line leads to the sheet, the refunds page has one sentence with his 14 days, the privacy page says who sees a payer and names Stripe's address, and store/pages/check.js holds on both sides. |
+| TC-AC25d | US-R454 | Gate 638, IN NODE: no key and no program of Stripe's in anything we ship, not a word of it on the server; the app's part stores, sends and asks nothing; the sheet is opened by the row and by the website's line and at no other place. |
+| TC-AC25e | US-R454 | Gate 638, IN NODE: the iPhone app made from a tree with the links holds none of them: its app is the website's but for four empty texts, its privacy and refunds pages have no word of it, every other file is the same byte for byte. |
+| TC-AC25f | US-R454 | Gate 638, IN NODE: the sheet says "Free lessons, and no ads.", and no page, no store text and no sentence of the app promises that there never will be any; seven such promises would be found. |
+| TC-AC25g | US-R454 | Gate 638, at 375x761, 320x568, 667x375, 820x1180 and 1440x900: the row stands under Share the app, as tall, with the same face and letters, a heart drawn as a line and as large as the share arrow; every row above it stands where it stands without the links, every row below exactly one row lower; without the links there is no row and neither address shows anything. |
+| TC-AC25h | US-R454 | Gate 638, at the five sizes: the sheet has the words of his picture, the icon and four amounts, each a link of its own; it stands whole on the screen, nothing cut, no letter under 12, every button 44 to a finger; the X, a tap beside it, Escape and Back close it and the menu is there again. |
+| TC-AC25i | US-R454 | Gate 638, at 375x761: each amount opens the page of its own link beside the app, which stays as it was; the browser's store has the same names as before and no word of it, and nobody but Stripe is asked for anything. |
+| TC-AC25j | US-R454 | Gate 638, at 375x761: ?open=thanks opens Home with one line of thanks, a clean address and nothing stored; the line goes by itself and does not come again after a reload; in a browser that knows nothing of him no welcome stands in front of it. |
+| TC-AC25k | US-R454 | Gate 638, at the five sizes: the website's line stands at the foot, whole, 44 to a finger, over nothing; a tap on it opens the sheet over Home. |
+| TC-AC25l | US-R454 | Gate 638, at 375x761: nothing of it in the window the Android app opened, on a later page of that window, where that app opened our front page first, and with any age group a store's app sends; the row is there in a window another app opened, in a tab and from an icon on the Home Screen. |
+| TC-AC25m | US-R454 | Gate 638, at 375x761: with no connection a tap on an amount opens nothing and the sheet says why; with the connection back the same tap opens the page. |
+| TC-AC25o | US-R454 | Gate 638: zero app errors in every page that was opened. |

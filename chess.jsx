@@ -11113,7 +11113,7 @@ const SUPPORT_ON=SUPPORT_PAY.every(p=>p.to);
    the page is looked at here alone, only while the switch is on, and goes nowhere (store/forms/answers.json, a-hist). */
 const STORE_APP=SUPPORT_ON&&(()=>{const K='ct_storeapp',own='android-app://'+APP_SET.package;let is=false;
   try{const r=document.referrer||'';is=!!APP_SET.package&&(r===own||r.indexOf(own+'/')===0);
-    if(!is&&r.indexOf(window.location.origin+'/')===0)is=new URL(r).pathname!==window.location.pathname&&/android/i.test(navigator.userAgent||'')&&window.matchMedia('(display-mode: standalone)').matches;}catch(e){}
+    if(!is&&r.indexOf(window.location.origin+'/')===0)is=new URL(r).pathname!==window.location.pathname&&/\bandroid\b/i.test(navigator.userAgent||'')&&window.matchMedia('(display-mode: standalone)').matches;}catch(e){}
   try{if(is)sessionStorage.setItem(K,'1');else is=sessionStorage.getItem(K)==='1';}catch(e){}
   return is;})();
 /* The sheet, as in his picture: over the top of the menu and as wide as it is. On a phone held sideways (low) it is wider, so that it fits; under 300 wide (a small phone at a larger text size) the

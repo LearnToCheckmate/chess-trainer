@@ -5166,3 +5166,16 @@ As the owner, I want the front page to open with my picture, a fort at sunset an
 - The page and the picture's description say a fort at sunset and an elephant on a chessboard. No text names a country: the app is for everybody. (TC-WB17b)
 - The colors are the icon's: a ground almost black, brown panels, cream words, a golden button. (TC-WB17c)
 - Google Play's banner and the picture a shared link shows are cut from the same picture, with the app's name and one line. One command draws both when the name is final: node store/pictures.js --set banner,share. (TC-WB17m, TC-WB17n)
+
+### US-R454 One quiet line to support the app
+*Added in batch 18 (#557, builder seat B61), jobs/support-the-app-one-quiet-line-2026-12-24 (AC25): his idea of 7:44pm ET on 24 Dec 2026, question 342 with its picture, his answer at 8:22pm ET: "One quiet line in the menu and at the foot of the website, switched on when the company can take money." His word at 8:21pm ET: "no ads" is true today, and nothing promises that there never will be any.*
+As a player whom the app helps, I can pay a little for it if I want to, in one place, and nobody ever asks me.
+- Until the company can take money there is nothing of it anywhere: no row, no sheet, no line on the website, and not a point of any screen or page differs. The switch is four payment links in app-settings.json, all four or none. (TC-AC25a, TC-AC25b, TC-AC25g)
+- Support the app stands in the menu under Share the app, in the same size, with a heart drawn as a line. The other rows stay where they are. (TC-AC25g)
+- A tap opens a small sheet over the menu, as in his picture: the app's icon, "Free lessons, and no ads.", why, 5, 10 and 25 dollars or another amount, paid once, and that it is no gift to a charity and not tax deductible. (TC-AC25h, TC-AC25f)
+- An amount opens a page of Stripe's beside the app, and the app stays as I left it. The app sees no card, asks no server and keeps nothing; no money and no amount passes through our own functions or database. With no connection it says so. (TC-AC25d, TC-AC25i, TC-AC25m)
+- After the payment Stripe brings me to Home, where one line says thank you and goes by itself. (TC-AC25j)
+- At the foot of the website one small line leads to the same sheet. (TC-AC25k)
+- It unlocks nothing, and it never comes up by itself. (TC-AC25d, TC-AC25h)
+- In the two store apps it does not show, for the stores want their own way of paying: the iPhone app is made without the links, and the Android app is known by its window. An age group comes from those apps alone, so nobody the app knows to be under 18 is asked for money. (TC-AC25e, TC-AC25l)
+- The refunds page says in one sentence what happens when somebody paid by mistake, and the privacy page who sees a payer; both come and go with the links. (TC-AC25b, TC-AC25c)
