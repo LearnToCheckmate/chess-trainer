@@ -121,7 +121,7 @@ async function openApp(e) {
   const r = await Promise.race([got, new Promise((ok) => setTimeout(ok, FRESH_WAIT_MS))]);
   if (r && typeof r === 'object') held = r;
   if (r === 'new') { const next = (await sets()).filter((x) => x.whole).pop(); if (next && next.k !== now) { await caches.delete(now); now = next.k; } }
-  later(r === 'new' || whole.length > 1 ? keepPages(1) : latePages());
+  if (r === 'new' || whole.length > 1) later(keepPages(1)); else if (r === 'same') later(latePages());   // an opening with no connection is not one that has asked
   return fromSet(SET[0]);
 }
 
