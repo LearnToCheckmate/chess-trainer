@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 33ac13f..8664bc4 100644
+index 770c0b9..b324e3f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -21103,3 +21103,3 @@ function AppMain(){
@@ -11,4 +11,4 @@ index 33ac13f..8664bc4 100644
    const pzAskRef=useRef(0),pzOnlineRef=useRef(false),pzOnlineGameRef=useRef(null);pzOnlineRef.current=mode==='puzzle'&&pzView==='online'&&!mistakeMode;if(pzOnlineRef.current)pzOnlineGameRef.current=game;
 -  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>pzAskRef.current===n&&pzOnlineRef.current;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
 +  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>n>0;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
-   const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));pzKeyOn('');/* PZ20's way in from the Journey, here too: opened again, not reset, so one finished with its answer shown is a fresh one and his own solve after it counts; one left with the answer shown and not finished stays a shown one */loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?PZ_OFF:"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
+   /* the way in to an online puzzle, by the Daily button, by its ID or in a pack, is PZ20's way in from the Journey: opened, not reset. One finished with its answer shown is a fresh one then, so his own solve
