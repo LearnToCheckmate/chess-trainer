@@ -59,7 +59,7 @@ const few=(l)=>l.length?': '+l.slice(0,4).join(' | '):'';
 /* ---- TC-HM21a: the word table, as the bundle holds it. [rows, what, old words that must be gone, new words that must be there] ---- */
 const TABLE=[
   ['1','Home, the new player card',['to bank your first day'],['Then play it yourself from memory.']],
-  ['2,3','Home, the Today card and the coach line',['any one keeps your streak','Streak at risk'],['Any one of these counts for your streak','Keep your streak: do a lesson or puzzle today']],
+  ['2,3','Home, the Today card and the coach line',['any one keeps your streak','Streak at risk',/* RE-KEYED batch 18 HM24 (question 323): the drills count too, so both lines name them */'Any one of these counts for your streak','do a lesson or puzzle today'],['A lesson, puzzle or drill counts for your streak','Keep your streak: a lesson, puzzle or drill today']],
   ['4,5','Home, the Puzzles and Review tiles',['tactical puzzles','Free game reviews','Free unlimited game reviews'],['890 puzzles, easy to hard','Learn from your own games','Review your games']],
   ['6','Discover, the Tactics & strategy tile',['isNew?"New"'],['.length+" tactics, "+','.length+" ideas"']],
   ['7,8','Lesson, the first card and the first line',['Got it, play','Press Play to watch'],['Watch the moves','Tap the round play button to watch']],
@@ -146,8 +146,8 @@ async function walk(geo,name,go,must,one,store){
 const DAY=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const home=async()=>{for(const geo of ['kunal761','se']){
   const T2=geo==='se'?['890 puzzles','Review your games']:['890 puzzles, easy to hard','Learn from your own games'];   /* WB6: at 320x568 Home is not scaled any more, so a tile's line is 136 wide there and the shorter words of rows 4 and 5 stand (the long ones are 142.4 and 155.6) */
-  await walk(geo,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Then play it yourself from memory.','Any one of these counts for your streak',...T2],['Any one of these counts for your streak',...T2]);
-  await walk(geo,'Home, a streak that ends today',async(b)=>{await b.open();await H.fresh(b,{ct_daily:{date:DAY(-1),streak:3,count:1}});},['Keep your streak: do a lesson or puzzle today'],[],{ct_demodone:'1'});   /* the streak is set by fresh, which clears it with the rest of Home's cards */}
+  await walk(geo,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Then play it yourself from memory.','A lesson, puzzle or drill counts for your streak',...T2],['A lesson, puzzle or drill counts for your streak',...T2]);
+  await walk(geo,'Home, a streak that ends today',async(b)=>{await b.open();await H.fresh(b,{ct_daily:{date:DAY(-1),streak:3,count:1}});},['Keep your streak: a lesson, puzzle or drill today'],[],{ct_demodone:'1'});   /* the streak is set by fresh, which clears it with the rest of Home's cards */}
   await walk('kunal761','Discover',async(b)=>{await b.open();await H.states['discover'](b);},['13 tactics, 18 ideas'],['13 tactics, 18 ideas']);};
 // one lesson of one line, learned on 1 December and due again since the 2nd
 const KNOWN={ct_learnprog:{"Queen's Gambit Declined":{learned:true,days:['2026-12-01'],bseq:1}},ct_train:{"Queen's Gambit Declined":{learned:true,reps:1,last:Date.UTC(2026,11,1,12),due:Date.UTC(2026,11,2,12)}}};   /* put there by fresh, which clears both keys otherwise */
@@ -240,7 +240,7 @@ const menu=async()=>{for(const geo of ['kunal761','se']){
 
 // a phone held sideways, 568x320: the smallest of them, so the one where a longer word has the least room
 const side=async()=>{const g='w568h320';
-  await walk(g,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['Any one of these counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games'],['Any one of these counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games']);
+  await walk(g,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['A lesson, puzzle or drill counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games'],['A lesson, puzzle or drill counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games']);
   await walk(g,'a lesson before its first move is shown',async(b)=>{await D.states['demo-m0'](b);},['Tap the round play button to watch'],[]);
   await walk(g,'practice, before the first move',async(b)=>{await D.states['practice-m0'](b);},['You can use a hint, but then this try does not count.'],[]);
   await walk(g,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],['0 of 8 ranks reached','0 points']);

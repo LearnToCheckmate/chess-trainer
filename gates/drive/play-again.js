@@ -1,7 +1,7 @@
 // gates/drive/play-again.js - THE PRACTICE OF A WIN THAT GOT AWAY AND OF A LEVEL ENDING, driven in the app (batch 18, B23; DR16 and DR19: gates 607 and 609).
 //
 // kit(L,E,{pre, kind}) is one session at a time: launch(name, size, {store, opts, table, player}), enter(list) opens the practice as the card on the page does (window.__ctAway), read() says what the screen
-// says, at(re, ms) waits until the bubble says it, board() where the board stands, uci('e2e4') makes a move, kept(fen) what is remembered of a card, close() ends it and answers its errors.
+// says, at(re, ms) waits until the bubble says it, board() where the board stands, men() which squares have a man on them, uci('e2e4') makes a move, kept(fen) what is remembered of a card, close() ends it and answers its errors.
 //   table   an engine made up in the gate: {position (four fields): {cp, m}}, cp for the side to move, as an engine says it. Without one it is the app's own engine. Under '*' {quick, deep}: how many
 //           thousandths of a second a look takes, the one that is bounded by its positions and the deep one; stopped, a look answers at once, as the real one does. window.__looks: each look it was asked for.
 //   player  the made-up player of whole-games.js, so that the cards stand on Trouble spots (page() goes there).
@@ -17,12 +17,14 @@ const TABLE=(T)=>{const slow=T['*']||{};window.__looks=[];const W=function(){thi
     else if(m.startsWith('go')){const x=T[me._p]||{cp:0,m:'(none)'},l=(d,k)=>'info depth '+d+' seldepth '+d+' multipv 1 score cp '+x.cp+' nodes '+k+' nps 1 time 1 pv '+x.m,deep=!/ nodes /.test(m),look={p:me._p,deep,how:'on'};window.__looks.push(look);let t=null;me._end=(how)=>{clearTimeout(t);me._end=null;look.how=how;if(how!=='stopped')say(l(20,9));say('bestmove '+x.m);};say(l(1,1));t=setTimeout(()=>me._end&&me._end('done'),(deep?slow.deep:slow.quick)||5);}};W.prototype.terminate=function(){};W.prototype.addEventListener=function(){};W.prototype.removeEventListener=function(){};window.Worker=W;};
 // a table for a line that is played: the numbers from White's side at each position, and the answers of the other side out of the line itself
 function table(E,fen,sans,cps){const T={};let g=E.fromFEN(fen);sans.forEach((s,i)=>{const m=E.findMoveBySAN(g,s);if(!m)throw new Error('no move '+s+' in '+E.toFEN(g));const w=typeof cps==='number'?cps:cps[i];T[E.tryKey(E.toFEN(g))]={cp:g.turn==='w'?w:-w,m:E._mvUci(m)};g=E.makeMove(g,m);});return T;}
+// which of the board's 64 squares have a man on them
+const MEN=()=>{const G=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&d.getBoundingClientRect().width>40).sort((a,b)=>b.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];return G?[...G.children].slice(0,64).map(x=>x.querySelector('img,svg,[data-piece]')||/[\u2654-\u265f]/.test(x.textContent)?1:0).join(''):null;};
 function kit(L,E,o){let b=null,gate=o.pre;const K={get b(){return b;},
   launch:async(nm,g,x)=>{x=x||{};b=await L.launch(L.geoOpts(Object.assign({},SIZES[g||'kunal761'],{name:gate+'-'+nm+'-'+(g||'kunal761'),store:x.player?x.player.store(x.store||{}):Object.assign({ct_demodone:'1',ct_pool:'1'},x.store||{})},x.opts||{})));if(x.table)await b.page.addInitScript(TABLE,x.table);await b.open();await b.settle(300);return b;},
   page:async()=>{await b.tile('Review');await b.settle(500);await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots-of"]').waitFor({state:'visible',timeout:30000});await b.settle(500);},
   up:async()=>{await b.page.locator('[data-ct="pz-msg"]').waitFor({state:'visible',timeout:15000}).catch(()=>{});await b.settle(450);return K.read();},
   enter:async(list)=>{await b.page.evaluate(([l,k])=>window.__ctAway(l,k),[list,o.kind]);return K.up();},
-  read:()=>b.page.evaluate(NOW),
+  read:()=>b.page.evaluate(NOW),men:()=>b.page.evaluate(MEN),
   at:async(re,ms)=>{const t0=Date.now();for(;;){const m=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="pz-msg"]');return e?e.textContent.replace(/\s+/g,' ').trim():'';});if(re.test(m))return m;if(Date.now()-t0>(ms||30000))return '';await b.settle(120);}},
   // everything the bubble says until it says what is waited for: {said, ms}
   hear:async(re,ms)=>{const t0=Date.now(),said=[];for(;;){const m=await K.at(/./,200);if(m&&said[said.length-1]!==m)said.push(m);if(re.test(m)||Date.now()-t0>(ms||15000))return {said,ms:Date.now()-t0,last:m};await b.settle(80);}},looks:()=>b.page.evaluate(()=>window.__looks),

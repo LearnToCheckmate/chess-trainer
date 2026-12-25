@@ -1,0 +1,14 @@
+{
+ "job": "the-server-part-runs-on-node-24-2026-12-24",
+ "about": "AC24 (batch 18, B33): functions/package.json names Node.js 24, and the README and Kunal's steps say the same, name the deploy tool that knows it (firebase-tools 14.26.0 or newer) in front of the first deploy, and say of each function whether it stands on the server and whether it goes along. Gate 126 reads the files in plain Node, no browser, no network. One situation, because the gate drives no screen. NOT COVERED: that the deploy itself succeeds (his firebase deploy), and that our functions run under Node 24, which was tried by hand on 24 Dec 2026 (functions/README.md). The three breaks: the package file back on 22, his steps without the tool's version, a function the README's table leaves out.",
+ "gate": "gates/regress/126-scanboard-server.js",
+ "checks": ["TC-R202h ", "TC-AC24[a-c] "],
+ "build": "never",
+ "situations": [{"name": "node, no browser", "match": "."}],
+ "breaks": [
+  {"name": "the-package-file-says-22-again", "patch": "breaks/126-the-package-file-says-22-again.diff", "why": "the runtime Google takes no deploy with after 31 October 2027, and the README says another"},
+  {"name": "his-steps-without-the-tools-version", "patch": "breaks/126-his-steps-without-the-tools-version.diff", "why": "his steps for Ask why go straight to the deploy, which an older firebase-tools stops because it does not know Node 24"},
+  {"name": "a-function-the-readme-does-not-name", "patch": "breaks/126-a-function-the-readme-does-not-name.diff", "why": "the table leaves out the evening alert, so nobody reads whether it goes along"}
+ ],
+ "timeoutSec": 120
+}

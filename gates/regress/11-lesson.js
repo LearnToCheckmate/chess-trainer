@@ -678,7 +678,7 @@ L.run(async()=>{
   // (and f4199b8's own lessons.js with the method clauses as they stood, read before the re-key: Back-Rank Mate ply 1 at 93.6px of 57 at kunal761 and 112.7 at se, Queen vs Pawn ply 11 and Rook vs Pawn ply 3 at 74.4 at se - four TC-LS-058b lines red, the cg10 finding)
   // CONTROL-RECORD: 8a852bd 2026-11-11 total=5 red=2 scope=env:CT_LS058_ONLY=1 how=#550 item (82): c82 (0ca1bcd2a0d3), the lesson-note box 60px tall instead of 75 (scroller 44) - both TC-LS-058 count lines red (195 and 315 notes against pins 67 and 119); the two DENOMINATORS and the font pin green
   if(!process.env.CT_LS061_ONLY&&!process.env.CT_LS064_ONLY){
-    const PIN058={kunal761:{max:54},se:{max:101}};   // RE-MEASURED #550 helper app A (cg10) on f4199b8's tree, bundle 742ea8a24cb8: 54 and 101 of 2253 in the fixed 3.96em (57px) scroller; were 67 and 119 of 2262 on trial b195c3c10627 (a 75px box with a 59px scroller)
+    const PIN058={kunal761:{max:54},se:{max:101}};   // RE-MEASURED #550 helper app A (cg10) on f4199b8's tree, bundle 742ea8a24cb8: 54 and 101 of 2253 in the fixed 3.96em (57px) scroller; were 67 and 119 of 2262 on trial b195c3c10627 (a 75px box with a 59px scroller). Batch 18 (#557, B36): 50 and 99 of 2689 on trial f1147324b35f - the batch's new and corrected notes had brought it to 106 at 320x568 (50 at his phone's size), and seven of them were said shorter; the pins stand
     for(const geo of Object.keys(PIN058))ST.play('TC-LS-058 '+geo,async()=>{
       const b=await L.launch({geo:L.geoKey(geo),name:'lesson-notefit-'+geo});await b.open();
       let ok=true;try{await D.states['demo-m1'](b);await b.settle(500);}catch(e){ok=false;L.say(false,'TC-LS-058 '+geo+' the lesson demo was reached (drive/lesson demo-m1)',String(e).slice(0,160));}

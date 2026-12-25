@@ -1,0 +1,8 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -892,3 +892,3 @@
+         const step=async function(label,fn){ if(late){ fails.push(label+': not tried'); return; } let t=0;
+-          try{ await Promise.race([fn(), new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, (typeof window!=='undefined'&&window.__ctNetLateMs)||20000); })]); }
++          try{ await Promise.race([fn(), new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, 2e9); })]); }
+           catch(e){ const c=(e&&e.code)||(e&&e.message)||e; if(c==='ct/late'||c==='unavailable') late=true; fails.push(label+': '+c); } clearTimeout(t); };

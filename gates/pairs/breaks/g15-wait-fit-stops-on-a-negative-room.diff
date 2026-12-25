@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 38cec4f..e56ba40 100644
+index 3dfc1c8..adaee7a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11495,4 +11495,4 @@ function AppMain(){
-     const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0].join('x');
+@@ -14480,4 +14480,4 @@ function AppMain(){
+     const room=Math.min(lim-8-(r.bottom+sy),_wh-(Math.max(fb,r.bottom)+pb+sy));const key=[vp.w,vp.h,anaView?anaView.plies.length:0,anaLeft?1:0].join('x');   /* RV87: with the line about another review or without it: two games of as many moves, one after the other, are fitted each for itself */
 -    const f=anaFitRef.current;const n=(f&&f.key===key)?f.n:0;if(n>=4||(room>=0&&room<=2)){anaFitRef.current={key,n:4};return;}anaFitRef.current={key,n:n+1};   /* #553 jobs/gate-15-exp-card-leaves-review-20px-over-for-11-to-13-seconds-at-375x679-2026-11-25: it stopped at |room|<=2, so a room of -1.8 kept the page 1.8px over for the whole review at 375x679 (680.75 in 679); a negative room is never close enough */
--    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView]);
+-    const want=Math.floor(Math.max(112,cur+room));if(room<0?want<cur:Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView,anaLeft,!review/* RV72: a review that stood over it has gone */]);
 +    const f=anaFitRef.current;const n=(f&&f.key===key)?f.n:0;if(n>=4||Math.abs(room)<=2){anaFitRef.current={key,n:4};return;}anaFitRef.current={key,n:n+1};   /* #553 jobs/gate-15-exp-card-leaves-review-20px-over-for-11-to-13-seconds-at-375x679-2026-11-25: it stopped at |room|<=2, so a room of -1.8 kept the page 1.8px over for the whole review at 375x679 (680.75 in 679); a negative room is never close enough */
-+    const want=Math.floor(Math.max(112,cur+room));if(Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView]);
++    const want=Math.floor(Math.max(112,cur+room));if(Math.abs(want-cur)>1)setAnaBs(want);},[analyzing,mode,homeScreen,vp.w,vp.h,safeTop,safeBot,anaFail,anaBs,anaView,anaLeft,!review/* RV72: a review that stood over it has gone */]);
    const opponentRef=useRef(opponent); opponentRef.current=opponent;

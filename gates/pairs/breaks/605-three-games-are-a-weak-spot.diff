@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c6e05288..303b4a3a 100644
+index bce9d68..4119230 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6932,3 +6932,3 @@ function gamesPlayed(rows,openings){const B={},O={};let n=0;const none=()=>({gam
- const WEAK_FEW=5;
--const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW).sort((a,b)=>a.score-b.score)[0];
-+const weakSpot=(P,spots)=>{const s=null,o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=3).sort((a,b)=>a.score-b.score)[0];
+@@ -6946,3 +6946,3 @@ const usualScore=(P,side)=>{const o={g:0,s:0};for(const k of Object.keys((P&&P.b
+ const weakGroup=(P,ks)=>Object.keys((P&&P.byBucket)||{}).filter(k=>!ks||ks.includes(k)).map(k=>{const b=P.byBucket[k];return {k,side:k[0],games:b.games,score:(b.win+0.5*b.draw)/b.games};}).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0]||null;
+-const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0];
++const weakSpot=(P,spots)=>{const s=null,o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=3&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0];
    return s?{name:s.name,op:s.op,score:s.score/100,games:s.n}:o?{name:o.name,op:o.name,score:o.score,games:o.games}:null;};

@@ -89,8 +89,23 @@ service cloud.firestore {
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed())
           && (request.resource.data.status != 'waiting' || resource.data.status == 'waiting')
-          && chatOk() && noticeOk()
+          && resultStands() && chatOk() && noticeOk()
           && (!reaches() || !apart(seatUid(resource.data, 'w'), seatUid(resource.data, 'b')));
+      }
+      // batch 18 (the final read's AO-E and AO-Q; gate 622): A RESULT STANDS. A phone whose line is gone keeps its writes and sends them when the line is back, minutes later, and a phone that has just
+      // woken up wrote by the record from before it slept: so a mate went over a loss on time, and a player who had moved long ago lost on time. Once a game has its result nothing takes it away, changes
+      // its end or its moves, but the start of another game between the two (no move, no result). Until then the list of moves only ever gets longer (a write that arrives twice does not take the answer to
+      // it away), and a loss on time is the loss of the player whose move it is by the record as it stands here. The app does the same by itself, in a transaction (index.html _gameEnd); this holds it for
+      // the older app as well, which writes blind. RESIDUAL: what the older app sends in one go when its line is back - its late move and, right behind it, the other's loss on time - still goes through.
+      function resultStands() {
+        let was = resource.data.get('result', null);
+        let is = request.resource.data.get('result', null);
+        let n = resource.data.get('moves', []).size();
+        let m = request.resource.data.get('moves', []).size();
+        return was != null
+          ? (is == was && !('moves' in changed()) && !('endBy' in changed())) || (is == null && m == 0 && request.resource.data.status == 'active')
+          : (!('moves' in changed()) || m > n)
+            && (is == null || request.resource.data.get('endBy', '') != 'time' || is == '1/2-1/2' || is == (n % 2 == 0 ? '0-1' : '1-0'));
       }
       // ON8: WHAT A BLOCK STOPS IN A GAME THE TWO ARE IN ALREADY: a message, an offer of another game, starting one again, and a new name or picture in a
       // seat (only the "Deleted player" of a deletion still goes in). Moves, the clock, a draw offer and resigning go on, so a game that was running when
@@ -297,13 +312,16 @@ service cloud.firestore {
 
     // ── nearby/{uid}: Play nearby (SEC-16). Your own entry only, under your own uid. Signed-in players can read entries (the client
     // asks for its own cell); the stored cell is coarse (0.1 degree, or the AREA part of a postcode only - chess.jsx nearbyArea), and
-    // the entry is removed on sign-out and account deletion. RESIDUAL: rules cannot force a reader to filter by cell; a time limit
-    // needs a Firestore TTL policy on the 'at' field, set in the console.
+    // the entry is removed by Stop, on sign-out and on account deletion. It counts for 14 days ('at', the phone's time as a number): after
+    // that the app shows it to nobody and removes its player's own, and our server removes what is left once a day (functions/index.js,
+    // nightly, once it is deployed). An entry without a time would stand for ever, so 'at' is asked for (batch 18, SS6 of the final
+    // read; every app so far writes it). RESIDUAL: rules cannot force a reader to filter by cell or by age.
     match /nearby/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && me() == uid && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'geo', 'at'])
-        && shortStr(request.resource.data.get('name', ''), 80) && shortStr(request.resource.data.get('geo', ''), 40);
+        && shortStr(request.resource.data.get('name', ''), 80) && shortStr(request.resource.data.get('geo', ''), 40)
+        && request.resource.data.get('at', null) is number;
       allow delete: if signedIn() && me() == uid;
     }
 

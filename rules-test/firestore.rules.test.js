@@ -267,6 +267,17 @@ test('nearby: your own entry only', async () => {
   await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
   await assertFails(deleteDoc(doc(as('u-x'), 'nearby/u-a')));
 });
+// SS6 (batch 18, the final read): opened again the app reads its player's own entry, so that Stop is there, and Stop removes it; an entry always has its time, or it would never end
+test('nearby: his own entry can be read and removed, there or not, and always carries its time', async () => {
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1'}));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 'never'}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(getDoc(doc(as(null), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));   // two taps on Stop, or two phones
+});
 
 // ── customers (SEC-09)
 test('customers: no client ever writes a subscription; checkout sessions are the owner\'s', async () => {
@@ -364,6 +375,38 @@ test('games: a game begins with no move and no result, and the note after a refu
     await setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}); });
   await assertFails(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'OLD', matchedAt: 1}));   // a finished game is no Quick match
   await assertSucceeds(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'N1', matchedAt: 1}));
+});
+// batch 18, the final read's AO-E and AO-Q (gate 622): a result stands, the moves only get longer, and a loss on time is the loss of the player whose move it is. Every write below is one the app makes, the one
+// that is live today (main 135b2e43) too, which writes blind: from a phone whose line was gone, or that has just woken up
+test('games: a result stands, a move is only ever added, and a loss on time is for the player whose move it is', async () => {
+  const up = (me, d) => updateDoc(doc(as(me), 'games/G1'), d), put = (o) => seed((db) => setDoc(doc(db, 'games/G1'), game(o)));
+  const flag = (r) => ({result: r, status: 'over', endBy: 'time', autoEnded: true, updatedAt: 9});
+  // White to move: White's loss on time is written by either phone, and by both; Black's is not
+  await put({moves: ['e4', 'e5']});
+  await assertFails(up('u-a', flag('1-0')));                                                                  // White's phone wakes up: "Black's clock is empty", though Black has moved
+  await assertSucceeds(up('u-b', flag('0-1')));
+  await assertSucceeds(up('u-a', flag('0-1')));                                                               // the other phone writes the same
+  // ... it stands: a mate from a dead line, a move, another result, a resignation, a list of moves without the last
+  await assertFails(up('u-a', {moves: ['e4', 'e5', 'Qh5'], moveAt: 9, clk: null, drawBy: null, result: '1-0', status: 'over', endBy: 'mate'}));
+  await assertFails(up('u-a', {moves: ['e4', 'e5', 'Nf3'], moveAt: 9, clk: null, drawBy: null}));
+  await assertFails(up('u-a', flag('1-0')));
+  await assertFails(up('u-b', {result: '1-0', status: 'over', endBy: 'resign', resignedBy: 'b', drawBy: null}));
+  await assertFails(up('u-a', {result: null}));
+  await assertFails(up('u-a', {moves: []}));
+  // ... and what goes on in a finished game goes on: a message, a rematch asked for, taken back, taken up
+  await assertSucceeds(up('u-a', {chat: arrayUnion({uid: 'u-a', name: 'A', text: 'gg', t: 1})}));
+  await assertSucceeds(up('u-a', {rematchBy: 'w', notice: null}));
+  await assertSucceeds(up('u-a', {rematchBy: null}));
+  await assertSucceeds(up('u-b', {moves: [], result: null, status: 'active', drawBy: null, rematchBy: null, notice: null, endBy: null, resignedBy: null, moveAt: 10}));
+  // a move is added; one that arrives a second time does not take the answer to it away
+  await put({moves: ['e4']});
+  await assertSucceeds(up('u-b', {moves: ['e4', 'e5'], moveAt: 5, drawBy: null}));
+  await assertFails(up('u-a', {moves: ['e4'], moveAt: 4, drawBy: null}));
+  // the live app writes the loss on time together with the late move; a draw on time, a mate, a resignation and a draw agreed are written as ever
+  await assertSucceeds(up('u-a', {moves: ['e4', 'e5', 'Nf3'], moveAt: 9, drawBy: null, result: '0-1', status: 'over', endBy: 'time'}));
+  for (const [moves, me, d] of [[['e4'], 'u-a', flag('1/2-1/2')], [['f3', 'e5', 'g4'], 'u-b', {moves: ['f3', 'e5', 'g4', 'Qh4#'], result: '0-1', status: 'over', endBy: 'mate'}],
+    [['e4'], 'u-a', {result: '0-1', status: 'over', endBy: 'resign', resignedBy: 'w', drawBy: null}], [['e4'], 'u-b', {result: '1/2-1/2', status: 'over', endBy: 'draw', drawBy: null}],
+    [['e4', 'e5'], 'u-b', {result: '0-1', status: 'over'}]]) { await put({moves}); await assertSucceeds(up(me, d)); }   // the last: a game over days claimed by the live app, which does not say how it ended
 });
 test('reports: five a day under your own name, in the app\'s shape, and nobody reads one', async () => {
   const day = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };

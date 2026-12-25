@@ -308,7 +308,7 @@ fi
 # gates/build-numbers.tsv out of classify()'s FORCE arm. It tried, its antagonists showed the ratchet is not
 # sufficient for them, and the move was withdrawn - see the note in classify(). They are ratcheted here anyway,
 # as #490 intended, as a second line of defence that normally cannot fire.
-RATCHET_APPENDONLY="gates/held-trees.tsv gates/build-numbers.tsv FEEDBACK-INBOX.md DECISIONS-LOG.md"
+RATCHET_APPENDONLY="gates/held-trees.tsv gates/build-numbers.tsv FEEDBACK-INBOX.md DECISIONS-LOG.md gates/names-out.tsv"
 FROZEN_RE='\.(log|tsv)$'   # the archived artefacts under claude/agents/gatelogs/ that are never edited (see FROZEN below); README.md is not one
 
 # ── THE REGISTERS WHOSE OWN HEADER PRESCRIBES A DASH-CLEAR [#544, item (18+1);
@@ -359,7 +359,7 @@ RATCHET_NOSHRINK="RUN-LOG.md HANDOFF.md README.md chess-trainer-backlog.md feedb
 # CLAUDE.md states the reason in terms: missing is HARD and unlisted is SOFT, "because a build that adds a gate
 # must be able to run it - a guard that fires on the normal case gets switched off". Adding an entry is the
 # normal case here too, and it is what part (4) will do.
-RECORDS_BASELINE="appendonly:gates/held-trees.tsv appendonly:gates/build-numbers.tsv appendonly:FEEDBACK-INBOX.md appendonly:DECISIONS-LOG.md noshrink:RUN-LOG.md noshrink:HANDOFF.md noshrink:README.md noshrink:chess-trainer-backlog.md noshrink:feedback-inbox.md"
+RECORDS_BASELINE="appendonly:gates/held-trees.tsv appendonly:gates/build-numbers.tsv appendonly:FEEDBACK-INBOX.md appendonly:DECISIONS-LOG.md appendonly:gates/names-out.tsv noshrink:RUN-LOG.md noshrink:HANDOFF.md noshrink:README.md noshrink:chess-trainer-backlog.md noshrink:feedback-inbox.md"
 
 # ── THE CONSUMERS' OWN ROW COUNTS. DEFINED HERE, ABOVE selftest(), AND NOT BESIDE THE LOOP THAT USES THEM. ─────
 # The PARSE STABILITY arm in the file loop further down calls this, and its header sits above that loop. The function
@@ -379,6 +379,69 @@ consumer_row_count(){
       grep -v '^[[:space:]]*#' "$2" 2>/dev/null | awk -F'\t' 'NF>=2 && $1 ~ /^[0-9]+$/' 2>/dev/null | awk 'END{print NR}' 2>/dev/null ;;
     *) printf 'NO-CONSUMER' ;;
   esac
+}
+
+# ── THE ONE EDIT OF ARCHIVED RECORDS THIS DOOR ACCEPTS: THE NAMES OF OTHER PLAYERS [batch 18, #557; Kunal's word of 24 Dec 2026;
+# jobs/names-of-other-players-leave-the-repository-2026-12-24]. The repository is public. QA52 wrote an invented name over the name
+# of every person he played, and an invented number over the number of each of those games, in 203 archived logs and four ratcheted
+# records. gates/names-out.tsv lists those edits, one row a file: file, blob at the base, blob after the names, job. A row opens the
+# door for exactly that pair of blobs, and only when names_judge, which knows no name, finds nothing else changed between them:
+#   ROW    four fields; an archived log or a record of prose (.md) that this door holds, one new row a file; the base carries the first
+#          blob and a log's head the second, so a row that matches no edit of the range is refused, and so is a log touched again
+#          after its row; both blobs can be read.
+#   LINES  as many lines, and in a changed line as many words with the same marks between them.
+#   LINE   no change at all in a line that names a tree or a bundle, or carries a suite's or a section's verdict or a count.
+#   HELD   no word changed that begins with a digit, has seven hex letters in a row (a sha, an md5, a build id), is a case id (up to
+#          four capitals, then a digit), or says PASS, FAIL, GREEN or RED. One exception, GAME: a number of nine to twelve digits
+#          standing alone, as chess.com gives a game, may become another as long.
+#   WENT   a word that went stands nowhere in the file any more. CAME: a word that came did not stand there before, his own first
+#          name apart, which took the place of his account.
+# For an append-only record the blob after the names then takes the base's place below: the head must begin with it byte for byte.
+# Only rows that are NEW in the range are judged: the register is append-only, so a row at the base was judged when it landed.
+# WHAT IT LETS THROUGH, SAID: a row for a word that is no name, if HELD does not know it, it stood nowhere else in the file and it became
+# a word the file did not have; and a number of nine to twelve digits that is no game's. fastgate.sh calls the register FORCE, so a row
+# costs a full suite and is read there.
+names_judge(){ # names_judge <base> <head> -> "OK<TAB>file<TAB>blob after" or "NO<TAB>file<TAB>why" for each new row; never a name
+node - "$ROOT" "$1" "$2" "$FROZEN_RE" " $RATCHET_APPENDONLY $RATCHET_NOSHRINK " <<'JS'
+const {execFileSync}=require('child_process'),[root,base,head,frozenRe,records]=process.argv.slice(2);
+const git=(...a)=>execFileSync('git',['-C',root,'--git-dir='+root+'/.git','--work-tree='+root,...a],{encoding:'latin1',maxBuffer:1<<30,stdio:['ignore','pipe','ignore']});
+const tree=rev=>new Map(git('ls-tree','-r','-z',rev).split('\0').filter(Boolean).map(l=>[l.slice(l.indexOf('\t')+1),l.split(/[ \t]/)[2]]));
+const REG='gates/names-out.tsv',B=tree(base),H=tree(head),cat=id=>git('cat-file','blob',id);
+const rows=id=>id?cat(id).split('\n').filter(l=>l&&l[0]!=='#'):[];
+const WORD=/\w+/g,GAME=/^[0-9]{9,12}$/;
+const HELD=/^[0-9]|[0-9a-fA-F]{7}|^[A-Z]{1,4}[0-9]|^(?:PASS|FAIL|GREEN|RED|green)$/;
+const LINE=/^\s*ref:|md5|GATES |SUBSET |COMBINED|^(=== |--- |gates|gate |regression|unit-layer|records door|RECORDS DOOR)|: (green|RED) \(|: [0-9]+ pass, /;
+const has=(t,words)=>words.length>0&&new RegExp('\\b(?:'+words.join('|')+')\\b').test(t);
+const seen=new Set();
+function why(r){
+  const [f,b,a,job,more]=r.split('\t'),log=f.startsWith('claude/agents/gatelogs/')&&new RegExp(frozenRe).test(f);
+  if(!/^[0-9a-f]{40}$/.test(b)||!/^[0-9a-f]{40}$/.test(a)||a===b||!job||more!==undefined) return 'the row is not: file, blob at the base, blob after, job';
+  if(!log&&!(f.endsWith('.md')&&records.includes(' '+f+' '))) return 'it is neither an archived log nor a record of prose this door holds';
+  if(seen.has(f)) return 'the file has two new rows';
+  if(B.get(f)!==b) return 'the base does not carry the first blob, so the row matches no edit of this range';
+  if(log&&H.get(f)!==a) return 'the head does not carry the second blob, so the log is not as the names left it';
+  let x,y; try{x=cat(b);y=cat(a);}catch(e){return 'a blob the row names cannot be read';}
+  const p=x.split('\n'),q=y.split('\n'),went=new Set(),came=new Set();
+  if(p.length!==q.length) return 'LINES - '+(p.length-1)+' line ends became '+(q.length-1);
+  for(let i=0;i<p.length;i++) if(p[i]!==q[i]){
+    const at=' in line '+(i+1),u=p[i].match(WORD)||[],v=q[i].match(WORD)||[];
+    if(p[i].replace(WORD,'w')!==q[i].replace(WORD,'w')) return 'LINES - more than words changed'+at;
+    if(LINE.test(p[i])||LINE.test(q[i])) return 'LINE - a line that names a tree, a bundle, a verdict or a count changed'+at;
+    for(let k=0;k<u.length;k++) if(u[k]!==v[k]){
+      if((HELD.test(u[k])||HELD.test(v[k]))&&!(GAME.test(u[k])&&GAME.test(v[k])&&u[k].length===v[k].length)) return 'HELD - a number, a sha, an md5, a case id or a verdict changed'+at;
+      went.add(u[k]);came.add(v[k]);
+    }
+  }
+  if(has(y,[...went])) return 'WENT - a word that was replaced still stands in the file';
+  if(has(x,[...came].filter(w=>w!=='Kunal'))) return 'CAME - a word that came in stood in the file before';
+  return '';
+}
+const old=new Set(rows(B.get(REG)));
+for(const r of rows(H.get(REG))) if(!old.has(r)){
+  const f=r.split('\t')[0],w=why(r); seen.add(f);
+  console.log(w?'NO\t'+(f.replace(/[^\w.\/-]/g,'?')||'?')+'\t'+w:'OK\t'+f+'\t'+r.split('\t')[2]);
+}
+JS
 }
 
 # ── THE CONTROLS, AS A COMMAND RATHER THAN A PARAGRAPH. ─────────────────────────────────────────────────────
@@ -611,7 +674,7 @@ selftest(){
 
   # C8  --entries agrees with the executable, which is the whole reason it is derived from the two variables.
   out="$(bash "$door" --entries 2>&1 | wc -l | tr -d ' ')"
-  chk "C8 --entries prints 9 rows" 9 "$out"
+  chk "C8 --entries prints 10 rows" 10 "$out"
   out="$(bash "$door" --entries 2>&1 | awk -F'\t' '{print $1}' | sort -u | tr '\n' ',' )"
   chk "C8 --entries uses exactly the two modes the loop reads" "appendonly,noshrink," "$out"
 
@@ -978,6 +1041,64 @@ SHIM
   chk "C14d MUTATION setup: FROZEN_RE was found and widened back to the whole folder" 1 "$(grep -c "^FROZEN_RE='.'" "$T/frozen-all.sh")"
   chk "C14d MUTATION: with FROZEN's scope stubbed back to every file, the same README edit IS refused - the scope line is what passes it" 1 "$(frz "$T/c14d" README.md 'his q22 ruling' "$T/frozen-all.sh")"
 
+  # NM1-NM20 THE LISTED NAMES' EDIT [batch 18, #557], names_judge and gates/names-out.tsv. nm builds one range: at the base two archived
+  # logs, an inbox and a run log hold a made-up player's name and the number of his game; at the head both are new ones and the register
+  # has a row for each of the four. <edit> spoils a file BEFORE its row is written, so the row lists the spoiled blob; <after> comes when
+  # the register stands. nmt runs a spoiled range twice: on this door, which must refuse it with the sentence named, and on a copy with
+  # that one guard taken out, which must accept it - so the guard is what refuses.
+  nm(){ # nm <dir> <door file> <edit> [<after>] -> the door's exit over base..head; its words are in <dir>/.out
+    local d="$1" l="$nld" B0 f; mkfix "$d" >/dev/null; mkdir -p "$d/$l"
+    printf 'gates.sh #1  bundle /x/app.js  md5 0a1b2c3d4e5f\n=== 20-review ===\nPASS TC-R15 Oldname1 (123456789012) in 14 moves\nFAIL TC-R16 Oldname1, tree fa1b2c3d4e50\n    20-review: RED (exit 1)\nref: HEAD %040d | bundle md5 0a1b2c3d4e5f\nGATES RED #1\n' 7 > "$d/$l/1-all.log"
+    printf 'PASS Oldname1 (123456789012)\nGATES GREEN #2\n' > "$d/$l/2-all.log"; printf 'PASS a third log vs Newname1\nGATES GREEN #3\n' > "$d/$l/3-all.log"
+    printf 'entry one, vs Oldname1\nentry two\n' > "$d/FEEDBACK-INBOX.md"; printf 'run 1 vs Oldname1\nrun 2\nrun 3\n' > "$d/RUN-LOG.md"
+    B0="$(commitas "$d" names-at-the-base)"; cp "$2" "$d/gates/records-gate.sh"
+    ( cd "$d"; sed -i 's/Oldname1/Newname1/g; s/123456789012/210987654321/g' "$l/1-all.log" "$l/2-all.log" FEEDBACK-INBOX.md RUN-LOG.md; eval "$3"
+      for f in "$l/1-all.log" "$l/2-all.log" FEEDBACK-INBOX.md RUN-LOG.md; do printf '%s\t%s\t%s\tjob\n' "$f" "$(git rev-parse "$B0:$f")" "$(git hash-object -w "$f")"; done > gates/names-out.tsv
+      eval "${4:-:}" ) 2>/dev/null
+    bash "$d/gates/records-gate.sh" "$B0" "$(commitas "$d" names-out)" > "$d/.out" 2>&1; echo $?; }
+  nmt(){ # nmt <id> <what> <sentence> <sed: the guard out> <edit> [<after>]
+    chk "$1 $2 is refused" 1 "$(nm "$T/$1" "$door" "$5" "${6:-:}")"
+    case "$(cat "$T/$1/.out")" in *"$3"*) ok "$1 and the refusal says: $3" ;; *) no "$1 the refusal does not say: $3" ;; esac
+    sed -e "$4" "$door" > "$T/door/$1.sh"; cmp -s "$door" "$T/door/$1.sh" && no "$1 the guard was not found, so nothing was taken out"
+    chk "$1 CONTROL: with that guard taken out the same range is ACCEPTED" 0 "$(nm "$T/$1m" "$T/door/$1.sh" "$5" "${6:-:}")"; }
+  local nld=claude/agents/gatelogs; local nl1="$nld/1-all.log" nl3="$nld/3-all.log"
+  chk "NM1 the four listed edits, a game's number with them, are accepted" 0 "$(nm "$T/NM1" "$door" :)"
+  case "$(cat "$T/NM1/.out")" in *"gates/names-out.tsv: 4 listed file(s) accepted"*) ok "NM1 and the door says how many, in one line" ;; *) no "NM1 the door does not say how many it accepted" ;; esac
+  case "$(cat "$T/NM1/.out")" in *ldname1*|*ewname1*) no "NM1 the door wrote a name" ;; *) ok "NM1 and it writes no name, old or new" ;; esac
+  nmt NM2 "a listed pair with one number changed as well" "HELD - a number" 's#^const HELD=/^\[0-9\]|#const HELD=/#' "sed -i 's/in 14 moves/in 15 moves/' $nl1"
+  nmt NM3 "a listed pair with one hex letter changed as well" "HELD - a number" 's#|\[0-9a-fA-F\]{7}|#|#' "sed -i 's/fa1b2c3d4e50/fb1b2c3d4e50/' $nl1"
+  nmt NM4 "a listed pair with a case id changed as well" "HELD - a number" 's#|^\[A-Z\]{1,4}\[0-9\]|#|#' "sed -i 's/TC-R16/TC-R17/' $nl1"
+  nmt NM5 "a game's number that became a longer one" "HELD - a number" 's#&&u\[k\].length===v\[k\].length##' "sed -i 's/210987654321/21098765432/' $nl1"
+  nmt NM6 "a listed pair with a word changed in the line that names the bundle" "LINE - a line" 's#^const LINE=.*#const LINE=/^$/;#' "sed -i 's/^gates.sh #1  bundle .x/gates.sh #1  bundle \/y/' $nl1"
+  nmt NM7 "a word that is no name, swapped in one place of two" "WENT - a word" "/return 'WENT - /d" "sed -i '3s/TC-/TD-/' $nl1"
+  nmt NM8 "a word that is no name, become one the log has already" "CAME - a word" "/return 'CAME - /d" "sed -i 's/ moves$/ tree/' $nl1"
+  nmt NM8b "the one FAIL of a log become a word it does not have" "HELD - a number" 's#|^(?:PASS|FAIL|GREEN|RED|green)\$/;$#/;#' "sed -i 's/^FAIL/PASSED/' $nl1"
+  nmt NM9 "a line put into a listed log" "LINES - 7 line ends became 8" "/return 'LINES - /d" "printf 'PASS one more\n' >> $nl1"
+  nmt NM10 "a listed log changed once more after its listed blob" "does not carry the second blob" "/does not carry the second blob/d" : "sed -i 's/moves/turns/' $nl1"
+  nmt NM11 "an edit of a log with no row, beside three that have one" "3-all.log: FROZEN" 's/ && \[ -z "${NAMED\[$gl\]:-}" \]; then/ \&\& [ "$NAMEDN" -eq 0 ]; then/' : "sed -i 's/third/other/' $nl3"
+  nmt NM12 "a row for a log the range did not change" "does not carry the second blob" "/does not carry the second blob/d" : "printf '%s\t%s\t%s\tjob\n' $nl3 \$(git rev-parse HEAD:$nl3) \$(sed 's/Newname1/Nextname/' $nl3 | git hash-object -w --stdin) >> gates/names-out.tsv"
+  nmt NM13 "a row whose first blob the base does not carry" "does not carry the first blob" "/does not carry the first blob/d" : "printf '%s\t%s\t%s\tjob\n' $nl3 \$(sed 's/Newname1/Oldname1/' $nl3 | git hash-object -w --stdin) \$(git rev-parse HEAD:$nl3) >> gates/names-out.tsv"
+  nmt NM14 "a row in another shape" "the row is not: file" "/the row is not: file/d" : "sed -i '1s/\$/\tx/' gates/names-out.tsv"
+  nmt NM15 "two rows for one file" "has two new rows" "/has two new rows/d" : "sed -n '1s/job/job2/p' gates/names-out.tsv >> gates/names-out.tsv"
+  nmt NM16 "a listed inbox cut short after its listed blob" "FEEDBACK-INBOX.md: LENGTH - " 's/^    if \[ "$nh" -lt "$nb" \] 2>\/dev\/null; then$/    if false; then/; s/^    if ! cmp -s "$REGTMP\/prefix" "$REGTMP\/base"; then$/    if false; then/' : "printf 'entry one, vs Newname1\nentry' > FEEDBACK-INBOX.md"
+  chk "NM17 an entry added to the inbox after its listed blob is accepted" 0 "$(nm "$T/NM17" "$door" : "printf 'entry three\n' >> FEEDBACK-INBOX.md")"
+  sed -e '/# a listed names. edit: the blob after it takes/d' "$door" > "$T/door/NM17.sh"
+  chk "NM17 CONTROL: without the line that puts the listed blob in the base's place the same range is refused" 1 "$(nm "$T/NM17m" "$T/door/NM17.sh" : "printf 'entry three\n' >> FEEDBACK-INBOX.md")"
+  chk "NM18 a row naming a blob nobody has is refused" 1 "$(nm "$T/NM18" "$door" : "sed -i '3s/\t[0-9a-f]*\tjob/\tdddddddddddddddddddddddddddddddddddddddd\tjob/' gates/names-out.tsv")"
+  case "$(cat "$T/NM18/.out")" in *"FEEDBACK-INBOX.md is refused: a blob the row names cannot be read"*) ok "NM18 and the refusal says so" ;; *) no "NM18 the refusal does not say that a blob cannot be read" ;; esac
+  sed -e 's/^const WORD=/throw 1;const WORD=/' "$door" > "$T/door/NM19.sh"
+  chk "NM19 a judge that cannot run licenses nothing: refused" 1 "$(nm "$T/NM19" "$T/door/NM19.sh" :)"
+  case "$(cat "$T/NM19/.out")" in *"the register could not be judged"*"1-all.log: FROZEN"*) ok "NM19 and it says so, and the logs are FROZEN again" ;; *) no "NM19 the refusal does not say that the register could not be judged" ;; esac
+  # NM20: the build after. The register stands at the base, so its rows are history: an ordinary append says nothing of names, and a row edited is refused.
+  B="$(git -C "$T/NM1" rev-parse HEAD)"; rm -f "$T/NM1/.out"; printf 'entry three\n' >> "$T/NM1/FEEDBACK-INBOX.md"; H="$(commitas "$T/NM1" the-next-build)"
+  out="$(bash "$T/NM1/gates/records-gate.sh" "$B" "$H" 2>&1)"; chk "NM20 the next build's append is accepted" 0 $?
+  case "$out" in *"listed file(s) accepted"*) no "NM20 the old rows were judged again" ;; *) ok "NM20 and the rows of the build before are not judged again" ;; esac
+  sed -i '1s/job/jobs/' "$T/NM1/gates/names-out.tsv"; H="$(commitas "$T/NM1" a-row-edited)"
+  out="$(bash "$T/NM1/gates/records-gate.sh" "$B" "$H" 2>&1)"; chk "NM20b a row of the register edited later is refused" 1 $?
+  case "$out" in *"gates/names-out.tsv: PREFIX - "*) ok "NM20b by the append-only ratchet, which holds the register from the build after its first" ;; *) no "NM20b the ratchet did not refuse the edited row" ;; esac
+  sed -e 's/^RATCHET_APPENDONLY=\(.*\) gates\/names-out.tsv"$/RATCHET_APPENDONLY=\1"/; s/ appendonly:gates\/names-out.tsv / /; /does not carry the first blob/d; /does not carry the second blob/d' "$door" > "$T/NM1/gates/records-gate.sh"
+  bash "$T/NM1/gates/records-gate.sh" "$B" "$H" >/dev/null 2>&1; chk "NM20b CONTROL: off the ratchet, and with the row's own two checks out, the edited row passes" 0 $?
+
   # N1-N12 THE LANDING DOOR'S NOLOG BINARY [batch 18 QA17, #557]. N1-N9 drive `--nolog` over a STUB control audit (CT_CA_SCRIPT)
   # that prints a given ratchet line and NOT-IN-SUITE-LOG line at a given exit, so each arm is a real exit code over a known answer.
   # N10-N11 run the REAL control-audit.js --suite-log in a scratch repository, so the two files' line shapes are held to each other.
@@ -1145,6 +1266,17 @@ clear_only_diff(){
     }' "$1" "$2"
 }
 
+# THE LISTED NAMES' EDITS [batch 18, #557], judged before the two loops below ask for them; see names_judge above. NAMED[file] is the
+# blob after the names, for a pair that held. A judge that could not run licenses nothing and refuses.
+declare -A NAMED=(); NAMEDN=0
+if [ "$($GIT rev-parse --quiet --verify "$BASEFULL:gates/names-out.tsv" 2>/dev/null)" != "$($GIT rev-parse --quiet --verify "$HEAD:gates/names-out.tsv" 2>/dev/null)" ]; then
+  NJ="$(names_judge "$BASEFULL" "$HEAD" 2>/dev/null)" || RECBAD="${RECBAD}gates/names-out.tsv: NAMES - the register could not be judged (is node here?), so no edit it lists is accepted.\n"
+  while IFS=$'\t' read -r v f a; do
+    case "$v" in OK) NAMED[$f]="$a"; NAMEDN=$((NAMEDN+1)) ;; NO) RECBAD="${RECBAD}gates/names-out.tsv: NAMES - the row of $f is refused: $a.\n" ;; esac
+  done <<< "$NJ"
+  [ "$NAMEDN" -gt 0 ] && say "    gates/names-out.tsv: $NAMEDN listed file(s) accepted, in which nothing but names changed [QA52]."
+fi
+
 for f in $RATCHET_APPENDONLY $RATCHET_NOSHRINK; do
   case " $RATCHET_APPENDONLY " in *" $f "*) MODE=appendonly ;; *) MODE=noshrink ;; esac
   CLRN=0   # how many rows THIS pair cleared on THIS file, set only on the sanctioned-clear path below
@@ -1168,6 +1300,7 @@ for f in $RATCHET_APPENDONLY $RATCHET_NOSHRINK; do
   if [ "$ht" != blob ]; then
     RECBAD="$RECBAD$f: HEAD is a $ht, not a blob (replaced by a directory?). Run FULL.\n"; continue
   fi
+  [ -n "${NAMED[$f]:-}" ] && bb="${NAMED[$f]}"   # a listed names' edit: the blob after it takes the base's place
   $GIT cat-file blob "$bb" > "$REGTMP/base" 2>/dev/null || { RECBAD="$RECBAD$f: could not read the BASE blob.\n"; continue; }
   $GIT cat-file blob "$hb" > "$REGTMP/head" 2>/dev/null || { RECBAD="$RECBAD$f: could not read the HEAD blob.\n"; continue; }
   nb="$(wc -c < "$REGTMP/base" | tr -d ' ')"; nb="${nb:-0}"
@@ -1324,7 +1457,7 @@ while IFS= read -r gl; do
   gb="$($GIT rev-parse --quiet --verify "$BASEFULL:$gl" 2>/dev/null || true)"
   gh="$($GIT rev-parse --quiet --verify "$HEAD:$gl" 2>/dev/null || true)"
   [ -n "$gh" ] || continue
-  if [ "$gb" != "$gh" ]; then
+  if [ "$gb" != "$gh" ] && [ -z "${NAMED[$gl]:-}" ]; then   # NAMED: exactly the listed pair of blobs [batch 18, #557]
     RECBAD="$RECBAD$gl: FROZEN - an archived gate log was EDITED in place (blob ${gb:0:12} at base, ${gh:0:12} at head).\n"
     RECBAD="$RECBAD    gates/held-trees.tsv keys on the sha and md5 inside these logs, so one rewritten line can turn\n"
     RECBAD="$RECBAD    'REFUSED (held tree)' into 'OK ... not held' [#524 antagonist B]. A gate log is written once.\n"

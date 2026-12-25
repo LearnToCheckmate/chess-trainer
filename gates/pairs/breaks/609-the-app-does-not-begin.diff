@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index bce9d68..5c34c51 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20757,3 +20757,3 @@ function AppMain(){
+     setPuzSide(T.side);setFlip(T.side==='b');awaySaid(tryAsk(p.e,p.away,awayLow()));
+-    if(T.busy){const on=boardMark(p.pos,'puzzle');setTimeout(()=>{if(awayRef.current===T&&T.busy&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
++    if(T.busy){const on=boardMark(p.pos);setTimeout(()=>{if(awayRef.current===T&&T.busy&&boardStill(on))awayTurn(T);},900);}awayFacts(T);};   /* 'puzzle': the button on Trouble spots puts the card up in the same step as it changes the screen, so modeRef still says Review here, and marked so the app never began ("Black is thinking" for good). T.busy: a card done on an earlier visit is looked back at and nobody moves in it (awayShown) */
+   const awayPlay=(g,mv)=>{const T=awayRef.current;UI.current={sel:null,tgts:[],drag:null,dragging:false};if(!T||T.busy||T.end||g.turn!==T.side||g!==T.P[T.P.length-1]){repaint();return;}

@@ -14,6 +14,9 @@
 //  (e) CONTROL a game file made here with a name nobody listed is refused, as a file, inside a JSON string, as a field, as a link, in a test's row and with a letter written as a \u sign, each found; (f) CONTROL the same files with listed
 //  names pass, in capitals too; (g) CONTROL a name put in by code is no name, and a list that is short by one name refuses the games that hold it.
 // CONTROLS: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json (three breaks).
+// CONTROL-RECORD: eddaa29f 2026-12-24 total=7 red=3 scope=full how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json, break a-new-game-names-its-player: one of his games comes in with the other player's account in its header - red: TC-QA52b, TC-QA52d, TC-QA52g; the files as they stand 7 of 7
+// CONTROL-RECORD: eddaa29f 2026-12-24 total=7 red=1 scope=full how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json, break a-saved-table-names-one: a name comes back in a field of a JSON file - red: TC-QA52c; the files as they stand 7 of 7
+// CONTROL-RECORD: eddaa29f 2026-12-24 total=7 red=4 scope=full how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json, break a-name-leaves-the-list: a name is used that stands on no list - red: TC-QA52b, TC-QA52c, TC-QA52d, TC-QA52g; the files as they stand 7 of 7
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),LIST='gates/fixtures/invented-names.txt',TC='TC-QA52';
 // the three shapes, as git grep reads them (a quote may be escaped once or more: a game inside a JSON string), and how a name is taken out of each
