@@ -9219,7 +9219,7 @@ function sanTx(x,whole){   /* whole [batch 18 LY26]: in running text (the white 
 function _Piece({t,color,sz,ghost,useFallback,onFail,men}){   /* men (HM29): the men of a set that is only tried on the sheet's own small board; else the ones that are on */
   const style={width:sz,height:sz,display:'block',opacity:ghost?0.3:1,pointerEvents:'none',flexShrink:0};
   if(useFallback)return(<div style={{...style,display:'flex',alignItems:'center',justifyContent:'center',fontSize:sz*0.72,lineHeight:1,color:color==='w'?'#fff':'#1a1a1a',textShadow:color==='w'?'0 0 2px #000,1px 1px 0 #444,-1px -1px 0 #444':'0 0 2px rgba(255,255,255,.6)'}}>{UNI[color][t]}</div>);
-  /* HM29: a carved man has a thin line round it in the picture, so the light rim of the drawn dark men is not laid over it. Under 24 points (the board while a game is analyzed is 16 a square on the smallest phone) that line
+  /* HM29: a carved man has a thin line round it in the picture, so the light rim of the drawn dark men is not laid over it. Under 24 points a square (the board while a game is analyzed has 22 on the smallest phone) that line
      is too fine to be seen - Royal Court's red men read 1.8 to 1 on their dark squares - and the app draws one itself */
   const src=(men||_ACTIVE_PIECES||PIECE_IMG)[color+t],cut=src.indexOf('./sets/')===0,fine=cut&&sz<24?' drop-shadow(0 0 1px '+(color==='w'?'rgba(0,0,0,.8)':'rgba(255,255,255,.8)')+')':'';
   return <img src={src} width={sz} height={sz} style={{...style,filter:color==='b'&&!cut?'var(--pcfilter) drop-shadow(0 0 1px rgba(255,255,255,.55)) drop-shadow(0 0 1.5px rgba(255,255,255,.28))':'var(--pcfilter)'+fine+fine}} onError={cut?()=>csetLost(src):onFail} draggable={false} alt=""/>;
