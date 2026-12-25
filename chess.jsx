@@ -16,7 +16,7 @@ const appNameFs=(f)=>APP_SET.name.length>14?'calc('+f+' * '+(14/APP_SET.name.len
        that place yet, and where the picture does not come: an error, or nothing in CARVED_WAIT. One that comes later still takes its place; a lost one is asked for again when the connection is back.
      NOTHING MOVES, on any phone: the sign of before keeps its room in the row, unseen, and the picture is laid over the middle of it. So its name for a screen reader is the one it had, too.
      Home's six are asked for here, as the app's program starts to run, so the first picture of Home waits for none of them and app.js shares its line with none; every other when a place that draws it is shown. */
-const CARVED={discover:['home-discover-1','#082c4a'],puzzles:['home-puzzles-1','#3f112e'],review:['home-review-1','#0a3431'],play:['home-play-1','#1a2c10'],coach:['home-coach-1','#7a0505'],streak:['home-streak-1','#331405'],openings:['learn-openings-1','#0d2a07'],gambits:['learn-gambits-1','#5b0202'],endgames:['learn-endgames-1','#021a31'],tactics:['learn-tactics-1','#300d29'],first:['learn-first-steps-1','#032925'],notation:['learn-notation-1','#332204'],great:['learn2-great-games-1','#2f1003'],yours:['learn2-your-openings-1','#681303'],mistakes:['train-mistakes-1','#510a04'],brilliant:['train-brilliant-1','#021c1a'],spots:['train-trouble-spots-1','#410202'],twice:['train-look-twice-1','#310d20'],head:['train-in-your-head-1','#03192f'],three:['train-three-minutes-1','#0c250a'],week:['train-your-week-1','#021d33'],opponent:['train-one-opponent-1','#261c03'],rank0:['ranks-novice-1','#141003',1],rank1:['ranks-apprentice-1','#240904',1],rank2:['ranks-student-1','#0f1216',1],rank3:['ranks-adept-1','#2b1103',1],rank4:['ranks-skilled-1','#0b1118',1],rank5:['ranks-expert-1','#301503',1],rank6:['ranks-master-1','#2b0502',1],rank7:['ranks-grandmaster-1','#291005',1],'badge-pz1':['badges-first-solve-1','#0c1c28',1],'badge-pz25':['badges-sharp-eye-1','#0c1c27',1],'badge-pz100':['badges-tactician-1','#0b1824',1],'badge-streak10':['badges-on-a-roll-1','#0d161d',1],'badge-day3':['badges-habit-forming-1','#0c1e2b',1],'badge-op1':['badges-student-1','#0b1d27',1],'badge-op5':['badges-theorist-1','#0b1925',1],'badge-rv1':['badges-self-aware-1','#0b1c23',1],'badge-rv10':['badges-analyst-1','#091925',1],'badge-br1':['badges-brilliant-1','#081825',1],'bot-pip':['bots-pip-1','#1a2319',1],'bot-rosa':['bots-rosa-1','#743f0b',1],'bot-milo':['bots-milo-1','#152531',1],'bot-astrid':['bots-astrid-1','#301b2d',1],'bot-viktor':['bots-viktor-1','#541814',1],'bot-computer':['bots-computer-1','#232221',1],'game-online':['newgame-online-1','#0e2206'],'game-computer':['newgame-computer-1','#032121'],'game-human':['newgame-pass-and-play-1','#041f3a'],'game-friends':['newgame-friends-1','#081634'],'game-nearby':['newgame-nearby-1','#470202'],'game-tourney':['newgame-tournaments-1','#311103']};
+const CARVED={discover:['home-discover-1','#082c4a'],puzzles:['home-puzzles-1','#3f112e'],review:['home-review-1','#0a3431'],play:['home-play-1','#1a2c10'],coach:['home-coach-1','#7a0505'],streak:['home-streak-1','#331405'],openings:['learn-openings-1','#0d2a07'],gambits:['learn-gambits-1','#5b0202'],endgames:['learn-endgames-1','#021a31'],tactics:['learn-tactics-1','#300d29'],first:['learn-first-steps-1','#032925'],notation:['learn-notation-1','#332204'],great:['learn2-great-games-1','#2f1003'],yours:['learn2-your-openings-1','#681303'],mistakes:['train-mistakes-1','#510a04'],brilliant:['train-brilliant-1','#021c1a'],spots:['train-trouble-spots-1','#410202'],twice:['train-look-twice-1','#310d20'],head:['train-in-your-head-1','#03192f'],three:['train-three-minutes-1','#0c250a'],week:['train-your-week-1','#021d33'],opponent:['train-one-opponent-1','#261c03'],rank0:['ranks-novice-1','#141003',1],rank1:['ranks-apprentice-1','#240904',1],rank2:['ranks-student-1','#0f1216',1],rank3:['ranks-adept-1','#2b1103',1],rank4:['ranks-skilled-1','#0b1118',1],rank5:['ranks-expert-1','#301503',1],rank6:['ranks-master-1','#2b0502',1],rank7:['ranks-grandmaster-1','#291005',1],'badge-pz1':['badges-first-solve-1','#0c1c28',1],'badge-pz25':['badges-sharp-eye-1','#0c1c27',1],'badge-pz100':['badges-tactician-1','#0b1824',1],'badge-streak10':['badges-on-a-roll-1','#0d161d',1],'badge-day3':['badges-habit-forming-1','#0c1e2b',1],'badge-op1':['badges-student-1','#0b1d27',1],'badge-op5':['badges-theorist-1','#0b1925',1],'badge-rv1':['badges-self-aware-1','#0b1c23',1],'badge-rv10':['badges-analyst-1','#091925',1],'badge-br1':['badges-brilliant-1','#081825',1],'bot-pip':['bots-pip-1','#1a2319',1],'bot-rosa':['bots-rosa-1','#743f0b',1],'bot-milo':['bots-milo-1','#152531',1],'bot-astrid':['bots-astrid-1','#301b2d',1],'bot-viktor':['bots-viktor-1','#541814',1],'bot-computer':['bots-computer-1','#232221',1],'game-online':['newgame-online-1','#0e2206'],'game-computer':['newgame-computer-1','#032121'],'game-human':['newgame-pass-and-play-1','#041f3a'],'game-friends':['newgame-friends-1','#081634'],'game-nearby':['newgame-nearby-1','#470202'],'game-tourney':['newgame-tournaments-1','#311103'],elephant:['start-elephant-1','#000000'],stands:['start-stands-1','#000000']};
 const CARVED_WAIT=8000,_cvAt={},_cvIm={},_cvOn=new Set();   // _cvAt: 1 the picture is in, 2 it did not come
 const carvedUrl=(k)=>'./icons/'+CARVED[k][0]+'.webp';
 const carvedTell=(k,v)=>{if(_cvAt[k]!==v){_cvAt[k]=v;_cvOn.forEach(f=>f(k));}};
@@ -11509,13 +11509,99 @@ function QueenGlyph({idp='q',style}){
     <ellipse cx="24" cy="35" rx="2" ry="3.4" fill="#fffdf6" opacity="0.4"/>
   </svg>);
 }
-// One-time intro played when the Home screen mounts: a queen drops in and topples a row of pawns.
-function HomeIntro({big,compact,force,whole,fit=1}){   /* whole [batch 18 LY39, his A on question 284: 'the row of small pieces on Home is cut by the streak card: show it whole or not at all']: on an iPad and a computer the toppling pawns lie down on the line they stand on; on a phone they sink 14 under it as they fade, as they did */   /* fit (batch 18 WB6): 1 as drawn, down to 0 where Home needs the room - the stage 92 to 24, the pieces with it */
+/* HM30 (batch 18, B62; jobs/the-elephant-knocks-out-the-pawns-2026-12-24, his idea; his answer A to question 340, 9:07pm ET on Thu 24 Dec 2026, on the scene in motion on his own Home; story US-R453, gate 637): AT THE
+   START ON HOME THE ELEPHANT KNOCKS OUT THE PAWNS. It comes in from the right at a run, knocks three pawns away one after the other and stops in the middle; the fourth pawn wobbles and falls over by itself; the
+   elephant lifts its trunk, a soft light comes up behind it, and it stays there.
+     startAt(x0): the scene he said yes to, as numbers: where each part of it is at second t, in points, for a stage 92 tall. x runs from the middle of the stage to the right, y from the stage's foot down. x0 is where the
+       elephant comes from: 262, and further out where the window is wider, or it would be seen to begin. gates/fixtures/start-scene/ is the scene as he saw it; gate 637 holds the two together, number by number and
+       by their looks.
+     startMade, startPainter: the scene is drawn on ONE canvas, one call for one moment. Everything soft (the shadows, the dust) and the pawn's rim of light is worked out before it begins, so a moment costs a dozen small
+       pictures and nothing is decoded on the way. On the page nothing else changes: no part of Home is there or gone, moved or measured again by it.
+     ITS PICTURES (his drawings, 26 of the elephant and the pawn) are files like his icons: icons/start-elephant, the sheet of 25 and the pawn (gates/add-start.py lays it out), and icons/start-stands, the last, which stays
+       as a picture on the page when the canvas is gone (so it is in the picture that goes with a report, HM26, and it follows Home's size by itself). Their two lines in CARVED have a ground no place shows. Nobody asks for
+       them before Home stands. They have START_WAIT from then on, 2 seconds; are they not in by then, or do they not come, the queen plays as before, and the next time Home opens the elephant is there.
+     IT ENDS at START_T, or at once with a touch anywhere: the touch does what it does, and the last picture stands. A touch on the scene when it stands plays it again. Then nothing of it runs.
+     Whoever asked his phone for less motion sees the last picture, and nothing moves. A phone that needs more than START_COST for one moment could not draw fifty a second: there the last picture stands, too. */
+const START_T=4.1,START_WAIT=2000,START_COST=14,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,START_Z=520*START_K/390,_cl=(v)=>Math.max(0,Math.min(1,v));
+function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_cl(u);return u*u*(3-2*u);};
+  const ex=(t)=>{const p=_cl((t-T0)/(T1-T0));return x0*(1-(p<.72?p*p*.55/.5184:.55+.45*(1-Math.pow(1-(p-.72)/.28,2))));},xb=ex(TL);
+  const hit=START_PX.map((x,i)=>{for(let t=T0;i&&t<T1;t+=.002)if(ex(t)-53.3<=x+START_PW*.3)return t;return null;}),bump=hit.filter(h=>h!==null);
+  const puffs=hit.flatMap((h,i)=>h===null?[]:[[h,START_PX[i]+6,-16],[h+.04,START_PX[i]+16,12]]).concat([[1.2,205*f0,14],[1.32,175*f0,16],[1.42,158*f0,16],[T1-.1,30,26],[T1-.05,-34,-22],[T1,22,18],[T1+1.05,START_PX[0]-22,-8]]);
+  const mix=(a,b,f)=>f<=0?[[a,1]]:f>=1?[[b,1]]:[[a,f<.5?1:2-2*f],[b,f<.5?2*f:1]];   // the next picture comes in over the one before, which then goes
+  const POSE=[[TL,12],[TL+.02,16],[TL+.04,17],[TL+.08,18,.04],[TL+.12,19,.03],[T1+.07,20,.07],[T1+.12,21,.04]];   // it lunges, and leans back
+  const line=(L,t)=>{let i=0;while(i<L.length-1&&t>=L[i+1][0])i++;if(i===L.length-1)return [[L[i][1],1]];const [t1,b,d]=L[i+1];return mix(L[i][1],b,(t-(t1-(d||.02)))/(d||.02));};
+  return (t)=>{const x=ex(t),st=t-T1;let y=0,r=0,pics,trunk=0;
+    if(t<TL){pics=[[((Math.round((xb-x)/69*16+12)%16)+16)%16,1]];if(t>T0){const ph=(xb-x)/69*2*PI;y=Math.abs(sin(ph))*3;r=sin(ph)*2.2-1;}}   // sixteen pictures to a stride of 69 points
+    else if(t<TT){pics=line(POSE,t);if(t<T1){r=-1-4.5*es((t-TL)/(T1-TL)*1.6);y=5*sin(PI*_cl((t-TL)/.3));}}
+    else if(t<TT+.1){const m=mix(21,23,(t-TT)/.1);trunk=-1.15;pics=[...m,[24,m[1]?m[1][1]:1]];}   // 23 is the elephant without its trunk, 24 the trunk, which goes up
+    else if(t<TT+.5){trunk=-1.15*(1-es((t-TT-.1)/.4));pics=[[23,1],[24,1]];}
+    else{const f=(t-TT-.54)/.2,o=f<.5?1:2-2*f;pics=f<=0?[[23,1],[24,1]]:f<1?[[22,f<.5?2*f:1],[23,o],[24,o]]:line([[TT+.74,22],[TT+.98,25,.2]],t);}
+    if(st>=0)r=-5.5*Math.exp(-st*6)*Math.cos(st*15);if(t>TT+.1){const q=sin(PI*_cl((t-TT-.1)/.6));r+=2.2*q;y+=2*q;}
+    let X=x,Y=-y;for(const h of bump){const d=t-h;if(d>0&&d<.16)r+=2.4*(1-d/.16);if(d>0&&d<.22){X+=1.6*(1-d/.22)*sin(d*90);Y+=1.1*(1-d/.22)*Math.cos(d*80);}}   // each blow shakes it
+    const pawns=START_PX.map((px,i)=>{const h=hit[i];let X=px,Y=0,R=0,op=_cl(t/.35),S=1;
+      if(h!==null&&t>h){const d=t-h,v=V[i],tf=2*v[1]/G;
+        if(d<tf){X=px+v[0]*d;Y=v[1]*d-G*d*d/2;R=v[2]*d;}   // it flies
+        else{const e=d-tf,b=.26,land=v[2]*tf,lie=Math.round((land-90)/180)*180+90;X=px+v[0]*tf+v[0]*.35*Math.min(e,b+.15);Y=e<b?(G*b/2)*e-G*e*e/2:0;R=land+(lie-land)*_cl(e/.2);if(e>=.1)Y=Math.max(Y,0)-36*.24*_cl((e-.1)/.12);op=1-_cl((e-.25)/.4);}   // it lands, slides, lies down and fades
+        S=1-Math.min(.4,Y>0?Y/140:0);}
+      if(h===null){const w0=T1+.12,w1=T1+.78;if(t>w0&&t<w1){const q=(t-w0)/(w1-w0);R=9*q*sin(q*21);X=px+R*.12;}if(t>=w1){const q=t-w1,f=Math.min(1,q*q*9+q*.8);R=-92*f+(f>=1?6*Math.exp(-(q-.3)*9)*sin((q-.3)*34):0);X=px-13*f;Y=-36*.24*f;op=1-_cl((q-.75)/.45);}}   // nobody touched this one
+      return [X,-Y,R,op,S,op*(Y>2?.5:1)];});
+    const dust=puffs.map(([at,px,go])=>{const q=(t-at)/.55;return q<0||q>1?null:[px+go*q,-6*q,.5+1.6*q,(1-q)*.85];});
+    return {pics,trunk,x:X,y:Y,r,on:t>T0,under:[x,1-y*.03],pawns,dust,glow:_cl((t-TT-.1)/.6)};};}
+/* What a moment is drawn from. sheet: cells of 336 by 256, five in a row, each the part of its picture from 32, 16 on (the pictures are 390 by 285, 520 by 380 of the scene's own units, the elephant's middle at 285 and its feet at
+   356 of them); the trunk's cell is 170 wide, and the pawn, 109 by 170, stands beside it. dark: the soft shadow of each, a blur of 7 points, worked out at half a pixel to a point. */
+const startCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w);c.height=Math.ceil(h);return c;};
+function startMade(sheet,last){const z=START_Z,B=86,H=68,dark=startCanvas(B*5,H*6),g=dark.getContext('2d'),pic=(i)=>i===25?[last,0,0,390,285,0,0]:[sheet,i%5*336,(i/5|0)*256,i===24?170:336,256,32,16];
+  g.shadowColor='#000';g.shadowBlur=7;g.shadowOffsetX=4000;   // the picture itself is drawn 4000 to the left, so only its shadow is kept
+  for(let i=0;i<26;i++){const [im,x,y,w,h,sx,sy]=pic(i);g.drawImage(im,x,y,w,h,i%5*B+10.5+sx*z/2-4000,(i/5|0)*H+10.5+sy*z/2,w*z/2,h*z/2);}
+  const disc=(rgb,p)=>{const c=startCanvas(64,64),x=c.getContext('2d'),f=x.createRadialGradient(32,32,0,32,32,32*p*Math.SQRT2);f.addColorStop(0,'rgba('+rgb+',1)');f.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=f;x.fillRect(0,0,64,64);return c;};
+  return {sheet,last,pic,dark,B,H,under:disc('0,0,0',.7),puff:disc('226,196,150',.68)};}
+// cv: the canvas; u: its pixels to a point of the scene; ox, oy: the middle of the stage's foot, in pixels. What it gives draws one moment (startAt's numbers)
+function startPainter(cv,M,u,ox,oy){const g=cv.getContext('2d'),RAD=Math.PI/180,pw=START_PW,m=4,L=-285*START_K,T=-356*START_K,z=START_Z,{pic,dark,B,H}=M;
+  const lit=startCanvas((pw+2*m)*u,(36+2*m)*u),pawn=startCanvas(lit.width,lit.height),a=lit.getContext('2d'),b=pawn.getContext('2d'),his=()=>a.drawImage(M.sheet,1536,1088,109,170,m*u,m*u,pw*u,36*u);
+  his();a.globalCompositeOperation='lighter';a.globalAlpha=.18;his();b.shadowColor='rgba(255,240,210,.6)';b.shadowBlur=2*u;b.drawImage(lit,0,0);   // his pawn, 1.18 as bright, with a thin rim of light
+  const at=(x,y,r,s,o)=>{const c=Math.cos(r)*s*u,d=Math.sin(r)*s*u;g.globalAlpha=o;g.setTransform(c,d,-d,c,ox+x*u,oy+y*u);},oval=(im,x,y,w,h,s,o)=>{if(o>.003){at(x,y,0,s,o);g.drawImage(im,-w/2,-h/2,w,h);}};
+  return (S)=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+    if(S.on)oval(M.under,S.under[0],-8,520*START_K*.82,10,S.under[1],.62);
+    for(const [X,Y,R,o,s,so] of S.pawns){oval(M.under,X,-8,pw*1.3,6,s,.55*so);if(o>.003){at(X,Y-8-36*.38,R*RAD,1,o);g.drawImage(pawn,-pw/2-m,-36*.62-m,pawn.width/u,pawn.height/u);}}
+    for(const d of S.dust)if(d)oval(M.puff,d[0],d[1]-14,24,24,d[2],.6*d[3]);
+    if(!S.on)return;const tx=.2788*390*z+L,ty=.3263*285*z+T,set=(i,o)=>{at(S.x,S.y-8,S.r*RAD,1,o);if(i===24&&S.trunk){g.translate(tx,ty);g.rotate(S.trunk);g.translate(-tx,-ty);}};
+    for(const [i,o] of S.pics)if(o===1){set(i,.5);g.drawImage(dark,i%5*B,(i/5|0)*H,B,H,L-21,T-16,B*2,H*2);}   // of two pictures the one that is wholly there has the shadow
+    for(const [i,o] of S.pics){set(i,o);const [im,x,y,w,h,sx,sy]=pic(i);g.drawImage(im,x,y,w,h,sx*z+L,sy*z+T,w*z,h*z);}};}
+let _startCut=0;   // the time stamp of the touch that ended the scene
+const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:()=>{if(_startCut)_startCut=0;else again();}});   // on the stage: the touch that ends the scene does not begin it again
+const lessMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+const startBitmap=async(k)=>{const i=_cvIm[k];try{return await createImageBitmap(i);}catch(e){if(i.decode)await i.decode();return i;}};   // decoded here, once; a browser that has no such thing draws from the picture
+const startAsk=(k)=>{if(_cvAt[k]===2&&!_cvIm[k])_cvAt[k]=0;carvedAsk(k);};   // one that did not come the last time has another chance
+function StartScene({h,calm}){const [end,setEnd]=useState(calm),cv=useRef(null),light=useRef(null),fit=useRef(null),now=useRef(h);now.current=h;
+  useEffect(()=>{if(end)return;const c=cv.current;let off=false,raf=0,M=null,at=null,paint=null,t=0,last=0;
+    const stop=()=>{if(!off){off=true;cancelAnimationFrame(raf);setEnd(true);}},touch=(e)=>{_startCut=e.timeStamp;stop();};
+    // the canvas is as wide as the window and starts 24 over the stage, for the pawns that fly, to 20 under it, for the shadows; no finer than his drawings are, three pixels to a point
+    fit.current=()=>{if(!M||off)return;const H=now.current,k=H/92,q=c.parentElement.parentElement.getBoundingClientRect(),zoom=q.height/H||1,s=c.closest('[data-ct="home-scroller"]'),W=s?s.clientWidth:window.innerWidth,z=k*zoom,u=Math.min(z*(window.devicePixelRatio||1),3),mid=q.left+q.width/2;
+      Object.assign(c.style,{left:-q.left/zoom+'px',top:-24*k+'px',width:W/zoom+'px',height:136*k+'px'});c.width=Math.round(W/z*u);c.height=Math.round(136*u);
+      at=startAt(Math.max(262,(W-mid)/z+50));const own=(x)=>startPainter(x,M,u,mid/z*u,116*u);paint=own(c);if(t)paint(at(t));return own;};
+    const step=(ms)=>{if(off)return;if(last)t+=Math.min(.05,(ms-last)/1000);last=ms;if(t>=START_T)return stop();const S=at(t);paint(S);light.current.style.opacity=S.glow;raf=requestAnimationFrame(step);};   // a page nobody sees gets no moment, and goes on where it was
+    // what one moment costs here, read at three of them, before anything is seen
+    const cost=(own)=>{const x=startCanvas(c.width,c.height),p=own(x),g=x.getContext('2d');return Math.min(...[1.3,1.62,1.9].map(t=>{const a=performance.now();p(at(t));g.getImageData(0,0,1,1);return performance.now()-a;}));};
+    window.addEventListener('pointerdown',touch,true);window.addEventListener('keydown',touch,true);window.addEventListener('resize',fit.current);
+    Promise.all([startBitmap('elephant'),startBitmap('stands')]).then(([a,b])=>{if(off)return;M=startMade(a,b);if(cost(fit.current())>START_COST)return stop();raf=requestAnimationFrame(step);}).catch(stop);
+    return()=>{off=true;cancelAnimationFrame(raf);window.removeEventListener('pointerdown',touch,true);window.removeEventListener('keydown',touch,true);window.removeEventListener('resize',fit.current);if(M)[M.sheet,M.last].forEach(b=>{if(b.close)b.close();});c.width=c.height=0;};},[end]);
+  useEffect(()=>{if(!end&&fit.current)fit.current();},[h]);
+  const k=h/92,on=end?1:0,at=(w,b,t,x)=>({position:'absolute',left:'calc(50% - '+x*k+'px)',bottom:b*k,width:w*k,height:t*k});
+  return(<div data-ct="home-elephant" data-end={end?'1':undefined} aria-hidden="true">
+    <div ref={light} style={{...at(237.8,-16,164,118.9),borderRadius:'50%',background:'radial-gradient(ellipse at center,rgba(240,196,110,.27),rgba(240,196,110,0) 66%)',opacity:on,willChange:end?undefined:'opacity'}}/>
+    <div style={{...at(106.93,3,10,53.46),borderRadius:'50%',background:'radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 70%)',opacity:on}}/>
+    <img src={carvedUrl('stands')} alt="" draggable={false} decoding="sync" style={{...at(520*START_K,8-24*START_K,380*START_K,285*START_K),opacity:on,filter:'drop-shadow(0 '+5*k+'px '+7*k+'px rgba(0,0,0,.5))'}}/>
+    {!end&&<canvas ref={cv} style={{position:'absolute',left:0,top:0,width:0,height:0}}/>}
+  </div>);}
+// The scene that opens Home: the elephant and the pawns (HM30, above). Where its pictures are not in, a queen drops in and topples a row of pawns, as she did before.
+function HomeIntro({big,compact,force,whole,hold,fit=1}){   /* whole [batch 18 LY39, his A on question 284: 'the row of small pieces on Home is cut by the streak card: show it whole or not at all']: on an iPad and a computer the toppling pawns lie down on the line they stand on; on a phone they sink 14 under it as they fade, as they did */   /* fit (batch 18 WB6): 1 as drawn, down to 0 where Home needs the room - the stage 92 to 24, the pieces with it */
   const qH=compact?19+33*fit:(big?84:64), qW=qH*56/66;
   const pH=compact?10+18*fit:(big?40:32), pW=pH*48/58;
   const stageH=compact?24+68*fit:(big?(padPage()?130:176) /* LY38: on an upright iPad the empty room over the queen goes into Home's own size */:122), base=compact?3+5*fit:whole?Math.max(8,Math.ceil(pW*.34)):8;   /* LY39, 24 Dec 2026 (gate 593 at 1366x1024 and 1920x1080): half way down a pawn's corner reaches a third of its width under the line it stands on, so on the largest stage, where the pawns are 33 wide, the line is 12 up: they lost 3 points at the stage's edge */
   const offs=[-2.1,-0.85,0.85,2.1].map(m=>m*pW);
-  const [go,setGo]=useState(false);
+  const [go,setGo]=useState(false),[show,setShow]=useState(0),[calm]=useState(lessMotion);   // show: 0 nothing yet, 1 the elephant, 2 the queen. What has begun is played to its end
+  useEffect(()=>{if(!go||hold||show)return;const want=calm?['stands']:['elephant','stands'],f=()=>{if(want.some(k=>_cvAt[k]===2))setShow(2);else if(want.every(k=>_cvAt[k]===1))setShow(1);};   /* hold: Home stands under the welcome of a new player */
+    want.forEach(startAsk);_cvOn.add(f);f();const t=setTimeout(()=>setShow(s=>s||2),START_WAIT);return()=>{_cvOn.delete(f);clearTimeout(t);};},[go,hold,show]);
   useEffect(()=>{
     let fired=false,raf=0,t1=0;
     const vis=()=>(typeof document==='undefined')||!document.visibilityState||document.visibilityState==='visible';
@@ -11524,19 +11610,20 @@ function HomeIntro({big,compact,force,whole,fit=1}){   /* whole [batch 18 LY39, 
     try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(fire));}catch(e){}
     t1=setTimeout(fire,900);
     const onVis=()=>{if(vis())fire();};
-    const onShow=(ev)=>{if(ev&&ev.persisted){fired=false;setGo(false);requestAnimationFrame(()=>requestAnimationFrame(fire));}};
+    const onShow=(ev)=>{if(ev&&ev.persisted){fired=false;setGo(false);setShow(0);requestAnimationFrame(()=>requestAnimationFrame(fire));}};
     try{document.addEventListener('visibilitychange',onVis);window.addEventListener('pageshow',onShow);}catch(e){}
     return ()=>{cancelAnimationFrame(raf);clearTimeout(t1);try{document.removeEventListener('visibilitychange',onVis);window.removeEventListener('pageshow',onShow);}catch(e){}};
   },[]);
+  if(show!==2)return(<div className="ct-intro" style={{position:'relative',width:'100%',height:stageH,marginBottom:big?6:2,pointerEvents:'none'}}>{show===1&&<StartScene h={stageH} calm={calm}/>}</div>);
   return(
     <div className={whole?'ct-intro ct-introw':'ct-intro'} data-whole={whole?'1':undefined} style={{position:'relative',width:'100%',height:stageH,marginBottom:big?6:2,overflow:'hidden',pointerEvents:'none'}}>
       <div style={{position:'absolute',left:'50%',bottom:base+1,width:qW*1.6,height:9,marginLeft:-(qW*1.6)/2,background:'radial-gradient(ellipse at center,rgba(0,0,0,.42),transparent 70%)',borderRadius:'50%'}}/>
-      {offs.map((x,i)=>(
+      {!calm&&offs.map((x,i)=>(
         <div key={i} className={go?(i<2?'ct-topl':'ct-topr'):undefined} style={{position:'absolute',left:'50%',bottom:base,width:pW,height:pH,marginLeft:x-pW/2,transformOrigin:'center bottom',animationDelay:`${1.95+i*0.1}s`}}>
           <PawnGlyph idp={'i'+i} style={{width:'100%',height:'100%',display:'block',filter:'drop-shadow(0 2px 3px rgba(0,0,0,.45))'}}/>
         </div>
       ))}
-      <div className={go?'ct-qdrop':undefined} style={{position:'absolute',left:'50%',bottom:base,width:qW,height:qH,marginLeft:-qW/2,transformOrigin:'center bottom',opacity:go?undefined:0}}>
+      <div className={go&&!calm?'ct-qdrop':undefined} style={{position:'absolute',left:'50%',bottom:base,width:qW,height:qH,marginLeft:-qW/2,transformOrigin:'center bottom',opacity:go?undefined:0}}>
         <QueenGlyph idp="iq" style={{width:'100%',height:'100%',display:'block',filter:'drop-shadow(0 5px 8px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(240,212,138,.45))'}}/>
       </div>
     </div>
@@ -24149,7 +24236,7 @@ function AppMain(){
         {homePh.gaps&&!hb&&!hLand&&!hSide&&(<style data-ct="home-spread">{homePh.gaps.map((v,i)=>'[data-ct="home-col"]>:nth-child('+(i+2)+'){margin-top:'+v+'px!important}').join('')+'[data-ct="home-col"]>*{margin-bottom:0!important}[data-ct="home-col"]>:first-child{margin-top:0!important}'}</style>)}{/* #553: the even spread (homePh); each gap as measured or raised, never lowered */}
         {hbig&&homeFit.z<1&&<style>{hitScaled('[data-ct="home-col"]',homeFit.z)}</style>}{/* batch 18 LY31 */}
         <div data-ct="home-col" data-pgs={(padUp&&(!homeFit.done||homeFit.z<7/6))?'1':undefined /* LY38: where Home grows by less than a sixth, its small words are set at 14 on the glass (PAD_PG_CSS); while it is measured they are set for 0.95 */} data-side={hSide?'1':undefined} data-spread={homePh.gaps?homePh.gaps.join(','):undefined} style={{...(padUp?{'--pgz':String(homeFit.done?homeFit.z:0.95)}:null) /* LY38 */,width:'100%',maxWidth:hLand?Math.min(vp.w-40,1000):(hSide?Math.min(vp.w-24,960):(hbig?660:420)),display:'flex',flexDirection:'column',alignItems:'center',...((hbig&&homeFit.z!==1)?{zoom:homeFit.z}:null)}}>
-          {hSide?null:(!hbig&&!hLand)?(<div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={'p'+introN} big={false} compact={true} fit={_hf} force={introN>0} whole={hb}/></div>):(<><div onClick={()=>setIntroN(n=>n+1)} title="Tap to replay" style={{cursor:'pointer',width:'100%'}}><HomeIntro key={introN} big={hbig} compact={hLand} force={introN>0} whole={hb}/></div>
+          {hSide?null:(!hbig&&!hLand)?(<div {...startTouch(()=>setIntroN(n=>n+1))} style={{cursor:'pointer',width:'100%'}}><HomeIntro hold={welcomeOn} key={'p'+introN} big={false} compact={true} fit={_hf} force={introN>0} whole={hb}/></div>):(<><div {...startTouch(()=>setIntroN(n=>n+1))} style={{cursor:'pointer',width:'100%'}}><HomeIntro hold={welcomeOn} key={introN} big={hbig} compact={hLand} force={introN>0} whole={hb}/></div>
           <div style={{textAlign:'center',marginBottom:hbig?20:(hLand?14:18)}}>
             <div style={{fontFamily:"var(--head)",color:'var(--ac)',fontSize:appNameFs(hbig?'clamp(46px,6.4vw,66px)':'clamp(30px,8vw,46px)'),letterSpacing:hbig?4:3,textShadow:`0 2px 24px rgba(${TH.rgb},.55)`,display:'flex',alignItems:'center',justifyContent:'center',whiteSpace:'nowrap'}}>{APP_SET.name.toUpperCase()}</div>
             <div style={{color:'rgba(255,255,255,.62)',fontSize:hbig?14:12,marginTop:hbig?10:(hLand?5:7),letterSpacing:2,textTransform:'uppercase'}}>Your personal chess coach</div>
