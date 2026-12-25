@@ -45,6 +45,8 @@
 // CONTROL-RECORD: 976b87b1 2026-12-24 total=6 red=1 scope=env:CT_G517_ONLY=files how=the break 517-a-counter-from-another-site-comes-in (a visitor counter's script in the page's head): TC-WB2b red, the other five green; and the break 517-the-headline-is-the-old-one-again: TC-WB2p red, the other five green. The lines that need a browser, and the third break, are the pairs run's.
 // CONTROL-RECORD: 7a98bf13 2026-12-25 total=6 red=1 scope=env:CT_G517_ONLY=files how=the break 517-a-counter-from-another-site-comes-in, again on the page with his picture at the top (WB17): TC-WB2b red, the other five green.
 // CONTROL-RECORD: 7a98bf13 2026-12-25 total=6 red=1 scope=env:CT_G517_ONLY=files how=the break 517-the-headline-is-the-old-one-again: TC-WB2p red, the other five green.
+// CONTROL-RECORD: 72291395 2026-12-25 total=18 red=1 scope=env:CT_G517_GEOS=w375h812 how=the break 517-his-picture-hangs-off-the-side (his picture has a width of its own, 360 points): TC-WB2r red alone, in the browser.
+// CONTROL-RECORD: 72291395 2026-12-25 total=13 red=1 scope=env:CT_G517_GEOS=w1440h900 how=the break 517-the-store-buttons-show-with-no-address: TC-WB2j red alone, in the browser.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),C=require('../contrast'),W=require('../drive/showcase');
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PAGE=path.join(SITE,'index.html'),ONLY=process.env.CT_G517_ONLY||'';
 const HEAD='Learn chess. Understand why.',FIRST='Learn openings, solve puzzles, and see why a move in your game was a mistake.';
