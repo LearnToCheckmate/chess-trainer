@@ -3532,10 +3532,11 @@ file of games, for the second reader: node gates/trouble-spots.js <games>.pgn --
 | TC-DR21i | US-R441 | Gate 625: a reading comes back out of the store as it went in, and one that is cut short is not taken, so that game is read again. |
 | TC-DR21p | US-R441 | Gate 625, in a browser at 375x761, 320x568, 375x667, sideways and on an iPad: the card stands first and says what the page itself has counted out of the stored reviews; the bar is divided so; nothing is cut, no text is under 12, both buttons are 44 or taller, in Look twice's purple. |
 | TC-DR21q | US-R441 | Gate 625, in a browser: the card has one height and one place from its first drawing until its numbers stand, so nothing under it moves. |
-| TC-DR21r | US-R441 | Gate 625, in a browser: a tap on the numbers opens the list, a button for every number, each game with its line; Drawn holds the drawn one, and it opens with its review on that move. |
+| TC-DR21r | US-R441 | Gate 625, in a browser at 375x761 and 320x568: a tap on the numbers opens the list, a button for every number, each game with its line, whole; Drawn holds the drawn one, and it opens with its review on that move. |
 | TC-DR21s | US-R441 | Gate 625, in a browser at the five sizes: with no game the small card, whole, its button opens a round of ready looks, and Back leads to the page; with two such games of six the small card too. |
 | TC-DR21t | US-R441 | Gate 625, in a browser: the button opens ten looks, his own moves among them and more of his own than any that are not safe; such a move is asked about and answered with its sentence; Back leads to the card; the row on the Puzzles page is as it was. |
 | TC-DR21u | US-R441 | Gate 625, in a browser, with the app's own engine: five games without a review are read on the phone, and the three moves that let something through are the ones the made-up reviews name. |
+| TC-DR21v | US-R441 | Gate 625, in a browser at the five sizes: the longest sentences such a look can say, 88 to 96 letters (a skewer, a pin, a fork, a discovered attack), stand whole in the bubble under the longer of the two headings. |
 | TC-DR21w | US-R441 | Gate 625, in a browser: zero app errors in every part. |
 
 ## Registered at batch 18 from the gate's own source - LOOK TWICE, TEN QUICK LOOKS (TC-DR18)

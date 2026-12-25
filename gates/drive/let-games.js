@@ -32,6 +32,9 @@ const KIND={
 const SLIPS={piece:[[8,'free']],pieceB:[[5,'free']],missed:[[8,'free']],mate:[[2,'mate']],three:[[6,'mate']],fork:[[7,'fork']],forkD:[[7,'fork']],pin:[[6,'pin']],two:[[8,'free'],[12,'free']],trade:[],guard:[],four:[],nine:[],theirs:[],quiet:[]};
 /* by hand: 2 + 1 + 1 + 1 + 1 + 1 + 1 lost, 2 won, 1 drawn. A piece in 2 + 1 + 2 + 1 of those games, a mate in 2, one of the shapes in 3 */
 const COUNT={games:19,n:11,w:2,d:1,l:8,free:6,mate:2,shape:3};
+/* the longest sentences a look at such a move can say (letBad in chess.jsx), 88 to 96 letters: which of them, a position he is to move in, his move, the best answer and what comes after it. They are in none of the games */
+const LONG=[['skewer','3q2k1/1b3ppp/8/8/4n3/8/5P1P/4R1KB b - -','d8d5','h1e4 d5e6 e4b7'],['pin','6k1/5ppp/5n2/8/1b6/2N2P2/3N2PP/4K3 w - -','c3e4','f6e4 f3e4 b4d2'],
+ ['fork','6k1/5ppp/5n2/8/8/2BP2B1/3N1PPP/6K1 w - -','d2e4','f6e4 h2h3 e4g3'],['discovered','6k1/5pbp/5np1/8/8/2NP4/1B3PPP/6K1 w - -','c3e4','f6e4 d3e4 g7b2']];
 const T0=Date.UTC(2026,9,20),HOUR=3600000;   // after the games of gates/drive/whole-games.js, whose player is this one: a page can hold both
 const sans=(name)=>KIND[name][0].split(' ');
 const uci=(E,m)=>E._mvUci(m),played={};
@@ -52,5 +55,8 @@ async function player(E){const games=[],rows=[],X={},of={},cache={};let n=0;cons
   for(const k of Object.keys(KIND)){const r=review(E,k);cache[r.key]=r.entry;}
   const key=(g)=>'cc:'+g.date+':'+g.white+':'+g.black,stats=Object.fromEntries(games.map(g=>[key(g),{src:'review',gv:E.GRADE_VER,bril:0,best:0,great:0,inacc:0,mist:0,blun:1}]));   // graded by a real review and by today's rules: one from before them is estimated again behind the list, and an estimate is no review, so the page would ask its engine about that game
   const store=(o)=>{const s=Object.assign({ct_demodone:'1',ct_acctask_swept:'1',ct_accts:['cc:'+ME],ct_ccuser:ME,ct_acctgames:{['cc:'+ME]:games.map(({kind,...g})=>g)},ct_gamestats:stats,ct_evalcache:cache,ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,o:1}},o||{});for(const k of Object.keys(s))if(s[k]===null)delete s[k];return s;};
-  return {me:ME,games,rows,X,key,of:(name)=>of[name]||[],stats,cache,store,read:(o)=>store({ct_spots:{v:1,o:1,g:Object.fromEntries(rows.map(r=>[r.k,{a:0,b:0,m:[]}])),w:Object.fromEntries(rows.map(r=>[r.k,{n:r.sans.length,h:0,o:0,e:0}])),l:X},...(o||{})})};}
-module.exports={ME,KIND,SLIPS,COUNT,sans,play,cps,review,asker,player};
+  const read=(o,l)=>store({ct_spots:{v:1,o:1,g:Object.fromEntries(rows.map(r=>[r.k,{a:0,b:0,m:[]}])),w:Object.fromEntries(rows.map(r=>[r.k,{n:r.sans.length,h:0,o:0,e:0}])),l:l||X},...(o||{})});
+  // long: his newest games let the four of LONG through, and he missed all four in the round before, so they are in the next one
+  const long=()=>{const l={...X},back=LONG.map(([k,fen,mv,line],i)=>{const r=rows[rows.length-1-i];l[r.k]=[[10,k,30,mv,line.split(' '),0,fen]];return r.k+'#10';});return read({ct_look:{n:1,ord:[],back,seen:{}}},l);};
+  return {me:ME,games,rows,X,key,of:(name)=>of[name]||[],stats,cache,store,read,long};}
+module.exports={ME,KIND,SLIPS,COUNT,LONG,sans,play,cps,review,asker,player};

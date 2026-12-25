@@ -28,7 +28,7 @@
 //   TC-DR21w zero app errors.
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: only u runs an engine, the app's own one worker for such readings: its five games have no review. In p to t the page reads the games from their stored reviews. What the engine
 // is asked for is d's, in node; how long it takes stands in chess.jsx.
-// HOW TO RUN A PART: CT_G625_ONLY=node or page; CT_G625_PARTS=a,b,c,d,e,f,g,h,i (node) and p,q,r,s,t,u (page); CT_G625_GEOS=kunal761,se,w375h667,w667h375,w820h1180.
+// HOW TO RUN A PART: CT_G625_ONLY=node or page; CT_G625_PARTS=a,b,c,d,e,f,g,h,i (node) and p,q,r,s,t,u,v (page); CT_G625_GEOS=kunal761,se,w375h667,w667h375,w820h1180.
 // KNOW ITS LIMIT: that the count over HIS games is right is read over his games by node gates/trouble-spots.js <his games>.pgn --let --reviews <file> and by a second reader, outside the repository: his games are not in it.
 // CONTROLS: gates/pairs/jobs/what-you-let-through-opens-look-twice-2026-12-24.json, five breaks in node, and its second file, --page.json, three in a browser. Each was seen red, one by one, by the lines named here; neither
 // file has run as a whole.
@@ -75,18 +75,18 @@ function claim(g0,mv,line,mate,say){const g1=E.makeMove(g0,mv),m=E.uciToMove(g1,
   if((r=/^ and hits the (\w+) on ([a-h][1-8]), which is pinned to the king$/.exec(rest)))return is(r[1],r[2])&&hit(b,r[2])&&!!pin(g2,r[2])&&pin(g2,r[2])!==b?'':'no such pinned man';
   const lineOf=(x,y,z)=>{const [q,u,v]=[x,y,z].map(rc),d=[Math.sign(u[0]-q[0]),Math.sign(u[1]-q[1])],e=[Math.sign(v[0]-u[0]),Math.sign(v[1]-u[1])];return d[0]===e[0]&&d[1]===e[1];};
   const behind=(front,back)=>{const h=g2.board.map(q=>q.slice()),[y,x]=rc(front);h[y][x]=null;return T.bears(h,rc(b)).some(q=>E.rc2sq(q[0],q[1])===back);};
-  if((r=/^ with check\. When the king moves, the (\w+) on ([a-h][1-8]) behind it falls$/.exec(rest))){const K=E.rc2sq(...E.findKing(g2.board,g2.turn));return chk&&is(r[1],r[2])&&lineOf(b,K,r[2])&&behind(K,r[2])?'':'nothing falls behind the king';}
-  if((r=/^ and hits the (\w+) on ([a-h][1-8])\. When it moves, the (\w+) on ([a-h][1-8]) behind it falls$/.exec(rest)))return is(r[1],r[2])&&is(r[3],r[4])&&hit(b,r[2])&&lineOf(b,r[2],r[4])&&behind(r[2],r[4])?'':'nothing falls behind it';
-  if((r=/^ and opens the line of the (\w+) on ([a-h][1-8]) to the (\w+) on ([a-h][1-8])$/.exec(rest))){const l=at(g2,r[2]);return !!l&&l.t===KIND[r[1]]&&l.c===g1.turn&&is(r[3],r[4])&&hit(r[2],r[4])&&!T.bears(g1.board,rc(r[2])).some(q=>E.rc2sq(q[0],q[1])===r[4])?'':'it opens no such line';}
+  if((r=/^ with check and hits the (\w+) on ([a-h][1-8]) behind the king$/.exec(rest))){const K=E.rc2sq(...E.findKing(g2.board,g2.turn));return chk&&is(r[1],r[2])&&lineOf(b,K,r[2])&&behind(K,r[2])?'':'nothing falls behind the king';}
+  if((r=/^ and hits the (\w+) on ([a-h][1-8]) and the (\w+) on ([a-h][1-8]) behind it$/.exec(rest)))return is(r[1],r[2])&&is(r[3],r[4])&&hit(b,r[2])&&lineOf(b,r[2],r[4])&&behind(r[2],r[4])?'':'nothing falls behind it';
+  if((r=/^, and the (\w+) on ([a-h][1-8]) now hits the (\w+) on ([a-h][1-8])$/.exec(rest))){const l=at(g2,r[2]);return !!l&&l.t===KIND[r[1]]&&l.c===g1.turn&&is(r[3],r[4])&&hit(r[2],r[4])&&!T.bears(g1.board,rc(r[2])).some(q=>E.rc2sq(q[0],q[1])===r[4])?'':'it opens no such line';}
   return 'an unknown sentence: '+say;}
 // a board of every sort, made up here: [which of them, the position before his move, his move, the best answer and what comes after it, the sentence]
 const BOARDS=[
- ['skewer','r7/7k/8/8/7K/8/8/6Q1 w - -','h4g4','a8g8 g4f3 g8g1','The rook on a8 goes to g8 with check. When the king moves, the queen on g1 behind it falls.'],
- ['skewer','3b2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - -','d1d2','d8a5 d2e2 a5e1','The bishop on d8 goes to a5 and hits the rook on d2. When it moves, the rook on e1 behind it falls.'],
+ ['skewer','r7/7k/8/8/7K/8/8/6Q1 w - -','h4g4','a8g8 g4f3 g8g1','The rook on a8 goes to g8 with check and hits the queen on g1 behind the king.'],
+ ['skewer','3b2k1/5ppp/8/8/8/8/5PPP/3RR1K1 w - -','d1d2','d8a5 d2e2 a5e1','The bishop on d8 goes to a5 and hits the rook on d2 and the rook on e1 behind it.'],
  ['pin','4r1k1/5ppp/8/3p4/8/4B3/P4PPP/4K2R w K -','a2a3','d5d4 e1g1 d4e3','The pawn on d5 goes to d4 and hits the bishop on e3, which is pinned to the king.'],
  ['pin','r3k3/8/8/8/1b6/2N5/PP3PPP/4K3 w - -','g2g3','b4c3 b2c3 a8a2','The bishop on b4 takes the knight on c3, which is pinned to its king.'],
  ['pin','r1bqkbnr/pppp1ppp/2n5/8/3QP3/8/PPP2PPP/RNB1KBNR w KQkq -','d4c3','f8b4 c3b4 c6b4','The bishop on f8 goes to b4 and pins the queen on c3 to the king.'],
- ['discovered','4r1k1/5ppp/8/4n3/8/8/P3QPPP/6K1 w - -','a2a3','e5f3 g2f3 e8e2','The knight on e5 goes to f3 and opens the line of the rook on e8 to the queen on e2.'],
+ ['discovered','4r1k1/5ppp/8/4n3/8/8/P3QPPP/6K1 w - -','a2a3','e5f3 g2f3 e8e2','The knight on e5 goes to f3, and the rook on e8 now hits the queen on e2.'],
  ['double','3q2k1/5ppp/8/8/N6R/8/P4PPP/6K1 w - -','h2h3','d8d4 h4h5 d4a4','The queen on d8 goes to d4 and hits the rook on h4 and the knight on a4 at once.'],
  ['','6k1/5ppp/8/3n4/8/8/PP3PPP/R3K2R w KQ -','a2a3','d5f4 e1f1 f4e6',null]];   // a knight that goes somewhere and wins nothing: no sort, and no sentence
 L.run(async()=>{
@@ -186,7 +186,7 @@ L.run(async()=>{
    L.say(j(K.l)===j(P.X),'TC-DR21i and the page finds it in ct_spots, field l, beside what it knows of the wins and the clock ('+(j(P.X).length/P.rows.length).toFixed(0)+' letters a game here, where more than half have such a move)',{});}
  }
  // ═══ THE PAGE, in the app. The made-up player's store holds his games and their reviews, and nothing read of them: what the card says the page has counted itself
- if(ONLY!=='node'){const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w375h667:{geo:'w375h667'},w667h375:{geo:'w667h375'},w820h1180:{geo:'w820h1180'}},GEOS=(process.env.CT_G625_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]),PP=PARTS.length?PARTS:['p','q','r','s','t','u'],PG=(x)=>PP.includes(x),H=require('../drive/whole-games.js');
+ if(ONLY!=='node'){const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},w375h667:{geo:'w375h667'},w667h375:{geo:'w667h375'},w820h1180:{geo:'w820h1180'}},GEOS=(process.env.CT_G625_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]),PP=PARTS.length?PARTS:['p','q','r','s','t','u','v'],PG=(x)=>PP.includes(x),H=require('../drive/whole-games.js');
   const P=await D.player(E),C=D.COUNT;let b;
   /* a full page: the same player's 44 games of gates/drive/whole-games.js, all read, nothing let through in them, with the wins that got away, a spot and the level endings; and beside them his 19 games here, which the page has
      still to read, out of their reviews */
@@ -221,10 +221,11 @@ L.run(async()=>{
    // ── u: games without a review: the app's own engine reads them, on the phone, and names the same moves as the reviews made up for the other parts
    if(PG('u')){const G=[...P.of('pieceB'),...P.of('fork'),...P.of('pin'),...P.of('quiet').slice(0,2)];await launch('engine','kunal761',P.store({ct_acctgames:{['cc:'+D.ME]:G.map(({kind,...x})=>x)},ct_gamestats:{},ct_evalcache:{}}));const on=await state(['on','3 games: 3 lost'],60000),all=await b.page.waitForFunction(()=>{try{return Object.keys(JSON.parse(localStorage.getItem('ct_spots')).l).length===5;}catch(e){return false;}},null,{timeout:60000}).then(()=>true,()=>false),l=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_spots')).l||{}),m=await card();
     const got=G.map(g=>(l[P.key(g)]||[]).map(x=>[x[0],x[1]]));L.say(on&&all&&j(got)===j([[[5,'free']],[[7,'fork']],[[6,'pin']],[],[]])&&m.n==='3 games: 3 lost','TC-DR21u five games without a review are read by the engine on the phone: 3...Bg4 let a piece go for nothing, 4...g6 a fork, 4.Qc3 a pin, and two quiet games let nothing through; the card says "'+m.n+'"',{on,all,got});await done('read by the engine');}
-   // ── r: the games behind the numbers
-   if(PG('r')){await launch('list','kunal761',P.store());await state(['on',FULL]);await b.settle(400);await b.tapCt('let-open',600);const m=await b.page.evaluate(H.READ,['[data-ct="whole-games"]','whole']),a=await b.page.evaluate(H.LIST);await b.shot('557-dr21-list-kunal761');const f=H.fit(m);
-    L.say(a.picks.map(x=>x[1]).join(', ')==='All 11, Won 2, Drawn 1, Lost 8'&&a.rows.length===C.n&&a.say===E.letSay(E.letTally(P.rows,P.X)),'TC-DR21r a tap on the numbers opens the games behind them, '+a.rows.length+', with a button for every number ('+a.picks.map(x=>x[1]).join(', ')+'), and says what counts',{picks:a.picks,n:a.rows.length,say:a.say});
-    const by=new Map(P.rows.map(r=>[r.k,r]));L.say(a.rows.length===C.n&&a.rows.every(x=>P.X[x.k]&&x.t.replace(/ \u203a$/,'').endsWith(E.letGame(P.X[x.k]).say)&&x.at===E.letGame(P.X[x.k]).at)&&!f.small.length&&!f.cut.length&&!f.taps.length,'TC-DR21r each with its move and what it let through, whole and 44 or taller: "'+(a.rows[0]||{}).t+'"',{f,rows:a.rows.slice(0,3)});
+   // ── r: the games behind the numbers, at his size and at the smallest
+   if(PG('r'))for(const g of ['kunal761','se'].filter((x,i)=>GEOS.includes(x)||(!i&&!GEOS.includes('se')))){await launch('list',g,P.store());await state(['on',FULL]);await b.settle(400);await b.tapCt('let-open',600);const m=await b.page.evaluate(H.READ,['[data-ct="whole-games"]','whole']),a=await b.page.evaluate(H.LIST);await b.shot('557-dr21-list-'+g);const f=H.fit(m);
+    L.say(a.picks.map(x=>x[1]).join(', ')==='All 11, Won 2, Drawn 1, Lost 8'&&a.rows.length===C.n&&a.say===E.letSay(E.letTally(P.rows,P.X)),'TC-DR21r '+g+' a tap on the numbers opens the games behind them, '+a.rows.length+', with a button for every number ('+a.picks.map(x=>x[1]).join(', ')+'), and says what counts',{picks:a.picks,n:a.rows.length,say:a.say});
+    const by=new Map(P.rows.map(r=>[r.k,r]));L.say(a.rows.length===C.n&&a.rows.every(x=>P.X[x.k]&&x.t.replace(/ \u203a$/,'').endsWith(E.letGame(P.X[x.k]).say)&&x.at===E.letGame(P.X[x.k]).at)&&!f.small.length&&!f.cut.length&&!f.taps.length,'TC-DR21r '+g+' each with its move and what it let through, whole and 44 or taller: "'+(a.rows[0]||{}).t+'"',{f,rows:a.rows.slice(0,3)});
+    if(g==='se'){await done('list se');continue;}   // the way on from a row is the same at every size
     await b.page.locator('[data-ct="whole-pick"][data-k="drawn"]').click();await b.settle(450);const d=await b.page.evaluate(H.LIST);L.say(d.rows.length===1&&by.get(d.rows[0].k).res==='draw','TC-DR21r Drawn holds the one that was drawn',{n:d.rows.length});
     const k=P.key(P.of('forkD')[0]);await b.page.locator('[data-ct="whole-game"]').first().click();await b.page.waitForFunction(()=>!!document.querySelector('[data-ct="rev-compact"]'),null,{timeout:60000}).catch(()=>{});await b.settle(700);
     const o=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rev-compact"]');return {ply:c&&+c.getAttribute('data-ply'),of:c&&+c.getAttribute('data-plies'),sum:!!document.querySelector('[data-ct="rev-summary"]')};});
@@ -238,6 +239,12 @@ L.run(async()=>{
     L.say(!!seen&&seen.q.includes('Is it safe?')&&seen.q.includes(seen.x.ask)&&seen.a.includes('Not safe. Right.')&&seen.a.includes(seen.x.say),'TC-DR21t such a move is asked about as "'+(seen&&seen.q)+'" and answered "'+(seen&&seen.a)+'"',seen);
     await b.tapCt('pz-back',800);const z=await card();L.say(z.state==='on'&&z.n===FULL&&z.order[0]==='let','TC-DR21t Back leads to Trouble spots, the card where it was',{st:z.state,n:z.n});
     await b.tapCt('spots-back',500);await b.tab('Puzzles');await b.page.locator('[data-ct="twice-door"]').waitFor({state:'attached',timeout:15000}).catch(()=>{});const d=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="twice-door"]');return e?e.innerText.replace(/\s+/g,' ').trim():null;});L.say(!!d&&/Look twice/.test(d)&&/Did they slip\? Is it safe\?/.test(d),'TC-DR21t and the row on the Puzzles page is as it was: "'+d+'"',{d});await done('the round');}
+   // ── v: the longest sentences such a look can say stand whole in its bubble, at every size. He says Safe each time: the heading is the longer one then
+   if(PG('v'))for(const g of GEOS){await launch('long',g,P.long());await b.tapCt('let-look',400);await b.page.waitForFunction(()=>!!document.querySelector('[data-ct="twice-slip"]'),null,{timeout:12000}).catch(()=>{});await b.settle(300);const got=[];
+    for(let i=0;i<10&&got.length<D.LONG.length;i++){const x=await b.page.evaluate(()=>{const X=window.__ctLook.read(),c=X.run.cards[X.at];return {let:!!c.let,say:c.say};});await b.tapCt('twice-fine',500);
+     if(x.let){const r=await b.page.evaluate(()=>{const q=(s)=>[...document.querySelectorAll('[data-ct="'+s+'"]')].pop(),m=q('pz-msg'),t=q('pz-msg-text'),z=m.getBoundingClientRect();return {t:m.innerText.replace(/\s+/g,' ').trim(),hid:t.scrollHeight-t.clientHeight,fs:parseFloat(getComputedStyle(t).fontSize),h:Math.round(z.height),in:z.left>=-0.5&&z.top>=-0.5&&z.right<=innerWidth+0.5&&z.bottom<=innerHeight+0.5};});got.push({say:x.say,...r});if(x.say.length>95)await b.shot('557-dr21-long-'+g);}
+     if(await b.page.evaluate(()=>!!document.querySelector('[data-ct="twice-show"]')))await b.tapCt('twice-show',300);await b.tapCt('twice-next',300);}
+    const w=got.map(x=>x.say.length);L.say(got.length===D.LONG.length&&Math.max(...w)>=96&&got.every(x=>x.t==='It is not safe. You said safe. '+x.say&&x.hid<=1&&x.fs>=12&&x.in),'TC-DR21v '+g+' the longest sentences of such a look, '+Math.min(...w)+' to '+Math.max(...w)+' letters, stand whole in the bubble under "It is not safe. You said safe."',got);await done('the longest sentences '+g);}
   }catch(e){L.say(false,'TC-DR21 the page: stopped before its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220),{});if(b)await b.close().catch(()=>{});b=null;}
  }
 },'625-what-you-let-through-opens-look-twice');
