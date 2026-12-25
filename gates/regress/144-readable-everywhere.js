@@ -233,20 +233,20 @@ async function blockJ(){
    its three views - the list, the tournament's own page (players, HOST, the rounds) and Create - at kunal761 and 320x568: no text under 12px but
    the board letters (the SMALL_TEXT census). Before HM1 the status, the joined count, each format's clock and blurb, the start-time help, HOST,
    ROUND n and 'vs' were 10 to 11.5px. CT_G144_ONLY=k runs this block alone. */
+const TOUR=require('../drive/tour');
 async function blockK(){
   for(const geo of ['kunal761','se']){const b=await L.launch(L.geoOpts({geo,name:'tour144-'+geo,store:{ct_pool:'3'}}));await b.open();let ok=true;
-    try{await b.page.evaluate(()=>{const C=window.CTCloud;const now=Date.now();C._tourList=(cb)=>{cb([{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+3600000,status:'live',host:'gate-uid',
-        players:[{uid:'gate-uid',name:'Gate'},{uid:'u2',name:'Rosa'},{uid:'u3',name:'Pip'}],schedule:[[['gate-uid','u2']],[['u3','gate-uid']]]}]);return ()=>{};};C._emit({uid:'gate-uid',name:'Gate',email:'g@example.test',photo:null});});
+    try{await b.page.evaluate(()=>window.CTCloud._emit({uid:'gate-uid',name:'Gate',email:'g@example.test',photo:null}));await b.page.evaluate(TOUR.put,{uid:'gate-uid',name:'Gate'});   /* PL19: the page is a new one, and its made-up tournaments are gates/drive/tour.js's */
       await require('../drive/play').states['setup-online'](b);await b.settle(500);
       await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Tournaments/.test(x.innerText||''));if(e)e.click();});await b.settle(800);}catch(e){ok=false;L.note('TC-R440 tournaments '+geo+': not reached: '+String(e.message||e).slice(0,140));}
-    const views=[['list',null],['tournament page',/Friday blitz/],['create',/Create/i]];
-    for(const [v,re] of views){
-      if(re){await b.page.evaluate((src)=>{const re=new RegExp(src[0],src[1]);const e=[...document.querySelectorAll('button')].find(x=>re.test(x.innerText||''));if(e)e.click();},[re.source,re.flags]);await b.settle(600);}
-      const on=await b.page.evaluate((v)=>{const t=(document.body.innerText||'');return /Tournaments/.test(t)&&(v==='list'?/Friday blitz/.test(t)&&/joined/.test(t):v==='create'?/Round robin/.test(t)&&/Knockout/.test(t):/ROUND 1|Round 1/i.test(t)&&/Rosa/.test(t));},v);
+    const back=()=>b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tour-back"]');if(e)e.click();}),views=[['list',null,/YOURS[\s\S]*Office league[\s\S]*WAITING FOR PLAYERS[\s\S]*Sunday rapid/],['room','Friday blitz',/PLAYERS . 2 OF 8[\s\S]*1 more player is needed/],['round','Office league',/YOUR GAME NOW[\s\S]*TABLE[\s\S]*ROUND 2/],['end','Thursday three',/wins!|You win!/],['create',null,/CLOCK FOR EVERY GAME/]];
+    for(const [v,name,want] of views){
+      if(name)await TOUR.open(b,name).catch(e=>L.note(String(e.message)));else if(v==='create'){await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="tour-create"]');if(e)e.click();});await b.settle(500);}
+      const on=await b.page.evaluate((src)=>new RegExp(src).test(document.body.innerText||''),want.source);
       const m=ok?await b.page.evaluate(SMALL_TEXT):{seen:0,coords:0,small:[]};
       L.say(ok&&on&&m.seen>=5,'TC-R440 tournaments '+geo+' '+v+' PRECONDITION the view is up with its words ('+m.seen+' texts)');
       L.say(ok&&on&&m.small.length===0,'TC-R440 tournaments '+geo+' '+v+': no text under 12px ('+(m.small.length?m.small.length+' under: '+m.small.join('; '):'none')+')',m.small);
-      if(v==='tournament page')await b.page.evaluate(()=>{/* batch 18 LY24: a tournament's page goes back by the header's arrow, named 'Back to all tournaments' (it was a '‹ All tournaments' pill in the page) */const e=[...document.querySelectorAll('button')].find(x=>/all tournaments$/i.test((x.getAttribute('aria-label')||x.innerText||'').trim()));if(e)e.click();});
+      if(name){await back();await b.settle(400);}
     }
     L.say(b.errs.length===0,'TC-R440 tournaments '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
 }

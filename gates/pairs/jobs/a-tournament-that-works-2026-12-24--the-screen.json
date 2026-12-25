@@ -1,0 +1,86 @@
+{
+ "job": "a-tournament-that-works-2026-12-24--the-screen",
+ "about": "PL19 (#557, batch 18 B56), the second file of jobs/a-tournament-that-works-2026-12-24: the app in a browser. Block page of gate 634: the four screens in sixteen states with a stand-in cloud whose records the gate writes, the page before the server's half is there, report and hide, the card that tells him of his round. Block four: the app on four pages, a player each, on one store with firestore.rules asked before every read and write (gates/drive/many-pages.js): one whole tournament, with one who never comes and one who leaves.",
+ "gate": "gates/regress/634-a-tournament-that-works.js",
+ "env": {},
+ "checks": [
+  "TC-PL19"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^page kunal761 ",
+   "env": {
+    "CT_G634_ONLY": "page",
+    "CT_G634_GEO": "kunal761"
+   }
+  },
+  {
+   "name": "se",
+   "match": "^page se ",
+   "env": {
+    "CT_G634_ONLY": "page",
+    "CT_G634_GEO": "se"
+   }
+  },
+  {
+   "name": "four pages",
+   "match": "^four ",
+   "env": {
+    "CT_G634_ONLY": "four"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-page-offers-it-too-early",
+   "patch": "breaks/634-the-page-offers-it-too-early.diff",
+   "why": "chess.jsx: Create stands on the page while the server's half is not there, so the button leads nowhere",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-games-in-small-letters",
+   "patch": "breaks/634-the-games-in-small-letters.diff",
+   "why": "chess.jsx: how many games a player has played is written in letters of 11 points",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-dots-push-the-name-down",
+   "patch": "breaks/634-the-dots-push-the-name-down.diff",
+   "why": "chess.jsx: the three dots push the tournament's name down, so it stands lower in the round than in the host's own room",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "hidden-until-the-next-start",
+   "patch": "breaks/634-hidden-until-the-next-start.diff",
+   "why": "chess.jsx: a tournament he has hidden is back in his list when he starts the app again",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "nobody-is-told-of-his-round",
+   "patch": "breaks/634-nobody-is-told-of-his-round.diff",
+   "why": "chess.jsx: a round opens while he is at a puzzle, and nothing tells him: his game is lost after five minutes",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-rematch-in-a-tournament",
+   "patch": "breaks/634-a-rematch-in-a-tournament.diff",
+   "why": "chess.jsx: a finished game of the tournament offers a rematch, which the rules refuse, and no way back to the table",
+   "mustFailIn": [
+    "four pages"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

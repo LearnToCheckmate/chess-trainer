@@ -224,7 +224,7 @@ const widthOf=(g)=>L.GEOS[g].w;
 // scrolled sideways. The opponents now wrap on their own 'Choose your opponent' screen, so the row never overflows and the chip never renders -
 // the 30 left with the thing it measured, not with a drifted glyph. Measured by app A on a207ea6 (efa1ab05dd72): 17,20,22,26,40 at se,
 // kunal730 and short375. Was {320:[17,20,22,26,30,40], 375:[17,20,22,26,30,40]}.
-const ICON_PIN_EXTRA={320:[17,20,22,24.5,25.9,26,32,40], 375:[17,20,22,24.5,25.9,26,40]};   /* RE-PINNED [batch 13 red repair; 1cc57a16, the menu Share row as RowBtn icons]: 24.5 the share icon, 25.9 the feedback bubble (a developer's row), measured on 6e02e303 (trial 0075dfcc49e3) at se, kunal730 and short375. WAS {320:[17,20,22,26,32,40], 375:[17,20,22,26,40]} */   /* #550 helper B, Kunal's q50 (1fe66f4): at 320x568 the Look picker's chips lose their names, so the Symbol set's chip is a bare 32px ♞ glyph - an icon button now, by his design; 375 keeps its names, so its set is unchanged */   /* #550 re-keyed: formatting audit FMT-A-02/A-05/B-03, Kunal's pick 12 Nov (one top row; X left and one ⋯ in the lesson bar; a42 short-phone fold; 20 is the Play setup sheet's new top-right ☰ */
+const ICON_PIN_EXTRA={320:[17,18,20,22,24.5,24.7,26,32,40], 375:[17,18,20,22,24.5,24.7,26,40]};   /* RE-PINNED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): 25.9, the developer's speech bubble, is gone; in its place in the menu's row stands everybody's flag, 24.7, and 18 is the check mark in the tick of its sheet (Report a problem, the state feedback-home) */   /* RE-PINNED [batch 13 red repair; 1cc57a16, the menu Share row as RowBtn icons]: 24.5 the share icon, 25.9 the feedback bubble (a developer's row), measured on 6e02e303 (trial 0075dfcc49e3) at se, kunal730 and short375. WAS {320:[17,20,22,26,32,40], 375:[17,20,22,26,40]} */   /* #550 helper B, Kunal's q50 (1fe66f4): at 320x568 the Look picker's chips lose their names, so the Symbol set's chip is a bare 32px ♞ glyph - an icon button now, by his design; 375 keeps its names, so its set is unchanged */   /* #550 re-keyed: formatting audit FMT-A-02/A-05/B-03, Kunal's pick 12 Nov (one top row; X left and one ⋯ in the lesson bar; a42 short-phone fold; 20 is the Play setup sheet's new top-right ☰ */
 // TC-INV-03c [#550 test-system helper A; jobs/tc-inv-03b-does-not-visit-choose-your-opponent-2026-11-14]: since q44 the bot row lives only
 // on 'Choose your opponent', which TC-INV-03b's play-setup state never reached (P.states['setup'] taps Computer, then Back). The state
 // setup-bots stays there and joins EXTRA; and because a union over all the unswept states would hide a height that some OTHER state
@@ -298,24 +298,20 @@ L.run(async()=>{
       // Part (2) of the job (the Review more-sheet contributing no rows) no longer holds on this tree: rev-more-sheet is in
       // SCREENS and carries 2 rows at every geometry (ROW_PIN, a21), both under TC-INV-02a/02e already.
       const HAIR_SIG='Elephant|Owl|Short back|Side part|Smooth top' /* RE-KEYED batch 18 HM28: Combed back is his carved elephant, a picture that fills its 40 */ /* RE-KEYED batch 18 HM21 (rows 114 and 115): Receding is Short back and Balding is Smooth top; the names sort differently, the portraits and their ink are the same */, HAIR_INK={'Side part':35,'Short back':33.75,'Smooth top':31.56,'Elephant':40,'Owl':37.5};
-      // PINNED [batch 13 red repair; 1cc57a16, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18, Kunal's Q24]:
-      // the menu's Share row (Share, and for a developer Send feedback) is RowBtn icons since that commit, and the two icons cannot meet both
-      // 1px ceilings at once - the share arrow paints 19.5 tall in a 24.5 box, the chat bubble (a squat shape) 15.1 in 25.9; scaling the bubble
-      // to 19.5 of ink grows its box to ~33.5. So the row is pinned, both measures, exactly (moves either way is red), like the hair row; whether
-      // the bubble should paint taller is the question in this repair's reply. Measured on the head 6e02e303 (trial 0075dfcc49e3) at se,
-      // kunal730 and short375, in menu-discover and menu-coach.
-      const SHARE='Share the app' /* RE-KEYED batch 18 B8 (the orchestrator, 24 Dec 2026): the row says what it does beside its icon, and the name of the app is not in it; the icon is the same size */, SHARE_SIG='Send feedback|'+SHARE, SHARE_BOX={[SHARE]:24.5,'Send feedback':25.9}, SHARE_INK={[SHARE]:19.5,'Send feedback':15.1};
+      // RE-KEYED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): beside Share the app stands Report a problem, for everybody, with a flag where the developer's speech
+      // bubble stood. The bubble (15.1 of ink in a 25.9 box) could not meet the two 1px ceilings beside the share arrow, so the row was pinned and let off them (batch 13); the flag
+      // paints as tall as the arrow in a box of its height, so the row is still read against its pin and is held to both ceilings like every other row.
+      const SHARE='Share the app' /* RE-KEYED batch 18 B8 (the orchestrator, 24 Dec 2026): the row says what it does beside its icon, and the name of the app is not in it; the icon is the same size */, PROBLEM='Report a problem', SHARE_SIG=PROBLEM+'|'+SHARE, SHARE_BOX={[SHARE]:24.5,[PROBLEM]:24.7}, SHARE_INK={[SHARE]:19.5,[PROBLEM]:19.9};
       if(L.say(menuRows.length>=2, g+': TC-INV-02g PRECONDITION the menu sheet\'s states gave invariant 2 at least two control rows to measure ('+menuRows.length+': '+menuRows.map(x=>x.state+' '+x.r.sig).join(' ; ')+')',{rows:menuRows.map(x=>({state:x.state,sig:x.r.sig}))})){
         const sharePin=menuRows.filter(x=>x.r.sig===SHARE_SIG), shareMoved=[];
         for(const {state,r} of sharePin) for(const k of r.kids){ if(Math.abs(k.gh-SHARE_BOX[k.lab])>0.6||typeof k.ink!=='number'||Math.abs(k.ink-SHARE_INK[k.lab])>0.6) shareMoved.push({state,lab:k.lab,box:k.gh,ink:k.ink,wantBox:SHARE_BOX[k.lab],wantInk:SHARE_INK[k.lab]}); }
-        L.say(sharePin.length>=1&&shareMoved.length===0, g+': TC-INV-02g the menu Share row (Share 24.5 box / 19.5 ink, Send feedback 25.9 / 15.1) was measured ('+sharePin.length+'x) and reads exactly its pin within 0.6px - a pin that moves either way is red',{seen:sharePin.length,shareMoved});
-        const boxBad=menuRows.filter(x=>x.r.rawSpread>1.0&&x.r.sig!==SHARE_SIG);
+        L.say(sharePin.length>=1&&shareMoved.length===0, g+': TC-INV-02g the menu Share row (Share 24.5 box / 19.5 ink, Report a problem 24.7 / 19.9) was measured ('+sharePin.length+'x) and reads exactly its pin within 0.6px - a pin that moves either way is red',{seen:sharePin.length,shareMoved});
+        const boxBad=menuRows.filter(x=>x.r.rawSpread>1.0);
         L.say(boxBad.length===0, g+': TC-INV-02g every menu-sheet control row has ONE glyph box height within 1px (the box method TC-INV-02a asserts on the walked screens)',
           boxBad.map(x=>({state:x.state,sig:x.r.sig,spread:x.r.rawSpread,kids:x.r.kids.map(k=>k.lab+' '+k.gh)})));
         const inkBad=[], hairMoved=[]; let hairSeen=0;
         for(const {state,r} of menuRows){
           const ik=r.kids.map(k=>k.ink).filter(x=>typeof x==='number'); if(ik.length<2)continue;
-          if(r.sig===SHARE_SIG) continue;   // pinned above
           if(r.sig===HAIR_SIG){ hairSeen++; for(const k of r.kids){ const want=HAIR_INK[k.lab]; if(typeof want!=='number'||typeof k.ink!=='number'||Math.abs(k.ink-want)>0.6) hairMoved.push({state,lab:k.lab,want,got:k.ink}); } continue; }
           const isp=Math.max(...ik)-Math.min(...ik);
           if(isp>1.0) inkBad.push({state,sig:r.sig,isp:+isp.toFixed(2),kids:r.kids.map(k=>k.lab+' '+k.via+' '+k.ink)});

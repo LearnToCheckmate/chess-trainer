@@ -2069,6 +2069,7 @@ As a player learning an opening, a note does not tell me what the board beside i
 - A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
 - A piece's move is written without a hyphen. (TC-LS35-07)
 - None of the 81 places the audit found untrue carries the words it quoted; the five that stand are named with their ruling: four by the job's own, and the Englund card's "Black's ICBM", which is my own joke and no claim about the board. (TC-LS35-08)
+- A note does not send a bishop's eye through its own knight, and equal, level or better is what the app's own engine says too. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS35-09, TC-LS35-10)
 - At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
 - No note is longer than it was, and the moves of the lessons are the same.
 ### US-R378 Five gambit lessons teach the right move and tell me the true score
@@ -4054,9 +4055,9 @@ As the owner, I change the name, the address, the seller, the support email or t
 - A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
 - What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
 - Until the company exists the pages name the maker, by my word of 23 Dec 2026; the day it exists one value changes and every place says the company. No sentence says that the app is made by itself. (TC-WB1g, TC-WB1q)
-- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1r, TC-WB1s)
+- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1u, TC-WB1s)
+- No page is a draft any more: the terms name the law of New Jersey, United States, the refunds page its 14 days, by my answer of 24 Dec 2026, and the menu's line about drafts has gone. (TC-WB1t)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
-- The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
 - A phone or a computer that has opened the app before takes the new name and the new icon for its Home Screen after the next build it opens. An icon that stands on a Home Screen already keeps its name: that is the phone's. (TC-WB1r)
 - The picture a shared link shows carries the app's own name, and no address: a message app writes the right one under it by itself. (TC-WB1d, TC-WB1o; the address went with WB17, US-R452)
 - With today's values nothing on a screen is different from before.
@@ -4172,6 +4173,7 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - When my own Chess.com or Lichess account is linked and has games, or I have finished a game here, the app takes it that I know how the pieces move: Home's blue card and Next offer my first opening, also before my first lesson or puzzle. An account that I said is somebody else's says nothing of me. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
 - A course I have begun is my next lesson until it is done, by Next on Home and by Learn in the coach's plan, whatever else I have done meanwhile. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS31)
+- A lesson is ticked and counts for the day with my last right move, also when I leave before I tap Go on. *(batch 18, B42.)* (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the tiles are one row, seven since Great games stands there too (US-R427). (TC-LS30, gates 108, 158, 440)
 ### US-R419 My place in First steps is the same on every phone
 *Added in batch 18 (#557, builder seat B9), jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24 (LS44): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The course kept its place and its ticks on one device (US-R358), and Sign out ended them, while the ticks in Tactics follow the account.*
@@ -4863,10 +4865,8 @@ As a signed-in player, I can list players near me, by location or by ZIP, and ch
 - Nobody nearby shows an empty state that says so.
 
 ### US-FT-08 - tournaments: run or join a tournament
-STATE: PARTIAL. The Tournaments sheet (list, detail, create; `tourView`) opens from Play More; signed out the small sign-in pop-up asks 'Sign in to join tournaments' (batch 18 AC8; gates 425 and 439). The bridge's `C.tourWatch` is defined and was called nowhere in the inventory's reading, so the detail does not update live.
-As a signed-in player, I can create a tournament, see the list, join one and see its detail.
-- The list, a detail and the create form each open and each has a way back.
-- A join is shown in the detail and in the list.
+STATE: BUILT since batch 18 (PL19): US-R450 says what a tournament does, gate 634 plays it. Signed out the small sign-in pop-up asks 'Sign in to join tournaments' (batch 18 AC8; gates 425 and 439).
+As a signed-in player, I can create a tournament, see the list, join one, play it to its end and see its table.
 
 ## US-FT-09 - puzzles-paywall: Puzzles are not behind Pro
 STATE: NOT LIVE as a paywall, and that is the decision. `chess.jsx` `{false&&(...)}` (the full-screen paywall layer) is residue; the Puzzles tile is `pro:false`.
@@ -5100,7 +5100,7 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - What I offered and then closed the app on ends by itself: a rematch after five minutes, an invite to a game with a clock after an hour ("No game found with code ..."). An invite to a game over days stays. A rematch is taken up only while it is still offered, and only with a line. (TC-PL18m, TC-PL18n, TC-PL18i)
 - A game in which one of us never made a move leaves both ratings as they are. (TC-PL18n, TC-PL18t)
 - Against a player who still has the older app a game goes to its end as before, my late move does not cost him his clock, and once the new rules are published his app cannot write over a result or take a move away. (TC-PL18j, TC-PL18k)
-- "Start tournament now" starts it, and every player who joined reads the same pairings; it had never started one. (TC-PL18v) What a tournament does after that is not built: see NOT BUILT below.
+- (Tournaments: US-R450. "Start tournament now", which had never started one, is gone with the old page.)
 - Cancel ends a Quick match at whatever moment I tap it, and nobody is paired with me afterwards. Where another player was quicker there is a game with both of us in it, and I am shown it; if I have begun a game with a friend meanwhile, the other one is given up at once, so nobody waits for me in it. (TC-PL18y, TC-PL18aa)
 - Quick match pairs me with a player who is there. Whoever has closed the app, or whose phone sleeps, is out of the queue after a minute and a half; when he is back he is in it again. An entry of the older app counts for ten minutes. (TC-PL18z)
 - I closed the app in a running game with a clock: opened again, the app is in it. The card says when it is my move, my clock has lost the time I was away, and my move counts. If the game has ended meanwhile I read it in one line ("Your online game with Sam is over. You lost on time."), and it is counted in my rating, once. The same for an invite of mine that a friend takes up while the app is closed. (TC-PL18ab, TC-PL18ad)
@@ -5111,7 +5111,28 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - The button Friend at the end of an online game says what happened, in the Friends sheet's words: "Sam had already asked you. You are now friends." where he had. (TC-PL18ah)
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
-- NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
+- Found on the way: a tournament ended at its first list of pairings. It is built now, as one kind: US-R450.
+
+### US-R450 A tournament in which everybody plays everybody once
+*Added in batch 18 (#557, builder seat B56), jobs/a-tournament-that-works-2026-12-24, Kunal's answer to question 338, 7:25pm ET Thu 24 Dec 2026: "Build them now, one kind: everybody plays everybody." Until then a tournament ended at Start: no game opened, no result counted, there was no table and no end; and two of its three kinds, knockout and Swiss, had no second round. Those two are gone from the page.*
+As a signed-in player, I make a tournament or join one, play one game against every other player, and see who won.
+- THE LIST has Create, my own tournaments, and those that wait for players. I give a name and pick the clock for every game: the clocks an online game has. (TC-PL19s, TC-PL19x)
+- THE ROOM shows who is in it and what is still needed. From three players on the host sees Start; eight is the most. After the start nobody else can join. (TC-PL19s, TC-PL19m)
+- THE RUNNING ROUND shows my game with Play, the table, and the round's games. A game is an ordinary online game: a line that drops, a clock that runs out, a closed app and a resignation count in it as in every other one (US-R438). When both of us are there the board comes up by itself. (TC-PL19s, TC-PL19x)
+- I have five minutes to come to my game. Who does not come loses it, and the point goes to who was there; where nobody came nobody gets a point. What the page says I have left is the server's time, also on a phone whose clock is wrong. (TC-PL19f, TC-PL19i, TC-PL19j)
+- With an odd number of players one has no game in a round, and the page says so. (TC-PL19a, TC-PL19s)
+- The next round opens for everybody with the last result of the round. Nobody has to start it, and no host is needed: when he leaves before the start the next player is the host, and when his phone sleeps any of us can start it after ten minutes. (TC-PL19g)
+- A round opens while I am somewhere else in the app: a card says whom I meet and how long there is, and brings me there. While a clock of mine runs in another game it covers nothing: a line at the edge tells me, and again in the last minute. On the card with the result of my last game the next round is one line of it. With the alerts on, my phone tells me when my opponent waits in our game. (TC-PL19v, TC-PL19ab, TC-PL19x, TC-PL19aa)
+- One online game at a time: while another one runs the round's Play says so, and while my opponent is awaited in the tournament no other online game begins. (TC-PL19ac)
+- THE TABLE: points, then the result between the two, then wins; who is equal in all three shares the place. (TC-PL19c)
+- I can leave in the middle: what I had not finished counts as lost, what I had played stands, and the others go on. When I delete my account my place reads "Deleted player". (TC-PL19f, TC-PL19q)
+- No result is lost or counted twice, whatever a line does; and nobody can write one that is not his game's, the next round before its time, or the end of a game for the other player. (TC-PL19h, TC-PL19l, TC-PL19m)
+- THE END names the winner; the table stays, with every game. In place of Rematch a finished game leads back to the tournament. (TC-PL19s, TC-PL19x, TC-PL19y)
+- A tournament's name goes by the list of insults; I can report it, and hide the tournament. Those of a player I blocked are not shown, and I cannot join one in which somebody has blocked me. (TC-PL19u, TC-PL19m)
+- Until the server's part is there the page says "Tournaments open soon.", and nothing else; from the day it is, everything works without another version of the app. (TC-PL19t, TC-PL19n)
+- WHAT IT COSTS: a tournament of eight (28 games) is about 380 readings, 165 writings and 110 readings by the rules, beside the moves, which cost what every online game's cost. (TC-PL19p)
+- WHAT A CHEATER CAN STILL DO: with a changed app, claim a draw by the position (stalemate, too little left to mate) in his own game, as in every online game; only a replay of the moves on the server could tell.
+- NOT PROVEN HERE: the service itself and real phones. To see it, once the rules are published: three phones, a tournament with 1 minute; one of them goes into airplane mode during round 2.
 
 ### US-R448 My carved icons are the signs of the app
 *Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game.*
