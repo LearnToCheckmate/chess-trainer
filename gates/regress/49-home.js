@@ -474,8 +474,8 @@ const M={
   // RE-PINNED [batch 18, 24 Dec 2026, seat B9; measured on b18-int ef879290, bundle src 8aa51fda3071, both sizes]: WB6's last step (812bd6a6) lets the four tiles keep their pictures' size - 69.3 at se and 78 at
   // kunal730 where it was 54 and 75.8 - and takes the room from the pawns and the gaps; at se the New here card is a line taller, for it offers First steps (LS31), and the coach line has given it its place
   // (LS27: the Coach is a button in the look row there). No fold moved: both screens still hold all of Home (travel 0), and the look row and the stamp stand where they stood.
-  se      :{colW:296,sh:568,travel:0, intro:{y:1.4,h:44.1}/* WB6 (batch 18): the account button in that line is 44 tall now, as every button; it was 33.5 from 12 on, and what stands under it has not moved */,today:{y:45.5,h:71.5},newhere:{y:121.4,h:101.8},
-            tiles:{y:227.6,h:253.1},coach:{h:44} /* the line: once the New here card is gone */,look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
+  se      :{colW:296,sh:568,travel:0, intro:{y:-3.7,h:44}/* WB6 (batch 18): the account button in that line is 44 tall now, as every button; it was 33.5 from 12 on, and what stands under it has not moved */,today:{y:40.3,h:70.4},newhere:{y:114.9,h:100.5},
+            tiles:{y:219.5,h:247.5},coach:{h:44} /* the line: once the New here card is gone */,look:{y:473.2,h:44},devrow:{y:473.2},build:{y:519.2}/* RE-PINNED [25 Dec 2026, B63]: the owner's build line takes two lines under 350 wide (gate 416), and the column gives 8 for it */},
   kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:82.4},today:{y:94.4,h:81.6},newhere:{y:183.3,h:97.3} /* HM23 (seat B8): 8 of the 16 under the card stand above it */,
             tiles:{y:287.9,h:306.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},
   '390'   :{colW:366,sh:844,travel:0,  intro:{y:12,h:94},today:{y:124.5,h:84},newhere:{y:227,h:100},
@@ -490,8 +490,8 @@ const M={
 // RE-KEYED by formatting audit FMT-A-08 (Kunal's pick 12 Nov): the 12 gutter on a page with no board (was the overlay's 18), so each tile is 6
 // wider and the left column starts at 12; the right column's x and every y and height are unchanged (measured on trial d2b943f841ec).
 const T={   // RE-PINNED [#553, see M above]: scaled at se and kunal730, moved down by the spread at 390 and 430
-  se      :{learn:{x:12,y:227.6,w:140,h:124.1},  puzzle:{x:168,y:227.6,w:140,h:124.1},   // RE-PINNED [batch 18 WB6's last step, see M]: was y 220.1 and 330.7, h 106.5; before it y 262.8 and 401.5, w 141.2, h 128.6 at 0.85
-            analyze:{x:12,y:356.6,w:140,h:124.1},play:{x:168,y:356.6,w:140,h:124.1}},
+  se      :{learn:{x:12,y:219.5,w:140,h:121.6},  puzzle:{x:168,y:219.5,w:140,h:121.6},   // RE-PINNED [batch 18 WB6's last step, see M]: was y 220.1 and 330.7, h 106.5; before it y 262.8 and 401.5, w 141.2, h 128.6 at 0.85
+            analyze:{x:12,y:345.4,w:140,h:121.6},play:{x:168,y:345.4,w:140,h:121.6}},
   kunal730:{learn:{x:12,y:287.9,w:167.5,h:147.8},puzzle:{x:195.5,y:287.9,w:167.5,h:147.8},   // RE-PINNED [batch 18 WB6's last step, see M]: was y 291.9 and 448.4, h 145.8. Before it [batch 18 WB6]: was y 289.5 and 446.8, x 195, w 168, h 146. Before it: RE-PINNED [#553 B2, gate 141 TC-R217d, see M: was y 288.2 and 444.7, h 145.2]. RE-PINNED [#553 B3, q23 his pick A, 12px minimum; Amber: flags/amber-553-text-12px-minimum]: the
             analyze:{x:12,y:446.4,w:167.5,h:147.8},play:{x:195.5,y:446.4,w:167.5,h:147.8}},   // Daily 3 'bonus' line 11->12px moves Home's fitted scale; the tiles sit 0.6 lower and 0.2 taller (trial 88f922302974; was 287.6/444, h 145)
   '390'   :{learn:{x:12,y:345.5,w:175,h:154.5},  puzzle:{x:203,y:345.5,w:175,h:154.5},   // RE-PINNED [#553 B3, q23, see M]: was y 346.1 and 512.6
@@ -499,10 +499,10 @@ const T={   // RE-PINNED [#553, see M above]: scaled at se and kunal730, moved d
   '430'   :{learn:{x:12,y:387.7,w:195,h:157.3},puzzle:{x:223,y:387.7,w:195,h:157.3},   // RE-PINNED [#553 B3, q23, see M]: was y 388.3 and 557.5
             analyze:{x:12,y:556.9,w:195,h:157.3},play:{x:223,y:556.9,w:195,h:157.3}}};   // re-pinned with M (the 44pt coach line), trial 70fefd700e62
 // #553: the icon box is 80 at full size and scales with the column where Home is fitted (se 0.85, kunal730 about 0.957 with the dev row)
-const ICONBOX={se:69.3,kunal730:78,'390':80,'430':80};   // RE-PINNED [batch 18 WB6's last step, see M]: the tiles keep their pictures' size as far as they can. Was se 54 and kunal730 75.8 (WB6's first step), 68 at 0.85 before it
+const ICONBOX={se:68.4,kunal730:78,'390':80,'430':80};   // RE-PINNED [batch 18 WB6's last step, see M]: the tiles keep their pictures' size as far as they can. Was se 54 and kunal730 75.8 (WB6's first step), 68 at 0.85 before it
 //   // kunal730 75.8 since the 44pt coach line (scale about 0.948)
 // #553: the Today card in the earned state (block E, se and kunal730 only): scaled at se, moved down by the spread at kunal730
-const TODAY_E={se:{y:73.4,h:77.3},kunal730:{y:125.8,h:84}};   // RE-PINNED [24 Dec 2026, seat B9, WB6's last step, see M]: se was y 84.1, h 77.6; before it (batch 18 WB6, trial 8e854ef48419) y 91.9, h 71.9 at 0.85.   // re-measured with the 44pt coach line, trial 70fefd700e62
+const TODAY_E={se:{y:67.6,h:76.1},kunal730:{y:125.8,h:84}};   // RE-PINNED [24 Dec 2026, seat B9, WB6's last step, see M]: se was y 84.1, h 77.6; before it (batch 18 WB6, trial 8e854ef48419) y 91.9, h 71.9 at 0.85.   // re-measured with the 44pt coach line, trial 70fefd700e62
 const LABELS=['Discover','Puzzles','Review','Play'];
 // #550 AUD-H01 (answer a18, 'Compact footer and tiles'): ONE-LINE captions on a phone (chess.jsx SUB_SHORT) - the long Discover and Review
 // captions wrapped to two lines and pushed the column down. Every geometry this gate runs is a phone.
