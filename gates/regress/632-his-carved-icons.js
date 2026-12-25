@@ -216,7 +216,7 @@ const COUNT={
   '\u{1F9E0}':{n:3,where:'the Pro list\'s coach, the row In your head, the badge Theorist'},
   '\u{1F4C5}':{n:5,where:'the day on the Puzzles card, the badge Habit Forming; stays: Lichess\'s daily puzzle twice, Multi-day games'},
   '\u{1F680}':{n:2,where:'Discover\'s Openings, the title of that page'},'\u{1F451}':{n:3,where:'Discover\'s Endgames, the title of that page, the rank Master'},'\u{1F463}':{n:1,where:'Discover\'s First steps'},
-  '\u{1F524}':{n:2,where:'Discover\'s Read chess notation, the row on the coach\'s page'},'\u{1F3C6}':{n:6,where:'New game\'s Tournaments, the rank Grandmaster, the end of the road, the badge Tactician; stays: Great games (no picture of it yet), You won'},
+  '\u{1F524}':{n:2,where:'Discover\'s Read chess notation, the row on the coach\'s page'},'\u{1F3C6}':{n:6,where:'New game\'s Tournaments, the rank Grandmaster, the end of the road, the badge Tactician; Discover's Great games; stays: You won'},
   '\u{1F331}':{n:1,where:'the rank Novice'},'\u{1F4DA}':{n:3,where:'the badge Student, the coach\'s plan twice'},'\u{1F48E}':{n:1,where:'the badge Brilliant'},'\u{1F5E1}':{n:1,where:'the coach\'s chip Gambits'},
   '\u{1F916}':{n:3,where:'the computer in the player\'s bar (its room and its sign) and in the menu of a game'},'\u{1F465}':{n:3,where:'New game\'s Friends; the menu of a game; one constant for the top row and the line under a Pass and Play board'},
   '\u{1F4CD}':{n:2,where:'New game\'s Play nearby, the button Find players near me'},'\u{1F310}':{n:5,where:'the menu of a game twice, the two titles of online play, the sentence for a friend'},'\u{1F50E}':{n:3,where:'the coach\'s plan and the drill\'s line Your mistakes; stays: Finding an opponent'},
