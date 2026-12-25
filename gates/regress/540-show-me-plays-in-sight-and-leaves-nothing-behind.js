@@ -67,7 +67,7 @@ L.run(async()=>{
       for(let k=0;k<700;k++){const m=await rd();if(!seen.length||seen[seen.length-1].occ!==m.occ||m.over.length||m.green)seen.push(m);const played=seen.filter(x=>x.occ===states[5]).length>=2||seen.length>9;if(played&&m.occ===m0.occ){if(end===null)end=m.t;if(m.t-end>1200)break;}else end=null;await b.page.waitForTimeout(40);}
       await tap1;
       const z=await rd();
-      /* sideways there is no row for it (RV42, take 4: the three best moves have its place in the column): the first of them names the line there */if(cn==='side')z.row='best line 23.'+await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-line-card"] [data-ct="rev-line-first"]');return e&&e.getBoundingClientRect().width>1?(e.innerText||'').replace(/\s+/g,' ').trim():'';});
+      /* sideways there is no row for it (RV42, take 4: the three best moves of the next move have its place in the column): the button that played it, '!! missed Reb1', stands there and names it */if(cn==='side')z.row=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-missbril"]'),t=e&&e.getBoundingClientRect().width>1?(e.innerText||'').replace(/\s+/g,' ').trim():'',m=/[RrR\u2656\u265c]\s?eb1\b/.exec(t);return m?'best line 23.'+m[0]:'(the button says '+t+')';});
       if(process.env.CT_G540_SHOT&&!old)await b.shot(process.env.CT_G540_SHOT+'-'+cn+'-after-the-line');
       const first=seen.find(x=>x.occ===states[1]);const order=[];for(const x of seen)if(states.includes(x.occ)&&order[order.length-1]!==x.occ)order.push(x.occ);const want=states.filter((s,i)=>i===0||s!==states[i-1]),twice=want.concat(want);
       if(!old){
