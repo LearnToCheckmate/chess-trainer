@@ -41,6 +41,7 @@
 // the board and holds its words. Buttons are found by their names, never by a hook this job added.
 // CT_G591_GEOS, CT_G591_SCREENS narrow a run (a part, never the suite); CT_G591_KEEP=<folder> keeps a picture and the readings of every screen, and CT_G591_FROM=<folder> runs the checks
 // alone over readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
+// CONTROL-RECORD: 82f2358a 2026-12-25 total=18 red=2 scope=env:CT_G591_GEOS=w820h1180,CT_G591_SCREENS=tactics,train how=#557 LY37 (batch 18, B20), in a browser: gates/pairs/breaks/591-puzzles-rows-are-440-wide-again.diff, Puzzles' card and rows 440 wide again under a board of 820 - red: TC-LY37b and TC-LY37d on Puzzles; the code as it stands 18 of 18 in the same scope
 const fs=require('fs'),path=require('path');
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const REST=require('../drive/settle') /* a turned page is read when it stands */;const {standIn}=require('../drive/stand-in-account');

@@ -24,6 +24,7 @@
 // CT_G364_ONLY=node,rows,refused,rest,fit takes some of the parts.
 // CONTROL-RECORD: a301cd4e 2026-12-10 total=11 red=4 scope=trial:fa7e3f8c4b06 how=(run at f6271d76) (run at 9b01d098, the gate as committed at f6271d76) #555 B2 job 97 SYN-09, THE TREE BEFORE (375def33's bundle): sz2 red (the 3 estimate rows synced), sz3 red (1650 rows synced), sz4 red (the size refusal said 'Could not back up'), sz5 red (the 950 KB backup sent); on 4470e0bfb769 11/0
 // CONTROL-RECORD: 2a525346 2026-12-15 total=15 red=2 scope=trial:292011995a53 how=batch 17 LY5 part 3, THE SUBJECT REMOVED: the #556 bundle before the change (app.js) - TC-R555sz6 red twice: counted in characters (507 KB) the 1047 KB backup is sent whole (1500 rows, 1050811 bytes, over the limit) and no message says what was backed up; its precondition and sz1-sz5 green. Trial fc4f9c42e11b: 15 pass, 0 fail
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=1 red=1 scope=env:CT_G364_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 364-a-quota-is-called-too-large: the refusal's code alone makes it a size - red: TC-R555sz7; the tree itself 1 of 1
 const L=require('../lib');
 const ONLY=(process.env.CT_G364_ONLY||'').split(',').filter(Boolean),on=(k)=>!ONLY.length||ONLY.includes(k);
 const J=(s)=>{try{return JSON.parse(s);}catch(e){return null;}};

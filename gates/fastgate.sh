@@ -2003,6 +2003,11 @@ classify(){   # classify <repo-relative-path>  ->  "FORCE <reason>"  or  "RECORD
     # Gate 81 also DECLARES the read to lib.js's observer (it reads through git, which the observer cannot see), so gates.sh's
     # obs_records reddens gate 81 if this arm is ever taken out.
     gates/gatelog-exceptions.tsv)                   echo "FORCE a register gate 81 reads as a VERDICT INPUT (TC-SUITE-372: a stale or unsourced row is red) - #549 item (71) A5-R3" ;;
+    # FIVE FOLDERS THAT TESTS OF BATCH 18 OPEN [#557, the reader's tests-7]: the lessons of First steps (gates 544 and 545, through
+    # drive/first-steps.js), his steps for Ask why (571), what the store apps read (572), his steps at the console (617) and the photo reader's
+    # list of sets (518, 580). Without this arm they are records, and gates.sh reddens each of the seven for reading a file that a records
+    # commit could change in seconds. They change seldom; no close-out writes there.
+    claude/agents/first-steps/*|claude/agents/sc7/*|claude/agents/wb13/*|claude/agents/wb-b15/*|gates/board-reader/*) echo "FORCE gates 518, 544, 545, 571, 572, 580 and 617 read these - batch 18, #557" ;;
     # gates/names-out.tsv [batch 18, #557]: a row of it opens gates/records-gate.sh's FROZEN rule for one archived log, so it may not arrive
     # on this tier in seconds: it pays the full suite, where it is read.
     gates/names-out.tsv)                            echo "FORCE a GUARD REGISTER: a row opens the records door for one edit of an archived log - batch 18 QA52" ;;
