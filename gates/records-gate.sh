@@ -382,7 +382,7 @@ consumer_row_count(){
 }
 
 # ── THE ONE EDIT OF ARCHIVED RECORDS THIS DOOR ACCEPTS: THE NAMES OF OTHER PLAYERS [batch 18, #557; Kunal's word of 24 Dec 2026;
-# jobs/names-of-other-players-leave-the-repository-2026-12-24]. The repository is public. QA52 wrote an invented name over the name
+# jobs/names-of-other-players-leave-the-repository-2026-12-24]. No file here names a real player. QA52 wrote an invented name over the name
 # of every person he played, and an invented number over the number of each of those games, in 203 archived logs and four ratcheted
 # records. gates/names-out.tsv lists those edits, one row a file: file, blob at the base, blob after the names, job. A row opens the
 # door for exactly that pair of blobs, and only when names_judge, which knows no name, finds nothing else changed between them:

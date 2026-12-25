@@ -23,7 +23,7 @@
 117-grades-as-chesscom	kunal761	default	#554	recorded from #554
 118-brilliant-library	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool,store=ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#554	recorded from #554
 119-audit-p2-batch	kunal761,se	default	#554	recorded from #554
-12-hint	390,kunal,kunal730,kunal761,se,w360,w375h667,w414,w440	default	#554	recorded from #554
+12-hint	390,kunal,kunal761,se,w360,w375h667,w414,w440,w568h320,w667h375,w761h375,w844h390	default	#557	narrowed: R19: 375x761, his phone, took the place of 375x730 in the seven drill sizes of gates/lib.js (QA33, 2184ab23) [record-sections, 557-sizes-4.log, #557]
 120-coach-sentence-fits-portrait	kunal730,kunal761	store=ct_pool	#554	recorded from #554
 121-coach-sentence-clamps-small	se,w761h375	store=ct_pool	#554	recorded from #554
 122-eval-bar-above-the-board	430,kunal730,kunal761,se,w375h667,w730h375,w761h375	store=ct_evalmig361+ct_evalmig550+ct_evalunder+ct_pool,store=ct_evalmig361+ct_evalunder+ct_pool,store=ct_pool	#554	recorded from #554
@@ -208,8 +208,8 @@
 48-lesson-flow	390,430,kunal,kunal730,kunal761,se,w568h320,w730h375i,w956h440	default	#555	narrowed: job 52 part 2 (1d4aea2a) stopped driving the wide-and-short block (short375, 390x568, 375x520, 320x520, 320x540), whose every line was NOT RUN under SKIP: the same 285 PASS lines, 211 s faster. Narrowed at the batch 16 landing by build__1797186874028 [record-sections, 555-all-RED-final-3cbca303.log, #555]
 49-home	390,430,kunal730,se,w375h812	default,store=chesstrainer.progress.v1+ct_daily,store=chesstrainer.progress.v1+ct_daily+ct_daily3,store=ct_daily3,store=ct_lastlesson,store=ct_learnprog,store=ct_mymistakes	#554	recorded from #554
 50-drill-verdict-no-jump	390,kunal730,se,w360,w375h667,w414,w440	store=ct_mymistakes,store=ct_mymistakes+ct_pool	#554	recorded from #554
-51-drill-explain-why	390,kunal730,kunal761,se,w360,w375h667,w414,w440	store=ct_acctgames+ct_acctmine+ct_accts+ct_grades2+ct_mybrilliancies+ct_mymistakes+ct_pool,store=ct_acctgames+ct_accts+ct_grades2+ct_mymistakes+ct_pool,store=ct_acctgames+ct_accts+ct_grades2+ct_pool,store=ct_acctgames+ct_accts+ct_pool,store=ct_mymistakes+ct_pool	#554	recorded from #554
-52-drill-grades-the-move	390,kunal730,kunal761,se,w360,w375h667,w414,w440	store=ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool+ct_review_two	#554	recorded from #554
+51-drill-explain-why	390,kunal761,se,w360,w375h667,w414,w440	store=ct_acctask_swept+ct_acctgames+ct_acctmine+ct_accts+ct_grades2+ct_mybrilliancies+ct_mymistakes+ct_pool,store=ct_acctask_swept+ct_acctgames+ct_accts+ct_grades2+ct_mymistakes+ct_pool,store=ct_acctask_swept+ct_acctgames+ct_accts+ct_grades2+ct_pool,store=ct_acctask_swept+ct_acctgames+ct_accts+ct_pool,store=ct_mymistakes+ct_pool	#557	narrowed: R19: 375x761, his phone, took the place of 375x730 in the seven drill sizes of gates/lib.js (QA33, 2184ab23) [record-sections, 557-sizes-4.log, #557]
+52-drill-grades-the-move	390,kunal761,se,w360,w375h667,w414,w440	store=ct_mymistakes+ct_pool,store=ct_mymistakes+ct_pool+ct_review_two	#557	narrowed: R19: 375x761, his phone, took the place of 375x730 in the seven drill sizes of gates/lib.js (QA33, 2184ab23) [record-sections, 557-sizes-4.log, #557]
 53-lesson-hit-area	w568h320,w667h375,w761h375,w844h390	default	#554	recorded from #554
 54-play-resume	390,kunal730,se,w360,w375h667,w414,w440	default	#554	recorded from #554
 55-play-from-here-terminal	kunal730,se	store=ct_pool	#554	recorded from #554
@@ -229,7 +229,7 @@
 74-lesson-card-hit-area	kunal,kunal730,kunal761,se,short375,w730h375	default,store=ct_coachtargets+ct_lastlesson+ct_learnprog+ct_train	#554	recorded from #554
 75-fit-loop-one-way-ratchet	kunal730,kunal761,se,short375,w320h520,w320h540,w375h667	default,store=ct_pool	#554	recorded from #554
 77-empty-bands	kunal730,kunal761,w375h812	store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_pool,store=ct_acctgames+ct_accts+ct_pool,store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool,store=ct_mymistakes+ct_pool,store=ct_pool	#554	recorded from #554
-78-inner-scroller-fold	390,kunal730,kunal761,se,w360,w375h667,w414,w440	default	#554	recorded from #554
+78-inner-scroller-fold	390,kunal761,se,w360,w375h667,w414,w440	default	#557	narrowed: R19: 375x761, his phone, took the place of 375x730 in the seven drill sizes of gates/lib.js (QA33, 2184ab23) [record-sections, 557-sizes-4.log, #557]
 79-extractor-is-callable	-	-	#554	recorded from #554
 80-castle-input	kunal761	default	#554	recorded from #554
 81-gatelog-covers-shipped-bundle	-	-	#554	recorded from #554
