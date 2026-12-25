@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e3e1d..66e54a0 100644
+index c1bcad8..dcb1f55 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7238,3 +7238,3 @@ function gmapSee(rows,side,pos){const H=gmapHits(rows,side,pos),by=new Map(),ove
+@@ -7366,3 +7366,3 @@ function gmapSee(rows,side,pos){const H=gmapHits(rows,side,pos),by=new Map(),ove
    const count=(a)=>{const {score,...t}=spotTally(a);return t;},moves=[...by.values()].map(m=>({...m,rows:m.rows.sort(gmapNew),...count(m.rows)})).sort((a,b)=>(b.n-a.n)||gmapNew(a.rows[0],b.rows[0]));
 -  return {...count(H.map(h=>h.r)),rows:H.map(h=>h.r).sort(gmapNew),moves,ended:over.length?count(over):null,on:on.length};}
 +  return {...count(H.map(h=>h.r)),rows:H.map(h=>h.r).sort(gmapNew),moves,ended:null,on:on.length};}

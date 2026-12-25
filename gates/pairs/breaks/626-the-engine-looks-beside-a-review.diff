@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e3e1d..e625510 100644
+index c1bcad8..bdc7e36 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20923,3 +20923,3 @@ function AppMain(){
+@@ -21173,3 +21173,3 @@ function AppMain(){
      best:(fen)=>{const q=fen.split(' ').slice(0,4).join(' '),c=spotKept().c[q],d=spotDeepRef.current.get(q);return c&&c.uci?c.uci:d?d.best:null;},
--    free:async(alive)=>{while(alive()&&(analyzingRef.current||sfAnaBusyRef.current||document.hidden))await new Promise(r=>setTimeout(r,400));return alive();},
+-    free:async(alive)=>{while(alive()&&(analyzingRef.current||sfAnaBusyRef.current||clockOnRef.current/* an online game with a running clock */||document.hidden))await new Promise(r=>setTimeout(r,400));return alive();},
 +    free:async(alive)=>alive(),
      look:async(fen,alive)=>(await gmapIo.current.free(alive))?spotDeep(fen):null,

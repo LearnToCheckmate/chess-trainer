@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e3e1d..e5d8129 100644
+index c1bcad8..0065ef6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12032,3 +12032,3 @@ function OpeningsMap({light,dark,land,safeB,rows,spots,lib,at0,io,onBack,onMenu}
+@@ -12180,3 +12180,3 @@ function OpeningsMap({light,dark,land,safeB,rows,spots,lib,at0,io,onBack,onMenu}
      {bar({padding:'0 '+TOP_EDGE+'px'})}<div ref={upRef} style={{height:6,flexShrink:0}}/><div style={{flexShrink:0,width:LB,margin:'0 auto'}}>{board()}</div>
 -    <div style={{flexShrink:0,width:LB,maxWidth:'100%',margin:'6px auto 2px',padding:'0 4px',boxSizing:'border-box'}}>{row}</div>{under}</div>);
 +    <div style={{flexShrink:0,width:LB,maxWidth:'100%',margin:(few?30:6)+'px auto 2px',padding:'0 4px',boxSizing:'border-box'}}>{row}</div>{under}</div>);

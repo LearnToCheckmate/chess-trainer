@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e3e1d..bee98e6 100644
+index c1bcad8..0392cd9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11970,3 +11970,3 @@ function OpeningsMap({light,dark,land,safeB,rows,spots,lib,at0,io,onBack,onMenu}
+@@ -12118,3 +12118,3 @@ function OpeningsMap({light,dark,land,safeB,rows,spots,lib,at0,io,onBack,onMenu}
    /* a drag, or a tap on the man and a tap on the square; only the moves his games made go on */
 -  const bRef=useRef(null),dr=useRef(null),turned=side==='b',open=!!see&&!few&&!warm;
 +  const bRef=useRef(null),dr=useRef(null),turned=false,open=!!see&&!few&&!warm;

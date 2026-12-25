@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e3e1d..1a55d8c 100644
+index c1bcad8..9456309 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20917,3 +20917,3 @@ function AppMain(){
+@@ -21167,3 +21167,3 @@ function AppMain(){
    const gmapNavOut=(p)=>{const v=navRef.current,t=v.trail,n=t.length;if(n>1&&p(t[n-1].p))v.trail=navSame(t.slice(0,-1));v.back=true;};
 -  const gmapReturn=()=>{if(!gmap)return;setGFil(f=>f.at?{...f,at:null}:f);if(gmap.from==='train'){gmapNavOut(p=>p==='analyze');setMode('learn');setLearnGroup('train');setOpenIdx(null);}else setSpotsOpen(true);setGmap({from:gmap.from});};
 +  const gmapReturn=()=>{if(!gmap)return;if(gmap.gone==='list'){setGFil(f=>({...f,at:null}));setGmap(null);return;}setGFil(f=>f.at?{...f,at:null}:f);if(gmap.from==='train'){gmapNavOut(p=>p==='analyze');setMode('learn');setLearnGroup('train');setOpenIdx(null);}else setSpotsOpen(true);setGmap({from:gmap.from});};
