@@ -1,0 +1,120 @@
+{
+ "job": "the-elephant-knocks-out-the-pawns-2026-12-24",
+ "about": "HM30 (batch 18, B62): at the start on Home the elephant knocks out the pawns, as he saw it on question 340. NODE: the program's scene and the scene he saw put every part at the same place at every hundred and twentieth of a second; its two files. LOOKS: photographs of the app's scene beside his at sixteen moments. PLAYS: its size, its end, its edges, and Home standing still for it, against the queen's scene. TOUCH: what a tap and a key do. SLOW: a processor slowed four times, what is left to do after it, and a phone too slow for it. MOTION: a phone asked for less motion. PICS: its pictures asked for late, held back, refused. HIDDEN: a page nobody can see. TURNED: a window that changes. WELCOME: a new player. REPORT: the picture of a report. NOT COVERED, said rather than implied: Safari, a real phone's graphics chip, and a phone held sideways from the start, whose Home has no scene.",
+ "gate": "gates/regress/637-the-elephant-knocks-out-the-pawns.js",
+ "env": {
+  "CT_G637_GEOS": "kunal761,se"
+ },
+ "checks": [
+  "TC-HM30"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the scene and the one he saw",
+   "match": "^node: TC-HM30[ag] "
+  },
+  {
+   "name": "photographs of the two",
+   "match": "^kunal761: TC-HM30b "
+  },
+  {
+   "name": "his phone upright",
+   "match": "^kunal761: TC-HM30[cegi] "
+  },
+  {
+   "name": "the smallest phone",
+   "match": "^se: TC-HM30[cegi] "
+  },
+  {
+   "name": "a touch",
+   "match": "^kunal761 touch: TC-HM30d "
+  },
+  {
+   "name": "a slow processor",
+   "match": "^kunal761 slow: TC-HM30e "
+  },
+  {
+   "name": "less motion",
+   "match": "^kunal761 less motion: TC-HM30f "
+  },
+  {
+   "name": "the pictures, late or not at all",
+   "match": "^kunal761 pictures: TC-HM30g "
+  },
+  {
+   "name": "a page not seen, a window that changes, a new player, a report",
+   "match": "^kunal761 (hidden|turned|welcome|report): TC-HM30[hjkl] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-scene-is-not-the-one-he-saw",
+   "patch": "breaks/637-the-scene-is-not-the-one-he-saw.diff",
+   "why": "the elephant arrives a third of a second earlier than in the scene he saw, so everything after it stands elsewhere",
+   "mustFailIn": [
+    "the scene and the one he saw",
+    "photographs of the two"
+   ]
+  },
+  {
+   "name": "the-touch-that-ends-it-begins-it-again",
+   "patch": "breaks/637-the-touch-that-ends-it-begins-it-again.diff",
+   "why": "the click of the touch that ended the scene begins it anew, so nobody can end it on the stage",
+   "mustFailIn": [
+    "a touch"
+   ]
+  },
+  {
+   "name": "less-motion-is-not-asked",
+   "patch": "breaks/637-less-motion-is-not-asked.diff",
+   "why": "the scene plays for whoever asked the phone for less motion",
+   "mustFailIn": [
+    "less motion"
+   ]
+  },
+  {
+   "name": "the-pictures-are-asked-for-before-home",
+   "patch": "breaks/637-the-pictures-are-asked-for-before-home.diff",
+   "why": "the pictures of the scene are fetched as the program starts, before Home stands, and share the line with it",
+   "mustFailIn": [
+    "the pictures, late or not at all"
+   ]
+  },
+  {
+   "name": "nobody-waits-only-two-seconds",
+   "patch": "breaks/637-nobody-waits-only-two-seconds.diff",
+   "why": "with pictures that are slow to come the stage stays empty for minutes, and there is no queen",
+   "mustFailIn": [
+    "the pictures, late or not at all"
+   ]
+  },
+  {
+   "name": "the-canvas-stays",
+   "patch": "breaks/637-the-canvas-stays.diff",
+   "why": "the canvas is left on the page when the scene has ended",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone",
+    "a touch"
+   ]
+  },
+  {
+   "name": "a-slow-phone-is-not-asked",
+   "patch": "breaks/637-a-slow-phone-is-not-asked.diff",
+   "why": "a phone that cannot draw fifty pictures a second gets the scene all the same, in jerks",
+   "mustFailIn": [
+    "a slow processor"
+   ]
+  },
+  {
+   "name": "the-light-is-forgotten",
+   "patch": "breaks/637-the-light-is-forgotten.diff",
+   "why": "the soft light does not come up behind the elephant, and flashes up when the scene ends",
+   "mustFailIn": [
+    "photographs of the two"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

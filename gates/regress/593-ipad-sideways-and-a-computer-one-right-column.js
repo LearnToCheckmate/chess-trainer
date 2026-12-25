@@ -39,7 +39,7 @@
 // readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
 const fs=require('fs'),path=require('path');
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js, put in by gate 591's walk]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
-const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home');const G591=require('./591-ipad-upright-one-rule-for-the-screens-with-a-board.js');
+const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home'),SCENE=require('../drive/start-scene');const G591=require('./591-ipad-upright-one-rule-for-the-screens-with-a-board.js');
 const PADS=['w1180h820','w1024h768','w1440h900','w1366h1024','w1920h1080','w1180h820r'],PHONES=['w761h375','w812h375r','kunal761'],INS={w1180h820r:'24,20',w812h375r:'0,21,47,47'};
 const GEOS=(process.env.CT_G593_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G593_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G593_KEEP||'',FROM=process.env.CT_G593_FROM||'',TAG=process.env.CT_G593_TAG||'';
 // every screen at the first three sizes, one of each kind at the others, four on a phone
@@ -82,6 +82,8 @@ const NEWGAME=()=>{const f=(v)=>Math.round(v*10)/10,B=(e)=>{if(!e)return null;co
   const all=[...sh.querySelectorAll('button')],by=(re)=>B(all.find(e=>re.test((e.innerText||'').replace(/\s+/g,' ').trim())&&e.getBoundingClientRect().width>1));const sel=sh.querySelector('select'),lab=sel&&(sel.closest('label')||sel.parentElement);
   return {tiles:['Online','Computer','Pass & Play','Friends','Play nearby','Tournaments'].map(w=>by(new RegExp('^(\\S+ )?'+w.replace(/[&]/g,'&')+'$'))),white:by(/^(\S+ )?White$/),black:by(/^(\S+ )?Black$/),coach:by(/^Coach mode/),time:B(lab),start:B(st),scan:by(/Scan with camera/),over:sh.scrollHeight-sh.clientHeight,vw:innerWidth};};
 // Home's small pieces: each toppling pawn at twenty points of its own animation - where it is and how much of it can be seen
+// RE-KEYED batch 18 HM30 (his A to question 340): the elephant's pawns are drawn on a canvas, so its scene is stopped at twenty-four moments and the ink is read (gates/drive/start-scene.js, whole). Where its pictures do
+// not come the queen's pawns are read as before.
 const PAWNS=()=>{const f=(v)=>Math.round(v*10)/10;const all=[...document.querySelectorAll('div')].filter(e=>/^ct-top[lr]w?$/.test(e.className||'')&&e.getBoundingClientRect().width>1);if(!all.length)return null;let bx=all[0].parentElement;while(bx&&getComputedStyle(bx).overflow!=='hidden')bx=bx.parentElement;const q=bx.getBoundingClientRect();
   const out=[];for(const e of all){const a=e.getAnimations()[0];if(!a){out.push({none:true});continue;}const d=a.effect.getComputedTiming();a.pause();for(let k=0;k<=20;k++){a.currentTime=(d.delay||0)+d.activeDuration*k/20;const r=e.getBoundingClientRect(),op=parseFloat(getComputedStyle(e).opacity);if(op>0.05)out.push({k,op:f(op),cut:f(Math.max(0,r.bottom-q.bottom,q.top-r.top,q.left-r.left,r.right-q.right))});}}
   return {n:all.length,box:f(q.height),worst:Math.max(0,...out.map(x=>x.cut||0)),read:out.length,none:out.filter(x=>x.none).length};};
@@ -145,7 +147,7 @@ if(require.main===module)L.run(async()=>{const names=Object.keys(SCREENS).filter
     if(FROM){for(const n of mine){if(n==='newgame'||n==='home')continue;let o=null;try{o=JSON.parse(fs.readFileSync(path.join(FROM,TAG+geo+'-'+n+'.json'),'utf8'));}catch(e){L.note(geo+' '+n+': no reading kept');continue;}one(geo,n,o,null,[],out);}}
     else await G591.walk(SCREENS,mine,{geo:real?geo.slice(0,-1):geo,ins:INS[geo],gate:'g593'},async(b,n,err)=>{let o=null;const keep=async()=>{if(!KEEP)return;try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});if(o)fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}};
       if(n==='newgame'){let m=null;try{m=await b.page.evaluate(NEWGAME);}catch(e){err=err||String(e).slice(0,160);}await keep();newGame(geo,m,err,b.errs);return;}
-      if(n==='home'){await keep();let m=null;try{m=await b.page.evaluate(PAWNS);}catch(e){err=err||String(e).slice(0,160);}L.say(!err&&(m===null||(m.read>=m.n*4&&m.none===0&&m.worst<=0.6)),geo+' home: TC-LY39l '+(m===null?'Home draws no small pieces at this size':'its '+m.n+' small pieces are whole for as long as they can be seen ('+m.read+' readings, the most any is cut '+m.worst+', in a box '+m.box+' tall)')+(err?' ('+err+')':''),m);return;}
+      if(n==='home'){await keep();let m=null;try{m=await SCENE.whole(b)||await b.page.evaluate(PAWNS);}catch(e){err=err||String(e).slice(0,160);}L.say(!err&&(m===null||(m.read>=m.n*4&&m.none===0&&m.worst<=0.6)),geo+' home: TC-LY39l '+(m===null?'Home draws no small pieces at this size':'its '+m.n+' small pieces are whole for as long as they can be seen ('+m.read+' readings, the most any is cut '+m.worst+', in a box '+m.box+' tall)')+(err?' ('+err+')':''),m);return;}
       try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}await keep();one(geo,n,o,err,b.errs,out);if(n==='long'&&!phone)await walkLong(geo,b,o);});
     if(!phone)all(geo,out);}
 },'G593');

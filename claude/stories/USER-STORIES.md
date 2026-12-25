@@ -5132,6 +5132,19 @@ As a player I see the carved pictures wherever the app drew a sign for the same 
 - The coach is the elephant. In the menu, Coach look, I can still choose one of the four drawn faces, and the elephant again. (TC-HM28m)
 - A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
 - NOT PROVEN HERE: how the pictures look on a real phone's screen.
+### US-R453 At the start the elephant knocks out the pawns
+*Added in batch 18 (#557, builder seat B62), jobs/the-elephant-knocks-out-the-pawns-2026-12-24 (HM30), questions 339 and 340: his idea, his drawings of the elephant and the pawn, and his answer A at 9:07pm ET on 24 Dec 2026, on the scene in motion on his own Home.*
+As a player I see the elephant when I open the app: it walks in from the right, faster and faster, knocks three pawns away and stops in the middle; the fourth pawn falls over by itself, the elephant lifts its trunk, a soft light comes up, and it stays.
+- It is the scene I said yes to, part by part and moment by moment. (TC-HM30a, TC-HM30b)
+- It plays whenever Home opens, and again when I tap it. (TC-HM30d, TC-HM30g)
+- It never keeps me waiting: whatever I tap does its work at once, and the scene ends with that tap. (TC-HM30d)
+- Nothing else of Home moves for it. (TC-HM30c)
+- It is as large as the room allows, on my phone, an iPad and a computer, and never cut. (TC-HM30i, TC-HM30j)
+- It runs smoothly on a slow phone, and on one that is too slow for it the elephant just stands there. When it has ended nothing of it costs anything any more. (TC-HM30e)
+- If I have asked my phone for less motion, the elephant just stands there, too. (TC-HM30f)
+- Home does not wait for the pictures. If they are not there in two seconds the queen plays as before, and the elephant comes the next time. (TC-HM30g)
+- A new player sees it when the welcome is gone, not under it. (TC-HM30k)
+- NOT PROVEN HERE: how it looks and runs on a real phone.
 ### US-R449 My own picture is the app's icon, everywhere
 *Added in batch 18 (#557, builder seat B54), jobs/the-new-icon-2026-12-23 (WB14), question 305 and his own picture of 23 Dec 2026: the head of an ivory elephant in front of a golden fort that is a rook, on red. He made it himself and sent the file on 24 Dec. It takes the place of a white pawn on blue.*
 As the one whose app it is, I see my picture wherever the app shows its icon, and nothing of the old one.
