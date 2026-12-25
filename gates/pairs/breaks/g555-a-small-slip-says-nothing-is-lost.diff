@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4697,3 +4697,3 @@
+       const w8=()=>{try{if(!r.RF||!rep8||!ctx.nextPos||!ctx.pos||!ctx.ply||!ctx.ply.move)return null;const post=ctx.nextPos,mv=ctx.ply.move;
+-          const y=rep8.epCap?{t:'p',c:M}:post.board[rep8.tr][rep8.tc];if(!big&&!(y&&y.c===M))return null;
++          const y=rep8.epCap?{t:'p',c:M}:post.board[rep8.tr][rep8.tc];if(!big)return null;
+           const g3=makeMove(post,rep8),RN=rtN(post,rep8,M==='w'?num:num+1,true),took=!!(ctx.pos.board[mv.tr][mv.tc]||mv.epCap);let idea='';

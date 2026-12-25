@@ -1,0 +1,8 @@
+diff --git a/sw.js b/sw.js
+--- a/sw.js
++++ b/sw.js
+@@ -54,3 +54,3 @@
+ const LATE = './pages-late';
+-const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
++const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
+ const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});

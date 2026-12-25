@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 654468ea..0172151f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16541,3 +16541,3 @@ function AppMain(){
+@@ -19158,3 +19158,3 @@
          const g=R.grey(cx.getImageData(0,0,w,h).data,w,h); const F=R.find(g,w,h);
--        scanPicRef.current={g,w,h};
-+        scanPicRef.current={g,w,h};try{const C=window.CTCloud;if(C&&C.user&&C.scanBoard)C.scanBoard(cv.toDataURL('image/jpeg',0.5));}catch(_){}
+-        scanPicRef.current={g,w,h,cv};
++        scanPicRef.current={g,w,h,cv};try{const C=window.CTCloud;if(C&&C.user&&C.scanBoard)C.scanBoard(cv.toDataURL('image/jpeg',0.5));}catch(_){}
          setScanBusy(false); setScanMsg('');

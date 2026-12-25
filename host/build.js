@@ -27,7 +27,8 @@
 //          connection, the second makes "no trackers" on the privacy page untrue; and both take the ETag away, by which the worker sees that nothing is new. The pages of text and the front
 //          page have no program of ours either, so they say that none may run in them, whoever puts it there; the app's own page says in itself whose programs may.
 //   ask    asked for every time; the same file again is not sent again (its ETag). That is what Cloudflare says of every file by itself, so no line is needed.
-//   year   kept for a year: the name, or the ?v= behind it, changes with what is in it (the engine and the reader: sw.js, chess.jsx READER_FILE; the front page's pictures: site/pictures.js).
+//   year   kept for a year: the name, or the ?v= behind it, changes with what is in it (the engine, the reader and his carved icons: sw.js, chess.jsx READER_FILE and CARVED; the front page's pictures:
+//          site/pictures.js).
 // WHAT IS NOT SENT, on purpose: Cross-Origin-Opener-Policy, which parts the new page from the old one that hands the progress over (WB4) and Google's sign in window from the app; and
 // Cross-Origin-Embedder-Policy, which would shut out Google's files. The engine needs neither: it is the one that runs on one thread and never asks for shared memory.
 'use strict';
@@ -45,11 +46,11 @@ function wanted(root,text){const has=(f)=>fs.existsSync(path.join(root,f)),read=
   const k=W.kept(path.join(root,'sw.js'));if(k.absent.length)stop('the app names '+k.absent.join(', ')+', and the tree does not have '+(k.absent.length>1?'them':'it'));
   const src=fs.readFileSync(path.join(root,'chess.jsx'),'utf8'),reader=(/\bREADER_FILE='([\w.-]+)'/.exec(src)||[])[1],great=(/\bGREAT_FILE='([\w.-]+)'/.exec(src)||[])[1];
   add('index.html','page','the app\'s page');add('app.js','ask','the app');add('sw.js','ask','the worker: no connection, and a new build whole or not at all');
-  for(const f of k)add(f,/\.html$/.test(f)?'page':/^stockfish-/.test(f)||f===reader?'year':'ask',/\.html$/.test(f)?'a page of text':/^stockfish-/.test(f)?'the engine':f===reader?'the board reader, at the first photo':/^flags\//.test(f)?'a flag beside a player\'s name':f==='lessons.js'?'the lessons':f===great?'the great games, when their page is opened':/\.png$/.test(f)?'the icon':f==='manifest.webmanifest'?'the name and icon on a Home Screen':'the app keeps it');
+  for(const f of k)add(f,/\.html$/.test(f)?'page':/^stockfish-/.test(f)||f===reader||/^icons\//.test(f)?'year':'ask',/\.html$/.test(f)?'a page of text':/^icons\//.test(f)?'one of his carved icons':/^stockfish-/.test(f)?'the engine':f===reader?'the board reader, at the first photo':/^flags\//.test(f)?'a flag beside a player\'s name':f==='lessons.js'?'the lessons':f===great?'the great games, when their page is opened':/\.png$/.test(f)?'the icon':f==='manifest.webmanifest'?'the name and icon on a Home Screen':'the app keeps it');
   // every size of the icon that the app's page and the manifest name: the worker keeps only the ones the app uses by itself [WB14, B54]
   for(const m of (read('index.html')+read('manifest.webmanifest')).matchAll(/<link rel="(?:icon|apple-touch-icon)" href="\.\/([\w.-]+)|"src": "\.\/([\w.-]+)/g))add(m[1]||m[2],'ask','the icon');
   const card=/property="og:image" content="[^"]*\/([\w.-]+)"/.exec(read('index.html'));if(!card||!has(card[1]))stop('index.html names no picture for a shared link, or one that is not there');add(card[1],'ask','the picture a shared link shows');
-  const front=read('site/index.html');add('site/index.html','page','the front page');for(const m of front.matchAll(/(?:src|href)="(pics\/[\w-]+\.webp)\?v=[0-9a-f]+"/g))add('site/'+m[1],'year','a picture of the front page');
+  const front=read('site/index.html');add('site/index.html','page','the front page');for(const m of front.matchAll(/(?:src|srcset|href)="(pics\/[\w-]+\.webp)\?v=[0-9a-f]+"/g))add('site/'+m[1],'year','a picture of the front page');
   // a page the two stores are given by its address and nothing in the app leads to: the notes for their reviewers name one, with pictures of what needs an account
   if(has('store/forms/answers.json'))for(const m of read('store/forms/answers.json').matchAll(/\{(?:nextA|a)ddress\}([\w./-]+\.html)/g))if(!out.some(x=>x.file===m[1])){add(m[1],'page','a page for the stores\' reviewers, who have its address');for(const p of read(m[1]).matchAll(/<img src="([\w-][\w./-]*)"/g))add(path.posix.join(path.posix.dirname(m[1]),p[1]),'ask','a picture on it');}
   add('404.html','page','for an address that is not there','host/404.html');add('_headers','-','for the host: how long each file may be kept',null);
@@ -61,7 +62,7 @@ function readyLink(root,text){try{const t=text&&text['android/assetlinks.json']!
 const seenAt=(f)=>'/'+f.replace(/(^|\/)index\.html$/,'$1').replace(/\.html$/,'');
 function headers(files){const L=['# Written by host/build.js, which says why each line is there.'];
   for(const x of files.filter(x=>x.keep==='page'&&x.file!=='404.html')){L.push(seenAt(x.file),'  Cache-Control: '+PAGE);if(x.file!=='index.html')L.push('  Content-Security-Policy: '+TEXT);}
-  const dirs=new Set();for(const x of files.filter(x=>x.keep==='year')){const d=/^(site\/pics\/)/.exec(x.file),p='/'+(d?d[1]+'*':x.file);if(!dirs.has(p)){dirs.add(p);L.push(p,'  Cache-Control: '+YEAR);}}
+  const dirs=new Set();for(const x of files.filter(x=>x.keep==='year')){const d=/^(site\/pics\/|icons\/)/.exec(x.file),p='/'+(d?d[1]+'*':x.file);if(!dirs.has(p)){dirs.add(p);L.push(p,'  Cache-Control: '+YEAR);}}
   L.push('https://:project.pages.dev/*','  X-Robots-Tag: noindex');return L.join('\n')+'\n';}   // Cloudflare's own second address of the same folder: not to be listed (its page "Headers")
 
 // ── THE LIST ──

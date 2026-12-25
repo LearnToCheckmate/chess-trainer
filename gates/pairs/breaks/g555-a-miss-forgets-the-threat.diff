@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4673,3 +4673,3 @@
+            27.Rfd1, and the queen on d3), there is no threat to repeat */
+-        const F7=ctx.prev&&ctx.prev.slip&&ctx.prev.fx,x7=F7?fxThreatSay(F7,ctx.pos,bm,num,V):null,a7=x7&&!x7.mate?rtNewHit(ctx.pos,gb,bm,Ot):null,at7=!!a7&&F7.threat.u.slice(2,4)!==a7.sq&&a7.v>=F7.threat.line.net-1,y7=ctx.pos.board[bm.tr][bm.tc],T7=x7&&!at7&&(x7.mate||!(y7||/^it (?:attacks|pins|saves|takes|makes) /.test(whyB))||(y7&&y7.t==='p'&&x7.net>=3))?x7:null;
++        const F7=ctx.prev&&ctx.prev.slip&&ctx.prev.fx,x7=F7?fxThreatSay(F7,ctx.pos,bm,num,V):null,a7=x7&&!x7.mate?rtNewHit(ctx.pos,gb,bm,Ot):null,at7=!!a7&&F7.threat.u.slice(2,4)!==a7.sq&&a7.v>=F7.threat.line.net-1,y7=ctx.pos.board[bm.tr][bm.tc],T7=null;
+         if(f.length>=2&&bn>=1&&pcb)cl='a '+RT_PW[pcb.t]+' fork of '+((f[0].t===f[1].t&&f[0].t!=='k')?(V.P(Ot)+' two '+RT_PW[f[0].t]+'s'):(V.P(Ot)+' '+RT_PW[f[0].t]+' on '+f[0].sq+' and '+RT_PW[f[1].t]+' on '+f[1].sq));

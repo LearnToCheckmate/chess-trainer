@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe23247c..04c0dbcf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8555,3 +8555,3 @@ function scanLocalFens(cells,sure){
-   return {w:one(false),b:one(true)};}
--function scanPoor(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<2||!(s/n>=SCAN_KNOWN);}
-+function scanPoor(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return false;}
- function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
+@@ -10715,3 +10715,3 @@
+ function scanKnown(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<SCAN_MEN?0:s/n;}
+-function scanPoor(known,turned){return !(known>=(turned?SCAN_TURNED:SCAN_KNOWN));}
++function scanPoor(known,turned){return false;}
+ function scanUpright(pic,corners,k){let {g,w,h,cv}=pic,cs=corners.slice(k).concat(corners.slice(0,k));
