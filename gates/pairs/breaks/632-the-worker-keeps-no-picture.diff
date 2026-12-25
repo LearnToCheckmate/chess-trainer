@@ -1,5 +1,5 @@
 diff --git a/sw.js b/sw.js
-index 7d1d2443..ca7b865e 100644
+index 54c27736..1a6c8431 100644
 --- a/sw.js
 +++ b/sw.js
 @@ -52,3 +52,3 @@ const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(

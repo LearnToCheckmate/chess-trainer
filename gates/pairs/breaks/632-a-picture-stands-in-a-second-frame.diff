@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 99b965e0..d44b2a23 100644
+index 11e165a2..17e84e8e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -41,3 +41,3 @@ const CARVED_SHADE='0 6px 14px rgba(0,0,0,.3)';   // the shadow his pick for Dis
+@@ -42,3 +42,3 @@ const carvedShade=(s)=>'0 '+Math.min(6,s*.075)+'px '+Math.min(14,s*.175)+'px rgb
  function CarvedTile({k,s,now,style,hook,sign,sf,old,children}){const on=useCarved(k,now);
--  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:s*CARVED_R,boxShadow:CARVED_SHADE}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
+-  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:_cvR(k,s),boxShadow:carvedShade(s)}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
 +  return on?(<div style={{...style}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
      :(<div style={style}>{old()}{children}</div>);}

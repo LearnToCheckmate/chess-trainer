@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 99b965e0..48496f9a 100644
+index 11e165a2..1a0fadf6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22,3 +22,3 @@ const carvedTell=(k,v)=>{if(_cvAt[k]!==v){_cvAt[k]=v;_cvOn.forEach(f=>f(k));}};
+@@ -23,3 +23,3 @@ const carvedTell=(k,v)=>{if(_cvAt[k]!==v){_cvAt[k]=v;_cvOn.forEach(f=>f(k));}};
  function carvedAsk(k){if(!CARVED[k]||_cvIm[k]||typeof Image==='undefined')return;const i=_cvIm[k]=new Image(),t=setTimeout(()=>{if(!_cvAt[k])carvedTell(k,2);},CARVED_WAIT);
 -  i.onload=()=>{clearTimeout(t);carvedTell(k,1);};i.onerror=()=>{clearTimeout(t);_cvIm[k]=null;carvedTell(k,2);};i.src=carvedUrl(k);}
 +  i.onload=()=>{clearTimeout(t);carvedTell(k,1);};i.onerror=()=>{clearTimeout(t);_cvIm[k]=null;};i.src=carvedUrl(k);}
