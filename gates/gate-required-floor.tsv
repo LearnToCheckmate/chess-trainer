@@ -430,3 +430,5 @@
 537	536	raise	2026-12-25	557	build__1797783639411	DR22 (batch 18): Your openings, move by move - every position his games went through as a board he can walk, with what was played there and how it ended	-	a838e7bb92d3
 538	537	raise	2026-12-25	557	build__1797783639411	RV86 (batch 18): a shared picture carries a link, and a tap on it opens the game at that move with its badge and its sentence, read from the link alone	-	d29bb82766b6
 539	538	raise	2026-12-25	557	build__1797783639411	HM26 (batch 18): a player reports a problem from every menu and from Home; the picture of the screen, the move and the position go along, and a note waits while there is no connection	-	243b6f6902d8
+540	539	raise	2026-12-25	557	build__1797783639411	HM27 (batch 18): the list of the notes players send, for his account alone, and the server function every note goes through	-	9690317708f3
+541	540	raise	2026-12-25	557	build__1797783639411	WB14 (batch 18): his own picture is the icon in every size, made by one script from one file	-	3ab1063dda75

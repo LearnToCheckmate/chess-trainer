@@ -12,7 +12,7 @@
             android:action="android.intent.action.MAIN"
             android:targetPackage="{{package|com.example.app}}"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="{{address}}?open=play" />
+            android:data="{{nextAddress}}?open=play" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
@@ -25,7 +25,7 @@
             android:action="android.intent.action.MAIN"
             android:targetPackage="{{package|com.example.app}}"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="{{address}}?open=puzzles" />
+            android:data="{{nextAddress}}?open=puzzles" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
@@ -38,7 +38,7 @@
             android:action="android.intent.action.MAIN"
             android:targetPackage="{{package|com.example.app}}"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="{{address}}?open=review" />
+            android:data="{{nextAddress}}?open=review" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
@@ -51,7 +51,7 @@
             android:action="android.intent.action.MAIN"
             android:targetPackage="{{package|com.example.app}}"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="{{address}}?open=discover" />
+            android:data="{{nextAddress}}?open=discover" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
 </shortcuts>

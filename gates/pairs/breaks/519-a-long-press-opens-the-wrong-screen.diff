@@ -3,10 +3,10 @@ index 7be7eec9..7cb70082 100644
 --- a/android/app/src/main/res/xml/shortcuts.xml
 +++ b/android/app/src/main/res/xml/shortcuts.xml
 @@ -26,5 +26,5 @@
-             android:targetPackage="com.example.app"
+             android:targetPackage="com.chesssidekick.app"
              android:targetClass="app.twa.LauncherActivity"
--            android:data="https://learntocheckmate.github.io/chess-trainer/?open=puzzles" />
-+            android:data="https://learntocheckmate.github.io/chess-trainer/?open=play" />
+-            android:data="https://chesssidekick.com/?open=puzzles" />
++            android:data="https://chesssidekick.com/?open=play" />
          <categories android:name="android.intent.category.LAUNCHER" />
      </shortcut>
 diff --git a/android/app/src/main/res/xml/shortcuts.xml.tpl b/android/app/src/main/res/xml/shortcuts.xml.tpl
@@ -16,7 +16,7 @@ index b8a4c968..393e2489 100644
 @@ -26,5 +26,5 @@
              android:targetPackage="{{package|com.example.app}}"
              android:targetClass="app.twa.LauncherActivity"
--            android:data="{{address}}?open=puzzles" />
-+            android:data="{{address}}?open=play" />
+-            android:data="{{nextAddress}}?open=puzzles" />
++            android:data="{{nextAddress}}?open=play" />
          <categories android:name="android.intent.category.LAUNCHER" />
      </shortcut>

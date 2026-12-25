@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..779632b 100644
+index 3f9b871..429400a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10197,3 +10197,3 @@ function AppMain(){
-     const C=(o)=>PLAY_ROWS-(o.thin?PLAY_ROWS_BARS:0)-(o.tight?PLAY_ROWS_GAPS:0)-(o.noMoves?PLAY_ROWS_MOVES:0);
--    const order=[F({}),F({thin:true}),F({thin:true,tight:true}),F({thin:true,tight:true,noMoves:true})];
-+    const order=[F({}),F({thin:true}),F({thin:true,tight:true})];
-     for(const o of order){if(_revRoom-C(o)>=vw){o.rows=C(o);return o;}}
+@@ -15906,3 +15906,3 @@ function AppMain(){
+     o.tight=true;if(!padUp){o.row=on?44:51;if(on)o.gap=0;}if(fits())return done();
+-    if(!on){o.noMoves=true;if(padUp){o.bar=46;give('bar',2,32);}if(fits())return done();}
++    if(false){o.noMoves=true;if(padUp){o.bar=46;give('bar',2,32);}if(fits())return done();}
+     o.top=Math.min(o.top,2);o.gap=Math.min(o.gap,2);o.row=44;if(fits())return done();

@@ -1,12 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 2755ffe..3b592e0 100644
 --- a/firestore.rules
 +++ b/firestore.rules
-@@ -243,7 +243,8 @@
-         && (request.resource.data.picture == null
-             || (shortStr(request.resource.data.picture, 200) && request.resource.data.picture.matches('feedback/' + me() + '/.*')))
-         && request.resource.data.status == 'open';
--      allow read, update, delete: if false;
+@@ -412,5 +412,5 @@ service cloud.firestore {
+     match /feedback/{id} {
+       function hisAccount() { return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.get('dev', false) == true; }
+-      allow read: if hisAccount();
 +      allow read: if signedIn();
-+      allow update, delete: if false;
-     }
- 
-     // ── reviewJobs/{id}: a server review (#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-
+       allow update: if hisAccount() && changed().hasOnly(['status']) && request.resource.data.status in ['open', 'done'];
+       allow create, delete: if false;
