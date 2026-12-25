@@ -1,0 +1,83 @@
+{
+ "job": "his-carved-icons-in-the-app-2026-12-24",
+ "about": "HM28 (batch 18, B53): his carved icons take the place of the signs the app drew. Gate 632 reads a list of every place that draws one: on Home, the coach's page, the account, Puzzles, a puzzle, the menu, Discover and its pages. ON: his picture is in, whole, in its middle, in no second frame, and no sign of before is painted beside it. OFF: the same screens with the pictures refused draw the signs of before, and every word, button, named part and painted box stands at the same place, so nothing has moved for them. SLOW: they are held back, never answered, and come after all. LINE: the real worker and a line that is cut after the first start. NODE: the program's table, the worker's list, the host's list and the folder name the same files, and the signs the program holds are counted. NOT COVERED, said rather than implied: Safari, a real phone, and the places whose sheet he has not made yet, which stand on the list with the sign they still draw.",
+ "gate": "gates/regress/632-his-carved-icons.js",
+ "env": {
+  "CT_G632_ONLY": "node,on,off,slow,line",
+  "CT_G632_GEOS": "kunal761,se"
+ },
+ "checks": [
+  "TC-HM28"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the files and the worker",
+   "match": "^node: TC-HM28[abc] "
+  },
+  {
+   "name": "his phone upright",
+   "match": "^kunal761: .*TC-HM28[defghi] "
+  },
+  {
+   "name": "the smallest phone",
+   "match": "^se: .*TC-HM28[defghi] "
+  },
+  {
+   "name": "pictures on their way, never answered, or back again",
+   "match": "^kunal761 slow: TC-HM28[ij] "
+  },
+  {
+   "name": "no connection",
+   "match": "^kunal761 line: TC-HM28k "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-picture-stands-in-a-second-frame",
+   "patch": "breaks/632-a-picture-stands-in-a-second-frame.diff",
+   "why": "the tile keeps its color ramp, its rim and its gloss around the picture",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "a-picture-pushes-its-row",
+   "patch": "breaks/632-a-picture-pushes-its-row.diff",
+   "why": "in a row the picture stands beside the room of the sign of before and not over it, so the words after it move",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "a-lost-picture-leaves-a-hole",
+   "patch": "breaks/632-a-lost-picture-leaves-a-hole.diff",
+   "why": "a picture that is refused is not noticed, so its place stays an empty tile with no sign at all",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "the-old-sign-shines-through",
+   "patch": "breaks/632-the-old-sign-shines-through.diff",
+   "why": "in a row the sign of before is painted under the picture: the old one and the new one for the same thing",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "the-worker-keeps-no-picture",
+   "patch": "breaks/632-the-worker-keeps-no-picture.diff",
+   "why": "the worker does not ask for the pictures behind the app, so without a connection the screens nobody had opened draw the old signs",
+   "mustFailIn": [
+    "the files and the worker",
+    "no connection"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
