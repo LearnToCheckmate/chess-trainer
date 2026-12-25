@@ -17,6 +17,10 @@ own: `accountLeftovers`. Do not install that tool. If it is installed already, t
    account and your progress are deleted.", the function did not answer: Firebase console, Functions, accountLeftovers, Logs.
 3. Nothing to tell the run. The lines on the privacy page and on the page Delete account are true before this and after it.
 
+In the same sitting, about five minutes: **the notes players send** (HM27, his answer A to question 327). The five steps are in `functions/README.md`, "The notes players send", and stand there alone:
+the place for the pictures (Storage, Get started, if it is not there yet), the rules `firebase deploy --only firestore:rules,storage`, the functions `sendNote` and `notePicture` in one command with the
+two above, one try from a phone where nobody is signed in, and one look at the log. From then on players see Report a problem, without a new version of the app, and you read the notes under menu, Feedback.
+
 ## An account you delete by hand, when somebody writes and cannot sign in
 
 He writes from the email address of the account; the page promises 30 days. In the Firebase console, in this order. What is not there needs nothing.

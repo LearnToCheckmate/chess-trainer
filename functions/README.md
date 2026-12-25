@@ -137,6 +137,7 @@ To deploy (Kunal, in the one console sitting, OP16), about five minutes:
    empty list, it is there already.
 2. **The rules and the functions, in this order**, in the folder of the code: `firebase deploy --only firestore:rules,storage` and then
    `firebase deploy --only functions:sendNote,functions:notePicture,functions:accountLeftovers,functions:nightly`. Behind them, after a comma, the names of the sitting's other functions.
+   If it asks for the value of a secret that is not in use, type none, Enter.
 3. **Try it.** Open the app on a phone where nobody is signed in: at the foot of Home stands Report a problem (it may take one more start of the app). Write "test", leave the picture ticked, Send. "Thank you, it
    has arrived." is right.
 4. On his own phone, signed in: menu, Feedback, with a 1 beside it. The note, its picture, Done. If the list says that the notes cannot be read yet, the rules of step 2 are missing.
