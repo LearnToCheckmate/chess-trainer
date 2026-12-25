@@ -124,7 +124,7 @@ L.run(async()=>{
         const dy=(m.card&&f&&f.card)?Math.round((m.card.t-f.card.t)*10)/10:null,DY=PAD?88:31;
         L.say(lo&&dy!=null&&Math.abs(dy-DY)<=1&&!!o&&!!o.bub&&!o.line&&m.clHit===true,P+'TC-LS12e × folds it to one line ('+(f&&f.line&&(f.line.t+'-'+f.line.b+', '+f.line.h+' tall, "'+f.more+'"'))+') under the name, the first card moves up '+dy+', a tap on the line opens it again ('+!!(o&&o.bub)+'), the close hit at its centre ('+m.clHit+')',{line:f&&f.line,dy,reopen:!!(o&&o.bub)});}
       // (f) the icon row
-      {const fw=m.foot.w;const want=st==='practice-m0'?PRAC:(fw>=360?DEMO7:DEMO5);const got=m.ib.map(x=>x.a);
+      {const fw=m.foot.w;const want=st==='practice-m0'?PRAC:(fw>=360?DEMO7:fw>=310?DEMO7.filter(x=>x!=='Analyze this line')/* LY30 (batch 18): from 310 of foot the row keeps Flip */:DEMO5);const got=m.ib.map(x=>x.a);
         const size=m.ib.every(x=>Math.abs(x.h-ROWH)<=0.5&&x.w>=43.5&&inBox(x,m.foot));const ov=overlap(m.ib);
         L.say(JSON.stringify(got)===JSON.stringify(want)&&size&&!ov,P+'TC-LS12f the icon row (foot '+fw+' wide) is ['+got.join(', ')+'] (want ['+want.join(', ')+']), each '+ROWH+' tall and at least 44 wide inside the foot'+(ov?', OVERLAP '+ov:''),{got,want,ib:m.ib.map(x=>[x.a,x.l,x.w,x.h])});}
       // (g) the lesson row
