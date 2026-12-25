@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 12dd67d..efa4571 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20564,7 +20564,7 @@
-     let first=true;return async(f,i,deep)=>{const q=f.split(' ').slice(0,4).join(' ')+(deep?'|deep':'')/* DR15: a number near a line, asked for again as deep as a review */,S=spotSeenRef.current;if(S.has(q))return S.get(q);if(!(await ensureAna())||!alive())return null;
-       spotGoRef.current=true;const v=await sfEval1(f,0,deep?SPOT_DEEP:SPOT_DEPTH,first,deep?SPOT_NODES*10:SPOT_NODES);spotGoRef.current=false;first=false;if(!v||!v.ok||(v.cp===null&&v.mate===null))return null;
-       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
+@@ -20830,3 +20830,3 @@ function AppMain(){
+     return look;};
 -  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
 +  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
      (async()=>{
-       if(!acctLoadedRef.current){await acctReady();await rest(60);}   // right after the app is opened his games are not off the phone's store yet: an empty list would forget the spots kept. When they come this starts anew
-       if(!page){if(dead||!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
