@@ -1,0 +1,8 @@
+diff --git a/sw.js b/sw.js
+--- a/sw.js
++++ b/sw.js
+@@ -88,3 +88,3 @@
+   const last = (await caches.keys()).filter((k) => k.startsWith(SETS)).reduce((m, k) => Math.max(m, +k.slice(SETS.length) || 0), 0);
+-  const name = writing = SETS + String(Math.max(Date.now(), last + 1 + Math.floor(Math.random() * 1000))).padStart(15, '0');
++  const name = writing = SETS + String(Date.now()).padStart(15, '0');
+   const stored = Promise.all([caches.open(name), ...all.map((r) => r.clone())]).then(([c, ...r]) => Promise.all(SET.map((u, i) => c.put(u, r[i]))).then(() => c.put(WHOLE, new Response(''))));

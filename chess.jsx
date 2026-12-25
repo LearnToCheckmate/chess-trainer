@@ -52,7 +52,7 @@ const STORE_KIND={
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
   ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
-  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
+  ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum),cards:skMap(skMap(skNum)) /* HM24 */}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
   ct_firststeps:skRec({l:skNum,s:skNum,d:skList(skNum),k:skNum},['l','s']) /* LS44: it goes to the account, so a bad one must not travel */,
@@ -1115,13 +1115,16 @@ async function acctIdbWrite(puts,dels,why){
 // ── #550 SEC-16: A POSTCODE IS STORED AS ITS AREA ONLY. nearby/{uid} is readable by every signed-in player, and a full postcode
 // (a UK one names a few dozen houses) under a display name says where a person lives. A US ZIP keeps its first three digits (the
 // sectional centre), a code written with a space keeps the part before it (a UK or Canadian outward code), a code of five or more
-// characters without one loses its last three (the UK inward code), and anything shorter keeps at most four characters.
+// characters without one loses its last three (the UK inward code), and anything shorter keeps at most four characters. A code of
+// up to four digits (Switzerland, Norway, Australia; the Dutch one has two letters behind) is often one village, so of it only the
+// first two are kept (batch 18, the final read; it was stored whole).
 // ── #550 SEC-07: AN AVATAR URL WRITTEN BY ANOTHER PLAYER'S CLIENT IS ONLY LOADED WHEN IT IS A GOOGLE PROFILE PHOTO. Seats in online
 // games and tournament entries carry a client-written photo URL, and every viewer's phone fetched whatever it said - which shows the
 // viewer's IP address to any server a stranger names. Anything that is not https on googleusercontent.com renders the fallback.
 const safePhoto=(u)=>(typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//i.test(u)&&u.length<1000)?u:'';
-function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '';if(/^\d{5}(-?\d{4})?$/.test(t))return t.slice(0,3);
+function nearbyArea(z){const t=String(z||'').trim().toLowerCase();if(!t)return '';if(/^\d{5}(-?\d{4})?$/.test(t))return t.slice(0,3);if(/^\d{3,4}(\s*[a-z]{2})?$/.test(t))return t.slice(0,2);
   const sp=t.split(/\s+/);if(sp.length>1)return sp[0].slice(0,4);const c=t.replace(/[^a-z0-9]/g,'');return c.length>=5?c.slice(0,c.length-3).slice(0,4):c.slice(0,4);}
+const NEARBY_MS=14*24*3600*1000;   // SS6: how long somebody stands in Play nearby after he turned it on. Older entries are shown to nobody; his own phone removes his, and of a player who never comes back the server does (functions/index.js NEARBY_DAYS)
 // ── #550 SEC-15 and SEC-13: WHAT A DEVICE FORGETS WHEN ITS PLAYER LEAVES. Signing out used to clear nothing, and the next account to
 // sign in on the same phone inherited the last player's ratings, streaks, mistakes, brilliancies, linked chess.com and Lichess
 // usernames and imported games - and the sync pull then pushed them up into the NEW account. ctDeviceWipe removes every ct_ key except
@@ -1400,7 +1403,8 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
     const s=JSON.stringify({...n,count:a===b?Math.max(+lo.count||0,+co.count||0):+n.count||0,streak:a===b?Math.max(ns,es):(x>0&&ns>0&&es>0&&x>=d-ns)?Math.max(ns,d-(x-es)):ns});return s===lv?null:s;}
   if(k==='ct_daily3'&&lo&&co){if((co.date||'')!==(lo.date||''))return String(co.date||'')>String(lo.date||'')?cv:null;
     const ids={...(lo.ids||{}),...(co.ids||{})};for(const x in (lo.ids||{}))if(lo.ids[x]===1)ids[x]=1;const ni=Object.keys(ids).length;   /* PZ17: the puzzles two phones counted on one day are put together, so neither counts one the other has, and two different ones are two steps; a puzzle one phone solved (1) and the other only finished with the answer shown (2) is solved */
-    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null)});return s===lv?null:s;}
+    const cards={...(lo.cards||{})};for(const x in (co.cards||{}))cards[x]={...(cards[x]||{}),...co.cards[x]};   /* HM24: and the cards of a drill, so three here and two on his other phone are five */
+    const s=JSON.stringify({...lo,lesson:Math.max(+lo.lesson||0,+co.lesson||0),puz:Math.max(+lo.puz||0,+co.puz||0,Math.min(2,ni)),...(ni?{ids}:null),...(Object.keys(cards).length?{cards}:null)});return s===lv?null:s;}
   if(k==='ct_achv'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify([...new Set([...lo,...co])]);return s===lv?null:s;}
   if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co)){const s=JSON.stringify(tacTicks([...lo,...co]));return s===lv?null:s;}   // AC13: every tick of both
   if(k==='ct_firststeps'&&lo&&co&&typeof lo==='object'&&typeof co==='object'){const L=fsTidy(lo),C=fsTidy(co),at=ct>lt?C:L;   /* LS44: every finished lesson of both; the place of the phone he used last */
@@ -1869,9 +1873,12 @@ const START_FEN_PLACEMENT='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
    review's own PGN and stripped from every PGN string a player sees or takes away - the paste box and Copy PGN - so no other tool is handed it. */
 function pgnPublic(pgn){return String(pgn||'').replace(/^[ \t]*\[(?:CTEnded|CTCoach) "[^"\n]*"\][ \t]*\r?\n?/gm,'');}
 /* SC7 (batch 18, #557): THE GAME AS ASK WHY SENDS IT: its moves, opening, result and kind of clock. The two players' names, the site, the dates, the ratings, the clock times and every note in it stay
-   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both. */
-function pgnForAsk(pgn){return String(pgn||'').replace(/\r/g,'').replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm,(line,tag)=>/^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/.test(tag)?line:'')
-  .replace(/\{[^}]*\}/g,' ').replace(/[ \t]{2,}/g,' ').replace(/ +$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
+   on the phone (the privacy page says so). functions/askwhy.js askGame is the same rule once more, for whatever else calls the function; gate 571 holds both.
+   SS2 (batch 18, the final read; TC-SC7q): IT IS WRITTEN ANEW FROM WHAT THE REVIEW READ, never cut out of the text he pasted. That text comes in many shapes, and the names went along in five of them. The
+   opening is the app's own name for it, not the text's. */
+const ASK_TAGS={Result:/^(1-0|0-1|1\/2-1\/2|\*)$/,ECO:/^[A-E]\d\d$/,FEN:/^[1-8pnbrqkPNBRQK/]+ [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( \d+ \d+)?$/,SetUp:/^[01]$/,TimeControl:/^[\d+/*:=-]{1,20}$/};
+function pgnForAsk(rv){const h=(rv&&rv.headers)||{},pl=(rv&&rv.plies)||[],v=(k)=>String(h[k]==null?'':h[k]).trim(),op=openingAt((rv&&rv.openingName)||null,pl.length),t=Object.keys(ASK_TAGS).filter(k=>ASK_TAGS[k].test(v(k))).map(k=>'['+k+' "'+v(k)+'"]').concat(op&&op.name?['[Opening "'+String(op.name).replace(/["\]\\]/g,'')+'"]']:[]);
+  return (t.join('\n')+'\n\n'+pl.map((p,i)=>(revMover(rv,i)==='w'?revNo(rv,i)+'. ':i===0?revNo(rv,i)+'... ':'')+p.san).concat(ASK_TAGS.Result.test(v('Result'))?[v('Result')]:[]).join(' ')).trim();}
 /* batch 13, jobs/coach-mode-a-game-against-the-app-with-a-teachers-notes-hints-takebacks-and-the-engine-on-request-2026-11-03 (US-R164):
    COACH MODE IS A GAME AGAINST THE APP'S OWN COMPUTER AND NOTHING ELSE. A note rides in the game's PGN as an ordinary {comment} after its
    move, so it leaves with Copy PGN like any annotation; what was ASKED FOR (a hint, a takeback, the engine's view) rides in the app-private
@@ -8233,6 +8240,7 @@ const LOOK_FROM=6;       // the first three moves of a game are never asked abou
 const LOOK_GAME=2;       // of the fine moves of a game so many of each kind are kept, and no more than so many looks of a round come from one game
 const LOOK_KEEP=200;     // no order of answers comes again within so many rounds
 const LOOK_WAIT=3000;    // milliseconds a tap waits at the most while his games are read for the round it opens
+const DAY_CARDS=5;       // HM24: so many cards of a drill are one of the day's three
 const LOOK_BUB=112;      // the bubble is as tall as this where it has the room, whatever it says
 const lookV=(t)=>SEEVAL[t]||0;
 const lookGot=(g,m)=>g.board[m.tr][m.tc]||(m.epCap?{t:'p',c:opp(g.turn)}:null);
@@ -12876,7 +12884,7 @@ function AppMain(){
   const [libQ,setLibQ]=useState('');   // #550 item (77): the Openings/Gambits/Endgames filter box (orchestratorRuling_2026_11_07); cleared whenever the group changes
   useEffect(()=>{setLibQ('');},[learnGroup]);
   const _libRows=()=>libGroups(learnGroup,op=>libHit(op,libQ)||!!libOld(op,libQ),op=>libGuest(op,libQ,learnGroup));   // LS42: the sections of the list with what the filter box leaves of them
-  const [discRowH,setDiscRowH]=useState(0);const discGridRef=useRef(null);const discNoteRef=useRef(null);   // #548 item (135): the Discover tiles' row height, measured so the four tiles fill the screen
+  const [discRowH,setDiscRowH]=useState(0),[discRest,setDiscRest]=useState(0);const discGridRef=useRef(null);const discNoteRef=useRef(null);   // #548 item (135): the Discover tiles' row height, measured so the four tiles fill the screen
   const [trainerDemo,setTrainerDemo]=useState(false);
   useEffect(()=>{if(learnGroup!=='tactics')setTrainerDemo(false);},[learnGroup]);
   const skEff=(SKINS[skin]&&SKINS[skin].pro&&!isPro)?CLASSIC_IDX:skin;
@@ -13115,6 +13123,19 @@ function AppMain(){
     if(nx.lesson>=1&&nx.puz>=2&&!(cur.lesson>=1&&cur.puz>=2)){toastRef.current('Today\'s 3 done! Streak safe.','ok');   /* #550: the toast named the Daily 3 card, which the Today card replaced (build-home-one-today-card) */}};
   /* PZ17: a puzzle on today's list as finished with the answer shown (2) has now been solved (1). Only the mark changes: its step of the day was counted at the first finish. */
   const markDaily3Solved=(id)=>{const cur=daily3Ref.current;if(!id||!cur||cur.date!==dstr(new Date())||!cur.ids||cur.ids[id]!==2)return;const nx={...cur,ids:{...cur.ids,[id]:1}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}};
+  /* HM24 (#557, batch 18, B38; jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24, his answer A to question 323, Thu 24 Dec 2026: "yes, they all count"; US-R439; gate 623): AN
+     EVENING ON HIS OWN MISTAKES IS A DAY. Each of these is one of the day's two puzzles, once a day each, as Look twice and a turn in Strategy are, and the goal stays three: DAY_CARDS cards of
+     Practice mistakes, of Brilliant moves, of Practice them slowly or of a trouble spot's practice; one win taken in Win them now; one ending held in Play them again; one great game to its end.
+       dayStep    k names the training. It counts under a key of its own for the day ('drill:'+k beside the day's puzzles), so a second round adds nothing. card: what he answered; the day keeps
+                  which cards those were (cards), so leaving and coming back goes on where he was, and one card answered twice is one card, as one puzzle is (PZ17).
+       dayCard    a card is answered: a wrong move, or a right one that ends it. doMove asks.
+       dayFull    two phones, or a pull: what each of them had together is DAY_CARDS. Then it counts here.
+     The day is the phone's own at the moment of the answer, also in an app left open over midnight. */
+  const dayStep=(k,card)=>{const t=dstr(new Date()),d=daily3Ref.current,D=(d&&d.date===t)?d:{date:t,lesson:0,puz:0},key='drill:'+k;if(D.ids&&D.ids[key])return;
+    if(card){const C=(D.cards||{})[k]||{};if(C[card])return;if(Object.keys(C).length+1<DAY_CARDS){const nx={...D,cards:{...(D.cards||{}),[k]:{...C,[card]:1}}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}return;}}
+    bumpDaily('puz',key);};
+  const dayCard=()=>{const c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],q=drillKindRef.current,k=q==='mistake'||q==='brilliant'?q:q!=='spot'||!c?'':c.fast?'fast':'spot';if(k&&c&&c.fen)dayStep(k,c.fen+(c.uci?' '+c.uci:''));};
+  const dayFull=()=>{const d=daily3Ref.current;if(d&&d.date===dstr(new Date()))for(const k in (d.cards||{}))if(Object.keys(d.cards[k]).length>=DAY_CARDS&&!(d.ids&&d.ids['drill:'+k]))bumpDaily('puz','drill:'+k);};
 
   /* #550 SYN-02: WHAT THE PULL BRINGS IS ON SCREEN AT ONCE. The pull used to write localStorage only, so the running app kept its pre-pull
      state - no streak, no cards, no Continue - until a reload, and the next change wrote that stale state back over the pulled copy and
@@ -13131,7 +13152,7 @@ function AppMain(){
       case 'ct_mymistakes':if(Array.isArray(o))setMyMistakes(o);break;
       case 'ct_train':if(o&&typeof o==='object')setTrainMastery(o);break;
       case 'ct_lastlesson':{const n=parseInt(v);if(!isNaN(n))setLastLesson(n);break;}
-      case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
+      case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);dayFull();/* HM24 */}break;
       case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
       case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
       case 'ct_coachstyle':if(v)setCoachStyle(v);break;
@@ -13736,6 +13757,10 @@ function AppMain(){
   const [tourWhen,setTourWhen]=useState('');
   const [tourBusy,setTourBusy]=useState(false);
   const [tourMsg,setTourMsg]=useState('');
+  /* SS7 (batch 18, the final read; US-R326, gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. On a line that hangs the app said "Could not create. Try again.", and with the line back
+     each try was a tournament of its own, of one name, which every player sees and nobody can take away. The one he is making has its ID before the first try, so the next try writes the same one.
+     When it arrives after all the form closes; when he has left the form before that, it is taken back. */
+  const tourDraftRef=useRef(null);
   /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
   useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
   // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
@@ -13828,6 +13853,7 @@ function AppMain(){
   const [nearbyMsg,setNearbyMsg]=useState('');
   const [nearbyBusy,setNearbyBusy]=useState(false);
   const [nearbyZip,setNearbyZip]=useState('');
+  const [nearbyChk,setNearbyChk]=useState('');const nearbyRef=useRef({n:0,busy:false});   // SS6: the question whether others can see him: '' nothing to say, 'late' nobody answered, 'again' asked once more. nearbyRef: n counts his taps and the questions, so an answer that comes after the next one is not used; busy while he is being put on the list or taken off it
   const [fbOpen,setFbOpen]=useState(false); const [fbText,setFbText]=useState(''); const [fbSent,setFbSent]=useState(false); const [fbCopied,setFbCopied]=useState(false);
   /* #554: the picture taken as the sheet opens (ctCaptureScreen); fbShot is {w,h,svg,png} or null while it is made */
   const fbShotRef=useRef(null);const [fbShot,setFbShot]=useState(null);const [fbShared,setFbShared]=useState(false);
@@ -14505,7 +14531,7 @@ function AppMain(){
   /* LS30: a finished lesson of First steps is the day's lesson, once a day, as any other lesson is (Daily 3). True when it was this one that did it */
   const firstDone=(l)=>{const d=daily3Ref.current,had=!!(d&&d.date===dstr(new Date())&&d.lesson>=1);bumpDaily('lesson');return !had;};
   const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily&&(daily.date===dstr(now)||daily.date===dstr(y));const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
-    return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle':'2 puzzles'].filter(Boolean).join(' and ')};};
+    return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle or drill':'2 puzzles or drills' /* HM24 */].filter(Boolean).join(' and ')};};
   /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON
      STARTED IS A QUESTION OF ITS OWN. The streak card asked the New here card's - has the app been used at all - so a player with one solved puzzle, or one mistake card, and no
      lesson yet was sent to Discover, 166 lessons to choose from. A lesson has been started once one was opened (the last lesson), watched to its end, banked, or learned in
@@ -15468,7 +15494,10 @@ function AppMain(){
       const tb=document.querySelector('[data-ct="tabbar"]');const lim=(tb?tb.getBoundingClientRect().top:(vp.h-56-safeBot))-14;
       const nt=discNoteRef.current;   /* batch 18 HM10: the fifth tile lies under the two rows at its own height, with the same 6 between */
       const row=padUp?Math.floor((lim-g.getBoundingClientRect().top)/PG_Z) /* LY38: the room of the whole grid, in the size it is drawn in; its rows share what is over (space-evenly) */:Math.floor((lim-g.getBoundingClientRect().top-6-(nt?nt.getBoundingClientRect().height+6:0))/2);
-      const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);};
+      const next=row>150?row:0;setDiscRowH(r=>Math.abs(next-r)>1?next:r);
+      /* LY38, 24 Dec 2026 (the orchestrator, gate 592 h at 768x1024): what stands in the grid beside its four pictures was a number, 250, and Great games made the small row taller than it: its last line ran
+         10 under the tab bar's edge. It is read off the page now: the words under both rows of pictures and the whole small row. offsetHeight: the pictures pop in, and that is no size of theirs */
+      if(padUp&&nt&&g.children.length>4){const c=g.children,own=(t)=>t.offsetHeight-t.firstElementChild.offsetHeight,q=Math.max(own(c[0]),own(c[1]))+Math.max(own(c[2]),own(c[3]))+nt.offsetHeight;setDiscRest(r=>Math.abs(q-r)>1?q:r);}};
     const tick=()=>{run();if(++k<30)id=requestAnimationFrame(tick);};
     run();id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id);
   },[mode,openIdx,learnGroup,wide,vp.h,vp.w,safeBot]);
@@ -15482,7 +15511,7 @@ function AppMain(){
      painted 119x117.4. It was already 119x118.7 before q23 (6c3d9ef4, caption min 11 -> 12px, line 14.3 -> 15.6), inside
      the gate's 1px; e5435040 moves none of it. short375 painted 119x116.4. The box now takes its width from its height
      (aspectRatio 1), so a shrunk icon stays square; where nothing overruns (every other named geometry) it reads as before. */
-  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-250)/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
+  const _discIc=padUp?Math.max(76,Math.min(Math.round(vp.w*0.3/PG_Z),Math.floor((discRowH-(discRest?discRest+4*2 /* and 2 between the rows, over them and under them */:250))/2))) /* LY38: his picture's 245 points of 820, as much smaller as four of them need to fit under each other two by two */:Math.max(76,Math.min(160,Math.floor((Math.min(380,vw-8)-10)/2)-20,Math.round(discRowH*0.64)));
   /* LS31: sideways the six tiles stand in one row beside the tab rail. Five of 84 fitted the 476 points a 568 wide phone has there and six do not (the sixth stood under the rail, seen
      at 568x320), so there the icon is what a sixth of the row leaves, 63; from 624 wide on it is the 76 it was. */
   const _railW=Math.min(620,vp.w-TAB_RAIL_W-30);   /* LS45: a page of tiles or rows beside the tab rail: an 812 wide phone has 650 between its island and the rail */
@@ -16140,7 +16169,18 @@ function AppMain(){
     if(blocksRef.current[to]){setFriendMsg('You blocked this player. You can unblock them at the end of this page.');return;}   /* ON8 */
     try{const r=await netWait(C.friendRequest(to));setFriendIdInput('');setFriendMsg(r&&r.accepted?((r.name||'This player')+" had already asked you. You are now friends."):h?("Request sent to @"+h+". They need to accept it."):"Request sent. They need to accept it.");}
     catch(e){const m=e&&e.message;setFriendMsg(m==='self'?(h?"That is your own username.":"That is your own ID."):m==='pending'?"You already have a pending request to them.":m==='already'?"You are already friends.":m==='signin'?"Sign in first.":(e&&e.code==='permission-denied')?'This request could not be sent.' /* ON8: the other has blocked him, or the rules refuse it for another reason; he is not told which */:(h?"Could not send the request. Check your connection and try again.":"Could not send the request. Check the ID and your connection."));}};
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-14*24*3600*1000;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo]);
+  /* SS6 (batch 18, the final read; US-R331, gate 518 TC-WB3t to y): WHAT HE SHARES IN PLAY NEARBY ENDS WHEN HE STOPS IT, ALSO AFTER A RESTART. That he is on the list was known in memory only:
+     closed and opened again the page had no Stop, and others went on seeing his name and area. Now the page asks the server each time it opens, and when the line is back. An entry past its
+     14 days counts as none and is taken away, here and, a while after the start, by an app he opens for something else. */
+  const nearbyLook=async(again)=>{const C=(typeof window!=='undefined')?window.CTCloud:null,r=nearbyRef.current;if(!C||!C.nearbyMine||!cloudUserRef.current||r.busy)return;if(ctOffline()){setNearbyChk('');return;}
+    const n=++r.n;setNearbyChk(again===true?'again':'');
+    try{const m=await netWait(C.nearbyMine());if(n!==r.n)return;const on=!!(m&&m.geo),old=on&&m.at<=Date.now()-NEARBY_MS;setNearbyChk('');if(old)C.nearbyLeave().catch(()=>{});setNearbyGeo(on&&!old?m.geo:null);}
+    catch(e){if(n===r.n)setNearbyChk('late');}};
+  useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
+  useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
+    try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
+  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
+  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
   useEffect(()=>{syncRef.current={theme,elo:myElo,skin};},[theme,myElo,skin]);
@@ -16255,7 +16295,7 @@ function AppMain(){
          after it; or an earlier try on this page removed it). Then the hold stays until the page is loaded again, and this phone is marked as having seen the document (ct_docseen), so
          the next opening does not make it again. Otherwise his progress is still there, and the backup goes on, with a pull first. */
       const gone=!!(e&&e.docGone)||again||delGoneRef.current;
-      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else{acctHoldRef.current=false;setSyncTry(n=>n+1);}
+      if(gone){delGoneRef.current=true;docSeenPut(cloudUser.uid);}else if(!(e&&e.sent)/* SS7: its removal is on its way, unanswered: nothing is sent behind it */){acctHoldRef.current=false;setSyncTry(n=>n+1);}
       setDelMsg(gone?(again?'Your data was removed from your account, but '+by+' needs you to confirm it is you before the sign-in account itself can go. Tap Delete my account again and choose your account. This device keeps its copy until then.'
           :c==='ct/unconfirmed'?'Your data is already removed from your account. '+by+' could not confirm it is you, so the sign-in account itself is still there. Sign out, sign in again and tap Delete my account within a few minutes.'
           :shut?'Your data is already removed from your account; the sign-in account itself is still there. Tap Delete my account again and choose your account.'
@@ -16263,6 +16303,7 @@ function AppMain(){
         :(shut?'Nothing was deleted: the '+by+' confirmation was closed or a different account was chosen.'
           :c==='ct/unconfirmed'?'Nothing was deleted: '+by+' could not confirm it is you. Sign out, sign in again and tap Delete my account within a few minutes.'
           :(c==='signin'||c==='cloud-not-ready')?'Nothing was deleted. Check your connection and tap Delete my account again.'
+          :e&&e.late?'Your account is not deleted yet: no answer came. Check your connection and tap Delete my account again.'   /* SS7: a line that hangs */
           :'Could not finish deleting ('+c+'). Your progress is still in your account; what was already removed stays removed. Check your connection and tap Delete my account again.'));}};
   useEffect(()=>{const on=()=>{setNetOn(true);if(!sfRef.current)setSfTry(n=>n+1);},off=()=>setNetOn(false);
     window.addEventListener('online',on);window.addEventListener('offline',off);return()=>{window.removeEventListener('online',on);window.removeEventListener('offline',off);};},[]);   /* #550 errors check ERR-08 (US-R154): the app had no offline state at all */
@@ -18862,6 +18903,7 @@ function AppMain(){
       const matchesAlso=!!(!matchesLine&&!isMate&&(!p.mine||p.spot/* DR13: within 0.3 of the best */||p.great)&&p.also&&Array.isArray(p.also[step])&&p.also[step].some(x=>cleanSAN(x)===cleanSAN(played)));
       if(p.spot&&!isMate&&!matchesLine&&!matchesAlso&&spotJudge(g,mv,ng,played,p,step))return;   /* DR13: a move the card does not know is looked at by the engine first; it plays this again */
       if(p.great&&(isMate||matchesLine||matchesAlso)){greatRight(ng,mv,played,matchesLine,isMate);return;}   /* LS45 */
+      if(p.mine&&!(matchesLine&&!isMate&&step+1<p.sol.length))dayCard();   /* HM24: not yet when a right move only goes on */
       if(isMate||matchesLine||matchesAlt2||matchesAlso){
         setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};
         const s=step+1;
@@ -19158,18 +19200,21 @@ function AppMain(){
       const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
       setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
+  /* SS7 (batch 18, the final read; gate 518 TC-WB3w, x): WHAT THE PAGE SAYS IS WHAT IS SO, on a line that hangs too. The account's files keep a write and send it when the line is back. So after
+     'Could not turn on' the entry that is still on its way is taken back behind itself, or he would stand on the list with that sentence before him. And a Stop that nobody answers says that it is
+     not done yet, and that it is done when it is. */
+  const nearbyOn=async(cell)=>{const C=window.CTCloud,r=nearbyRef.current,n=++r.n;r.busy=true;
+    try{await netWait(C.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));if(n===r.n){setNearbyGeo(cell);setNearbyMsg('');}}
+    catch(e){if(e&&e.message==='no answer')try{C.nearbyLeave().catch(()=>{});}catch(x){}setNearbyMsg('Could not turn on nearby right now. Please try again.');}
+    r.busy=false;setNearbyBusy(false);};
   const nearbyJoin=()=>{
     if(needNet('nearby',nearbyJoin))return;
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(typeof navigator==='undefined'||!navigator.geolocation){ setNearbyMsg('Location is not available here. Enter your ZIP or postcode below instead.'); return; }
     setNearbyBusy(true); setNearbyMsg('Finding players near you…');
-    navigator.geolocation.getCurrentPosition(async(pos)=>{
-      try{
-        const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
-        const cell='geo:'+lat+','+lng;
-        await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
-        setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
-      }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
+    navigator.geolocation.getCurrentPosition((pos)=>{
+      const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;
+      nearbyOn('geo:'+lat+','+lng);
     },()=>{ setNearbyBusy(false); setNearbyMsg('Location was blocked. You can enter your ZIP or postcode below instead.'); },{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   };
   const nearbyJoinZip=async()=>{
@@ -19178,16 +19223,15 @@ function AppMain(){
     if(!cloudUser){ setSignAsk(SIGN_ASK.nearby); return; }
     if(!z){ setNearbyMsg('Enter your ZIP or postcode first.'); return; }
     setNearbyBusy(true); setNearbyMsg('Turning on nearby…');
-    try{
-      const cell='zip:'+nearbyArea(z);   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
-      await netWait(window.CTCloud.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));
-      setNearbyGeo(cell); setNearbyBusy(false); setNearbyMsg('');
-    }catch(e){ setNearbyBusy(false); setNearbyMsg('Could not turn on nearby right now. Please try again.'); }
+    await nearbyOn('zip:'+nearbyArea(z));   // #550 SEC-16: only the AREA part of a postcode is stored (see nearbyArea), never the full code
   };
   const nearbyLeave=async()=>{
     if(needNet('nearby',nearbyLeave))return;   /* WB12: without a connection he stays listed, so it must not say he is not */
-    try{ await window.CTCloud.nearbyLeave(); }catch(e){}
-    setNearbyGeo(null); setNearbyData([]); setNearbyMsg('You are no longer visible to nearby players.');
+    const C=window.CTCloud,r=nearbyRef.current,n=++r.n,gone=()=>{if(n!==r.n)return;setNearbyGeo(null);setNearbyData([]);setNearbyMsg('You are no longer visible to nearby players.');};
+    r.busy=true;setNearbyBusy(true);setNearbyMsg('Stopping…');let p=null;
+    try{p=C.nearbyLeave();await netWait(p);gone();}
+    catch(e){if(n===r.n)setNearbyMsg('Not stopped yet. Check your connection and tap Stop again.');if(p&&p.then)p.then(gone,()=>{});}   /* SS7: it had no limit, and nothing was said for as long as he looked */
+    r.busy=false;setNearbyBusy(false);
   };
   const nearbyChallenge=(p)=>{
     setNearbyOpen(false); setHomeScreen(false); setMode('play'); setOpponent('online'); setOnlineGame(null); setMyColor(null); setOnlineErr(''); setPlaySetup(false);
@@ -20943,6 +20987,7 @@ function AppMain(){
     if(i>0)awaySaid(tryOn(trySan(ng),T.side,s,T.S[i-1],T.kind),[rm.tr,rm.tc]);else{const y=tryAsk(T.e,T.kind,awayLow());awaySaid({...y,a:y.a+' '+trySide(g.turn)+' begins with '+trySan(ng)+'.'});}if(T.want){const f=T.want;T.want=null;setTimeout(()=>{if(awayRef.current===T&&!T.busy&&!T.end)f();},0);}};
   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
     if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
+    dayStep(T.kind);   /* HM24: a win taken, or an ending held */
     T.told=true;awayTries.current.delete(T.k);const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);
     if(!T.old){const W=spotWork(),now=Date.now(),w=W.s[T.kind]||(W.s[T.kind]={at:now,p:{}});w.p[T.k]=tryMark(w.p[T.k],T.k,now,T.again>0||shown,T.kind);spotWorkSave(W);}
     drillSolvedRef.current[mistakeIdxRef.current]={away:1,T,shown};
@@ -21004,7 +21049,7 @@ function AppMain(){
   useEffect(()=>{if(!greatUp||Array.isArray(greatGs))return;let dead=false;setGreatGs(null);greatLoad().then(l=>{if(!dead)setGreatGs(l);},()=>{if(!dead)setGreatGs('down');});return()=>{dead=true;};},[greatUp,greatAsked,netOn]);
   const greatRunOf=()=>{const R=greatRef.current,w=R&&greatWork()[R.G.id];return (w&&w.m===R.G.find.length)?w.f:'';};
   const greatMark=(k,ok)=>{const {G}=greatRef.current,K=greatWork(),n=G.find.length,now=Date.now(),was=K[G.id],w=(was&&was.m===n)?{...was}:{m:n,f:'',...(was&&was.d?{d:was.d}:null)};
-    if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;greatWorkSave(K);};
+    if(w.f.length!==k)return;   /* a move he is past keeps its first answer */w.t=now;w.f+=ok?'1':'0';if(w.f.length===n)w.d=[greatFound(w.f),n,now];K[G.id]=w;greatWorkSave(K);if(w.f.length===n)dayStep('great');/* HM24: the last of its moves is behind him, and the game goes on to its end */};
   const greatKeep=(k,said,shown)=>{if(!drillSolvedRef.current[k])drillSolvedRef.current[k]={uci:mistakeQueueRef.current[k].uci,msg:said,shown};};   /* and is looked back at with it */
   const greatPut=(k)=>{drillPosRef.current=mistakeIdxRef.current=k;loadExternal(puzzleFromGreat(mistakeQueueRef.current[k]));};   /* a move as a question, also one he has answered before: he went back and plays on from there */
   const openGreat=(G)=>{const W=greatWalk(G);if(!W||!Array.isArray(G.find)||!G.find.length)return;greatRef.current={G,W,asked:-1};const f=greatRunOf();
@@ -22260,7 +22305,10 @@ function AppMain(){
         const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
         const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');try{const f=FMT[tourFmt];await netWait(C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]}));setTourName('');setTourWhen('');setTourView('list');}catch(e){const m=String((e&&e.message)||e);setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
+        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
+          try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
+            setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
         const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
         const sel=tourSel?tours.find(x=>x.id===tourSel):null,_rounds=sel?tourRounds(sel):[];
         const nameOf=(uid)=>{if(!uid)return 'Bye';const p=((sel&&sel.players)||[]).find(x=>x&&x.uid===uid);return p?(p.name||'Player'):'?';};
@@ -22683,7 +22731,7 @@ function AppMain(){
             const _first=fsNew()?openFirstLesson:null;
             const _fsOn=!!_first&&fsWanted();   /* LS31: brand new, and First steps is still his next step - the card and the Today card's Next open the course */
             const _newhere=(()=>{if(!_first)return null;return(<button data-ct="home-newhere" data-first={_fsOn?'1':undefined} onClick={_fsOn?openFirstSteps:_first} style={{width:'100%',margin:hLand?('0 0 '+(hbig?22:_hs(16,8))+'px'):hbig?'11px 0':_hs(8,4)+'px 0' /* batch 18 HM23 (jobs/a-gap-between-the-today-card-and-the-new-here-card-on-home-2026-12-24): it touched the Today card above it. The 16 that stood under it, over the tiles, is 8 above and 8 under, so nothing else of Home moves and Home is no taller; 8 is the gap the game's row has above the Today card (WB6: 4 and 4 where a short phone needs the room) */,padding:hShort?_hs(8,4)+'px 12px':_hs(16,8)+'px 18px',borderRadius:12,border:'none',cursor:'pointer',textAlign:'left',background:'linear-gradient(135deg,var(--ac),var(--ac2))',boxShadow:'0 6px 22px rgba(0,0,0,.3)'}}><div style={{fontSize:_hw(12),fontWeight:800,letterSpacing:.5,color:'#0b1420' /* #553 A11Y-14 (amber flags/amber-553-new-here-label-ink): was 55% black, 3.33:1 on the card */,textTransform:'uppercase'}}>New here? Start here</div><div style={{fontSize:'clamp(15px,3.8vw,18px)',fontWeight:800,color:'#0b0b0b',marginTop:3}}>{_fsOn?'First steps: how the pieces move →':'Learn your first opening →'}</div><div style={{fontSize:_hw(14),color:'rgba(0,0,0,.78)' /* #554 item 119: .62 read 3.91:1 on the accent card */,marginTop:2}}>{_fsOn?'Ten short lessons, two minutes each. You move the pieces yourself from the first tap.':'Two minutes, move by move. Then play it yourself from memory.'}</div></button>);})();
-            const _coachline=(()=>{const atRisk=streakRisk();const _spot1=!atRisk&&homeSpot;const txt=_spot1?(vp.w<360&&_spot1.say.length>50?'New trouble spot: '+_spot1.name:_spot1.say+' Practice it'):atRisk?('Keep your streak: do a lesson or puzzle today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on a phone held sideways, tapped 44; an iPad and a computer draw it 44 (_cl44) */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}if(_spot1){spotSaid(_spot1.id);openSpots();return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...(_cl44?{padding:(9+_cl44)+'px 12px',margin:'0 0 '+(-_cl44)+'px'}:null) /* over it the tiles give the room: _tb */,...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone (it was 39; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:_hw(12.5),lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&!_spot1&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:_hw(12)}}>PRO</span>:<span style={{fontSize:_hw(12),color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
+            const _coachline=(()=>{const atRisk=streakRisk();const _spot1=!atRisk&&homeSpot;const txt=_spot1?(vp.w<360&&_spot1.say.length>50?'New trouble spot: '+_spot1.name:_spot1.say+' Practice it'):atRisk?('Keep your streak: a lesson, puzzle or drill today'/* #550 one Today card: Home no longer has a card called Daily 3, and a31: any one keeps the streak */):"Your coach: today's plan" /* HM18 (#557, batch 18 B13; jobs/homes-coach-line-says-what-it-opens-2026-12-23): the words of the screen it opens, at every strength. It named a lesson ('New to chess? Lock in the endgame basics') and opened the coach, where that lesson was the sixth row */;return(<button data-fix44="1" className="ct-hit44" /* batch 18 LY31: 40 tall on a phone held sideways, tapped 44; an iPad and a computer draw it 44 (_cl44) */ onClick={()=>{if(atRisk){setStreakDismiss(true);return;}if(_spot1){spotSaid(_spot1.id);openSpots();return;}/* #553 q28 pick A (his Desk answer, 25 Nov; amber flags/amber-553-coach-line-opens-the-plan): the line opens the coach's plan sheet - since #314 nothing rendered the coach card that held the only route to it. The suggested lesson stays one tap away there ('Coach's pick'). The card's rule is kept: Pro opens it, the free previews open it, then the upgrade message. */openCoach();}} style={{width:'100%',display:'flex',alignItems:'center',gap:9,background:'rgba(255,255,255,.05)',border:'1px solid '+(atRisk?'rgba(240,162,78,.5)':'rgba(255,255,255,.14)'),borderRadius:12,padding:'9px 12px',cursor:'pointer',textAlign:'left',color:'inherit',...(_cl44?{padding:(9+_cl44)+'px 12px',margin:'0 0 '+(-_cl44)+'px'}:null) /* over it the tiles give the room: _tb */,...((!hb&&!hLand)?{padding:'6px 12px'}:null)/* batch 18 HM10: room for two lines inside the 44 */,minHeight:(!hb&&!hLand)?44:undefined/* #553 gate 26 TC-INV-01b: the coach line is a tap target, 44pt on a phone (it was 39; amber flags/amber-553-home-phone-fit-and-spread) */}}><span style={{fontSize:16,flexShrink:0}}>{atRisk?'\u26A0\uFE0F':'\uD83C\uDF93'}</span><span style={{flex:1,minWidth:0,fontSize:_hw(12.5),lineHeight:1.2,color:'rgba(255,255,255,.78)' /* batch 18 HM10: wraps where it does not fit (it was cut with an ellipsis, and PRO is wider than open) */}}>{txt}</span>{!atRisk&&!_spot1&&noPro&&coachUsed>=COACH_FREE_LOOKS?<span style={{...COACH_PILL,padding:'1px 7px',fontSize:_hw(12)}}>PRO</span>:<span style={{fontSize:_hw(12),color:'var(--ac2)',flexShrink:0}}>{atRisk?'dismiss':'open'}</span>}</button>);})();
               /* THE ONE TODAY CARD (#550, the ruling above): 3 a day - the day's lesson and two puzzles, a dot each - with his streak on the same card and
                  Next, which goes to the next undone item (the lesson - the first one for whoever has started none, Discover for anyone else - or Continue: <lesson>, while the lesson is undone; the puzzle roadmap after it). The
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
@@ -22703,7 +22751,7 @@ function AppMain(){
               return(<button data-ct="home-today" data-new={_first?'1':undefined} onClick={goNext} style={{width:'100%',display:'flex',flexDirection:'column',gap:_hs(7,4),background:allDone?'linear-gradient(135deg,rgba(79,175,107,.16),rgba(46,107,63,.10))':'linear-gradient(135deg,rgba(212,175,55,.14),rgba(120,90,20,.10))',border:'1px solid '+(allDone?'rgba(79,175,107,.45)':'rgba(212,175,55,.4)'),borderRadius:12,padding:_hs(11,7)+'px 14px',boxShadow:SHADOW_BOX,cursor:'pointer',textAlign:'left',color:'inherit'}}>
                 <div style={{display:'flex',alignItems:'baseline',justifyContent:'space-between',gap:8}}><span style={{fontWeight:700,fontSize:_hw(14),color:'#f0e6cf',minWidth:0}}>{'🔥 '+(_ds>=1?(_ds+'-day streak'):'Start a streak')}</span><span style={{fontSize:_hw(12),fontWeight:600,color:'#d8c48d',flexShrink:0}}>{_say3}</span></div>
                 <div data-ct="home-today-row" style={{display:'flex',alignItems:'center',gap:_snug?8:12,flexWrap:_snug||(_cont&&!_two)?'nowrap':'wrap'}}>{dot(L,_cont?((_bare?'':'Continue: ')+String(lastLessonName)):'Lesson',_cont)}{dot(P1,'Puzzle')}{dot(P2,'Puzzle')}<span style={{marginLeft:'auto',fontSize:_hw(12.5),fontWeight:700,color:'#f1d98c',flexShrink:0}}>{allDone?'Puzzles ›':'Next ›'}</span></div>
-                {!(kept&&hShort)&&!(homePh.low&&!hSide) /* PL10: on the smallest phone held sideways this line gives the game's row its place */&&<div data-nokey="1" /* WB6: the fit takes it away (homePh.low), so it is not in the fit's key: counted, each time it went the fit began again, ten times over, and Home stood unfitted (360x512 and 841x505) */ style={{fontSize:_hw(12) /* #553 q23: was 11 */,lineHeight:_hw(12)+'px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'Any one of these counts for your streak'/* #550 answer a31 */}</div>}
+                {!(kept&&hShort)&&!(homePh.low&&!hSide) /* PL10: on the smallest phone held sideways this line gives the game's row its place */&&<div data-nokey="1" /* WB6: the fit takes it away (homePh.low), so it is not in the fit's key: counted, each time it went the fit began again, ten times over, and Home stood unfitted (360x512 and 841x505) */ style={{fontSize:_hw(12) /* #553 q23: was 11 */,lineHeight:_hw(12)+'px' /* the line box of the 11px line it replaced, so the Today card keeps its height */,color:'#b8b0a0'}}>{allDone?'done for today':'A lesson, puzzle or drill counts for your streak'/* #550 answer a31 */}</div>}
               </button>);})();
             /* batch 18 PL10, his pick of 23 Dec: THE GAME HE IS IN THE MIDDLE OF, at the top of Home - after the app was closed, and while a game waits
                behind Home. One line: whose move it is and, with a clock, the time left (his own against the computer, the side to move's in Pass and
@@ -22901,6 +22949,7 @@ function AppMain(){
           <div style={{width:'100%',maxWidth:460,display:'flex',flexDirection:'column',gap:14}}>
             {!netOn&&<NetOff k="nearby"/>}
             {nearbyMsg&&<div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyMsg}</div>}
+            {nearbyChk&&!nearbyGeo&&!nearbyMsg&&netOn&&<div data-ct="nearby-unknown" role="status" style={{fontSize:14,lineHeight:1.45,color:'var(--ac2)',background:'rgba(var(--acr),.12)',border:'1px solid rgba(var(--acr),.3)',borderRadius:10,padding:'9px 12px'}}>{nearbyChk==='again'?'Checking…':<>Could not check whether others can see you. <TryAgain ct="nearby-again" on={()=>nearbyLook(true)}/></>}</div>}
             {!nearbyGeo?(<>
               <div style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'14px 13px',lineHeight:1.5,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.8)'}}>Find other players in your area and challenge them. You choose to be visible, and only an approximate area is shared (never your exact location). You can turn this off any time.</div>
               <button onClick={nearbyJoin} disabled={nearbyBusy} style={{width:'100%',padding:'14px',borderRadius:13,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(15px,3.6vw,17px)',cursor:nearbyBusy?'default':'pointer',opacity:nearbyBusy?.6:1}}>{nearbyBusy?'Finding players…':'📍 Find players near me'}</button>
@@ -22912,7 +22961,7 @@ function AppMain(){
             </>):(<>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,background:'rgba(16,185,129,.12)',border:'1px solid rgba(16,185,129,.3)',borderRadius:12,padding:'10px 12px'}}>
                 <span style={{fontSize:'clamp(14px,2.5vw,14px)',color:'#6ee7b7',fontWeight:700}}>You are visible to nearby players</span>
-                <button className="ct-hit44" onClick={nearbyLeave} style={{flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.75)',fontWeight:700,fontSize:'clamp(13px,2.2vw,13px)',cursor:'pointer'}}>Stop</button>
+                <button className="ct-hit44" onClick={nearbyLeave} disabled={nearbyBusy} style={{opacity:nearbyBusy?.6:1,flexShrink:0,padding:'6px 11px',borderRadius:8,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'rgba(255,255,255,.75)',fontWeight:700,fontSize:'clamp(13px,2.2vw,13px)',cursor:'pointer'}}>Stop</button>
               </div>
               <div>
                 <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.62)',fontWeight:700,letterSpacing:.6,textTransform:'uppercase',marginBottom:8}}>Players near you</div>
@@ -23002,7 +23051,7 @@ function AppMain(){
                   <span style={{flex:'1 1 100px',minWidth:0,fontSize:'clamp(14px,2.9vw,15px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{r.fromName}</span>
                   <span style={{display:'flex',alignItems:'center',gap:10,flexShrink:0,marginLeft:'auto'}}>{/* ON8: his three dots too, for a name that should be reported; on a narrow phone the buttons go under the name */}
                   <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendAccept(r));setFriendMsg(r.fromName+" is now your friend.");}catch(e){setFriendMsg("Could not accept just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 13px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Accept</button>
-                  <button className="ct-hit44" onClick={async()=>{if(needNet('friends',()=>{}))return;try{await window.CTCloud.friendDecline(r.id);}catch(e){}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
+                  <button className="ct-hit44" onClick={async()=>{setFriendMsg('');if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendDecline(r.id));}catch(e){setFriendMsg("Could not decline just now. Check your connection and try again.");}}} style={{flexShrink:0,padding:'7px 11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.7)',fontWeight:700,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer'}}>Decline</button>
                   <DotsBtn name={r.fromName} on={!!dots&&dots.uid===r.from} onOpen={at=>setDots({at,uid:r.from,name:r.fromName,from:'request'})}/></span>
                 </div>))}
               </div>
@@ -23467,7 +23516,7 @@ function AppMain(){
       </div>)}
       {/* ON8: the card of the three dots, the report, the chat's rules */}
       {dots&&cloudUser&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
-        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){}}},
+        dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){setFriendMsg('Could not remove '+p.name+' just now. Check your connection and try again.');}}},
         {k:'report',t:'Report '+p.name,s:'We read it. '+p.name+' is not told.',go:()=>reportOpen(p,dots.from==='chat'&&onlineGame?onlineGame.chat:[],dots.from==='chat'&&onlineGame?(onlineGame.code||onlineGame.id):'')},
         b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p,dots.from==='chat')}]}/>);})()}
       {report&&cloudUser&&<ReportBox name={report.name} talked={report.chat.length>0} state={report.state} onSend={reportGo} onClose={()=>setReport(null)}/>}
@@ -25752,7 +25801,7 @@ function AppMain(){
         {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
           const _send=async(q)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(ctOffline()){setAskMsg(askErrText(null));return;} /* SC7: told at the tap (WB12), and his question stays in the box */setAskBusy(true);setAskMsg('');
-            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review.pgn),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
+            const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:(curCls&&curCls.label)||'',best:(curAnno&&curAnno.bestSan)||'',side:(review.summary&&review.summary.userColor)||'' /* SC7: his side, so that 'you' in the answer is him */,pgn:pgnForAsk(review),history:_qa.slice(-4).map(x=>({q:x.q,a:x.a}))};
             try{if(!C||!C.askWhy)throw new Error('cloud-not-ready');const r=await C.askWhy(d);const a=r&&typeof r.answer==='string'?r.answer.trim():'';if(!a)throw new Error('no answer');
               setAskLog(o=>askStoreAdd(o,_k,{q,a,mv:_mv,ply,at:Date.now()}));setAskDraft('');}
             catch(e){if(/permission-denied/.test(String((e&&e.code)||''))){setAskYes(false);setAskAge({from:'send'});} /* SC7: the account has no yes (taken back on another phone): the window, with his question still in the box */else setAskMsg(askErrText(e));}
