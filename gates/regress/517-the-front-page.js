@@ -46,7 +46,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),C=require('../contrast'),W=require('../drive/showcase');
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PAGE=path.join(SITE,'index.html'),ONLY=process.env.CT_G517_ONLY||'';
 const HEAD='Learn chess. Understand why.',FIRST='Learn openings, solve puzzles, and see why a move in your game was a mistake.';
-const GEOS=[['w375h812','375x812'],['w812h375','812x375'],['w820h1180','820x1180'],['w1440h900','1440x900']];
+const GEOS=[['w375h812','375x812'],['w812h375','812x375'],['w820h1180','820x1180'],['w1440h900','1440x900']],WHICH=(process.env.CT_G517_GEOS||'').split(',').filter(Boolean);   // CT_G517_GEOS: some of the sizes, for a short run
 const read=(f)=>{try{return fs.readFileSync(f,'utf8');}catch(e){return '';}};const kb=(n)=>Math.round(n/102.4)/10;
 // the page's own words, tags out; a line break in a heading is a space
 const plain=(h)=>h.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<br\s*\/?>/g,' ').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
@@ -107,8 +107,9 @@ const TAPS=async()=>{const out=[];for(const a of document.querySelectorAll('a[hr
   out.push({txt:a.textContent.trim().slice(0,24),mid:mine(x,y),w:Math.round((run(-1,0)+run(1,0))*10)/10,h:Math.round((run(0,-1)+run(0,1))*10)/10});}scrollTo(0,0);return out;};
 
 L.run(async()=>{
+  const odd=WHICH.filter(k=>!GEOS.some(g=>g.includes(k)));if(odd.length){L.say(false,'TC-WB2 PRECONDITION this test does not know the size '+odd.join(', ')+' ('+GEOS.map(g=>g[0]).join(', ')+')');return;}
   const NAME=A.appName();if(!theFiles()||ONLY==='files')return;
-  for(const [geo,S] of GEOS){const b=await L.launch({geo,name:'g517-'+geo,dev:false});const url=b.url+'site/index.html';const asked=[];b.page.on('request',r=>asked.push(r.url()));
+  for(const [geo,S] of GEOS){if(WHICH.length&&!WHICH.includes(geo)&&!WHICH.includes(S))continue;const b=await L.launch({geo,name:'g517-'+geo,dev:false});const url=b.url+'site/index.html';const asked=[];b.page.on('request',r=>asked.push(r.url()));
     await b.page.goto(url,{waitUntil:'load'});await b.page.evaluate(async()=>{for(const i of document.images){i.loading='eager';}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));});await b.settle(300);
     const m=await b.page.evaluate(LOOK);await b.shot('557-wb2-'+geo);await b.shot('557-wb2-'+geo+'-whole',{fullPage:true});
     const hidden=m.pics.filter(p=>!p.seen).map(p=>p.src.replace(/^pics\/|\.webp.*$/g,'')).join(', '),away=+S.split('x')[0]>=1000?'':'summary';   // WB17: the summary has room beside the review from 1000 points on
