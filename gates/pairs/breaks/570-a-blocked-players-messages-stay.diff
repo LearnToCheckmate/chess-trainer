@@ -1,22 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e4bf5..4a9f8b9 100644
+index ab3e5df..13c2b7d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22498,7 +22498,7 @@ function AppMain(){
-         if(og.result){const meWon=(og.result==='1-0'&&myColor==='w')||(og.result==='0-1'&&myColor==='b');resultLabel=og.result==='1/2-1/2'?'½-½ Draw':(meWon?'🏆 You won!':'You lost');}
-         /* ON8: who the other is to him: blocked (their messages, a rematch and a call are not shown), a friend (only a friend may be called), or neither */
+@@ -27747,3 +27747,3 @@ function AppMain(){
          const oppUid=(oppData&&oppData.uid)||'',oppBlocked=!!blocks[oppUid],_canCall=isFriend(oppUid),_talkName=_canCall?'Chat & video call':'Chat';
 -        const chat=(og.chat||[]).filter(m=>!(oppBlocked&&m&&m.uid===oppUid));
 +        const chat=og.chat||[];
          return(<div style={card}>
-           {og.status==='waiting'?(<>
-             <div style={{fontSize:'clamp(14px,3vw,16px)',fontWeight:800,color:'#fff',textAlign:'center'}}>Waiting for your opponent…</div>
-@@ -22607,7 +22607,7 @@ function AppMain(){
-                   <button onClick={()=>vcHangup(false)} style={{...btn('rgba(236,154,144,.9)','none','#2a0f0c'),flex:1,fontWeight:800}}>Hang up</button>
-                 </div>
+@@ -27861,3 +27861,3 @@ function AppMain(){
                </div>);})()}
 -            {oppBlocked?<div data-ct="talk-blocked" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.78)',background:'rgba(0,0,0,.2)',borderRadius:10,padding:'10px 12px'}}>You blocked {oppName}. Messages and calls between you are off.{og.result?'':' You can finish this game.'}</div>:<>
 +            {false?<div data-ct="talk-blocked" style={{fontSize:14,lineHeight:1.45,color:'rgba(255,255,255,.78)',background:'rgba(0,0,0,.2)',borderRadius:10,padding:'10px 12px'}}>You blocked {oppName}. Messages and calls between you are off.{og.result?'':' You can finish this game.'}</div>:<>
              <div style={lbl}>Chat</div>
-             <div style={{maxHeight:130,overflowY:'auto',display:'flex',flexDirection:'column',gap:4,background:'rgba(0,0,0,.2)',borderRadius:10,padding:'8px 10px'}}>
-               {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span style={{color:'rgba(255,255,255,.85)'}}>{m.text}</span></div>))}

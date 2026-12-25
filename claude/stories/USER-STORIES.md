@@ -5206,6 +5206,20 @@ As a player I see the carved pictures wherever the app drew a sign for the same 
 - Where a tile is drawn large, on an iPad, a computer or on Discover, it shows a larger cut of the same picture, so it is as sharp as a small one. A phone asks for that cut only where it needs it. (TC-HM28u)
 - A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
 - NOT PROVEN HERE: how the pictures look on a real phone's screen.
+
+### US-R455 My small signs take the place of the last emoji
+*Added in batch 18 (#557, builder seat B63), jobs/his-small-signs-in-place-of-the-last-emoji-2026-12-24 (HM31), question 343 with its picture, his answer at 9:24pm ET on 24 Dec 2026: "The new set from ChatGPT". 48 pictures of his own (docs/icons-small), each for one emoji. Question 346: the buttons keep the face they have. Question 347: his carved target stays on Practice mistakes.*
+As a player I see one hand's drawings everywhere, and no emoji of my phone.
+- Wherever a button, a head, a list or a sentence had an emoji, my picture of the same thing stands in its place: the house of every page, the wave of Home, the bulb of a hint, the popper when a puzzle is solved, the crown of Pro, the bolt of Quick match, the hourglass of a game of days. (TC-HM31d, TC-HM31e, TC-HM31f)
+- A picture is 1.3 times as tall as the letters beside it, never over 32 points, sharp, whole, and in the middle of the room the emoji had. (TC-HM31f)
+- Nothing moves, on any size of screen: the emoji keeps its room, unseen. (TC-HM31g)
+- A goal has the mountain with a flag before it, where the bullseye stood; a lesson learned has the laurel, a mastered one the medal; when a rank is done it rains poppers, sparks, stars and medals. (TC-HM31f, TC-HM31m)
+- A sentence that names a button (Tap Hint) shows that button's own white sign. (TC-HM31i)
+- What a player types in the chat stays as he typed it, and so do the chess pieces in moves, the marks of the grades, the tick and the cross. (TC-HM31e, TC-HM31j)
+- A screen reader says what it said, and moves I copy, a notification and a shared game are plain text as before: only what the app paints has the pictures. (TC-HM31h, TC-HM31n)
+- After the first start the pictures are there without a connection. One that does not come leaves the emoji, and takes its place when it comes after all. (TC-HM31k, TC-HM31l)
+- A new message needs nothing: the app draws my picture for its sign by itself, and a sign without a picture is a red test. (TC-HM31c)
+
 ### US-R449 My own picture is the app's icon, everywhere
 *Added in batch 18 (#557, builder seat B54), jobs/the-new-icon-2026-12-23 (WB14), question 305 and his own picture of 23 Dec 2026: the head of an ivory elephant in front of a golden fort that is a rook, on red. He made it himself and sent the file on 24 Dec. It takes the place of a white pawn on blue.*
 As the one whose app it is, I see my picture wherever the app shows its icon, and nothing of the old one.

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index bd86bb1..e5c6133 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -56,3 +56,3 @@ function smBits(s){const out=[];let at=0;for(const m of s.matchAll(SM_RE)){const
+    row (display:flex) they are one thing with no gap between them */
+-function smAll(list,i){const a=list.slice(),done=(from,to)=>{if(from<0)return;const t=a.slice(from,to).filter(smText).join('');if(!SM_HAS.test(t))return;const b=smBits(t);if(b.every(smText))return;for(let j=from;j<to;j++)a[j]=null;a[from]=b.length===1?b[0]:createElement('sm-tx',{key:'sm'+from},...b);};
++function smAll(list,i){const a=list.slice(),done=(from,to)=>{if(from<0)return;const t=a.slice(from,to).filter(smText).join('');if(!SM_HAS.test(t))return;const b=smBits(t);if(b.every(smText))return;for(let j=from;j<to;j++)a[j]=null;a[from]=b.length===1?b[0]:b;};
+   let from=-1;for(let j=i;j<=a.length;j++){const x=a[j];if(j<a.length&&smText(x)){if(from<0)from=j;}else if(j===a.length||(x!=null&&typeof x!=='boolean')){done(from,j);from=-1;if(j<a.length&&smIn(x))a[j]=smAll(x,0);}}

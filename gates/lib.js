@@ -28,6 +28,7 @@
 // (#370 k8 rule); Kunal's geometry is 375x761 with insets 51/31 (R19); height binds hardest in the shorter columns (#364).
 'use strict';
 const fs=require('fs'),path=require('path'),cp=require('child_process'),net=require('net'),crypto=require('crypto');
+const SIGNS=require('./drive/signs');
 const ROOT=path.resolve(__dirname,'..');
 const SHOTS=process.env.CT_SHOTS||path.join(__dirname,'shots');
 // ── OBSERVED INPUTS [#545, item (29); jobs/the-premise-checks-read-the-gates-source-instead-of-asking-them-to-declare-
@@ -549,7 +550,9 @@ async function launch(opts={}){
      sentence in one span[data-san] holding span[data-san-piece] icons), so a message is no longer a LEAF element. __ctLeaf(e) is what every gate
      means by 'a leaf with this text': no children, or children that are only that wrapper and its icons. On a page with no icons it is exactly
      e.children.length===0, so it reads every older bundle as before. */
-  await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.hasAttribute('data-words')||e.closest('[data-san-piece]'))return false;for(const c of e.children){if(!(c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')||c.hasAttribute('data-words')/* batch 18 LS43: a text with dots under its chess words is one span[data-words] */))return false;}return true;};}catch(e){}});
+  await ctx.addInitScript(()=>{try{window.__ctLeaf=(e)=>{if(!e||e.nodeType!==1)return false;if(e.hasAttribute('data-san')||e.hasAttribute('data-words')||e.closest('[data-san-piece],sm-tx,sm-sg'))return false;for(const c of e.children){if(!(/^SM-/.test(c.tagName)/* batch 18 HM31: a sign drawn as his picture, gates/drive/signs.js */||c.hasAttribute('data-san')||c.hasAttribute('data-san-piece')||c.hasAttribute('data-words')/* batch 18 LS43: a text with dots under its chess words is one span[data-words] */))return false;}return true;};}catch(e){}});
+  /* #557 batch 18 (HM31): a sign in a text is drawn as his picture, and a test reads it as the sign it stands for - gates/drive/signs.js says why and how */
+  await ctx.addInitScript(SIGNS.IN_PAGE);
   /* #557 batch 18 (WB6): the size a word and a button are DRAWN at, window.__ctDrawn - gates/drive/drawn.js says why and how */
   await ctx.addInitScript(require('./drive/drawn').IN_PAGE);
   await ctx.addInitScript((st)=>{try{if(!sessionStorage.getItem('ct_seeded')){for(const k in st)localStorage.setItem(k,typeof st[k]==='string'?st[k]:JSON.stringify(st[k]));sessionStorage.setItem('ct_seeded','1');}}catch(e){}},store);
@@ -639,6 +642,7 @@ async function launch(opts={}){
       W.prototype=RW.prototype;window.Worker=W;
     }catch(e){}},opts.engineFail);
   }
+  {const was=ctx.newPage.bind(ctx);ctx.newPage=async(...a)=>SIGNS.reader(await was(...a));}   // HM31: every page of this context, a test's second one too
   const page=await ctx.newPage();
   // ── REAL INSETS [batch 14, jobs/short-upright-boards-sized-to-height-2026-11-12]. ct_safe (the 'safe' of a geo) hands the app the
   // NUMBERS 51/31 and pads nothing: env(safe-area-inset-*) stays 0 in headless Chromium, so every padding the app writes with env()

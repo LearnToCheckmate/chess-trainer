@@ -1,0 +1,125 @@
+{
+ "job": "his-small-signs-in-place-of-the-last-emoji-2026-12-24",
+ "about": "HM31 (batch 18, B63): his 48 small signs take the place of the last emoji. A text of the app keeps its sign as a character, and wherever the app paints a text his picture is drawn over the character's room, by one table (chess.jsx SIGNS, smEl, SM_CSS). Gate 639. NODE: the table, the worker's list, the host's list and the folder name the same 48 files; every kind of emoji the finished program holds has a picture or stands on the list with its reason; each sign has the picture his sheet names. OFF: a picture that does not come leaves the character. NAMED: a sentence that names a button shows that button's own white sign. LINE: all 48 without a connection. WALK and ONLINE: on some hundred screens no emoji is painted, each picture is the right one, in, sharp, whole and in the middle of its room, and no element and no word stands elsewhere than with the plain characters. This pair runs the screens its breaks touch (CT_G639_SCREENS); the suite runs all. The reading of the older tests (gates/drive/signs.js) is held by those tests. NOT COVERED, said rather than implied: Safari, Apple's own emoji and a real phone.",
+ "gate": "gates/regress/639-his-small-signs.js",
+ "env": {
+  "CT_G639_ONLY": "node,off,named,line,walk,online",
+  "CT_G639_SCREENS": "New game|the account|Puzzles|the chat, with words",
+  "CT_G639_GEOS": "kunal761,se"
+ },
+ "checks": [
+  "TC-HM31"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the table and the program",
+   "match": "^node: TC-HM31[abcd] "
+  },
+  {
+   "name": "a picture that does not come",
+   "match": "^off: TC-HM31k "
+  },
+  {
+   "name": "a sentence that names a button",
+   "match": "^named: TC-HM31[in] "
+  },
+  {
+   "name": "with the line cut",
+   "match": "^line"
+  },
+  {
+   "name": "New game, the account and Puzzles",
+   "match": "^(kunal761|se) (New game|the account|Puzzles): TC-HM31[efgh] "
+  },
+  {
+   "name": "the chat",
+   "match": "^the chat, with words: TC-HM31j "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-sign-has-no-picture",
+   "patch": "breaks/639-a-sign-has-no-picture.diff",
+   "why": "one sign has lost its row in the table SIGNS: the camera of Scan with camera is the phone's emoji again",
+   "mustFailIn": [
+    "the table and the program",
+    "New game, the account and Puzzles"
+   ]
+  },
+  {
+   "name": "two-pictures-change-places",
+   "patch": "breaks/639-two-pictures-change-places.diff",
+   "why": "the house of every page shows the person",
+   "mustFailIn": [
+    "the table and the program",
+    "New game, the account and Puzzles"
+   ]
+  },
+  {
+   "name": "the-picture-stands-in-the-line",
+   "patch": "breaks/639-the-picture-stands-in-the-line.diff",
+   "why": "the picture takes a room of its own in the line instead of lying over the character's, so the words behind it move",
+   "mustFailIn": [
+    "New game, the account and Puzzles"
+   ]
+  },
+  {
+   "name": "the-character-shines-through",
+   "patch": "breaks/639-the-character-shines-through.diff",
+   "why": "the character is painted under its picture",
+   "mustFailIn": [
+    "New game, the account and Puzzles"
+   ]
+  },
+  {
+   "name": "texts-side-by-side-fall-apart",
+   "patch": "breaks/639-texts-side-by-side-fall-apart.diff",
+   "why": "a text with a sign is no longer one element: in a row (display:flex) the sign and its words are two things with a gap between them",
+   "mustFailIn": [
+    "New game, the account and Puzzles"
+   ]
+  },
+  {
+   "name": "a-sentence-shows-the-colored-bulb",
+   "patch": "breaks/639-a-sentence-shows-the-colored-bulb.diff",
+   "why": "a sentence that names the button Hint shows the colored bulb instead of the button's own white sign",
+   "mustFailIn": [
+    "a sentence that names a button"
+   ]
+  },
+  {
+   "name": "the-chat-is-painted-over",
+   "patch": "breaks/639-the-chat-is-painted-over.diff",
+   "why": "what a player typed in the chat is drawn over with his pictures",
+   "mustFailIn": [
+    "the chat"
+   ]
+  },
+  {
+   "name": "a-lost-picture-leaves-a-hole",
+   "patch": "breaks/639-a-lost-picture-leaves-a-hole.diff",
+   "why": "a picture that does not come is not noticed: the room stays empty",
+   "mustFailIn": [
+    "a picture that does not come"
+   ]
+  },
+  {
+   "name": "the-pictures-grow-with-the-letters",
+   "patch": "breaks/639-the-pictures-grow-with-the-letters.diff",
+   "why": "a picture is 1.9 times as wide as its letters, with no end at 32 points",
+   "mustFailIn": [
+    "New game, the account and Puzzles"
+   ]
+  },
+  {
+   "name": "the-worker-keeps-no-small-sign",
+   "patch": "breaks/639-the-worker-keeps-no-small-sign.diff",
+   "why": "the worker does not ask for the small signs, so without a connection they are not there",
+   "mustFailIn": [
+    "the table and the program"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
