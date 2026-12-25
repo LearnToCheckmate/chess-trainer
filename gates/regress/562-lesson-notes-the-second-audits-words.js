@@ -20,6 +20,9 @@
 //   TC-LS35-05  BACK: a move that "gives it back" leaves the giver's lead smaller two half-moves on; one that "wins the pawn back" takes a pawn, by a side that was behind.
 //   TC-LS35-06  A RETREAT goes back: the man ends nearer his own first rank than he started.
 //   TC-LS35-07  NO TEXT writes a piece's move with a hyphen (Rf-e1).
+//   TC-LS35-09  A LINE OF SIGHT [the last read's lessons-8, 24 Dec 2026, B42]: a square a note says a bishop looks at is not hidden from him by a man of his own, unless the note says when the line opens.
+//   TC-LS35-10  A VERDICT IN WORDS [the last read's lessons-6 and -7, 24 Dec 2026, B42]: five texts said equal, balanced or better for White where the app's own engine sees another game by more than half a pawn. Its
+//               readings are gates/fixtures/562-verdicts-depth-18.json (one thread, depth 18): those five, and the end of every line whose last note says equal, level or balanced. No engine runs here.
 //   TC-LS35-08  THE AUDIT'S OWN LIST (gates/fixtures/562-the-second-audits-lesson-notes.json, 86 places): none of the 81 it found untrue, and that were not ruled
 //               to stand, carries the words the audit quoted. The 5 that stand are named in a note with the ruling (6 till LS43: its "open f-file" is half-open now).
 // WHAT IT DOES NOT READ, said plainly: a judgement, an engine's number in words ("about level"), "long diagonal" (a rule that passes every true use passes the
@@ -37,14 +40,33 @@ const count=(b,c,f)=>{let n=0;each(b,(p,r,x)=>{if(p.c===c&&f(p,r,x))n++;});retur
 const worth=(b,c)=>{let n=0;each(b,p=>{if(p.c===c)n+=W[p.t];});return n;},up=(g,c)=>worth(g.board,c)-worth(g.board,opp(c));
 // the knights and bishops of a side that stand where they started
 const atHome=(b,c)=>[[1,'n'],[2,'b'],[5,'b'],[6,'n']].filter(([x,t])=>{const p=b[c==='w'?7:0][x];return p&&p.t===t&&p.c===c;}).map(([x])=>'abcdefgh'[x]+(c==='w'?1:8));
-const T={dev:[],price:[],file:[],back:[],retreat:[],hyphen:[],list:[]};const say=(k,at,s,ok,why)=>T[k].push({at,s,ok,why});
+const T={dev:[],price:[],file:[],back:[],retreat:[],hyphen:[],list:[],sight:[]};const say=(k,at,s,ok,why)=>T[k].push({at,s,ok,why});
 const sideIn=(t,i,side)=>{const w=[...t.slice(0,i).matchAll(/\b(white|black|you|your)\b/gi)].pop();return !w?null:/^y/i.test(w[1])?side:w[1][0].toLowerCase();};
+
+// A BISHOP'S LINE OF SIGHT: the squares a sentence says he looks at (eyes, aims at, rakes), each with the first man met on his way there
+const SEES=/\b(?:look(?:s|ing)?|ey(?:e|es|eing)|aim(?:s|ed|ing)?|rak(?:e|es|ing)|point(?:s|ed|ing)?|bear(?:s|ing)?)\b/i,OPENS=/\b(?:when|once|until|if|after)\b|\bin (?:its|the) way\b|\bbehind\b/i;   // OPENS: it says itself that the line is not open yet
+const rc=s=>[8-(+s[1]),s.charCodeAt(0)-97];
+function sight(b,me,s){const [r1,c1]=rc(s),out=[];each(b,(p,r,c)=>{if(p.t!=='b'||p.c!==me||r===r1||Math.abs(r-r1)!==Math.abs(c-c1))return;const dr=Math.sign(r1-r),dc=Math.sign(c1-c);let y=r+dr,x=c+dc,q=null;while(y!==r1&&!q){q=b[y][x];y+=dr;x+=dc;}out.push({from:'abcdefgh'[c]+(8-r),own:!!q&&q.c===me,by:q?({p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'})[q.t]:null});});return out;}
+
+// A VERDICT IN WORDS AND THE APP'S OWN ENGINE (TC-LS35-10). SAYS: five texts whose words were more than half a pawn away from it, each with the band its words stand for (hundredths of a pawn, White's side).
+// LEVEL: a last note that calls the game equal, level or balanced speaks of the position at the end of its line, and is within half a pawn of nothing there.
+const READ=JSON.parse(fs.readFileSync(process.env.CT_LS35_FX||path.join(__dirname,'..','fixtures','562-verdicts-depth-18.json'),'utf8')).positions;
+const SAYS=[['Blackmar-Diemer Gambit','last',/Black is a little better/,-150,-20],['Caro-Kann: Fantasy Variation','last',/White is [^.]*a little better/,20,150],['Caro-Kann: Fantasy Variation','plans',/White has more pieces out and castles first/,20,150],['Frankenstein-Dracula Gambit','idea',/White is better/,40,250],['Frankenstein-Dracula Gambit','last',/White is better/,40,250],
+  ['Milner-Barry Gambit','idea',/Black is a little better with accurate defense/,-150,-20],['Evans Gambit > Compromised Defense (Black grabs everything)','idea',/the engine calls it about level/,-50,50]];
+const LEVEL=/\b(?:equal|equali[sz]e[sd]?|level|balanced)\b/i,NOT_IT=/\b(?:club|top|every|highest|world-championship)[ -]level\b|\b(?:pawns are|material is) level\b/ig;   // NOT_IT: how good a player is, and a count of men
+function verdicts(){const C=(()=>{const w={};new Function('window',fs.readFileSync(path.resolve(process.env.CT_LESSONS||path.join(__dirname,'..','..','lessons.js')),'utf8'))(w);return w.CTLESSONS;})(),all=[];for(const o of [].concat(C.OPENINGS||[],C.ENDGAMES||[],C.MORE||[]))for(const x of [o].concat(o.vars||[]))all.push({name:x===o?o.name:o.name+' > '+x.name,o,x});
+  const end=(q)=>{let g=q.o.fen?E.fromFEN(q.o.fen):E.initGame();for(const s of q.x.line){const m=E.findMoveBySAN(g,s);if(!m)return null;g=E.makeMove(g,m);}return READ[E.toFEN(g)]||null;},bad=[];let n=0;
+  for(const [name,f,re,lo,hi] of SAYS){const q=all.find(z=>z.name===name),t=q?(f==='last'?q.x.notes[q.x.notes.length-1]:q.x[f]||''):'',r=q&&end(q);n++;if(!re.test(t)||!r||r.white==null||r.white<lo||r.white>hi)bad.push(name+', '+f+': '+(re.test(t)?'':'the words are not there, ')+(r?r.white:'no reading')+' for White, "'+t.slice(-90)+'"');}
+  let lv=0;for(const q of all){if(q.o.fen)continue;const t=(q.x.notes||[]).slice(-1)[0]||'';if(!LEVEL.test(t.replace(NOT_IT,'')))continue;lv++;const r=end(q);if(!r||r.white==null||Math.abs(r.white)>50)bad.push(q.name+', last note: '+(r?r.white:'no reading')+' for White, "'+t.slice(-90)+'"');}
+  L.say(n===7&&lv>=20&&!bad.length,'TC-LS35-10 node A VERDICT IN WORDS is the engine\'s to half a pawn at depth 18: '+n+' that were not, and all '+lv+' last notes that call the game equal, level or balanced'+(bad.length?' - NOT: '+bad.slice(0,8).join('; '):''),bad);}
 
 // ── the notes, each on its own boards (a before the move, z after it) ──
 let boardsWithOneAtHome=0;
 for(const n of NOTES){const {a,z,me}=n,he=opp(me),P=n.l.r.positions,next=P[n.i+2]||null;
   if(atHome(z.board,'w').length||atHome(z.board,'b').length)boardsWithOneAtHome++;
   for(const t of sentences(n.s)){let m;
+    // A LINE OF SIGHT is not looked down through his own man (the last read's lessons-8, 24 Dec 2026, B42: "Black's bishop looks down the long diagonal at your d4-pawn", with his own knight on f6)
+    if((m=SEES.exec(t))&&(/\bbishop\b/i.test(t)||/^B/.test(String(n.san)))&&!OPENS.test(t))for(const q of t.slice(m.index).matchAll(/\b([a-h][1-8])\b(?![+#])/g)){const L2=sight(z.board,me,q[1]);if(!L2.length)continue;say('sight',n.at,t,L2.some(x=>!x.own),'the bishop on '+L2.map(x=>x.from+' has his own '+x.by+' in the way').join(', ')+' to '+q[1]);}
     // DEVELOPED, said of a side as a state: "Both sides developed", "Black is fully developed". Not "before Black is developed", not a piece that is developed.
     for(m of t.matchAll(/\b(both sides|white|black|you)(?:'re| are| is| stand| stands)?(?: now| both)?(?: fully| well)? developed\b/gi)){if(/\b(before|once|until|when|if)\s+$/i.test(t.slice(0,m.index)))continue;
       const who=/^both/i.test(m[1])?['w','b']:[/^y/i.test(m[1])?n.l.side:m[1][0].toLowerCase()];const left=who.map(c=>atHome(z.board,c)).flat();say('dev',n.at,t,!left.length,'still at home: '+left.join(', '));}
@@ -99,6 +121,8 @@ if(require.main===module)L.run(async()=>{
   L.say(!red('back').length,'TC-LS35-05 node BACK: all '+T.back.length+' notes that give or win a pawn back do so on their boards'+show(red('back')),red('back').map(x=>x.at+' | '+x.why));
   L.say(!red('retreat').length,'TC-LS35-06 node A RETREAT: all '+T.retreat.length+' go back toward their own first rank'+show(red('retreat')),red('retreat').map(x=>x.at+' | '+x.why));
   L.say(!red('hyphen').length,'TC-LS35-07 node NOTATION: none of the '+TEXTS.length+' texts writes a piece\'s move with a hyphen'+show(red('hyphen')),red('hyphen').map(x=>x.at+' | '+x.why));
+  L.say(T.sight.length>=60&&!red('sight').length,'TC-LS35-09 node A LINE OF SIGHT: none of the '+T.sight.length+' squares that notes say a bishop looks at is hidden from him by a man of his own'+show(red('sight')),red('sight').map(x=>x.at+' | '+x.why));
+  verdicts();
   L.say(T.list.length===81&&!red('list').length,'TC-LS35-08 node THE AUDIT\'S LIST: none of the '+T.list.length+' places it found untrue carries the words it quoted'+show(red('list')),red('list').map(x=>x.at+' | '+x.why));
   L.note('the '+STANDS.length+' that stand, each with its ruling: '+STANDS.join(' || '));
 },'562-lesson-notes-the-second-audits-words');

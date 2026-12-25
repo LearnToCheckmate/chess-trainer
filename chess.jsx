@@ -44,10 +44,6 @@ function CarvedTile({k,s,now,style,hook,sign,sf,old,children}){const on=useCarve
     :(<div style={style}>{old()}{children}</div>);}
 // a place whose own look changes with its picture: draw(true) with it, draw(false) as it was before
 const CarvedOr=({k,draw})=>draw(useCarved(k));
-/* #550 wording check TXT-01..04 (Kunal "Batch 10"; run-answers a43): two of the legal pages still carry a marked placeholder, because the fact is not given yet: the terms the state and
-   country whose laws count, the refunds page the number of days for a refund given as a courtesy. (The email and the operator are in since 25 Dec 2026.) While this is true the Menu says
-   the pages are drafts rather than linking them as finished. Set it false once every [to be added: ...] in the pages is filled in. */
-const LEGAL_DRAFT = true;
 // Telemetry relay URL (a Cloud Function that forwards reports to a GitHub repo Claude can read). Empty = autonomous send off; the in-app copy-to-clipboard still works.
 const LOG_ENDPOINT = "";
 /* HM26 (#557, batch 18, B47; jobs/a-player-reports-a-problem-2026-12-24; question 327 on the Desk, his answer A of 24 Dec 2026, "As drawn: in the menu of every screen and at the foot of
@@ -90,7 +86,7 @@ const STORE_KIND={
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum,whole:skNum,star:skNum})),
-  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_hintdue:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_hintdue:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_tour:skRec({id:skStr,uid:skStr},['id','uid']),ct_tourhide:skList(skStr) /* PL19 */,ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
   ct_notes:skList(skRec({d:skRec({id:skStr,note:skStr,ctx:skStr,ts:skNum},['id','ts'])},['d'])),ct_notesday:skRec({d:skStr,n:skNum}),ct_notes_out:skList(skStr),ct_noteson:skRec({d:skStr,no:skNum}) /* HM26: the notes that wait, how many were sent today, the ids of those sent signed out, and whether sending is on */,
   ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum),cards:skMap(skMap(skNum)) /* HM24 */}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
@@ -227,7 +223,7 @@ const onlineCounts=(og)=>(og.moves||[]).length>1;
    _gameLast): the one that runs on a clock, else an invite of his that still waits, else one that has ended and is not counted yet (done: ct_rated), all of the last week. The app listens to it again,
    wherever he is, and what it had says the rest: his move comes with the card of PZ18, and an end is told in a line (onlineEndSay). */
 const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)&&age(g)<7*864e5),rated=(s)=>!!s&&typeof s.rating==='number';
-  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
+  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&!g.tour/* PL19: that one waits on the tournament's page */&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
   return g?{id:g.id,color:me(g)}:null;};
 // an online game that ended while its board was not in front of him
 const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};
@@ -309,14 +305,56 @@ function onlineHand(clock,noLine){
       if(d){wait=t+30000;const then=()=>{wait=now()+5000;};Promise.resolve(C.gamePush(og.id,d,onlineAt(og))).then(then,then);}
       return false;}};
   return H;}
-/* AO-4 (the final read): THE PAIRINGS OF A TOURNAMENT, as its host's phone draws them when he starts it: rounds of pairs of account IDs, null for a bye. Round robin has all its rounds, the knockout and the
-   Swiss their first. "Start tournament now" had never started one: a list of rounds of pairs is lists inside lists, which Firestore does not store, and the SDK refused the write each time. They go as one text
-   (rounds) now. Its name is new because the live app reads `schedule` as a list and would stop on a text; that app shows a started tournament without its pairings. */
-const tourDraw=(format,players)=>{const ids=players.slice();
-  if(format==='roundrobin'){if(ids.length%2)ids.push(null);const n=ids.length,rounds=[];let arr=ids.slice();for(let r=0;r<n-1;r++){const pairs=[];for(let i=0;i<n/2;i++){const p1=arr[i],p2=arr[n-1-i];if(p1!=null&&p2!=null)pairs.push([p1,p2]);}rounds.push(pairs);const rest=arr.slice(1);rest.unshift(rest.pop());arr=[arr[0]].concat(rest);}return rounds;}
-  if(format==='knockout'){let size=1;while(size<ids.length)size*=2;while(ids.length<size)ids.push(null);const r=[];for(let i=0;i<size/2;i++)r.push([ids[i],ids[size-1-i]]);return [r];}
-  const h=Math.ceil(ids.length/2),r=[];for(let i=0;i<h;i++)r.push([ids[i],h+i<ids.length?ids[h+i]:null]);return [r];};
-const tourRounds=(t)=>{try{const a=JSON.parse(t.rounds||'[]');return Array.isArray(a)?a.filter(r=>Array.isArray(r)).map(r=>r.filter(p=>Array.isArray(p)&&p.length===2)):[];}catch(e){return [];}};
+/* ════════ batch 18 PL19 (jobs/a-tournament-that-works-2026-12-24; Kunal's answer to question 338, 7:25pm ET Thu 24 Dec 2026: "Build them now, one kind: everybody plays everybody."; US-R450, gate 634):
+   A TOURNAMENT IN WHICH EVERYBODY PLAYS EVERYBODY ONCE. 3 to 8 players, one clock for all; the host starts it, and from then on nobody is needed for it to go on.
+   The record (tournaments/{id}, v 2) holds: players and ids (the same places in both; the list is closed at the start), round and roundAt (the server's time it opened), res (one result a pair, a copy the rules
+   hold against the game itself) and out (who left, and in which round). WHO MEETS WHOM IS WRITTEN NOWHERE: it is worked out from the places in the list, on every phone and in firestore.rules by the same sums, so
+   nobody can write a wrong round; and the table is worked out from the results, so nobody can write points. These are the plain functions; what one phone does with them is tourHand, below.
+   Berger's table, as tournaments use it: with an even number of players the last one is met by whoever stands alone in the round, the others in pairs whose places add up to the round; colors take turns. */
+const TOUR_MIN=3;
+const TOUR_MAX=8;
+const TOUR_COME_MS=5*60000;   // how long a round's game waits for the two of them. The same number stands in firestore.rules
+const TOUR_START_MS=10*60000;   // the host has not started it by then (his phone sleeps): any of them can. In firestore.rules too
+const TOUR_STALE_MS=12*3600000;   // a round that opened so long ago: they have all gone, and nobody goes on with it
+const tourLast=(n)=>n%2?n:n-1;   // how many rounds it takes
+const tourWhite=(a,b,n)=>{const z=n-1;if(n%2===0&&(a===z||b===z)){const x=a===z?b:a;return x<n/2?x:z;}return (a+b)%2?Math.min(a,b):Math.max(a,b);};
+const tourPairs=(n,r)=>{const m=tourLast(n),x=(r-1)*((m+1)/2)%m,out=[],put=(a,b)=>{const w=tourWhite(a,b,n);out.push([w,w===a?b:a]);};if(n%2===0)put(x,n-1);for(let i=1;i<=(m-1)/2;i++)put((x+i)%m,(x-i+m)%m);return out;};   // [White, Black] as places in the list
+const tourBye=(n,r)=>n%2?(r-1)*((n+1)/2)%n:-1;   // who has no game in a round of an odd number
+const tourKey=(p)=>''+p[0]+p[1];
+const tourOfGame=(code)=>{const m=/^([0-9]{10}x[a-z0-9]{8})-[0-7][0-7]$/i.exec(String(code||'').trim());return m?m[1].toLowerCase():null;};   // the tournament a game belongs to, by the game's ID
+/* what became of a pair: '1-0', '0-1' and '1/2-1/2' were played; '+-' and '-+' went to the one who was there; '--': nobody came. Who has left loses what had no result yet, from the round he left in on. null: not
+   over */
+const tourRes=(t,p,r)=>{const v=(t.res||{})[tourKey(p)];if(v)return v;const o=t.out||{},gone=(i)=>typeof o[i]==='number'&&o[i]<=r,w=gone(p[0]),b=gone(p[1]);return w&&b?'--':w?'-+':b?'+-':null;};
+const TOUR_PTS={'1-0':[2,0],'0-1':[0,2],'1/2-1/2':[1,1],'+-':[2,0],'-+':[0,2],'--':[0,0]};   // in half points: White's, Black's
+const tourPoints=(h)=>(h>1||h===0?String(Math.floor(h/2)):'')+(h%2?'\u00bd':'');
+const tourRoundNow=(t)=>t.status==='over'?tourLast((t.players||[]).length):t.status==='live'?t.round||1:0;
+/* the table: points, then the result between the two (among three or more: what they made of their games with each other), then wins; equal in all three they share the place */
+const tourTable=(t)=>{const ps=t.players||[],n=ps.length,rows=ps.map((p,i)=>({i,uid:p.uid,name:p.name||'Player',pts:0,games:0,wins:0,out:!!t.out&&typeof t.out[i]==='number'})),duel={};
+  for(let r=1;r<=tourRoundNow(t);r++)for(const p of tourPairs(n,r)){const q=TOUR_PTS[tourRes(t,p,r)];if(!q)continue;[0,1].forEach(k=>{const x=rows[p[k]];x.pts+=q[k];x.games++;if(q[k]===2)x.wins++;duel[p[k]+'-'+p[1-k]]=q[k];});}
+  rows.forEach(x=>{x.among=rows.reduce((s,y)=>s+(y!==x&&y.pts===x.pts?duel[x.i+'-'+y.i]||0:0),0);});
+  const same=(x,y)=>x.pts===y.pts&&x.among===y.among&&x.wins===y.wins;rows.sort((a,b)=>b.pts-a.pts||b.among-a.among||b.wins-a.wins||a.i-b.i);
+  rows.forEach((x,k)=>{x.place=k&&same(rows[k-1],x)?rows[k-1].place:k+1;});return rows;};
+const tourWinners=(t)=>tourTable(t).filter(x=>x.place===1);
+const tourStale=(t,now)=>t.status==='live'&&now-t.roundAt>TOUR_STALE_MS;
+const tourMayStart=(t,uid,now)=>t.status==='open'&&t.ids.length>=TOUR_MIN&&t.ids.indexOf(uid)>=0&&(t.host===uid||(t.createdAt>0&&now>t.createdAt+TOUR_START_MS));
+/* where one player stands in the round that runs. g: the record of his game of this round, null while there is none, undefined while this phone has not heard. at: his place in the list, opp: the other's, white: his
+   color. is: 'out' not in it | 'left' | 'bye' no game in this round | 'play' nobody has opened it | 'wait' he has, the other has not come | 'called' the other waits for him | 'on' it runs | 'done' (res: the result) */
+const tourMe=(t,uid,g)=>{const n=(t.players||[]).length,at=(t.ids||[]).indexOf(uid),r=t.round||1;if(at<0)return {is:'out',at};if(t.out&&typeof t.out[at]==='number')return {is:'left',at};
+  const p=tourPairs(n,r).find(q=>q.indexOf(at)>=0);if(!p)return {is:'bye',at};const white=p[0]===at,opp=white?p[1]:p[0],me={at,opp,white,p,name:(t.players[opp]||{}).name||'Player',res:tourRes(t,p,r)||(g&&g.result!=null?g.result:null)};
+  const seat=(s)=>!!(g&&g[s]&&g[s].uid);return Object.assign(me,{is:me.res?'done':g&&g.status==='active'?'on':!g?'play':seat(white?'w':'b')?'wait':'called'});};
+const tourTime=(ms)=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;};
+/* THE WORDS OF THE RUNNING ROUND about his own game: {head, sub, btn}. left: the time until who is not there loses it */
+const tourSay=(t,m,left)=>{const o=m.name,last=(t.round||1)>=tourLast((t.players||[]).length),next=last?'The table is final when every game of this round is over.':'Round '+((t.round||1)+1)+' opens when every game of this round is over.';
+  const you='You against '+o+', you are '+(m.white?'White':'Black')+'.',late=left<=0;
+  switch(m.is){
+    case 'bye':return {head:'You have no game in this round.',sub:next};
+    case 'left':return {head:'You left this tournament.',sub:''};
+    case 'play':return late?{head:you,sub:'The time to start it is over.'}:{head:you,sub:'Start it within '+tourTime(left)+', or it counts as lost.',btn:'Play'};
+    case 'called':return late?{head:you,sub:'The time to start it is over.'}:{head:you,sub:o+' is waiting for you. Start within '+tourTime(left)+', or it counts as lost.',btn:'Play'};
+    case 'wait':return {head:'Waiting for '+o+'.',sub:late?'The time is over. The point is yours.':'If '+o+' does not come within '+tourTime(left)+', the point is yours.'};
+    case 'on':return {head:you,sub:'Your game is running.',btn:'Go to the game'};
+    default:{const v=m.res,won=v===(m.white?'1-0':'0-1'),there=v===(m.white?'+-':'-+');
+      return {head:v==='1/2-1/2'?'You drew against '+o+'.':v==='--'?'Neither of you came. No point for this game.':won?'You won against '+o+'.':there?o+(t.out&&typeof t.out[m.opp]==='number'?' left.':' did not come.')+' The point is yours.':v==='+-'||v==='-+'?'You did not come. The point goes to '+o+'.':'You lost against '+o+'.',sub:next};}}};
 // the same in the line above the board, which has two short lines: 'has only a king and bishop' was cut there at 320 wide (gate 449, 23 Dec 2026). The card says what is left.
 const flagDrawLine=(who)=>'Time ran out, but '+who+' cannot mate';
 // #547 item (106): a position neither side can mate in is a draw by INSUFFICIENT MATERIAL - K v K, K + one minor v K, and any
@@ -1635,7 +1673,7 @@ function DotCard({at,rows,onClose}){const ref=useRef(null),[top,setTop]=useState
       {rows.filter(Boolean).map(r=>(<button key={r.k} data-ct={'dots-'+r.k} role="menuitem" onClick={r.go} style={{display:'block',width:'100%',minHeight:44,boxSizing:'border-box',padding:'8px 11px',borderRadius:10,background:'none',border:'none',textAlign:'left',cursor:'pointer',fontFamily:'inherit'}}>
         <span style={{display:'block',fontSize:16,fontWeight:700,lineHeight:1.25,color:r.c||'#fff',overflowWrap:'anywhere'}}>{r.t}</span>{r.s?<span style={{display:'block',fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.7)'}}>{r.s}</span>:null}</button>))}
     </div></div>);}
-function DotsBtn({name,onOpen,ct,on}){return(<button data-ct={ct||'dots'} aria-label={'More about '+name} aria-haspopup="menu" aria-expanded={!!on} onClick={e=>{const q=e.currentTarget.getBoundingClientRect();onOpen({t:q.top,b:q.bottom,r:q.right});}} style={{width:44,height:44,flexShrink:0,borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:on?'rgba(255,255,255,.18)':'rgba(255,255,255,.08)',color:'#fff',fontSize:20,fontWeight:800,lineHeight:1,padding:0,cursor:'pointer'}}>{'\u22ef'}</button>);}
+function DotsBtn({name,onOpen,ct,on,plain}){return(<button data-ct={ct||'dots'} aria-label={'More about '+name} aria-haspopup="menu" aria-expanded={!!on} onClick={e=>{const q=e.currentTarget.getBoundingClientRect();onOpen({t:q.top,b:q.bottom,r:q.right});}} style={{width:44,height:44,flexShrink:0,borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:on?'rgba(255,255,255,.18)':'rgba(255,255,255,.08)',color:'#fff',fontSize:20,fontWeight:800,lineHeight:1,padding:0,cursor:'pointer',...(plain?{border:'none',background:'none',color:'rgba(255,255,255,.8)',marginRight:-8}:null) /* PL19: in a list of players, one under the other */}}>{'\u22ef'}</button>);}
 const AskBox=({ct,label,onClose,children})=>(<div data-ct={ct+'-veil'} onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
     <div data-ct={ct} role="dialog" aria-label={label} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,maxHeight:'calc(100vh - 32px)',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:18,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',color:'#fff'}}>
       <div style={{fontSize:18,fontWeight:800,lineHeight:1.3,marginBottom:10,overflowWrap:'anywhere'}}>{label}</div>{children}</div></div>);
@@ -1656,6 +1694,170 @@ const ChatRules=({onYes,onNo})=>(<AskBox ct="chat-rules" label="Before you chat"
     <a data-ct="chat-rules-all" href="./terms.html#players" target="_blank" rel="noopener noreferrer" style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:44,marginTop:6,fontSize:15,fontWeight:700,color:'#9ec5ff',textDecoration:'none'}}>Read all the rules</a>
     <button data-ct="chat-rules-yes" onClick={onYes} style={{...ON8_BTN(true),marginTop:14}}>I agree</button>
     <button data-ct="chat-rules-no" onClick={onNo} style={{...ON8_BTN(false),marginTop:8}}>Not now</button></AskBox>);
+/* what is written when a result is in (key, v) or a player leaves (out: his place), worked out on the server's own copy of the record: with the last result of a round the next one opens in the same write, or
+   the tournament is over. null: it stands already, or there is nothing to write */
+const tourStep=(t,w)=>{if(!t||t.status!=='live')return null;const n=(t.players||[]).length,r=t.round,ps=tourPairs(n,r),p={},u=Object.assign({},t);
+  if(w.key){const q=ps.find(x=>tourKey(x)===w.key);if(q&&!tourRes(t,q,r)){p.res={[w.key]:w.v};u.res=Object.assign({},t.res,p.res);}}
+  if(w.out!=null&&!(t.out&&typeof t.out[w.out]==='number')){p.out={[w.out]:r};u.out=Object.assign({},t.out,p.out);}
+  if(ps.every(q=>tourRes(u,q,r))){if(r<tourLast(n))p.round=r+1;else p.over=1;}
+  return Object.keys(p).length?p:null;};
+const tourLong=(t)=>{const c=t.tc||{};return TOUR_COME_MS+((c.init||300)*2+(c.inc||0)*120+60)*1000;};   // by then a game of the round is over, also one that began at the last moment
+const tourAbsent=(g)=>!g?'--':g.w&&g.w.uid?'+-':'-+';   // nobody opened it, or one of the two waits in it
+const TOUR_GUESS=['1-0','0-1','1/2-1/2'];
+/* WHAT THIS PHONE HAS TO WRITE NOW, or null. at: his place, g: his own game of the round, now: the server's time, seen: what this phone knows of the others' games ({key: 'hidden' or how often it has asked}).
+   His own game's result at once; a round that is over opens the next; five minutes after the opening the games one of the two, or both, have not come to. A game of two others cannot be read (their chat is in it),
+   so once every ordinary game is long over and one has no result still, both its players are gone: the rules know what it ended with and take that word and no other, so it is asked for by name. The phones ask one
+   after the other (2.5 seconds a place), so that one write is enough. */
+const tourDue=(t,at,g,now,seen)=>{const n=t.players.length,r=t.round,ps=tourPairs(n,r).filter(p=>!tourRes(t,p,r)),late=now-(t.roundAt+TOUR_COME_MS),mine=ps.find(p=>p.indexOf(at)>=0);if(!ps.length)return {};
+  if(mine&&g&&g.result!=null)return {key:tourKey(mine),v:g.result};
+  if(mine&&g!==undefined&&late>1000&&(!g||g.status==='waiting'))return {key:tourKey(mine),v:tourAbsent(g)};
+  if(late<2000+2500*at)return null;
+  for(const p of ps){if(p===mine)continue;const k=tourKey(p),s=seen[k];if(s===undefined)return {see:k};if(now>=t.roundAt+tourLong(t)+2500*at&&now>=(s.next||0))return {key:k,v:TOUR_GUESS[(s.n||0)%3],guess:1};}
+  return null;};
+/* ONE PHONE'S PART IN A TOURNAMENT. It listens to the record and to his own game of the round, and once a second (look) writes what is due. on: draws; clock and dead (is there no line?) are for the gate */
+function tourHand(C,id,uid,o){o=o||{};const clock=o.clock||(()=>Date.now()),tell=o.on||(()=>{});let ung=null,gid=null,busy=false,wait=0,off=false,seen={},round=0;const quit=(f)=>{try{if(f)f();}catch(e){}};
+  const H={id,t:undefined,g:undefined,now:()=>clock()+((C.srvOff&&C.srvOff())||0),
+    hear(t){if(off)return;H.t=t;if(t&&t.round!==round){round=t.round;seen={};wait=0;}
+      const m=t&&t.status==='live'?tourMe(t,uid,null):null,want=m&&m.p?id+'-'+tourKey(m.p):null;
+      if(gid&&H.g&&H.g.status==='waiting'&&(want!==gid||m.res))C.tourLeft(gid).catch(()=>{});   // the game he waited in for nothing: its word stands in the record now
+      if(want!==gid){quit(ung);ung=null;gid=want;H.g=undefined;if(want)ung=C.tourGame(want,g=>{if(off||gid!==want)return;H.g=g;tell(H);});}
+      tell(H);},
+    look(){const t=H.t;if(off||busy||!t||t.status!=='live'||(o.dead||ctOffline)())return null;const now=H.now(),at=(t.ids||[]).indexOf(uid);if(now<wait||at<0||tourStale(t,now)||(t.out&&typeof t.out[at]==='number'))return null;
+      const d=tourDue(t,at,H.g,now,seen);if(!d)return null;busy=true;const end=(ms)=>{busy=false;wait=Math.max(wait,H.now()+ms);},write=(w)=>C.tourWrite(id,x=>tourStep(x,w));
+      const p=d.see?C.tourSee(id+'-'+d.see).then(g=>{if(g==='hidden'||(g&&g.status!=='waiting')){seen[d.see]={n:0};return null;}return write({key:d.see,v:tourAbsent(g)});}):write(d);
+      return Promise.resolve(p).then(()=>end(500),e=>{const s=d.guess&&seen[d.key];if(s&&e&&e.code==='permission-denied'){s.n++;s.next=s.n%3?0:H.now()+60000;end(500);}else end(e&&e.code==='permission-denied'?5000:3000);});},
+    stop(){off=true;quit(ung);quit(un);}};
+  const un=C.tourWatch(id,t=>H.hear(t));return H;}
+const TOUR_IN_K='ct_tour';   // the tournament he is in, on this phone: {id, uid}. It is listened to wherever he is in the app, so that he hears of his game
+const tourInRead=()=>{try{const o=JSON.parse(localStorage.getItem(TOUR_IN_K)||'null');return o&&typeof o.id==='string'&&typeof o.uid==='string'?o:null;}catch(e){return null;}};
+const TOUR_HIDE_K='ct_tourhide';   // the tournaments whose name he does not want to see
+const tourHideRead=()=>{try{const a=JSON.parse(localStorage.getItem(TOUR_HIDE_K)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(-200):[];}catch(e){return [];}};
+/* THE PAGE'S STATE AND WHAT ITS BUTTONS DO. A: what it needs of the app, as it stands at the call (user, online, needNet, blocks, rating, enter: a game that runs goes on the board, resign) */
+function useTour(user,netOn,ARef){
+  const [tourOpen,setTourOpen]=useState(false),[tours,setTours]=useState({mine:[],open:[]}),[tourView,setTourView]=useState('list'),[tourSel,setTourSel]=useState(null),[tourName,setTourName]=useState(''),[tourTc,setTourTc]=useState('5 min');
+  const [tourBusy,setTourBusy]=useState(false),[tourMsg,setTourMsg]=useState(''),[tourAsk,setTourAsk]=useState(null),[tourHas,setTourHas]=useState(null),[tourIn,setTourIn]=useState(tourInRead),[tourHide,setTourHide]=useState(tourHideRead),[tourLater,setTourLater]=useState(''),[,draw]=useState(0);
+  const hands=useRef({}),drafts=useRef(null),uid=user&&user.uid,C=()=>(typeof window!=='undefined')?window.CTCloud:null,inId=tourIn&&tourIn.uid===uid?tourIn.id:null,look=tourOpen&&tourView==='detail'?tourSel:null;
+  const keepIn=(id)=>{const o=id?{id,uid}:null;try{if(o)localStorage.setItem(TOUR_IN_K,JSON.stringify(o));else localStorage.removeItem(TOUR_IN_K);}catch(e){}setTourIn(o);};
+  // is the server's half there? Asked each time the page opens, until it was there once
+  useEffect(()=>{const c=C();if(!tourOpen||!uid||!netOn||tourHas===true||!c||!c.tourHas)return;let on=true;setTourHas(null);netWait(c.tourHas()).then(y=>{if(on)setTourHas(!!y);},()=>{if(on)setTourHas('No answer yet. Check your connection, then open this page again.');});return ()=>{on=false;};},[tourOpen,uid,netOn]);
+  useEffect(()=>{const c=C();if(!tourOpen||tourHas!==true||!uid||!c||!c.tourList||tourView!=='list')return;const un=c.tourList(l=>setTours(l&&Array.isArray(l.mine)&&Array.isArray(l.open)?l:{mine:[],open:[]}));return ()=>{try{un&&un();}catch(e){}};},[tourOpen,tourHas,uid,tourView]);
+  useEffect(()=>{if(!uid)setTourOpen(false);},[uid]);   // signed out with the page up: only signed-in players see it
+  // the hands: one for the tournament he is in, one for the one he looks at
+  useEffect(()=>{const c=C(),h=hands.current,want=uid&&c&&c.tourWatch?[inId,tourHas===true?look:null].filter(Boolean):[];Object.keys(h).forEach(id=>{if(want.indexOf(id)<0||h[id].uid!==uid){h[id].stop();delete h[id];}});
+    want.forEach(id=>{if(!h[id]){h[id]=tourHand(c,id,uid,{on:()=>draw(n=>n+1)});h[id].uid=uid;}});},[uid,inId,look,tourHas]);
+  useEffect(()=>()=>{Object.values(hands.current).forEach(x=>x.stop());hands.current={};},[]);
+  useEffect(()=>{if(!uid||!(inId||look))return;const t=setInterval(()=>{Object.values(hands.current).forEach(x=>{x.look();});draw(n=>n+1);},1000);return ()=>clearInterval(t);},[uid,inId,look]);
+  const H=look?hands.current[look]:null,B=inId?hands.current[inId]:null,rec=H?H.t:undefined,mineNow=B&&B.t&&B.t.status==='live'?tourMe(B.t,uid,B.g):null;
+  // which tournament he is in: the one he looks at, once he stands in its list; no longer when it is over, when he has left, or when it is gone
+  useEffect(()=>{if(rec&&uid&&rec.status!=='over'&&!tourStale(rec,H.now())&&rec.ids.indexOf(uid)>=0&&tourMe(rec,uid,null).is!=='left'&&inId!==rec.id)keepIn(rec.id);});
+  useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourStale(t,B.now())||tourMe(t,uid,null).is==='left')keepIn(null);});
+  // the two are in it: the game goes on the board. He sits at the page, or a card tells him
+  const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen&&tourSel===inId);});
+  const go=(v,id)=>{setTourMsg('');setTourAsk(null);setTourBusy(false);setTourSel(v==='detail'?id:null);setTourView(v);};
+  const fail=(e,what)=>{const c=(e&&(e.code||e.message))||'';setTourMsg(ctOffline()?'You are offline. '+NET_NEEDS.tourney+'.':c==='no answer'||c==='unavailable'?'No answer yet. Check your connection and try again.':what);};
+  const doing=async(f,what)=>{if(ARef.current.needNet('tourney',()=>doing(f,what)))return;setTourBusy(true);setTourMsg('');try{await netWait(f(C()));}catch(e){fail(e,typeof what==='function'?what(e):what);}setTourBusy(false);};
+  // a try that may arrive yet: it is taken back at once if it stands, and otherwise as soon as it does
+  const takeBack=(d)=>{const go=async()=>C().tourLeave(d.id);go().catch(()=>{if(d.p)d.p.then(go).catch(()=>{});});};
+  const make=async()=>{const c=C(),nm=tourName.replace(/\s+/g,' ').trim();if(!c||!uid)return;if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}if(inId){setTourMsg('You are in a tournament already. Leave it first.');return;}if(ARef.current.needNet('tourney',make))return;
+    /* SS7 (gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. It has its ID before the first try, so the next try writes the same one; when he has left the form before it arrived, it is taken back.
+       With another name or clock the first try is taken back and this is another tournament */
+    const as=JSON.stringify([nm,tourTc]),last=drafts.current;if(last&&last.as!==as){drafts.current=null;if(last.late)takeBack(last);}
+    const d=drafts.current||(drafts.current={id:c.tourId(),late:false,as}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
+    const made=()=>{if(drafts.current!==d)return;drafts.current=null;setTourName('');go('detail',d.id);};let p=null;
+    try{p=d.p=c.tourCreate({id:d.id,name:nm,tc:{kind:'live',label:tc.label,init:tc.init,inc:tc.inc}});await netWait(p);made();}
+    catch(e){if(e&&e.message==='no answer'){d.late=true;if(p&&p.then)p.then(made,()=>{});}if(drafts.current===d/* else the first try has arrived, or he has left */)setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':e&&e.message==='no answer'?'Not created yet. Check your connection and tap Create again.':'Could not create it. Try again.');}
+    if(!drafts.current||drafts.current===d)setTourBusy(false);};
+  useEffect(()=>{const d=drafts.current;if(!d||(tourOpen&&tourView==='create'))return;drafts.current=null;setTourBusy(false);if(d.late)takeBack(d);},[tourOpen,tourView]);
+  const join=()=>{const t=rec,b=ARef.current.blocks||{};if(!t)return;if(inId&&inId!==t.id){setTourMsg('You are in another tournament. Leave it first.');return;}const x=t.players.find(p=>b[p.uid]);if(x){setTourMsg('You blocked '+(x.name||'a player')+', who is in it. You can unblock them under Friends.');return;}
+    return doing(c=>c.tourJoin(t.id),e=>({full:'This tournament is full.',started:'It has started already.',gone:'This tournament is not there any more.'})[e&&e.message]||'You cannot join this tournament.');};
+  const start=()=>rec&&doing(c=>c.tourStart(rec.id),'Could not start it. Try again.');
+  const leave=async()=>{const t=rec,c=C();setTourAsk(null);if(!t||!c)return;const m=t.status==='live'?tourMe(t,uid,H.g):null;
+    await doing(async()=>{if(!m)return c.tourLeave(t.id);let v=null;if(m.is==='on')v=await ARef.current.resign(t.id+'-'+tourKey(m.p),m.white);else if(m.is==='done')v=H.g&&H.g.result;else if(m.is==='wait')await c.tourLeft(t.id+'-'+tourKey(m.p));
+      return c.tourWrite(t.id,x=>tourStep(x,v?{key:tourKey(m.p),v,out:m.at}:{out:m.at}));},'Could not leave it. Try again.');if(t.status!=='live')go('list');};
+  const play=()=>{const t=rec;if(!t)return;const m=tourMe(t,uid,H.g),k=t.id+'-'+(m.p?tourKey(m.p):'');if(m.is==='on'){ARef.current.enter(k,m.white?'w':'b',true);return;}if(!m.p)return;if(ARef.current.busy()){setTourMsg('Your other online game is still running. Finish it first.');return;}
+    return doing(c=>c.tourPlay(t,m.p,m.white,ARef.current.rating()),e=>{const c=(e&&(e.code||e.message))||'';return c==='permission-denied'?'This game cannot be started any more.':c==='ct/full'?'Your game is running on another device.':'Could not open the game. Try again.';});};
+  const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
+  // a round has opened and he is somewhere else in the app
+  const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
+  const show=(id)=>{go('detail',id);setTourHas(true);setTourOpen(true);};
+  const waits=mineNow&&mineNow.is==='wait'&&B.now()<B.t.roundAt+TOUR_COME_MS?'You are waiting for '+mineNow.name+' in '+B.t.name+'. Play that game first.':'';
+  return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourWaits:waits,tourShow:show,tourDrop:()=>keepIn(null),tourHideIt:hide,
+    page:{me:user,open:tourHas,view:look&&rec===undefined?'wait':tourView,tours:{mine:tours.mine.filter(t=>tourHide.indexOf(t.id)<0),open:tours.open.filter(t=>tourHide.indexOf(t.id)<0&&!(ARef.current.blocks||{})[t.host]&&t.ids.indexOf(uid)<0)},t:look?rec:null,g:H?H.g:null,now:H?H.now():Date.now(),msg:tourMsg,busy:tourBusy,name:tourName,setName:setTourName,tc:tourTc,setTc:setTourTc,ask:tourAsk,setAsk:setTourAsk,go,make,join,leave,start,play}};}
+/* ════════ batch 18 PL19: THE TOURNAMENTS PAGE, its four screens: the list with Create, the room where the players gather, the running round (his sketch on question 338, B), and the end. It draws what it is
+   given and does nothing itself: go(view, id), and one function for each button. t: the record he looks at, g: his own game of the round, now: the server's time, open: whether the server's half is there (null:
+   not known yet). */
+const TOUR_CARD={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'12px 14px'},TOUR_LBL={fontSize:12.5,fontWeight:800,letterSpacing:.6,color:'var(--ac2)',marginBottom:6},
+  TOUR_SUB={fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.74)'},TOUR_BTN={minHeight:46,padding:'11px 14px',borderRadius:12,fontFamily:'inherit',fontWeight:800,fontSize:15,cursor:'pointer',boxSizing:'border-box'},
+  TOUR_GO={...TOUR_BTN,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',textShadow:'var(--acSh)'},TOUR_LOW={...TOUR_BTN,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.07)',color:'#fff',fontWeight:700},TOUR_NAME={overflowWrap:'anywhere',minWidth:0},TOUR_MID={textAlign:'center',textWrap:'balance'};   // what stands in the middle breaks into lines of about the same length
+const tourClock=(tc)=>(tc&&tc.label)||(tc&&tc.init?(tc.inc?Math.round(tc.init/60)+'+'+tc.inc:Math.round(tc.init/60)+' min'):'');
+const tourPeople=(n)=>n===1?'1 player':n+' players';
+const tourMark={'1-0':['1','0'],'0-1':['0','1'],'1/2-1/2':['\u00bd','\u00bd'],'+-':['1','0'],'-+':['0','1'],'--':['0','0']};
+const tourFirst=(l,uid)=>{const n=l.filter(w=>w.uid===uid).map(()=>'You').concat(l.filter(w=>w.uid!==uid).map(w=>w.name));return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1];};   // who stands first: he himself is named first
+/* a line of short parts with a dot between them: it breaks between two parts and never inside one, but for a long name */
+const tourLine=(a)=>a.map((x,i)=>[<span key={i} style={x.length>30?TOUR_NAME:{whiteSpace:'nowrap'}}>{x}{i<a.length-1?' \u00b7':''}</span>,i<a.length-1?' ':'']);
+const tourWho=(t,i,uid)=>{const p=(t.players||[])[i]||{};return p.uid&&p.uid===uid?'You':p.name||'Player';};
+function TourFace({p,size}){const k=size||30,ph=safePhoto(p.photo);return ph?<img src={ph} referrerPolicy="no-referrer" width={k} height={k} style={{borderRadius:'50%',flexShrink:0}} alt=""/>:<span aria-hidden="true" style={{width:k,height:k,flexShrink:0,borderRadius:'50%',background:'linear-gradient(150deg,#0369a1,#075985)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,fontSize:k/2,color:'#fff'}}>{(p.name||'?').slice(0,1).toUpperCase()}</span>;}
+function TourTable({t,uid}){const rows=tourTable(t);return(<div data-ct="tour-table" style={TOUR_CARD}><div style={TOUR_LBL}>TABLE</div>
+  {rows.map(x=>{const mine=x.uid&&x.uid===uid;return(<div key={x.i} data-ct="tour-row" style={{display:'flex',alignItems:'center',gap:10,minHeight:32,fontSize:15}}>
+    <span data-ct="tour-place" style={{width:20,flexShrink:0,fontWeight:700,color:'rgba(255,255,255,.62)'}}>{x.place}</span><span data-ct="tour-who" style={{...TOUR_NAME,flex:1,fontWeight:800,color:mine?'var(--ac2)':'#fff'}}>{mine?'You':x.name}{x.out&&<span style={{fontSize:12.5,fontWeight:600,color:'rgba(255,255,255,.62)'}}>{' '}left</span>}</span>
+    <span data-ct="tour-games" style={{flexShrink:0,fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{x.games===1?'1 game':x.games+' games'}</span><span data-ct="tour-pts" style={{width:34,flexShrink:0,textAlign:'right',fontSize:17,fontWeight:800,color:'#fff'}}>{tourPoints(x.pts)}</span></div>);})}</div>);}
+/* the games of one round. Who has not come, or has left, is named under his game */
+function TourRound({t,r,uid,mine}){const n=(t.players||[]).length,bye=tourBye(n,r),w=(i)=>tourWho(t,i,uid);
+  return(<div data-ct="tour-round" data-round={r} style={TOUR_CARD}><div style={TOUR_LBL}>ROUND {r}</div>
+    {tourPairs(n,r).map(p=>{const v=tourRes(t,p,r),k=v&&tourMark[v],me=mine&&mine.p&&tourKey(mine.p)===tourKey(p)&&mine,left=(i)=>!!t.out&&typeof t.out[i]==='number'&&t.out[i]<=r;
+      const why=v==='--'?(left(p[0])&&left(p[1])?'Both left.':'Nobody came.'):v==='+-'||v==='-+'?(()=>{const i=v==='+-'?p[1]:p[0];return w(i)+(left(i)?' left.':' did not come.');})():'';
+      return(<div key={tourKey(p)} data-ct="tour-game" style={{display:'flex',alignItems:'center',gap:10,minHeight:32,padding:'2px 0',fontSize:15}}>
+        <span style={{...TOUR_NAME,flex:1,lineHeight:1.35}}><span style={{fontWeight:700,color:w(p[0])==='You'?'var(--ac2)':'#fff'}}>{w(p[0])}</span><span style={{fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{' vs '}</span><span style={{fontWeight:700,color:w(p[1])==='You'?'var(--ac2)':'#fff'}}>{w(p[1])}</span>{why&&<span style={{display:'block',fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{why}</span>}</span>
+        {k?<span data-ct="tour-score" style={{flexShrink:0,display:'flex',gap:10,fontWeight:800,color:'#fff'}}><span>{k[0]}</span><span>{k[1]}</span></span>:<span data-ct="tour-score" style={{flexShrink:0,fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{me&&me.is==='on'?'playing':me&&me.is!=='done'?'not played':'not over yet'}</span>}</div>);})}
+    {bye>=0&&<div data-ct="tour-bye" style={{fontSize:13,lineHeight:1.4,color:'rgba(255,255,255,.62)',marginTop:4}}>{w(bye)==='You'?'You have':w(bye)+' has'} no game in this round.</div>}</div>);}
+function TourPage({me,open,view,tours,t,g,now,msg,busy,wide,name,setName,tc,setTc,ask,setAsk,go,make,join,leave,start,play,dots,who}){
+  const uid=me&&me.uid,clk=(x)=>tourClock(x.tc),n=t?(t.players||[]).length:0,isIn=!!(t&&(t.ids||[]).indexOf(uid)>=0),host=!!(t&&t.host===uid),may=!!(t&&tourMayStart(t,uid,now)),stale=!!(t&&tourStale(t,now)),hostName=t?((t.players||[]).find(p=>p.uid===t.host)||{}).name||'The host':'';
+  const col={width:'100%',maxWidth:460,margin:'0 auto',display:'flex',flexDirection:'column',gap:12},two=wide&&t&&t.status!=='open'&&view==='detail';
+  const say=msg&&<div data-ct="tour-msg" role="status" style={{fontSize:14,lineHeight:1.45,color:'#f0d48a',background:'rgba(224,168,58,.14)',border:'1px solid rgba(224,168,58,.4)',borderRadius:10,padding:'9px 12px'}}>{msg}</div>;
+  if(open!==true)return(<div style={col}>{say}{open===false?<div data-ct="tour-soon" style={{...TOUR_CARD,padding:'18px 16px',textAlign:'center',fontSize:16,fontWeight:700,lineHeight:1.45,color:'#fff'}}>Tournaments open soon.</div>:<div data-ct="tour-look" role="status" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>{open===null?'Looking for tournaments\u2026':open}</div>}</div>);
+  if(view==='create')return(<div style={col}>{say}
+    <div><label htmlFor="tour-name" style={{...TOUR_LBL,display:'block'}}>NAME</label><input id="tour-name" data-ct="tour-name" value={name} onChange={e=>setName(e.target.value)} placeholder="Friday blitz" maxLength={40} autoComplete="off" style={{width:'100%',minHeight:46,boxSizing:'border-box',padding:'10px 13px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontFamily:'inherit',fontSize:16}}/></div>
+    <div><div style={TOUR_LBL}>CLOCK FOR EVERY GAME</div><div role="radiogroup" aria-label="Clock for every game" style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:8}}>{TIME_CONTROLS.map(c=>{const on=tc===c.label;return(<button key={c.label} data-ct={'tour-clock-'+c.label} role="radio" aria-checked={on} onClick={()=>setTc(c.label)} style={{minHeight:44,padding:'8px 2px',borderRadius:12,border:on?'1px solid var(--ac)':'1px solid rgba(255,255,255,.18)',background:on?'rgba(var(--acr),.24)':'rgba(255,255,255,.05)',color:on?'var(--ac2)':'#fff',fontFamily:'inherit',fontWeight:800,fontSize:14.5,cursor:'pointer'}}>{c.label}</button>);})}</div>
+      <div style={{...TOUR_SUB,fontSize:13,marginTop:6}}>3+1 means 3 minutes, plus 1 second a move.</div></div>
+    <div style={TOUR_SUB}>Everybody plays everybody once. 3 to 8 players. You start it when they are here.</div>
+    <div style={{display:'flex',gap:8}}><button data-ct="tour-cancel" onClick={()=>go('list')} style={{...TOUR_LOW,flex:1}}>Cancel</button><button data-ct="tour-make" onClick={make} disabled={busy} style={{...TOUR_GO,flex:1.4,opacity:busy?.6:1}}>{busy?'Creating\u2026':'Create'}</button></div></div>);
+  if(view==='wait')return(<div style={col}>{say}<div data-ct="tour-look" role="status" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>Opening{'\u2026'}</div></div>);
+  if(view==='detail'&&!t)return(<div style={col}>{say}<div data-ct="tour-gone" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>This tournament is not there any more.</div><button data-ct="tour-more" onClick={()=>go('list')} style={TOUR_LOW}>All tournaments</button></div>);
+  if(view!=='detail'||!t){const row=(x)=>{const k=(x.players||[]).length,inIt=(x.ids||[]).indexOf(uid)>=0,by=((x.players||[]).find(p=>p.uid===x.host)||{}).name||'Player',win=x.status==='over'?tourWinners(x):[];
+      return(<button key={x.id} data-ct="tour-item" onClick={()=>go('detail',x.id)} style={{...TOUR_CARD,width:'100%',minHeight:62,textAlign:'left',cursor:'pointer',fontFamily:'inherit',color:'#fff',boxSizing:'border-box'}}>
+        <span style={{display:'flex',alignItems:'baseline',gap:10}}><span style={{...TOUR_NAME,flex:1,fontSize:16,fontWeight:800}}>{x.name}</span>{x.status==='live'&&(tourStale(x,now)?<span style={{flexShrink:0,fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}>Not finished</span>:<span style={{flexShrink:0,fontSize:12.5,fontWeight:800,color:'var(--ok)'}}>Round {x.round} of {tourLast(k)}</span>)}</span>
+        <span style={{...TOUR_SUB,display:'block',fontSize:13.5,marginTop:3}}>{tourLine(x.status==='over'?[tourFirst(win,uid)+' won',clk(x),tourPeople(k)]:x.status==='live'?[clk(x),tourPeople(k)]:[x.host===uid?'by you':'by '+by,clk(x),k+' of '+TOUR_MAX+' players'])}</span></button>);};
+    const list=(l,h,ct)=>l.length>0&&<div data-ct={ct} style={{display:'flex',flexDirection:'column',gap:8}}><div style={{...TOUR_LBL,margin:'4px 0 0 2px'}}>{h}</div>{l.map(row)}</div>;
+    return(<div style={col}>{say}<button data-ct="tour-create" onClick={()=>go('create')} style={TOUR_GO}>Create a tournament</button><div style={{...TOUR_SUB,...TOUR_MID,fontSize:13.5}}>Everybody plays everybody once. 3 to 8 players.</div>
+      {list(tours.mine,'YOURS','tour-mine')}{list(tours.open,'WAITING FOR PLAYERS','tour-open')}
+      {!tours.open.length&&<div data-ct="tour-none" style={{...TOUR_SUB,...TOUR_MID,padding:'14px 6px'}}>{tours.mine.length?'No other tournament is waiting for players.':'No tournament is waiting for players. Create one, and others can join.'}</div>}</div>);}
+  const kind=['Everybody plays everybody',clk(t)].concat(stale?'not finished':t.status==='live'?'round '+t.round+' of '+tourLast(n):t.status==='over'?tourPeople(n):[]);
+  const head=<div><div style={{display:'flex',alignItems:'center',gap:10}}><div data-ct="tour-title" style={{...TOUR_NAME,flex:1,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div>{!host&&<span style={{flexShrink:0,margin:'-9px 0' /* its 44 points do not push the name down: it stands at one height on all four screens */}}><DotsBtn ct="tour-dots" plain name={'the tournament '+t.name} onOpen={dots}/></span>}</div>
+    <div data-ct="tour-kind" style={{...TOUR_SUB,fontSize:13.5,marginTop:2}}>{tourLine(kind)}</div></div>;
+  if(t.status==='open'){const need=TOUR_MIN-n,full=n>=TOUR_MAX;
+    return(<div style={col}>{say}{head}
+      <div data-ct="tour-room" style={TOUR_CARD}><div style={TOUR_LBL}>PLAYERS {'\u00b7'} {n} OF {TOUR_MAX}</div>
+        {(t.players||[]).map((p,i)=>(<div key={i} data-ct="tour-player" style={{display:'flex',alignItems:'center',gap:10,minHeight:44}}><TourFace p={p}/><span style={{...TOUR_NAME,flex:1,fontSize:15,fontWeight:700,color:p.uid===uid?'var(--ac2)':'#fff'}}>{p.uid===uid?'You':p.name||'Player'}{t.host===p.uid&&<span style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}> host</span>}</span>{p.uid!==uid&&<DotsBtn plain name={p.name||'Player'} onOpen={at=>who(p,at)}/>}</div>))}</div>
+      <div data-ct="tour-need" role="status" style={{...TOUR_SUB,...TOUR_MID,color:'#fff',fontWeight:600}}>{need>0?(need===1?'1 more player is needed.':need+' more players are needed.'):full?'Everybody is here. '+(host?'Start it now.':hostName+' starts it.'):host?'You can start it now, or wait for more players.':may?hostName+' has not started it. Any of you can.':isIn?hostName+' starts it. More players can still join.':'More players can still join.'}</div>
+      {may&&<><button data-ct="tour-start" onClick={start} disabled={busy} style={{...TOUR_GO,opacity:busy?.6:1}}>{busy?'Starting\u2026':'Start'}</button><div style={{...TOUR_SUB,...TOUR_MID,fontSize:13}}>{tourLast(n)} rounds. After the start nobody else can join.</div></>}
+      {!isIn&&!full&&<button data-ct="tour-join" onClick={join} disabled={busy} style={{...TOUR_GO,opacity:busy?.6:1}}>{busy?'Joining\u2026':'Join'}</button>}
+      {isIn&&<button data-ct="tour-leave" onClick={()=>setAsk('leave')} style={TOUR_LOW}>{n===1?'Cancel this tournament':'Leave'}</button>}
+      {ask==='leave'&&<TourLeave t={t} uid={uid} onNo={()=>setAsk(null)} onYes={leave}/>}</div>);}
+  const m=tourMe(t,uid,g),left=(t.roundAt||now)+TOUR_COME_MS-now,s=stale?{head:'This tournament was not finished.',sub:'Its players left it.'}:t.status==='live'&&m.is!=='out'?tourSay(t,m,left):null,last=tourLast(n),win=t.status==='over'?tourWinners(t):[];
+  const nowCard=s&&<div data-ct="tour-now" data-is={m.is} style={{...TOUR_CARD,...(s.btn||m.is==='wait'?{background:'rgba(var(--acr),.2)',border:'1px solid rgba(var(--acr),.75)'}:null)}}>{!stale&&<div style={TOUR_LBL}>{m.is==='bye'||m.is==='left'?'THIS ROUND':m.is==='done'?'YOUR GAME':'YOUR GAME NOW'}</div>}
+      <div data-ct="tour-head" style={{...TOUR_NAME,fontSize:16,fontWeight:800,lineHeight:1.35,color:'#fff'}}>{s.head}</div>{s.sub&&<div data-ct="tour-sub" style={{...TOUR_SUB,marginTop:3}}>{s.sub}</div>}
+      {s.btn&&<div style={{display:'flex',justifyContent:'flex-end',marginTop:8}}><button data-ct="tour-play" onClick={play} disabled={busy} style={{...TOUR_GO,minWidth:112,padding:'10px 20px',opacity:busy?.6:1}}>{busy?'Opening\u2026':s.btn}</button></div>}</div>;
+  const winCard=win.length>0&&<div data-ct="tour-win" style={{...TOUR_CARD,...TOUR_MID,padding:'16px 14px',background:'rgba(240,194,77,.14)',border:'1px solid rgba(240,194,77,.55)'}}><div aria-hidden="true" style={{height:72,marginBottom:8,display:'flex',alignItems:'center',justifyContent:'center',fontSize:40,lineHeight:1}}><Carved k="game-tourney" px={72}>{'\ud83c\udfc6'}</Carved></div>
+      <div data-ct="tour-winner" style={{...TOUR_NAME,fontSize:20,fontWeight:800,lineHeight:1.3,color:'#fff'}}>{win.length===1?(win[0].uid===uid?'You win!':win[0].name+' wins!'):tourFirst(win,uid)+' share first place.'}</div><div style={{...TOUR_SUB,marginTop:2}}>{tourPoints(win[0].pts)} {win[0].pts===2||win[0].pts===1?'point':'points'} from {win[0].games===1?'1 game':win[0].games+' games'}</div></div>;
+  const rounds=t.status==='over'?Array.from({length:last},(_,i)=>i+1):[t.round];
+  const a=<>{winCard}{nowCard}<TourTable t={t} uid={uid}/></>,b=<>{rounds.map(r=><TourRound key={r} t={t} r={r} uid={uid} mine={t.status==='live'?m:null}/>)}
+      {t.status==='live'&&!stale&&isIn&&m.is!=='left'&&<button data-ct="tour-leave" onClick={()=>setAsk('leave')} style={TOUR_LOW}>Leave the tournament</button>}
+      {t.status==='over'&&<button data-ct="tour-more" onClick={()=>go('list')} style={TOUR_LOW}>All tournaments</button>}</>;
+  return(<div style={two?{...col,maxWidth:860}:col}>{say}{head}{two?<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,alignItems:'start'}}><div style={{...col,maxWidth:'none'}}>{a}</div><div style={{...col,maxWidth:'none'}}>{b}</div></div>:<>{a}{b}</>}
+    {ask==='leave'&&<TourLeave t={t} uid={uid} onNo={()=>setAsk(null)} onYes={leave}/>}</div>);}
+function TourLeave({t,uid,onYes,onNo}){const n=(t.players||[]).length,gone=n===1&&t.status==='open',next=t.host===uid&&t.status==='open'&&n>1?((t.players||[]).find(p=>p.uid!==uid)||{}).name||'Player':'';
+  return(<AskBox ct="tour-ask" label={gone?'Cancel this tournament?':'Leave this tournament?'} onClose={onNo}><div style={ON8_P}>{gone?'It goes from the list.':t.status==='live'?'Every game you have not finished counts as lost. The others go on.':next?next+' starts it then.':'You can join again until it starts.'}</div>
+    <button data-ct="tour-ask-yes" onClick={onYes} style={{...ON8_BTN(true),marginTop:14}}>{gone?'Cancel it':'Leave'}</button><button data-ct="tour-ask-no" onClick={onNo} style={{...ON8_BTN(false),marginTop:8}}>Stay</button></AskBox>);}
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
   if(ctOffline())return (n?'Still no connection':'You are offline')+'. Your saved games are below; fetching new ones from '+site+' needs a connection.';
   if(/^server \d+/.test(m))return site+' answered with an error ('+m+'). Try again in a minute, or paste a game below.';
@@ -10795,7 +10997,8 @@ function RowIcon({name,size:size0=ROW_ICON_PX,k}){
      screenCopy(), a few milliseconds, right after the menu's first frame: the page's elements as they stand, without the menu, with how far every list is scrolled and what stands in every box.
      screenPicture(copy), only when he opens the sheet: that copy as an SVG with the app's own style rules, drawn on a canvas, a PNG at twice the screen's points, or at once where that is over what a
        note may carry (NOTE.bytes). A browser that will not hand back a canvas that drew a page keeps the SVG itself, and where that is too large too the note goes without a picture.
-   A picture from another address (a player's photo) and the fonts of Google Fonts are not in it: a page inside a picture may load nothing. */
+   The app's own picture files (his carved icons, HM28) are put into it as they are (picsIn), since a page inside a picture may load nothing; a picture from another address (a player's photo) and the
+   fonts of Google Fonts are not in it. */
 function screenCopy(){
   const root=document.getElementById('root');if(!root)return null;
   const W=window.innerWidth,H=(window.__ctFullH||window.innerHeight),bs=getComputedStyle(document.body);
@@ -10811,8 +11014,11 @@ function screenCopy(){
   clone.querySelectorAll('script,iframe,video,canvas').forEach(e=>e.remove());
   const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(t);const ts=getComputedStyle(t),strip={top:ts.paddingTop,right:ts.paddingRight,bottom:ts.paddingBottom,left:ts.paddingLeft};t.remove();
   return {W,H,clone,strip,bg:bs.backgroundColor||'#14161b',font:bs.fontFamily,ink:bs.color};}
+async function picsIn(root){const at=new Map();for(const e of root.querySelectorAll('img')){let u=null;try{u=new URL(e.getAttribute('src')||'data:',document.baseURI);}catch(x){}if(!u||u.protocol==='data:'||u.origin!==window.location.origin)continue;
+    if(!at.has(u.href))at.set(u.href,Promise.race([fetch(u.href).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);})),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null));
+    const d=await at.get(u.href);if(d)e.setAttribute('src',d);}}
 async function screenPicture(c){
-  if(!c)return null;let css='',svg='';
+  if(!c)return null;let css='',svg='';try{await picsIn(c.clone);}catch(e){}
   try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
   css+='*,*::before,*::after{animation-delay:-60s!important;animation-play-state:paused!important;transition:none!important}\n';   /* a picture that begins to move begins at the beginning: whatever has moved here is at its end */
   try{const w=document.createElement('div');w.style.cssText='width:'+c.W+'px;height:'+c.H+'px;overflow:hidden';w.style.background=c.bg;w.style.fontFamily=c.font;w.style.color=c.ink;
@@ -10957,7 +11163,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
     </div></div>);}
 /* `on` (#555 B2 job 78, his A on question 138): a toggle that is on, drawn WITHOUT the accent - a lighter face, white ink - because card 70's
    set keeps blue for Play alone; aria-pressed says it is on. `hot` keeps the accent tint where no answer has moved it. */
-const RowWord=({icon,tight,wrap,children})=>(<span style={{display:'inline-flex',alignItems:'center',gap:tight?5:8}}><RowIcon name={icon}/><span style={{fontSize:tight?13:14,fontWeight:600,letterSpacing:0,whiteSpace:wrap?'normal':'nowrap',...(wrap?{textAlign:'left',lineHeight:'16px'}:null)}}>{children}</span></span>);   // an icon with its word beside it, for a RowBtn; wrap: words that may take a second line where the row is narrow
+const RowWord=({icon,tight,wrap,children})=>(<span style={{display:'inline-flex',alignItems:'center',gap:tight?5:8}}><span style={{display:'flex',flexShrink:0}}>{/* or a narrow button squeezes it, and the two icons of the row stand in two sizes */}<RowIcon name={icon}/></span><span style={{fontSize:tight?13:14,fontWeight:600,letterSpacing:0,whiteSpace:wrap?'normal':'nowrap',...(wrap?{textAlign:'left',lineHeight:'16px'}:null)}}>{children}</span></span>);   // an icon with its word beside it, for a RowBtn; wrap: words that may take a second line where the row is narrow
 function RowBtn({label,onClick,dis,hot,on,primary,ct,flex,minW,children,hidden,pzw,soft}){
   return(<button type="button" onClick={dis?undefined:onClick} disabled={!!dis} aria-disabled={dis?true:undefined} title={label} aria-label={label} aria-pressed={on!=null?!!on:(hot==null?undefined:!!hot)} data-ct={ct||'row-btn'} data-rowbtn="1"
     style={{...footBtnStyle({hot,primary,flex:flex||'1 1 0',minW:(minW==null?44:minW)}),...(on?{background:'rgba(255,255,255,.2)'}:null),opacity:dis?.42:1,cursor:dis?'default':'pointer',color:dis?'rgba(255,255,255,.55)':(primary?'var(--acInk,#0b0d10)':hot?'var(--ac2)':'#fff'),...(hidden?{visibility:'hidden',pointerEvents:'none'}:null),...(pzw?{gap:3,padding:'0 3px',minWidth:0,overflow:'hidden',...(dis?{opacity:1,color:'rgba(255,255,255,.62)'}:null)}:null) /* batch 18 PZ10: Puzzles' Previous and Next carry their word; switched off, the word stays at 4.5 to 1 or more (the box's face is the same) and the dimmer ink says it is off */,...((soft&&dis)?{opacity:1,color:'rgba(255,255,255,.62)'}:null) /* PZ14: the same switched-off look on a button that keeps its own box (sideways Tactics and Strategy) */}}>{children}</button>);
@@ -11423,7 +11629,7 @@ const pageBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8) /* the column's ow
    for what was tapped and the score, and the rule; sideways the board at the full height on the left and all the words beside it. It was a 300 wide board starting 369 from the top. */
 /* batch 18 LS39 (jobs/read-chess-notation-explains-three-more-signs-2026-12-23; the second app audit's B2-13 and B4-10; US-R390): A FIRST CARD WHOSE WORDS HOLD MOVE CODES ends with one
    line that opens this page, until the page has been opened once from anywhere (ct_notation; codesMem on a phone that will not store). hasCodes: a square, a move, castling or Black's three
-   dots; the first cards of 18 endgames hold none, and there the line would speak of codes that are not on the card. */
+   dots; the first cards of 19 endgames hold none, and there the line would speak of codes that are not on the card. */
 const CODES_SEEN='ct_notation';let codesMem=false;
 const codesSeen=()=>{if(codesMem)return true;try{return localStorage.getItem(CODES_SEEN)==='1';}catch(e){return false;}};
 const hasCodes=(t)=>/\bO-O\b|(?:\u2026|\.\.\.)[KQRBNa-hO]|\b[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]\b/.test(String(t||''));
@@ -12699,7 +12905,7 @@ function fsWhy(g,a,b,early){const p=fsAt(g,a),q=fsAt(g,b),n=PNAME[p.t],[r0,c0]=s
   if(a===b)return 'That is the '+n+' itself. Tap a square it can go to.';
   if(p.t!=='k'&&fsKing(g,'w')&&pseudoMoves(fsWhite(g),r0,c0).some(m=>m.tr===r1&&m.tc===c1))return isInCheck(g.board,'w')?'Your king is still in check then.':'Then your king would be in check.';
   if(p.t==='p'){if(dr>0)return 'A pawn never goes back.';
-    if(!dc)return q?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
+    if(!dc)return q&&far===1?'The '+nm(b)+' stands right in front of it.':x?'The '+nm(x)+' on '+x+' stops it.':q&&far===2&&r0===6?'The '+nm(b)+' on '+b+' stops it.' /* B42 (lessons-10): a man further up the file stands in front of nothing: 'right in front of it' was said of a king six squares away */:r0===6?'That is too far. Two squares are the most.':'It may go two squares only from where it starts.';
     if(dr===-1&&Math.abs(dc)===1)return early?'A pawn goes straight ahead. Only when it takes a black piece does it go diagonally: that is lesson 6.':'There is nothing to take there. A pawn goes diagonally only when it takes.';
     return 'A pawn goes straight ahead, not to the side.';}
   if(q&&q.c==='w'&&(p.t==='n'?Math.abs(dr*dc)===2:p.t==='k'?far===1:(x===''&&((p.t!=='b'&&str)||(p.t!=='r'&&dia)))))return 'Your own '+PNAME[q.t]+' stands there.';
@@ -12768,14 +12974,16 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
   const [sel,setSel]=useState(null),[msg,setMsg]=useState(null),[hint,setHint]=useState(false),[lit,setLit]=useState(false),[bub,setBub]=useState(true),[promo,setPromo]=useState(null),[pick,setPick]=useState(false),[tflip,setTflip]=useState(false),[day,setDay]=useState(false);
   /* one timer at a time; a step that is left takes its timer with it */
   const tRef=useRef(0),later=(f,ms)=>{clearTimeout(tRef.current);tRef.current=setTimeout(f,ms);};useEffect(()=>()=>clearTimeout(tRef.current),[]);
-  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null,was=(!t&&l===li)?SR.current:null;SR.current=fresh(t);if(was){SR.current.g=was.g;SR.current.last=was.last;}   /* the end of a lesson: its last position stays on the board (the queen he made, the checkmate) */setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);
-    if(!t){setDay(!guest&&!!(onDone&&onDone(l)));setDone(d=>d.includes(l)?d:[...d,l].sort((a,b)=>a-b));}};
+  const go=(l,s)=>{clearTimeout(tRef.current);const x=FSTEPS[l],t=s<x.steps.length?x.steps[s]:null,was=(!t&&l===li)?SR.current:null;SR.current=fresh(t);if(was){SR.current.g=was.g;SR.current.last=was.last;}   /* the end of a lesson: its last position stays on the board (the queen he made, the checkmate) */setS(SR.current);setLi(l);setSi(s);setSel(null);setMsg(null);setHint(false);setLit(false);setPromo(null);setPick(false);setBub(true);};
   /* LS44: with what another tab finished while this page was open (a pull waits until he leaves it: syncFrontRef) */
-  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
-  useEffect(keep,[li,si,done]);
+  const over=!!S.ok&&si+1>=cur.steps.length;   /* B42 (the last read's lessons-3): the last step is right, so the lesson is done - he may leave at Go on, or before the end's words come */
+  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:over?si+1:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
+  useEffect(keep,[li,si,done,over]);
   useEffect(()=>{if(onSheet)onSheet(()=>pick?()=>setPick(false):null);},[pick]);useEffect(()=>()=>{if(onSheet)onSheet(()=>null);},[]);   /* HM16: the browser's Back closes the list that is open */
   const next=()=>go(li,si+1);
-  const finish=(ok)=>{put({ok,wait:!!st.then,busy:false});setSel(null);setMsg(null);setHint(false);setLit(false);setBub(true);if(!st.then)later(next,1100);};
+  const finish=(ok)=>{put({ok,wait:!!st.then,busy:false});
+    if(si+1>=cur.steps.length){setDay(!guest&&!!(onDone&&onDone(li)));setDone(d=>d.includes(li)?d:[...d,li].sort((a,b)=>a-b));}   /* the tick and the day's lesson come with the last right move. They waited for Go on, or for the end's words a second later: who left there had to give the whole mate of lesson 10 again */
+    setSel(null);setMsg(null);setHint(false);setLit(false);setBub(true);if(!st.then)later(next,1100);};
   const bad=(t,s)=>{setMsg({t:t||FS_NOT,s});setHint(false);setBub(true);};
   const good=()=>{setMsg(null);setHint(false);};
   const tell=st&&st.k==='tell';
@@ -13491,7 +13699,7 @@ function galCloud(){const S={calls:[],cbs:[],me:null,fr:null,frs:[],pr:[false,nu
     /* once the app has saved, the document is there at the next sign-in: without one the app takes the account for a deleted one (AC19) */load:async()=>S.doc?{ctProgress:{}}:null,save:async(d)=>{if(d&&d.ctProgress)S.doc=true;},signIn:async()=>null,signOut:async()=>{},idToken:async()=>null,gameList:async()=>[],friendId(){return S.me?S.me.uid:null;},handleMine:async()=>'example_player',handlesOf:async()=>({f1:'rook_lift',f2:'quiet_move'}),
     proWatch(cb){S.prs.push(cb);setTimeout(()=>{try{cb(...S.pr);}catch(e){}},30);return ()=>{};},pro(on){S.pr=on?[true,{runs:true}]:[false,null];S.prs.forEach(cb=>{try{cb(...S.pr);}catch(e){}});},
     friendsWatch(cb){S.frs.push(cb);return later(cb,S.fr);},friends(mem){S.fr=mem?{incoming:[],friends:[],mem}:FR;S.frs.forEach(cb=>later(cb,S.fr));},   /* ON9: 'off' is a line that is down: his lists are not known, his username is */
-    nearbyList(g,cb){return later(cb,[]);},tourList(cb){return later(cb,[]);},tourWatch(id,cb){return later(cb,null);},gameJoin:async()=>({id:'gexample',color:'b'}),gameWatch(id,cb){return later(cb,id==='gmatch'?GAL_MATCH():GAL_ONL());},mmFind:async(tc,cb)=>{setTimeout(()=>{try{cb({id:'gmatch',color:'w'});}catch(e){}},3600);return true;},alertsState:async()=>({move:false,ask:false}),notesNew:async()=>(GAL.his||[]).filter(n=>n.status==='open'),notesPage:async()=>({notes:GAL.his||[],more:false}),noteDone:async(id,d)=>{GAL.his=GAL.his.map(n=>n.id===id?{...n,status:d?'done':'open'}:n);},notePicture:async()=>hisExPic(),gameLeave(){},mmCancel(){}};
+    nearbyList(g,cb){return later(cb,[]);},tourHas:async()=>true,tourList(cb){const t=GAL_TOURS();return later(cb,{mine:[t.te2,t.te1,t.te3],open:[t.te4]});},tourWatch(id,cb){return later(cb,GAL_TOURS()[id]||null);},tourGame(id,cb){return later(cb,null);},gameJoin:async()=>({id:'gexample',color:'b'}),gameWatch(id,cb){return later(cb,id==='gmatch'?GAL_MATCH():GAL_ONL());},mmFind:async(tc,cb)=>{setTimeout(()=>{try{cb({id:'gmatch',color:'w'});}catch(e){}},3600);return true;},alertsState:async()=>({move:false,ask:false}),notesNew:async()=>(GAL.his||[]).filter(n=>n.status==='open'),notesPage:async()=>({notes:GAL.his||[],more:false}),noteDone:async(id,d)=>{GAL.his=GAL.his.map(n=>n.id===id?{...n,status:d?'done':'open'}:n);},notePicture:async()=>hisExPic(),gameLeave(){},mmCancel(){}};
   return new Proxy(B,{get(t,k){if(k in t)return t[k];if(k==='then'||typeof k==='symbol')return undefined;return ()=>{S.calls.push(String(k));return Promise.resolve(null);};}});}
 /* a recording: the bar first, then the copy, then the app mounted again under the bar; it does not start where the copy could not be put in place */
 function galStart(run){if(GAL.on||GAL.run)return;GAL.run=run;if(run.cards.some(c=>c.voice))voxOpen();/* LS47: this press lets the voice speak in the cards */const cap={i:0,n:run.cards.length,id:'START',l:run.start,run:1};GAL.cap=cap;if(GAL.setCap)GAL.setCap(cap);
@@ -13616,6 +13824,9 @@ function galKept(start,mv,clk,tc){let g=start?fromFEN(start):initGame();for(cons
 const GAL_KEPT=()=>galKept(null,['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6','e1g1','f8e7'],{w:412000,b:371000,run:true},{label:'10 min',init:600,inc:0});
 const GAL_FLAG=()=>galKept('8/8/8/4k3/8/8/3Q4/4K3 w - - 0 1',['d2c2','e5d5'],{w:3500,b:60000,run:true},{label:'1 min',init:60,inc:0});
 /* an online game just begun: his opponent has made the first move and his own clock runs */
+/* PL19: three made-up tournaments for the gallery: one he can start, one whose second round runs, one that is over (GAL.api.tour('te1'), 'te2', 'te3'; without a name the list) */
+const GAL_TOURS=()=>{const n=Date.now(),[me,a,b,c]=[['example','Example player'],['f1','Rook Lift'],['f2','Quiet Move'],['f3','Long Diagonal']].map(([uid,name])=>({uid,name,photo:''})),t=(id,name,ps,o)=>Object.assign({id,v:2,name,host:ps[0].uid,tc:{kind:'live',label:'3+1',init:180,inc:1},status:'open',round:0,roundAt:0,createdAt:n-60000,endedAt:0,res:{},out:{},players:ps,ids:ps.map(p=>p.uid)},o);
+  return {te1:t('te1','Friday blitz',[me,a,b,c]),te2:t('te2','Office league',[a,b,c,me],{status:'live',round:2,roundAt:n-20000,res:{'03':'1/2-1/2','12':'1-0'}}),te3:t('te3','Thursday four',[a,me,b,c],{status:'over',round:3,endedAt:n-9e6,res:{'03':'1-0','12':'1-0','32':'+-','01':'0-1','13':'1/2-1/2','20':'0-1'}}),te4:t('te4','Sunday ten minutes',[c],{tc:{kind:'live',label:'10 min',init:600,inc:0}})};};
 const GAL_ONL=()=>({status:'active',code:'EXAMP',moves:['e4'],chat:[],tc:{init:600,inc:0,label:'10 min'},clk:{w:597000,b:600000},moveAt:Date.now(),w:{uid:'f1',name:'Rook Lift'},b:{uid:'example',name:'Example player'}});
 /* PL16: the game Quick match finds while he plays the computer: he has White */
 const GAL_MATCH=()=>({status:'active',code:'MATCH',moves:[],chat:[],tc:{init:600,inc:0,label:'10 min'},clk:{w:600000,b:600000},moveAt:Date.now(),w:{uid:'example',name:'Example player'},b:{uid:'f2',name:'Quiet Move'}});
@@ -14125,7 +14336,8 @@ function AppMain(){
   const [mmSearching,setMmSearching]=useState(false);  // quick-match in progress
   const [onlineCodeInput,setOnlineCodeInput]=useState('');
   const [chatInput,setChatInput]=useState('');
-  const [pendingJoin,setPendingJoin]=useState(()=>{try{const u=new URL(window.location.href);return (u.searchParams.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||null;}catch(e){return null;}});
+  const [pendingTour,setPendingTour]=useState(()=>{try{return tourOfGame(new URL(window.location.href).searchParams.get('g'));}catch(e){return null;}});   // PL19: opened by the alert that his opponent waits in their game of a tournament
+  const [pendingJoin,setPendingJoin]=useState(()=>{try{const u=new URL(window.location.href);if(tourOfGame(u.searchParams.get('g')))return null;return (u.searchParams.get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||null;}catch(e){return null;}});
   const [confirmResign,setConfirmResign]=useState(false);
   // #325 video call (WebRTC, signaled through the game doc; STUN only, no TURN yet)
   const [vcState,setVcState]=useState('off');          // off | calling | ringing | live | error
@@ -14695,7 +14907,7 @@ function AppMain(){
       if(!ok){setNetAsk({...q,n:q.n+1,late:1});return;}}
     setNetAsk(null);q.go();};
   const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
-    if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
+    if(k==='tourney'){tourGo('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
   const openScan=(cam)=>{setScanMsg('');const i=(cam?scanInputRef:uploadInputRef).current;if(i)i.click();};   // SC5: the phone reads the picture itself, so nobody is asked to sign in and no connection is needed (but for the reader's file, once: scanFile)
   useEffect(()=>{if(cloudUser)setSignAsk(null);},[cloudUser]);   // batch 18 AC8: signed in while it was up, it does not wait for the next sign-out
   const uploadInputRef=useRef(null);
@@ -14986,19 +15198,8 @@ function AppMain(){
     if(LOG_ENDPOINT)setTimeout(()=>{try{postReport('open',JSON.parse(collectDiagnostics()));}catch(_){}},1500);
     return ()=>{window.removeEventListener('error',onErr);window.removeEventListener('unhandledrejection',onRej);};
   },[]);
-  const [tourOpen,setTourOpen]=useState(false);
-  const [tours,setTours]=useState([]);
-  const [tourView,setTourView]=useState('list');
-  const [tourSel,setTourSel]=useState(null);
-  const [tourName,setTourName]=useState('');
-  const [tourFmt,setTourFmt]=useState('roundrobin');
-  const [tourWhen,setTourWhen]=useState('');
-  const [tourBusy,setTourBusy]=useState(false);
-  const [tourMsg,setTourMsg]=useState('');
-  /* SS7 (batch 18, the final read; US-R326, gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. On a line that hangs the app said "Could not create. Try again.", and with the line back
-     each try was a tournament of its own, of one name, which every player sees and nobody can take away. The one he is making has its ID before the first try, so the next try writes the same one.
-     When it arrives after all the form closes; when he has left the form before that, it is taken back. */
-  const tourDraftRef=useRef(null);
+  /* PL19: tournaments (useTour): the page, his part in the one he is in, wherever he is in the app; what it needs of the app is in tourActRef, set beside the online game's own functions */
+  const tourActRef=useRef({needNet:()=>false,blocks:{},rating:()=>({}),busy:()=>false,enter(){},resign(){}}),TOUR=useTour(cloudUser,netOn,tourActRef),{tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo}=TOUR;
   /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
   useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
   // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
@@ -15006,7 +15207,6 @@ function AppMain(){
   // control, and the next move on the board clears it.
   useEffect(()=>{if(onlineInfo&&ONLINE_ACK_RE.test(onlineInfo)){const t=setTimeout(()=>setOnlineInfo(''),4500);return ()=>clearTimeout(t);}},[onlineInfo]);
   useEffect(()=>{setOnlineInfo(i=>(i&&!ONLINE_ACK_RE.test(i))?'':i);},[(game.history||[]).length]);
-  useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!tourOpen||!C||!C.tourList)return;const un=C.tourList(a=>setTours(Array.isArray(a)?a:[]));return ()=>{try{un&&un();}catch(e){}};},[tourOpen]);
   const [coachTargets,setCoachTargets]=useState(()=>{try{const a=JSON.parse(localStorage.getItem('ct_coachtargets')||'[]');return migSlate(a);}catch(e){return [];}});   // #550 A2-P1: re-keyed and cleaned on load
   const coachTargetsRef=useRef(coachTargets); coachTargetsRef.current=coachTargets;
   /* #550 jobs/build-menu-one-screen, folded-in bench-two-stored-preferences-have-no-control-and-no-consumer-2026-09-29: ct_traintap (a useState no control set and nothing read) and ct_hintlock (a ref parsed at boot and never read) are gone; neither carried a feature, and a store that still holds them is simply not read. */
@@ -15880,14 +16080,17 @@ function AppMain(){
      has a clock behind it, is drawn as before.
      The final read of batch 18 (puzzles-tactics-1): IT WAITS FOR HIS CLOCK TOO (rrBusy, below at gameResult): it lay over 32 of the 64 squares while his three minutes ran on. */
   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false),rrBusyRef=useRef(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
-  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+  /* PL19: a round has opened and he is somewhere else in the app. At the finished game of that tournament the card over the board is the result's own, with the way back on it: it says so itself (_tourNext), and
+     no second card lies over it (seen on four pages, 24 Dec 2026) */
+  const _tourNext=TOUR.tourCall&&onlineGame&&onlineGame.result&&onlineGame.tour===TOUR.tourCall.t.id&&_onFront?TOUR.tourCall:null,_tourCall=!_onCall&&!menuOpen&&!_tourNext?TOUR.tourCall:null;
+  useLayoutEffect(()=>{if(!_rrOn&&!_onCall&&!_tourCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
       let e=document.elementsFromPoint(best?best.x:W/2,best?best.y:H/2).find(n=>!(card&&card.contains(n))),over=rrBusyRef.current;for(;e&&!over;e=e.parentElement){const cs=getComputedStyle(e);over=cs.position==='fixed'&&(+cs.zIndex||0)>520;}setRrHold(over);
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
-    find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
+    find();return ()=>clearTimeout(t);},[_rrOn,_onCall,!!_tourCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
     if(revSide){const n=Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,el.clientWidth-RS_GAP-RS_COL)/8)*8);if(n!==anaBs)setAnaBs(n);return;}   /* LY36: beside the words - only the page can say how wide it is between the phone's side strips */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
@@ -17485,7 +17688,6 @@ function AppMain(){
   useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
   useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
     try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
-  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;setTourBusy(false);const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
@@ -20556,6 +20758,7 @@ function AppMain(){
   const onlineWatch=(id,color)=>window.CTCloud.gameWatch(id,d=>{odNote(id,d);if(!d)return;const g=Object.assign({},d,{id});onHand.hear(g,color,window.CTCloud);setOnlineGame(g);});
   const onlineCreate=async(color,invite)=>{const C=window.CTCloud;   /* ON6: invite is the friend the game is made for (the Friends list's Challenge), sent with the game only while the alerts are on */
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
+    if(TOUR.tourWaits){setOnlineErr(TOUR.tourWaits);setOnlineInfo('');return;}   /* PL19 */
     if(needNet('online',()=>onlineCreate(color,invite)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Creating game…');
     try{const tc=timeCtrlRef.current||null;const r=await netWait(C.gameCreate(color,tc,Object.assign({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n},(ALERTS&&typeof invite==='string'&&invite)?{invite}:null)));setMyColor(color);
@@ -20566,10 +20769,12 @@ function AppMain(){
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     const raw=String((codeArg!=null?codeArg:onlineCodeInput)||'');
+    const _tg=tourOfGame(raw);if(_tg){setOnlineInfo('');TOUR.tourShow(_tg);return;}   /* PL19: a tapped alert of his tournament's game */
     // #329: strip anything the code cannot contain (spaces, punctuation, autocorrect leftovers) exactly like the
     // invite-link path does. Typed codes used to go through with a stray character and 404 as 'not found'.
     const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     if(code.length<4){setOnlineErr(raw.trim()?('That does not look like an invite code: '+raw.trim()+'. It is 5 letters or numbers.'):'Enter the 5-character code your friend shared.');return;}
+    if(TOUR.tourWaits){setOnlineErr(TOUR.tourWaits);setOnlineInfo('');return;}   /* PL19 */
     if(needNet('online',()=>onlineJoin(code)))return;
     onlineEndSearch();setOnlineErr('');setOnlineInfo('Joining…');
     try{const r=await netWait(C.gameJoin(code,{rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n,skip:Object.keys(blocksRef.current)/* ON8 */}));
@@ -20578,13 +20783,23 @@ function AppMain(){
       setOnlineCodeInput('');setOnlineInfo('');
     }catch(e){const m=e&&e.message;setOnlineErr(m==='notfound'?('No game found with code '+code+'. Check it with your friend, or use their invite link.'):m==='full'?'That game is already full.':m==='blocked'?'You blocked the player who made this game. You can unblock them under Friends.':m==='refused'?'You cannot join this game.':'Could not join. Check the code and your connection.');setOnlineInfo('');}};
   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
-  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
+  const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(TOUR.tourWaits){setOnlineErr(TOUR.tourWaits);return;}/* PL19 */if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
       if(mmOffRef.current){C.gamePush(m.id,{result:m.color==='w'?'0-1':'1-0',status:'over',endBy:'resign',resignedBy:m.color}).catch(()=>{});return;}   /* AO-8: he is in a game with a friend: nobody waits for him in this one (no move in it, so it is not rated) */
       setOnlineErr('');setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
          Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
+  /* Go to the game: the online game's board, from wherever he is (the card of PZ18, and a tournament) */
+  const onlineFront=()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);setTourOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+    if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
+    setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');};
   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
+  /* PL19: a game of a tournament that runs is the online game from here on, whatever screen he is on (as a match that is found, above); front: he is at the tournament, so its board comes up at once, else the card
+     says so. busy: another online game's clock runs. resign: he leaves the tournament with this game running. */
+  tourActRef.current={needNet,blocks,rating:()=>({rating:Math.round(ratingRef.current.r),rgames:ratingRef.current.n}),busy:()=>{const g=onlineGameRef.current;return !!g&&g.status==='active'&&!g.result&&onlineClocked(g)&&!tourOfGame(g.id);},
+    enter:(id,color,front)=>{const g=onlineGameRef.current;if(!g||g.id!==id){onlineEndSearch();setPreMv(null);setOnlineErr('');setMyColor(color);onHand.begin(id);onlineWatch(id,color);if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});}
+      if(front)onlineFront();else setOnNew(id);},
+    resign:async(id,white)=>{const v=white?'0-1':'1-0';await window.CTCloud.gamePush(id,{result:v,status:'over',endBy:'resign',resignedBy:white?'w':'b',drawBy:null},{g:0});return v;}};
   const [myGamesBad,setMyGamesBad]=useState(false);   // AO-10: the list could not be read. That is not 'no games': the panel says so and asks again at a tap
   const refreshMyGames=async()=>{const C=window.CTCloud;setMyGamesBad(false);if(!C||!C.gameList||!cloudUser){setMyGames([]);return;}if(ctOffline())return;setMyGamesLoading(true);try{const list=await netWait(C.gameList());setMyGames(Array.isArray(list)?list:[]);}catch(e){setMyGamesBad(true);}setMyGamesLoading(false);};
   /* AO-10: see onlineBack. Once an opening and an account, after the account has been read (what another phone of his has counted is known by then), and never over a game he joins or begins himself ('own') */
@@ -20592,6 +20807,9 @@ function AppMain(){
     Promise.resolve(C.gameLast()).then(gs=>{let done=[];try{done=JSON.parse(localStorage.getItem('ct_rated')||'[]');}catch(e){}const b=onlineBack(gs,uid,Date.now(),Array.isArray(done)?done:[]),me=cloudUserRef.current;
       if(!b||onBackRef.current!==uid||onlineGameRef.current||!me||me.uid!==uid)return;setMyColor(b.color);onlineWatch(b.id,b.color);},()=>{if(onBackRef.current===uid)onBackRef.current='';});},[cloudUser,syncPulled,netOn,pendingJoin]);
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
+  /* PL19: from a game of a tournament back to its page, and one of his list opened again; one that still waits for the other player is started from the page, within its five minutes */
+  const tourBack=()=>{const og=onlineGameRef.current,id=og&&og.tour;if(!id)return;if(og.result)onlineLeave();TOUR.tourShow(id);};
+  const tourResume=(g)=>{if(g.status==='waiting'||!cloudUser){TOUR.tourShow(g.tour);return;}const c=g.w&&g.w.uid===cloudUser.uid?'w':'b';setOnlineErr('');setOnlineInfo('');setPreMv(null);setMyColor(c);onlineWatch(g.id,c);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
   const onlinePos=(og)=>{const s=gameRef.current;if(modeRef.current==='play'&&opponentRef.current==='online'&&(s.history||[]).length===(og.moves||[]).length)return s;let g=null;try{g=onlineGameAt(og);}catch(e){}return g||s;};
@@ -20663,6 +20881,7 @@ function AppMain(){
       for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
       if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
     if(open!=='move'&&open!=='ask')return;
+    {const t=tourOfGame(code);if(t){TOUR.tourShow(t);return;}}   /* PL19 */
     const c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(c.length<4)return;
     const og=onlineGameRef.current,same=!!og&&og.id===c;
     if(og&&!same&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk){toast('Your clock is running in this game. The other game waits under Play, Online.');return;}
@@ -20671,6 +20890,7 @@ function AppMain(){
     setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');
     if(!same){setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(c);}};
   const alertGoRef=useRef(null);alertGoRef.current=alertGo;
+  useEffect(()=>{if(!pendingTour||!cloudUser)return;const id=pendingTour;setPendingTour(null);TOUR.tourShow(id);try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}},[pendingTour,cloudUser]);   // PL19
   useEffect(()=>{if(!ALERTS)return;const onMsg=(e)=>{const d=e&&e.data;if(d&&d.kind==='alert'&&alertGoRef.current)alertGoRef.current(d.open,d.code);};
     try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',onMsg);}catch(e){}
     return()=>{try{navigator.serviceWorker&&navigator.serviceWorker.removeEventListener('message',onMsg);}catch(e){}};},[]);
@@ -21184,6 +21404,8 @@ function AppMain(){
      first board to the end he reads, a game with a clock against the computer, in Pass and Play or online, and the result card after any game. It comes when that is over, or when he goes elsewhere. Where no
      clock runs (a puzzle, In your head, Look twice, a game without a clock) it comes at once, as he approved it. */
   const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):gameResult?!resultCardGone:!!timeCtrl&&timeCtrl.kind!=='corr'&&!!clock.run));rrBusyRef.current=rrBusy;
+  /* PL19: his round of a tournament has begun while a clock of his runs (another game, a race): that card waits as well, and a line at the edge tells him, when the round opens and when a minute is left */
+  const _tourUp=!!_tourCall&&!rrBusy,tourTold=useRef('');useEffect(()=>{const c=_tourCall;if(!c||!rrBusy)return;const k=c.t.id+':'+c.t.round+(c.left<60000?' last':'');if(tourTold.current===k)return;tourTold.current=k;toast((c.m.is==='called'?c.m.name+' is waiting for you in '+c.t.name:'Round '+c.t.round+' of '+c.t.name+' has begun')+'. Start within '+tourTime(c.left)+'.','info',8000);});
   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);
   const dispFen=toFEN(boardGame);
   useEffect(()=>{if(sfEval&&sfEval.fen&&mode==='play'&&opponent==='computer'){playEvRef.current[sfEval.fen]=sfEval.mate!=null?(sfEval.mate>0?10:-10):Math.max(-99,Math.min(99,sfEval.cp/100));}},[sfEval,mode,opponent]);   /* #550 a36 */
@@ -23597,8 +23819,10 @@ function AppMain(){
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
     [_onCall,'online-call',_onDone,1],
+    [_tourUp,'tour-call',()=>_tourCall.later(),1],   // PL19
     [tourOpen,null,()=>setTourOpen(false)],
-    [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
+    [tourOpen&&tourView!=='list',null,()=>tourGo('list')],
+    [tourOpen&&!!TOUR.page.ask,'tour-ask-no',()=>TOUR.page.setAsk(null)],
     [nearbyOpen,null,()=>setNearbyOpen(false)],
     [friendsOpen,null,()=>setFriendsOpen(false)],
     [weekUp,'week',()=>setWeekOpen(false)],   // HM25: the badges and Trouble spots open over it
@@ -23746,7 +23970,7 @@ function AppMain(){
         </div>);};
   /* QA47: what a gallery recording may call while the example copy is in use (GAL). Made again at every render, so each one reads this render's state. A card
      prefers a tap on the app's own control (galTap); these are the ways to a screen, and the few things that have no control of their own. */
-  if(GAL.on)GAL.api=(()=>{const clear=()=>{setMenuOpen(false);setLookOpen(false);setSkinOpen(false);setAcctOpen(false);setCoachOpen(false);setAchvOpen(false);setFriendsOpen(false);setNearbyOpen(false);setTourOpen(false);setLessonMore(false);setMoreOpen(false);setRevMore(false);setSignAsk(null);setIntroCard(false);setDemoBest(null);setPlaySetup(false);setCelebrate(null);setBrilLib(null);setAcctSheet(false);setPzCelebrate(null);setAlertsOpen(false);setShareOpen(false);setDots(null);setGradeSay(null);setSpotsOpen(false);setWeekOpen(false);setCodesOver(false);setStratOver(0);setWordSay(null);setPnAt(null);const q=document.querySelector('[data-ct="gal-pic"]');if(q)q.remove();};
+  if(GAL.on)GAL.api=(()=>{const clear=()=>{setMenuOpen(false);setLookOpen(false);setSkinOpen(false);setAcctOpen(false);setCoachOpen(false);setAchvOpen(false);setFriendsOpen(false);setNearbyOpen(false);setTourOpen(false);TOUR.tourDrop();setLessonMore(false);setMoreOpen(false);setRevMore(false);setSignAsk(null);setIntroCard(false);setDemoBest(null);setPlaySetup(false);setCelebrate(null);setBrilLib(null);setAcctSheet(false);setPzCelebrate(null);setAlertsOpen(false);setShareOpen(false);setDots(null);setGradeSay(null);setSpotsOpen(false);setWeekOpen(false);setCodesOver(false);setStratOver(0);setWordSay(null);setPnAt(null);const q=document.querySelector('[data-ct="gal-pic"]');if(q)q.remove();};
     const go=(m)=>{clear();setHomeScreen(false);setOpenIdx(null);setLearnGroup(null);setMistakeMode(false);setMode(m);};
     const lesson=async(n,keep)=>{await galWait(()=>_libReady,9000);const j=LIB.findIndex(o=>o.name===n);if(j<0)throw new Error('no lesson called '+n);go('learn');selectOpening(j,keep?undefined:{card:1}/* LS18: at its start, and its place not kept, except where the step is about the place */);if(await galWait(()=>galBtn(/^Watch the moves$/),1500))await galTap(/^Watch the moves$/);return j;};
     return {board:()=>boardRef.current,flip:()=>!!flipRef.current,home(){clear();setHomeScreen(true);},join:(c)=>onlineJoin(c),leave:()=>onlineLeave(),match:()=>onlineQuickMatch(),full(){storageWarnedRef.current=false;storageWarn('full');},menu(){clear();setMenuOpen(true);},onlinePz(){go('puzzle');setPzView('online');},alerts(){clear();alertsShow();},/* HM27: his list of the players' notes, over the examples; the menu has its Feedback from then on */async notes(){GAL.his=GAL.his||hisExamples();clear();setHomeScreen(true);setPnBad('net');await galSleep(300);GAL.api.notesUp();},notesUp(){pnShow();},busy(){return !!analyzing;},setup(){go('play');setPlaySetup(true);},look(){clear();setLookOpen(true);},learn(g){go('learn');setLearnGroup(g);},lesson,demoAt(k){setDemoPlaying(false);setDemoPly(k);},
@@ -23777,78 +24001,23 @@ function AppMain(){
       /* upright, a move's reason stands in the sheet behind the why button; the button answers once the move's grade is there */
       async why(k,p){await GAL.api.clip(k,p);await galWait(()=>galCt('rev-why-chip')||galCt('rev-why'),5000);for(let i=0;i<20&&galCt('rev-why-chip')&&!galCt('rev-grade-sheet');i++){await galTap('rev-why-chip');await galSleep(250);}},
       async paste(t){GAL.api.list();await galSleep(300);if(!galCt('paste-box'))await galTap('add-games-toggle');await galType('paste-box',t);await galTap('paste-analyze');},
-      scroll(y){const r=document.getElementById('root');if(r)r.scrollTop=y;},styles(){clear();setSkinOpen(true);},friends(){clear();setFriendsOpen(true);},nearby(){clear();setNearbyOpen(true);},tour(){clear();setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);},coach(){clear();setCoachOpen(true);},coachLook(){clear();setCoachFree(coachFree+1);setCoachOpen(true);},achv(){clear();setAchvOpen(true);},
+      scroll(y){const r=document.getElementById('root');if(r)r.scrollTop=y;},styles(){clear();setSkinOpen(true);},friends(){clear();setFriendsOpen(true);},nearby(){clear();setNearbyOpen(true);},tour(id){clear();tourGo(id?'detail':'list',id);setTourOpen(true);},coach(){clear();setCoachOpen(true);},coachLook(){clear();setCoachFree(coachFree+1);setCoachOpen(true);},achv(){clear();setAchvOpen(true);},
       /* the brilliant card, played on with a weak move: its line stopped and taken back to the start, one step on (the player's turn), then a move that leaves its piece to be taken */
       async weak(){const p=galCt('pz-line-play');if(p&&/^Pause/.test(p.getAttribute('aria-label')||''))p.click();for(let i=0;i<24;i++){const b=galCt('pz-line-back');if(!b||b.disabled)break;b.click();await galSleep(140);}await galTap('pz-line-fwd');await galSleep(900);
         const g=gameRef.current,V={p:1,n:3,b:3,r:5,q:9,k:0};let best=null,bs=-1;for(const mv of getLegal(g)){const pc=g.board[mv.fr][mv.fc],nb=applyMove(g.board,mv);const h=isAttacked(nb,mv.tr,mv.tc,opp(g.turn))?(V[pc&&pc.t]||0):0;if(h>bs){bs=h;best=mv;}}if(best)doMove(g,best);}};})();
 
   return(
     <div ref={rootRef} data-pad={padUp?'up':padSide?'side':undefined} style={{...(padUp?{'--rowh':((mode==='play'&&playFit.noMoves)?44:padRow)+'px','--bdw':boardPx+'px'}:null) /* LY37 */,...(padSide?{'--psw':sideW>=400?'15px':'13.5px','--pcs':vp.w-vp.h<300?'14.5px':'16px' /* the count, where the column is 236 to 270 wide */}:null) /* LY39: Previous and Next, as large as the column lets them be */,'--ac':TH.accent,'--acf':TH.fill||TH.accent,'--acInk':acInkFor(TH.fill||TH.accent),'--acSh':acInkFor(TH.fill||TH.accent)==='#ffffff'?'0 1px 1px rgba(0,0,0,.25)':'none' /* readability check A11Y-02 */,'--ac2':TH.accent2,'--acr':TH.rgb,'--ok':'#3ecf7a','--gold':'#f0c24d','--warn':'#e0a83a','--bad':'#e85d4a','--r':'12px','--head':headFont,'--pcfilter':SK.pcf||'brightness(1)' /* #547 item (160): was 'none', and 'none drop-shadow(...)' is an INVALID filter list, so every black piece silently lost both white separation shadows; brightness(1) is a no-op that combines */,minHeight:'var(--ct-full-h,100dvh)'/* #550 check gap cg1: the installed-app shell's screen height when it sets one, so a screen with no tab bar (Pass and Play, the compact review) reaches the bottom edge too */,width:'100%',maxWidth:'100vw',overflowX:'hidden',background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:(railed&&!padSide /* LY39: a lesson's board is less than the window tall at 1024 by 768, and centred its title line stood 17 lower than every other screen's */)?'center':'flex-start',paddingTop:wide?(sideFull?'env(safe-area-inset-top,0px)':'calc(env(safe-area-inset-top,0px) + 6px)'):(_edge?'calc(env(safe-area-inset-top,0px) + 2px)':'calc(env(safe-area-inset-top,0px) + 8px)'),paddingLeft:_edge?'env(safe-area-inset-left,0px)':'calc(env(safe-area-inset-left,0px) + 3px)',paddingRight:_edge?'env(safe-area-inset-right,0px)':(pageRail?'calc(env(safe-area-inset-right,0px) + '+(TAB_RAIL_W+3)+'px)':'calc(env(safe-area-inset-right,0px) + 3px)'),paddingBottom:wide?(sideFull?((landRev&&vp.h>=600)?'env(safe-area-inset-bottom,0px)':0)/* #554 the iPad landscape job: the board centres between the two strips */:6):(boardNoTabs?'calc(8px + env(safe-area-inset-bottom,0px))' /* #555 B2 (the tab bar job): a board screen with no tab bar keeps the home indicator's inset itself, which the bar's spacer (62 plus the inset) used to hold - without it the installed app at 812 ran the puzzle controls to 802, under the indicator and off its 761 page (gate 320 TC-R555e at text x2) */:((pzLow&&!_hideTabs&&!sideRail)||(revStream&&revFit.flush)?0:(mode==='play'&&playFit.pad!=null)?playFit.pad:8)) /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): on an upright puzzle screen the tab bar's reserve (order 99) is the last thing in the column and the fixed bar covers it, so these 8 sat under the bar; SQ's puzzle heightCap counts the same 0 */,fontFamily:"'Segoe UI',system-ui,sans-serif",userSelect:'none',WebkitUserSelect:'none',color:'#fff',transition:'background .3s'}}>
-      {tourOpen&&(()=>{
-        /* HM1 (batch 17, B4), q23 part 2b (his pick A, a 12px text minimum): the tournament sheet's status, joined count, format clock and blurb, start-time help, HOST tag, ROUND heading and 'vs' were 10 to 11.5px; all 12 */
-        const FMT={roundrobin:{label:'Round robin',tc:{init:300,inc:3},blurb:'Everyone plays everyone'},knockout:{label:'Knockout',tc:{init:600,inc:5},blurb:'Single elimination bracket'},swiss:{label:'Swiss',tc:{init:300,inc:0},blurb:'Paired by score, fixed rounds'}};
-        const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;
-        const clk=(tc)=>tc?((tc.init/60)+'+'+tc.inc):'';
-        const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
-        const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
-        const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}const as=JSON.stringify([nm,tourFmt,tourWhen]),last=tourDraftRef.current,startAt=last&&last.as===as?last.start:tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
-          /* a tournament that stands is not his to change (firestore.rules, AO-15), so a second tap writes the very same one, its start too; with another name, format or time the first try is taken back and this is another tournament */
-          if(last&&last.as!==as){tourDraftRef.current=null;if(last.late)try{C.tourDrop(last.id).catch(()=>{});}catch(e){}}
-          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false,as,start:startAt}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourBusy(false);setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
-          try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
-            if(tourDraftRef.current===dr/* else the first try has arrived, or he has left */)setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}if(!tourDraftRef.current||tourDraftRef.current===dr)setTourBusy(false);};
-        const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
-        const sel=tourSel?tours.find(x=>x.id===tourSel):null,_rounds=sel?tourRounds(sel):[];
-        const nameOf=(uid)=>{if(!uid)return 'Bye';const p=((sel&&sel.players)||[]).find(x=>x&&x.uid===uid);return p?(p.name||'Player'):'?';};
-        const doStart=async()=>{const C=window.CTCloud;if(!C||!sel)return;const ids=((sel.players)||[]).map(p=>p.uid);if(ids.length<2){setTourMsg('Need at least 2 players to start.');return;}if(needNet('tourney',doStart))return;setTourMsg('');try{await netWait(C.tourUpdate(sel.id,{status:'live',rounds:JSON.stringify(tourDraw(sel.format,ids)),startedAt:Date.now()}));}catch(e){setTourMsg('Could not start it. Check your connection and try again.');}};
-        /* batch 18 LY24's third part: the one header - the back arrow goes back one level (a tournament's page or Create to the list, the list to New game),
-           the title, the menu - in place of the title at the left and an X, and of the list's own '‹ All tournaments' pill on a tournament's page (one way
-           out). The screen drops from z 9991 to 540, where Friends and Play nearby are: over New game (520), under the menu (1000) it now opens. Sideways
-           its content stays inside the side insets (it ran under the notch bands). */
-        const _tl=tourView==='list';
-        return(<div style={{position:'fixed',inset:0,zIndex:540,background:'rgba(10,12,18,.97)',display:'flex',flexDirection:'column',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 0 0`}}>
-          <TopRow ct="tour-top" sides title="Tournaments" style={{marginBottom:8}} back={<TopBack ct="tour-back" label={_tl?'Back':'Back to all tournaments'} onClick={()=>{if(_tl){setTourOpen(false);return;}setTourMsg('');setTourView('list');setTourSel(null);}}/>} menu={<TopMenu ct="tour-menu" onClick={()=>setMenuOpen(true)}/>}/>
+      {tourOpen&&(()=>{   /* PL19: the page is TourPage; what one phone does in a tournament is tourHand, called where the online game's own hand is */
+        /* batch 18 LY24's third part: the one header - the back arrow goes back one level (a tournament's page or Create to the list, the list to New game), the title, the menu. The screen is at z 540, where Friends
+           and Play nearby are: over New game (520), under the menu (1000) it opens. Sideways its content stays inside the side insets. */
+        const _tl=tourView==='list',_tt=TOUR.page.t;
+        return(<div data-ct="tour-page" style={{position:'fixed',inset:0,zIndex:540,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',padding:`calc(env(safe-area-inset-top,0px) + ${TOP_Y}px) 0 0`,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+          <TopRow ct="tour-top" sides title="Tournaments" style={{marginBottom:8}} back={<TopBack ct="tour-back" label={_tl?'Back':'Back to all tournaments'} onClick={()=>{if(_tl){setTourOpen(false);return;}tourGo('list');}}/>} menu={<TopMenu ct="tour-menu" onClick={()=>setMenuOpen(true)}/>}/>
           {!netOn&&<NetOff k="tourney" style={{margin:'0 '+_safeX('right',16)+' 12px '+_safeX('left',16)}}/>}
-          {tourMsg&&<div style={{background:'rgba(224,168,58,.16)',border:'1px solid rgba(224,168,58,.4)',color:'#f0c24d',borderRadius:10,padding:'9px 12px',fontSize:12.5,margin:'0 '+_safeX('right',16)+' 12px '+_safeX('left',16)}}>{tourMsg}</div>}
-          <div style={{flex:1,minHeight:0,overflowY:'auto',padding:'0 '+_safeX('right',16)+' max(16px,env(safe-area-inset-bottom,0px)) '+_safeX('left',16)}}>
-          {tourView==='list'&&<div style={{display:'flex',flexDirection:'column',gap:10}}>
-            <button onClick={()=>{setTourMsg('');setTourView('create');}} style={{minHeight:44 /* LY31, and the four under it */,padding:'13px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:14,cursor:'pointer'}}>+ Create a tournament</button>
-            {tours.length===0&&<div style={{padding:'24px 6px',textAlign:'center',color:'rgba(255,255,255,.62)',fontSize:13,lineHeight:1.5}}>No tournaments yet. Create the first one, or check back when others have.</div>}
-            {tours.map(t=>(<button key={t.id} onClick={()=>{setTourSel(t.id);setTourView('detail');}} style={{...card,textAlign:'left',cursor:'pointer'}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',gap:8}}><span style={{fontSize:15,fontWeight:800,color:'#fff'}}>{t.name}</span><span style={{fontSize:12,fontWeight:800,color:t.status==='live'?'var(--ok)':'var(--ac2)'}}>{(t.status||'upcoming').toUpperCase()}</span></div>
-              <div style={{fontSize:12,color:'rgba(255,255,255,.6)',marginTop:3}}>{(FMT[t.format]||{}).label||t.format} · {clk(t.tc)} · {whenTxt(t.startAt)}</div>
-              <div style={{fontSize:12.5,color:'rgba(255,255,255,.62)',marginTop:2}}>{(t.players||[]).length} joined{joined(t)?' · you are in':''}</div>
-            </button>))}
-          </div>}
-          {tourView==='create'&&<div style={{display:'flex',flexDirection:'column',gap:14}}>
-            <div><div style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.7)',marginBottom:6}}>Name</div>
-              <input value={tourName} onChange={e=>setTourName(e.target.value)} placeholder="Friday Blitz Arena" maxLength={40} style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:15}}/></div>
-            <div><div style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.7)',marginBottom:6}}>Format</div>
-              <div style={{display:'flex',flexDirection:'column',gap:8}}>{Object.keys(FMT).map(k=>(<button key={k} onClick={()=>setTourFmt(k)} style={{textAlign:'left',padding:'11px 14px',borderRadius:12,cursor:'pointer',background:tourFmt===k?'rgba(var(--acr),.2)':'rgba(255,255,255,.05)',border:tourFmt===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.15)'}}>
-                <div style={{fontSize:14,fontWeight:800,color:tourFmt===k?'var(--ac2)':'#fff'}}>{FMT[k].label} <span style={{fontWeight:600,fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{clk(FMT[k].tc)}</span></div>
-                <div style={{fontSize:12.5,color:'rgba(255,255,255,.55)',marginTop:1}}>{FMT[k].blurb}</div></button>))}</div></div>
-            <div><div style={{fontSize:12,fontWeight:700,color:'rgba(255,255,255,.7)',marginBottom:6}}>Starts</div>
-              <input type="datetime-local" value={tourWhen} onChange={e=>setTourWhen(e.target.value)} style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:15}}/>
-              <div style={{fontSize:12,color:'rgba(255,255,255,.62)',marginTop:4}}>Leave blank for one hour from now. A sensible clock is picked for each format.</div></div>
-            <div style={{display:'flex',gap:8,marginTop:2}}>
-              <button onClick={()=>{setTourMsg('');setTourView('list');}} style={{flex:1,minHeight:44,padding:'12px',borderRadius:12,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.06)',color:'#fff',fontWeight:700,fontSize:13,cursor:'pointer'}}>Cancel</button>
-              <button onClick={doCreate} disabled={tourBusy} style={{flex:1.4,minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:13,cursor:'pointer',opacity:tourBusy?.6:1}}>{tourBusy?'Creating…':'Create'}</button></div>
-          </div>}
-          {tourView==='detail'&&sel&&<div style={{display:'flex',flexDirection:'column',gap:14}}>
-            <div><div style={{fontSize:20,fontWeight:800,color:'#fff'}}>{sel.name}</div>
-              <div style={{fontSize:13,color:'rgba(255,255,255,.6)',marginTop:4}}>{(FMT[sel.format]||{}).label||sel.format} · clock {clk(sel.tc)} · starts {whenTxt(sel.startAt)}</div></div>
-            <div style={card}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--ac2)',marginBottom:8}}>PLAYERS · {(sel.players||[]).length}</div>
-              {(sel.players||[]).map((p,i)=>(<div key={i} style={{display:'flex',alignItems:'center',gap:9,padding:'5px 0'}}>{safePhoto(p.photo)?<img src={safePhoto(p.photo)} referrerPolicy="no-referrer" width={26} height={26} style={{borderRadius:'50%'}} alt=""/>:<span style={{width:26,height:26,borderRadius:'50%',background:'rgba(255,255,255,.12)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:13}}>👤</span>}<span style={{fontSize:13.5,color:'#fff'}}>{p.name||'Player'}</span>{sel.host===p.uid&&<span style={{fontSize:12,fontWeight:800,color:'var(--ac)'}}>HOST</span>}</div>))}
-              {(sel.players||[]).length===0&&<div style={{fontSize:12.5,color:'rgba(255,255,255,.62)'}}>No players yet.</div>}</div>
-            {_rounds.length>0&&<div style={card}><div style={{fontSize:12,fontWeight:800,letterSpacing:.5,color:'var(--ac2)',marginBottom:6}}>{sel.format==='roundrobin'?'SCHEDULE':sel.format==='knockout'?'BRACKET \u00b7 ROUND 1':'ROUND 1'}</div>
-              {_rounds.map((rd,ri)=>(<div key={ri} style={{marginTop:ri?9:2}}>{sel.format==='roundrobin'&&<div style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)',marginBottom:2}}>ROUND {ri+1}</div>}{rd.map((pr,pi)=>(<div key={pi} style={{fontSize:13,color:'#fff',padding:'3px 0'}}>{nameOf(pr[0])} <span style={{color:'rgba(255,255,255,.62)',fontSize:12}}>vs</span> {nameOf(pr[1])}</div>))}</div>))}</div>}
-            {me&&sel.host===me.uid&&sel.status!=='live'&&(sel.players||[]).length>=2&&<button onClick={doStart} style={{minHeight:44,padding:'13px',borderRadius:12,border:'none',background:'var(--gold)',color:'#101010',fontWeight:800,fontSize:14,cursor:'pointer'}}>Start tournament now</button>}
-            {!joined(sel)?<button onClick={()=>doJoin(sel)} style={{minHeight:44,padding:'13px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:14,cursor:'pointer'}}>Join this tournament</button>
-              :<div style={{padding:'13px',borderRadius:12,textAlign:'center',background:'rgba(62,207,122,.14)',border:'1px solid rgba(62,207,122,.4)',color:'var(--ok)',fontWeight:800,fontSize:13.5}}>✓ You are in. Pairings appear here when it starts.</div>}
-          </div>}
-          </div>
-        </div>);})()}
+          <div key={tourView+(_tt?_tt.id+_tt.status+_tt.round:'') /* another view, the start, a new round, the end: from the top again (he may have scrolled to Start, and his game stands first) */} style={{flex:1,minHeight:0,overflowY:'auto',padding:'0 '+_safeX('right',16)+' max(16px,env(safe-area-inset-bottom,0px)) '+_safeX('left',16)}}>
+            <TourPage {...TOUR.page} wide={vp.w>=620} dots={at=>setDots({at,uid:_tt.host,name:_tt.name,from:'tour',tour:_tt.id})} who={(p,at)=>setDots({at,uid:p.uid,name:p.name||'Player',from:'players'})}/>
+          </div></div>);})()}
       {onlineInfo&&<div data-ct="online-info" style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 10px)',left:'50%',transform:'translateX(-50%)',zIndex:9998,background:'linear-gradient(135deg,rgba(110,168,254,.96),rgba(74,120,220,.96))',color:'#0d1626',borderRadius:14,padding:ONLINE_ACK_RE.test(onlineInfo)?'10px 16px':'10px 44px 10px 16px',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,boxShadow:'0 8px 24px rgba(0,0,0,.5)',maxWidth:'92vw',textAlign:'center',animation:'ctDrop .4s cubic-bezier(.2,1.4,.4,1)'}}>{onlineInfo}{!ONLINE_ACK_RE.test(onlineInfo)&&(<button data-ct="online-info-close" aria-label="Dismiss" onClick={()=>setOnlineInfo('')} style={{position:'absolute',top:0,right:0,width:44,height:'100%',minHeight:40,background:'none',border:'none',color:'#0d1626',fontSize:18,fontWeight:900,cursor:'pointer',lineHeight:1}}>✕</button>)}<style>{'@media (prefers-reduced-motion: no-preference){@keyframes ctDrop{from{transform:translate(-50%,-16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}}'}</style></div>}
       {/* #372 CHARTER 2.5: the caption names the item id and what should be true right now, and each card holds its state for at least its own hold time (never under 5s), so the moment survives frame sampling; the last frame says RECORDING COMPLETE so a cut clip is obvious. */}
       {/* #548 item (112), jobs/the-held-bar-sits-on-the-deliverable-and-its-one-tap-eating-region-sits-on-the-footer-2026-10-01, Kunal's default B8-SMALL-DEFAULTS (6): THE INSTRUCTION BAR SITS AT THE TOP, OFF THE FOOTER. At the bottom it covered 96% of the Review summary's pinned footer at every scroll position and 79% of the tab bar, and its Hide control (the one part that takes taps) sat over 'Start review'. */}{recCap&&(<div data-ct="rec-cap" style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 56px)' /* #550, jobs/the-gallery-held-bars-hide-control-covers-the-review-tabs-menu-button-at-three-geometries-2026-11-07: UNDER the header row (its top-right ☰ ends at 46 portrait, 50 at 730x375) and the ‹ and ✕ now sit INSIDE the bar, vertically centred, so nothing protrudes. At 18 with the controls hanging 16px above its corners, the ✕ landed on the ☰ (323..367 x 2..46 at 375x761) and took its tap at 375x761, 320x568 and 730x375 (gate 15 HM). */,left:'50%',transform:'translateX(-50%)',zIndex:9998,background:recCap.done?'rgba(30,110,60,.96)':'rgba(10,12,18,.94)',border:'1px solid '+(recCap.done?'#7bd88f':'rgba(110,168,254,.55)'),borderRadius:12,padding:recCap.hold?'9px 52px':'9px 14px',minHeight:recCap.hold?54:undefined,boxSizing:'border-box',color:'#fff',fontSize:13,fontWeight:800,lineHeight:1.3,boxShadow:'0 6px 20px rgba(0,0,0,.5)',pointerEvents:'none',maxWidth:'92vw',width:'92vw',textAlign:'center',...(recCap.run?{padding:'7px 62px 7px 12px',minHeight:54,textAlign:'left'}:null),...(recCap.box?{left:recCap.box.x,top:recCap.box.y,right:'auto',bottom:'auto',transform:'none',width:recCap.box.w,maxWidth:recCap.box.w}:null) /* QA47: a recording's bar carries Stop at its right end and stands where galPlace found room */}}>{recCap.run&&<button data-ct="rec-cap-stop" aria-label="Stop the recording" onClick={galStop} style={{position:'absolute',top:'50%',transform:'translateY(-50%)',right:4,width:54,height:44,borderRadius:12,border:'1px solid rgba(255,255,255,.45)',background:'rgba(10,12,18,.98)',color:'#fff',fontSize:14,fontWeight:800,cursor:'pointer',pointerEvents:'auto',lineHeight:1}}>Stop</button>}{recCap.hold&&<button data-ct="rec-cap-back" aria-label="Back to the card and its steps" onClick={()=>{clearCapTimer();setRecCap(null);setPreview(true);}} style={{position:'absolute',top:'50%',transform:'translateY(-50%)',left:4,width:44,height:44,borderRadius:22,border:'1px solid rgba(110,168,254,.55)',background:'rgba(10,12,18,.98)',color:'#9fc4ff',fontSize:18,fontWeight:800,cursor:'pointer',pointerEvents:'auto',lineHeight:1}}>‹</button>/* #547 item (93): the held bar keeps a 46-character label of a 608-character instruction; this is the route back to the card and its steps, ON the bar, so the dev row stays hidden */}{recCap.hold&&<button data-ct="rec-cap-done" aria-label="Hide this instruction" onClick={()=>{clearCapTimer();setRecCap(null);}} style={{position:'absolute',top:'50%',transform:'translateY(-50%)',right:4,width:44,height:44,borderRadius:22,border:'1px solid rgba(110,168,254,.55)',background:'rgba(10,12,18,.98)',color:'#9fc4ff',fontSize:15,fontWeight:800,cursor:'pointer',pointerEvents:'auto',lineHeight:1}}>✕</button>}<div style={{fontSize:12,color:recCap.done?'#e6ffe9':'#9fc4ff',...(recCap.run?{display:'flex',flexWrap:'wrap',whiteSpace:'pre',lineHeight:'16px',height:16,overflow:'hidden'}:null) /* QA47: one line always - where the bar is narrow the screen's size gives way */}}><span>🎬 {BUILD_INFO?BUILD_INFO.split(' ')[0]:''}{recCap.i>0?(' · '+recCap.i+'/'+recCap.n):''}{recCap.id?(' · '+recCap.id):''}</span><span> · {vp.w}x{vp.h}</span></div><div>{recCap.l}</div></div>)}
@@ -25012,7 +25181,8 @@ function AppMain(){
         </div>
       </div>)}
       {/* ON8: the card of the three dots, the report, the chat's rules */}
-      {dots&&cloudUser&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
+      {dots&&cloudUser&&dots.from==='tour'&&<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[{k:'report',t:'Report this name',s:'We read it. Nobody in it is told.',go:()=>reportOpen({uid:dots.uid,name:dots.name},[],'tournament')},{k:'hide',t:'Hide this tournament',s:'It goes from your list, on this device.',go:()=>{const id=dots.tour;setDots(null);TOUR.tourHideIt(id);}}]}/>}
+      {dots&&cloudUser&&dots.from!=='tour'&&(()=>{const p={uid:dots.uid,name:dots.name},f=(friendsData.friends||[]).find(x=>x.uid===p.uid),b=blocks[p.uid];return(<DotCard at={dots.at} onClose={()=>setDots(null)} rows={[
         dots.from==='friends'&&f&&!b&&{k:'remove',t:'Remove friend',go:async()=>{setDots(null);if(needNet('friends',()=>{}))return;try{await netWait(window.CTCloud.friendRemove(f.id));setFriendMsg(p.name+' removed.');}catch(e){setFriendMsg('Could not remove '+p.name+' just now. Check your connection and try again.');}}},
         {k:'report',t:'Report '+p.name,s:'We read it. '+p.name+' is not told.',go:()=>reportOpen(p,dots.from==='chat'&&onlineGame?onlineGame.chat:[],dots.from==='chat'&&onlineGame?(onlineGame.code||onlineGame.id):'')},
         b?{k:'unblock',t:'Unblock '+p.name,go:()=>{setDots(null);unblockHim(p.uid);}}:{k:'block',t:'Block '+p.name,s:'No more messages, calls or games with '+p.name+'.',c:'#f0a99f',go:()=>blockHim(p,dots.from==='chat')}]}/>);})()}
@@ -25336,8 +25506,7 @@ function AppMain(){
             </button>
           {voiceLive()&&<VoiceRow w={vp.w}/>}{/* LS47: not there until he has heard it */}
           <div data-ct="menu-share-row" style={{display:'flex',gap:8,marginTop:6,flexWrap:'wrap'} /* #550 one screen: two buttons share one row. Batch 18 B8 (the orchestrator, 24 Dec 2026): each says its name beside its icon. HM26: Share the app, and beside it Report a problem; two boxes of one width, and where the row is narrow (a small phone, a larger text) a name takes its second line inside its 44, so the menu is no taller; where even their longest words do not fit side by side (a 320 phone at 150 percent) they stand one over the other */}><RowBtn ct="menu-share" label="Share the app" minW="min-content" onClick={()=>{const url=APP_SET.address;const flash=(m)=>{setShareMsg(m);setTimeout(()=>setShareMsg(''),2600);};const data={title:APP_SET.name,text:'Learn chess move by move: openings, puzzles, game review, and play the computer or a friend.',url};if(navigator.share){navigator.share(data).catch(()=>{});}else{try{navigator.clipboard.writeText(url).then(()=>flash('✓ Link copied. Send it to a friend.')).catch(()=>flash('Copy the link from your address bar.'));}catch(e){flash('Copy the link from your address bar.');}}}}><RowWord icon="share" tight={vp.w<390} wrap>Share the app</RowWord></RowBtn>{/* HM26: the second button of the row, for everybody once the switch is on */}{fbOn&&<RowBtn ct="menu-problem" label="Report a problem" minW="min-content" onClick={openProblem}><RowWord icon="flag" tight={vp.w<390} wrap>Report a problem</RowWord></RowBtn>}</div>
-          {LEGAL_DRAFT&&<div data-ct="menu-legal-draft" style={{textAlign:'center',fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.62)',marginTop:vp.w<360?2:6 /* #550 legal links: on a narrow phone the links take two rows, and the 4px their 44 tap areas need between the rows comes from here, so the sheet's height does not change */}}>Legal pages: drafts, some details to come</div>}
-          <div style={{display:'flex',flexWrap:'wrap',gap:(vp.w<360?'4px':'0')+' 8px',justifyContent:'center',marginTop:LEGAL_DRAFT?0:(vp.w<360?2:6)}}>{[['Privacy','./privacy.html'],['Terms','./terms.html'],['Refunds','./refund.html'],['Delete account','./delete-account.html']].map(([lab,href])=>(<a key={href} href={href} target="_blank" rel="noopener noreferrer" data-ct="menu-legal" onClick={(cloudUser&&lab==='Delete account')?(e)=>{e.preventDefault();setMenuOpen(false);askDelete();openAcct('');}:undefined /* AC14: signed in it opens the question itself, as Sign out above does; the page is for whoever is signed out */} className="ct-hit44" /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: the box stays 40 tall (the menu keeps one screen); ct-hit44 gives the TAP 44, 2px over and under, which is exactly the gap to the foot button below */ style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.52)',textDecoration:'none',display:'inline-flex',alignItems:'center',minHeight:40,padding:'8px 4px' /* #373 (audit A-11): a bare 16px line box; 40px tap box now */}}>{lab}</a>))}</div>
+          <div style={{display:'flex',flexWrap:'wrap',gap:(vp.w<360?'4px':'0')+' 8px',justifyContent:'center',marginTop:vp.w<360?2:6 /* #557: the pages are no drafts any more (his answer 345 A), so the line that said so above the links is gone; at 2 the links' 44 tap areas touch the row above and do not cover it */}}>{[['Privacy','./privacy.html'],['Terms','./terms.html'],['Refunds','./refund.html'],['Delete account','./delete-account.html']].map(([lab,href])=>(<a key={href} href={href} target="_blank" rel="noopener noreferrer" data-ct="menu-legal" onClick={(cloudUser&&lab==='Delete account')?(e)=>{e.preventDefault();setMenuOpen(false);askDelete();openAcct('');}:undefined /* AC14: signed in it opens the question itself, as Sign out above does; the page is for whoever is signed out */} className="ct-hit44" /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: the box stays 40 tall (the menu keeps one screen); ct-hit44 gives the TAP 44, 2px over and under, which is exactly the gap to the foot button below */ style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.52)',textDecoration:'none',display:'inline-flex',alignItems:'center',minHeight:40,padding:'8px 4px' /* #373 (audit A-11): a bare 16px line box; 40px tap box now */}}>{lab}</a>))}</div>
           {/* #550, jobs/build-menu-one-screen: THE FOOT LINE IS A BUTTON. A player sees the version, a developer the stamp; one tap opens the rows the
               mockup moved behind it (the Evaluation graph for everyone, the Layout readout, Layout overlay and New features for a developer). Open
               too while the readout or the overlay is on, so a dev tool that is drawing is never hidden behind a closed fold. */}
@@ -25636,7 +25805,7 @@ function AppMain(){
               LESSONS. Measured at 320x568: Petroff's Got it sat at 591.5-635.5 in a panel ending at 550 and King's Gambit's at 523.8-567.8, with the
               Related chips (105 and 142px) between the text and the button; Italian in 730x375 at 349.9-393.9 against 357. The chips are the
               secondary path and now sit below the button, inside the card's own scroller, so nothing is lost and the button is on arrival. */}
-          <button data-ct="lesson-intro-go" onClick={()=>setIntroCard(false)} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:15,...(_ig&&_ig.o?{position:'sticky',bottom:0,zIndex:1,boxShadow:btn('','','').boxShadow+',0 '+SHEET_PAD+'px 0 #111218,0 -10px 12px 2px #111218'}:null) /* LS37: a side line's button stays at the card's foot while the words scroll under it. LS40: bottom 0 and not SHEET_PAD - a held box stops at the card's own padding, which the shadow covers; 14 higher, a strip of the words showed under the button */}}>Watch the moves</button>
+          <button data-ct="lesson-intro-go" onClick={()=>{setIntroCard(false);if(learnPhase==='demo'&&demoPly<learnLine.length)setDemoPlaying(true);/* B42 (lessons-11): the moves go on from here. Over a lesson he had left (LS40: the card comes back once with his games) the button that says Watch the moves only closed the card, and nothing moved */}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),width:'100%',marginTop:15,...(_ig&&_ig.o?{position:'sticky',bottom:0,zIndex:1,boxShadow:btn('','','').boxShadow+',0 '+SHEET_PAD+'px 0 #111218,0 -10px 12px 2px #111218'}:null) /* LS37: a side line's button stays at the card's foot while the words scroll under it. LS40: bottom 0 and not SHEET_PAD - a held box stops at the card's own padding, which the shadow covers; 14 higher, a strip of the words showed under the button */}}>Watch the moves</button>
           {/* batch 18 LS39 (US-R390): until the notation page has been opened once, a card with move codes on it says where they are explained. One line, 44 to a finger */}
           {!codesSeen()&&hasCodes((learnIdea||LIB[openIdx].idea||'')+' '+(learnPlans||LIB[openIdx].plans||''))&&(<button type="button" data-ct="intro-codes" onClick={()=>setCodesOver(true)} style={{display:'block',width:'100%',height:44,marginTop:4,padding:0,border:'none',background:'none',fontFamily:'inherit',fontSize:'clamp(12.5px,3.7vw,14px)' /* at 13 the line was 3 points wider than its place at 320 */,lineHeight:'20px',color:'rgba(255,255,255,.72)',textAlign:'center',cursor:'pointer'}}>New to these codes? <span style={{display:'inline-block',whiteSpace:'nowrap' /* the red of gate 177, 24 Dec 2026: his phone at 125 percent text is 300 wide and this line ran 13 out of its place. Where one line does not hold it the link stands whole on a second one, inside the same 44 */,color:'var(--ac2)',fontWeight:700,textDecoration:'underline',textUnderlineOffset:3}}>Two minutes here</span></button>)}
           {/* batch 18 LS40, his picture on question 286: THE LESSON'S SIDE LINES ON ITS FIRST CARD, each a tap away (the first time it opens with its own card, LS37). They stand under the button, as the
@@ -27535,7 +27704,7 @@ function AppMain(){
                 else if(waiting)sub='Waiting for opponent';
                 else sub=(myMove?'Your move':oppNm+' to move')+(corr?(' · '+(expired?(myMove?'you are out of time':'opponent out of time'):fmtLeft(left)+' left')):'');
                 const accent=finished?'rgba(255,255,255,.35)':(myMove?'#86d99a':'rgba(255,255,255,.6)');
-                return(<button key={g.id} onClick={()=>resumeGame(g.id)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',padding:'9px 11px',borderRadius:11,background:myMove?'rgba(134,217,154,.1)':'rgba(255,255,255,.05)',border:'1px solid '+(myMove?'rgba(134,217,154,.35)':'rgba(255,255,255,.12)'),cursor:'pointer',textAlign:'left'}}>
+                return(<button key={g.id} onClick={()=>g.tour?tourResume(g):resumeGame(g.id)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',padding:'9px 11px',borderRadius:11,background:myMove?'rgba(134,217,154,.1)':'rgba(255,255,255,.05)',border:'1px solid '+(myMove?'rgba(134,217,154,.35)':'rgba(255,255,255,.12)'),cursor:'pointer',textAlign:'left'}}>
                   <span style={{width:30,height:30,borderRadius:6,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,background:myC==='w'?'#eee':'#222',color:myC==='w'?'#222':'#eee',border:'1px solid rgba(255,255,255,.2)'}}>{myC==='w'?'♔':'♚'}</span>
                   <span style={{flex:1,minWidth:0}}>
                     <span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>vs {oppNm}</span>
@@ -27623,7 +27792,7 @@ function AppMain(){
               if(og.result){
                 if(oppReq)body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{_ratingLine}{banner('🔄 '+oppName+' wants a rematch')}<div style={g2}><button onClick={onlineDeclineRematch} style={cb(cG)}>Decline</button><button onClick={onlineAcceptRematch} style={acc}>Accept</button></div></div>);
                 else if(iReq)body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{_ratingLine}<button disabled style={{...cb(cG),opacity:.6,cursor:'default'}}>🔄 Rematch offered…</button><div style={g2}><button onClick={onlineCancelRematch} style={cb(cG)}>Cancel</button><button onClick={onlineLeave} style={cb(cV)}>← Leave</button></div></div>);
-                else body=(<div style={{display:'flex',flexDirection:'column',gap:_onLow?4:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+((_ovIc&&!_ovThree)?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{const r=await netWait(window.CTCloud.friendRequest(ou,on2));setOnlineInfo(r&&r.accepted?((r.name||on2)+" had already asked you. You are now friends."):"Friend request sent to "+on2+".");/* AO-20: ON10's answer, in the Friends sheet's words */}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
+                else body=(<div style={{display:'flex',flexDirection:'column',gap:_onLow?4:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+((_ovIc&&!_ovThree)?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{og.tour?/* PL19: it is played once, and the way on is the table */<button data-ct="online-tour" onClick={tourBack} aria-label="Back to the tournament" style={c3('var(--ac)')}>{_ovIc?'🏆':'🏆 Table'}</button>:!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{const r=await netWait(window.CTCloud.friendRequest(ou,on2));setOnlineInfo(r&&r.accepted?((r.name||on2)+" had already asked you. You are now friends."):"Friend request sent to "+on2+".");/* AO-20: ON10's answer, in the Friends sheet's words */}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
               } else if(oppOffered){
                 body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{banner('🤝 '+oppName+' offers a draw')}<div style={_on5?{...g2,gridTemplateColumns:_onLow?'minmax(0,1fr) minmax(0,1fr) 44px':'1fr 1fr 52px',gap:_onGap}:g2}><button onClick={onlineDeclineDraw} style={cb(cG)}>Decline</button><button onClick={onlineAcceptDraw} style={acc}>Accept ½-½</button>{_on5&&_talk({...cb('rgba(255,255,255,.12)'),padding:0,fontSize:20})}</div></div>);
               } else if(confirmResign){
@@ -28775,10 +28944,12 @@ function AppMain(){
               let actions;
               if(rB&&rB!==myColor)actions=(<><button onClick={onlineDeclineRematch} style={gBtn}>Decline</button><button onClick={onlineAcceptRematch} style={oBtn}>Accept rematch</button></>);
               else if(rB===myColor)actions=(<><button disabled style={{...gBtn,opacity:.6,cursor:'default'}}>Rematch offered…</button><button onClick={onlineCancelRematch} style={gBtn}>Cancel</button></>);
+              else if(og.tour)actions=<button data-ct="online-tour-card" onClick={tourBack} style={oBtn}>🏆 Back to the tournament</button>;   /* PL19 */
               else actions=(<><button onClick={onlineOfferRematch} style={oBtn}>🔄 Rematch</button><button onClick={onlineLeave} style={gBtn}>← Leave</button></>);
               return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',zIndex:9,pointerEvents:'auto'}}><div style={{background:'rgba(10,12,18,.93)',border:'2px solid rgba(var(--acr),.6)',borderRadius:16,padding:'18px 22px',textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)',maxWidth:'90%'}}>
                 <div style={{fontSize:'clamp(20px,5.2vw,38px)',fontWeight:800,color:'#fff',letterSpacing:.5,lineHeight:1.05}}>{head}</div>
                 {sub&&<div style={{fontSize:'clamp(14px,3vw,17px)',fontWeight:700,color:'rgba(255,255,255,.82)',marginTop:4}}>{sub}</div>}
+                {_tourNext&&<div data-ct="online-tour-next" role="status" style={{fontSize:'clamp(14px,3.6vw,16px)',fontWeight:700,color:'#f0d48a',lineHeight:1.35,marginTop:10}}>{_tourNext.m.is==='called'?_tourNext.m.name+' is waiting for you.':'Round '+_tourNext.t.round+' has begun.'}<br/>Start within {tourTime(_tourNext.left)}.</div>}
                 <div style={{marginTop:14,display:'flex',gap:9,justifyContent:'center',flexWrap:'wrap'}}>{actions}</div>
               </div></div>);})()}
                         {/* #366 y15b: the round Analyze button, on the board's bottom-right corner. The board keeps its full
@@ -28847,7 +29018,7 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {((_rrOn&&!rrHold&&!rrBusy)||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {((_rrOn&&!rrHold&&!rrBusy)||_onCall||_tourUp)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
@@ -28858,14 +29029,18 @@ function AppMain(){
         const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
         if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
           return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
-            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_onNew?'Match found':'Your move in the online game'}</div>
+            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_onNew?(onlineGame.tour?'Your tournament game has begun':'Match found'):'Your move in the online game'}</div>
             <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_onNew?('You have '+(myColor==='w'?'White':'Black')+' against '+_th+'. '):''}{_ls?<>{_th+' played '}{sanTx(_ls)}{'. '}</>:_onNew?'':('The game with '+_th+' has started. ')}{!_onMine?'They move first.':_onLive?'Your clock is running.':_onN?'It is your move.':'You move first.'}</div>
             <div style={{display:'flex',gap:10,marginTop:10}}>
-              <button onClick={()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);if(libWait)libLeave();_restoreLiveSettings();
-                if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
-                setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');}} style={_go}>Go to the game</button>
+              <button onClick={onlineFront} style={_go}>Go to the game</button>
               <button onClick={_onDone} style={_not}>Later</button>
             </div>
+          </div>);}
+        if(_tourUp){const _tm=_tourCall.m;   /* PL19 */
+          return(<div ref={rrCardRef} data-ct="tour-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="tour-call-title" style={_box}>
+            <div id="tour-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_tm.is==='called'?_tm.name+' is waiting for you':'Round '+_tourCall.t.round+' has begun'}</div>
+            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{'Tournament '+_tourCall.t.name+': you against '+_tm.name+'. Start within '+tourTime(_tourCall.left)+', or it counts as lost.'}</div>
+            <div style={{display:'flex',gap:10,marginTop:10}}><button data-ct="tour-call-go" onClick={()=>TOUR.tourShow(_tourCall.t.id)} style={_go}>Go there</button><button data-ct="tour-call-later" onClick={_tourCall.later} style={_not}>Later</button></div>
           </div>);}
         return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={_box}>
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>

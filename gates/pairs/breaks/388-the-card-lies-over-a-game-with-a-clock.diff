@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index a6bbeb4..79094a4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19652,7 +19652,7 @@
-   /* the final read of batch 18 (puzzles-tactics-1): WHILE A CLOCK OF HIS RUNS IN FRONT OF HIM, OR THE RESULT OF WHAT HE HAS JUST PLAYED STANDS ON THE BOARD, the review-ready card waits: 3 minutes from its
-      first board to the end he reads, a game with a clock against the computer, in Pass and Play or online, and the result card after any game. It comes when that is over, or when he goes elsewhere. Where no
+@@ -21189,3 +21189,3 @@ function AppMain(){
       clock runs (a puzzle, In your head, Look twice, a game without a clock) it comes at once, as he approved it. */
 -  const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):gameResult?!resultCardGone:!!timeCtrl&&timeCtrl.kind!=='corr'&&!!clock.run));rrBusyRef.current=rrBusy;
 +  const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):false));rrBusyRef.current=rrBusy;
-   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);
-   const dispFen=toFEN(boardGame);
-   useEffect(()=>{if(sfEval&&sfEval.fen&&mode==='play'&&opponent==='computer'){playEvRef.current[sfEval.fen]=sfEval.mate!=null?(sfEval.mate>0?10:-10):Math.max(-99,Math.min(99,sfEval.cp/100));}},[sfEval,mode,opponent]);   /* #550 a36 */
+   /* PL19: his round of a tournament has begun while a clock of his runs (another game, a race): that card waits as well, and a line at the edge tells him, when the round opens and when a minute is left */
