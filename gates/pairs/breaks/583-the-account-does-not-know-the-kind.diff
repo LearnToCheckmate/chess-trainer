@@ -1,9 +1,11 @@
 diff --git a/index.html b/index.html
-index cf4794b..41889a9 100644
+index 4730e6a..9c78f33 100644
 --- a/index.html
 +++ b/index.html
-@@ -788,3 +788,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -929,5 +929,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+          then 'off': alerts are off here, though he is signed in. The notification of a review made on the server uses the same address; _pushEnable puts it back with the next such
           review. */
--      const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
-+      const A_KINDS=['move','ask'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
+-      const A_KINDS=['move','ask','streak','note' /* HM27: a player sent a note; the page shows its switch to his account alone, and the function tells no other */], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false,note:false}; };
++      const A_KINDS=['move','ask','note' /* HM27: a player sent a note; the page shows its switch to his account alone, and the function tells no other */], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false,note:false}; };
        const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */
+       const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };

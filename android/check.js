@@ -50,8 +50,8 @@ const missing=['host','name','startUrl','iconUrl'].filter(k=>!words(m[k],1,1e9))
 say(!missing.length,'Bubblewrap accepts the file: host, name, startUrl and iconUrl are there','empty: '+none(missing));
 say(packageOk(m.packageId),'the package name is one Android takes (two parts or more, letters, digits and _, no word of Java): '+m.packageId,m.packageId);
 // The word under the icon: Bubblewrap's own question takes 12 letters at most (cli init.ts, createValidateString(1, 12)) and cuts a name to 12 when it makes one up (TwaManifest.ts,
-// SHORT_NAME_MAX_SIZE). Its build reads no length, and Android has no limit of its own, so a longer word builds; a phone's Home screen may cut it. His answer 304 B of 23 Dec 2026:
-// the word under the icon is the whole name once the name is final. So 12 is said here and stops nothing; 50, Bubblewrap's length for a name, does.
+// SHORT_NAME_MAX_SIZE). Its build reads no length, and Android has no limit of its own, so a longer word builds; a phone's Home screen may cut it. His answer 321 of 24 Dec 2026:
+// the word under the icon is a short name of its own, for the whole name does not fit there. So 12 is said here and stops nothing; 50, Bubblewrap's length for a name, does.
 say(words(m.name,1,50)&&words(m.launcherName,1,50),'the name and the word under the icon fit Bubblewrap\'s 50 letters: "'+m.name+'", "'+m.launcherName+'"',[m.name,m.launcherName].map(x=>String(x).length).join(' and '));
 if(words(m.launcherName,13,50))console.log('     the word under the icon has '+m.launcherName.trim().length+' letters: Bubblewrap\'s own question takes 12 at most, and a phone may cut a longer one');
 say(Number.isInteger(m.appVersionCode)&&m.appVersionCode>=1&&words(m.appVersion,1,50),'the version is a whole number, and a text people see: '+m.appVersionCode+', "'+m.appVersion+'"');
@@ -65,7 +65,8 @@ say(prints(m.fingerprints)&&m.signingKey&&words(m.signingKey.path,6,200)&&words(
 
 // 2. the same values as everywhere else
 const scope=whole(m.fullScopeUrl);
-say(m.host===V.domain&&m.startUrl===V.path&&m.fullScopeUrl===S.address&&m.webManifestUrl===S.address+'manifest.webmanifest'&&m.name===S.name&&m.launcherName===S.shortName&&m.packageId===(S.package||STAND_IN),
+// the address is the NEXT one: the app comes into the store after the website has moved (gates/app-settings.js, THE THREE ADDRESSES)
+say(m.host===V.nextDomain&&m.startUrl===V.nextPath&&m.fullScopeUrl===V.nextAddress&&m.webManifestUrl===V.nextAddress+'manifest.webmanifest'&&m.name===S.name&&m.launcherName===S.shortName&&m.packageId===(S.package||STAND_IN),
   'name, address and package name are the ones of app-settings.json',JSON.stringify([m.host,m.startUrl,m.name,m.launcherName,m.packageId]));
 say(m.themeColor===String(web.theme_color).toUpperCase()&&m.backgroundColor===String(web.background_color).toUpperCase()&&m.display===web.display&&m.orientation===web.orientation,'colours, display and orientation are the ones of the app\'s own manifest.webmanifest',JSON.stringify([web.theme_color,web.background_color,web.display,web.orientation]));
 say(s4.every(s=>scope&&s.url.startsWith(m.fullScopeUrl)),'every entry opens a place inside the app\'s own address',s4.map(s=>s.url).join(', '));
@@ -78,18 +79,22 @@ const FILES=['settings.gradle','gradle.properties','build.gradle','gradle/wrappe
 const gone=FILES.filter(f=>!has('android/'+f));
 say(!gone.length,'every file Bubblewrap makes for these values is there ('+FILES.length+')',none(gone));
 console.log('     left out on purpose: gradlew, gradlew.bat and gradle-wrapper.jar (a program from the network; the workflow and Android Studio fetch Gradle themselves from the version named in gradle-wrapper.properties); ic_maskable (the icon is in layers instead); the notification icon (the app sends none)');
-const I=require(path.join(__dirname,'..','store','icon.js'));const same=I.sameIcon(),drawn=I.compare(ROOT).filter(r=>!r.ok&&/^android\//.test(r.file));
-say(same.ok,'the pictures are drawn from the app\'s own icon',same.why);
+const I=require(path.join(__dirname,'..','store','icon.js'));const same=I.isHis(),drawn=I.compare(ROOT,/^android\//).filter(r=>!r.ok);
+say(same.ok,'the pictures are made from the app\'s own icon, his picture (store/icon-source.png)',same.why);
 say(!drawn.length,'every picture is at its size and as store/icon.js draws it',drawn.map(r=>r.file+' '+r.why).join('; '));
-{const p=I.PAWN,far=Math.max(...p.map(q=>Math.max(Math.hypot(...I.inLayer(q).map(v=>v-I.LAYER/2)),Math.hypot(...I.inLayer(q,I.SHADE.x,I.SHADE.y).map(v=>v-I.LAYER/2))))),tall=I.K*0.43*(I.BOX.t-I.BOX.b);
-  say(far<=33&&tall>=48,'the icon\'s pawn is 48 tall or more and inside the middle circle of 66 that no phone cuts (it is '+tall.toFixed(1)+' tall and reaches '+far.toFixed(1)+' of 33)');
-  const wide=Math.max(...p.map(q=>{const [x,y]=I.in512(q);return Math.max(Math.hypot(x-256,y-256),Math.hypot(x+I.SHADE.x-256,y+I.SHADE.y-256));}));say(wide<=512*0.4,'the app\'s own icon can be cut to any shape as it is ("maskable"): its pawn reaches '+wide.toFixed(0)+' of the 205 points that are never cut');}
-{const size=I.readPng(fs.readFileSync(at('icon-512.png'))),file=(u)=>u&&String(u).startsWith(S.address)?String(u).slice(S.address.length):null;
-  const icons=[m.iconUrl,m.maskableIconUrl].map(file);say(icons.every(f=>f&&has(f))&&size.w>=512&&size.h>=512,'the two icon addresses are files of the app, 512 points or more',JSON.stringify([m.iconUrl,m.maskableIconUrl]));
+// how far the piece reaches from the middle of a picture, and how tall it is, read off the picture's own points. In the layer the shade under the foot is black and never quite solid; on the red
+// the piece is whatever has green in it (the red has 2 of 255)
+const reach=(f)=>{const p=I.readPng(fs.readFileSync(at(f))),m=p.w/2;let far=0,top=p.h,foot=0;for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++){const i=(y*p.w+x)*p.n;if(p.n===4?!(p.px[i+3]>127&&(p.px[i+3]>240||p.px[i]>12)):p.px[i+1]<=24)continue;
+    far=Math.max(far,Math.hypot(Math.max(Math.abs(x-m),Math.abs(x+1-m)),Math.max(Math.abs(y-m),Math.abs(y+1-m))));top=Math.min(top,y);foot=y+1;}return {w:p.w,far,tall:foot-top};};
+{const r=reach(RES+'drawable-xxxhdpi/ic_launcher_foreground.png'),k=108/r.w;
+  say(r.far*k<=33&&r.tall*k>=48,'the icon\'s piece is 48 tall or more and inside the middle circle of 66 that no phone cuts (it is '+(r.tall*k).toFixed(1)+' tall and reaches '+(r.far*k).toFixed(1)+' of 33)');
+  const f='icon-maskable-512.png',w=has(f)?reach(f):{far:1e9,tall:0};say(w.far<=512*0.4&&w.tall>=300,'the icon for a phone that cuts its own shape ("maskable") can be cut to any: its piece reaches '+w.far.toFixed(0)+' of the 205 points that are never cut, and is '+w.tall+' tall');}
+{const file=(u)=>u&&String(u).startsWith(V.nextAddress)?String(u).slice(V.nextAddress.length):null,wide=(f)=>{const p=I.readPng(fs.readFileSync(at(f)));return p.w>=512&&p.h>=512;};
+  const icons=[m.iconUrl,m.maskableIconUrl].map(file);say(icons.every(f=>f&&has(f)&&wide(f))&&icons[0]==='icon-512.png'&&icons[1]==='icon-maskable-512.png','the two icon addresses are files of the app, 512 points or more: the icon whole, and the one that can be cut to any shape',JSON.stringify([m.iconUrl,m.maskableIconUrl]));
   const pics=s4.map(s=>file(s.chosenMonochromeIconUrl||s.chosenIconUrl));say(pics.every(f=>f&&has(f)&&I.readPng(fs.readFileSync(at(f))).w>=96),'the four entries\' pictures are files here, 96 points or more',none(pics.filter(f=>!f||!has(f))));}
 
 // 4. what the files say
-const X={};for(const f of FILES.filter(f=>/\.xml$/.test(f)).concat(['background','foreground','monochrome'].map(k=>'app/src/main/res/drawable/ic_launcher_'+k+'.xml')))X[f]=xml('android/'+f);
+const X={};for(const f of FILES.filter(f=>/\.xml$/.test(f)).concat(['background','monochrome'].map(k=>'app/src/main/res/drawable/ic_launcher_'+k+'.xml')))X[f]=xml('android/'+f);
 const broken=Object.keys(X).filter(f=>X[f].error).map(f=>f+': '+X[f].error);
 say(!broken.length,'every XML file is well formed ('+Object.keys(X).length+')',broken.join('; '));
 // every @thing/name used is made somewhere: a file, a line of a values file, or a resValue line of build.gradle

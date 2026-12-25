@@ -10,9 +10,9 @@
         android:shortcutLongLabel="@string/shortcut_name_0">
         <intent
             android:action="android.intent.action.MAIN"
-            android:targetPackage="com.example.app"
+            android:targetPackage="com.chesssidekick.app"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="https://learntocheckmate.github.io/chess-trainer/?open=play" />
+            android:data="https://chesssidekick.com/?open=play" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
@@ -23,9 +23,9 @@
         android:shortcutLongLabel="@string/shortcut_name_1">
         <intent
             android:action="android.intent.action.MAIN"
-            android:targetPackage="com.example.app"
+            android:targetPackage="com.chesssidekick.app"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="https://learntocheckmate.github.io/chess-trainer/?open=puzzles" />
+            android:data="https://chesssidekick.com/?open=puzzles" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
@@ -36,9 +36,9 @@
         android:shortcutLongLabel="@string/shortcut_name_2">
         <intent
             android:action="android.intent.action.MAIN"
-            android:targetPackage="com.example.app"
+            android:targetPackage="com.chesssidekick.app"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="https://learntocheckmate.github.io/chess-trainer/?open=review" />
+            android:data="https://chesssidekick.com/?open=review" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
     <shortcut
@@ -49,9 +49,9 @@
         android:shortcutLongLabel="@string/shortcut_name_3">
         <intent
             android:action="android.intent.action.MAIN"
-            android:targetPackage="com.example.app"
+            android:targetPackage="com.chesssidekick.app"
             android:targetClass="app.twa.LauncherActivity"
-            android:data="https://learntocheckmate.github.io/chess-trainer/?open=discover" />
+            android:data="https://chesssidekick.com/?open=discover" />
         <categories android:name="android.intent.category.LAUNCHER" />
     </shortcut>
 </shortcuts>

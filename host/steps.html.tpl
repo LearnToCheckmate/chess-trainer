@@ -51,17 +51,16 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="sum">
 <b>Cost</b><span>Nothing. Only the address itself costs, once a year.</span>
 <b>Time</b><span>You work 15 to 20 minutes. After step 6 Claude builds and tests, which takes some hours. The rest comes after that.</span>
-<b>Now</b><span>Nothing yet. The steps wait until the address is yours.</span>
+<b>Now</b><span>The address is yours: {{nextHost}}. Nothing else is done yet. Begin with step 1.</span>
 </div>
 
 <p>In this order the app always opens somewhere, and each step says where. If a step fails, stop. The app still opens where the step before it said.</p>
 
 <h2>Have this ready</h2>
 <ul>
-<li>Your address. The easiest is to buy it at Cloudflare, in the account you use here.</li>
+<li>Your address, {{nextHost}}. It is in your Cloudflare account since 24 December 2026.</li>
 <li>That account at <span class="ad">dash.cloudflare.com</span>, and your sign in at <span class="ad">github.com</span> and at Google.</li>
 <li>A computer is easier. A phone works too.</li>
-<li>Until step 6 tell the address to nobody.</li>
 </ul>
 
 <h2>The steps</h2>
@@ -109,7 +108,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <div class="chips"><span>You</span><span>3 minutes, then waiting</span><span class="tap">Set up a custom domain</span></div>
 <ul>
 <li>In the same project tap <b>Custom domains</b>, then <b>Set up a custom domain</b>.</li>
-<li>Type your address without https:// and tap <b>Continue</b>. It shows you one line, the DNS record. Confirm it.</li>
+<li>Type <b>{{nextHost}}</b> without https:// and tap <b>Continue</b>. It shows you one line, the DNS record. Confirm it.</li>
 <li>Then open your address's own page at Cloudflare: <b>SSL/TLS</b>, <b>Edge Certificates</b>. Switch on <b>Always Use HTTPS</b>.</li>
 <li>If you do not see that switch, look under <b>SSL/TLS</b>, <b>Overview</b> first. It is not shown while the encryption mode there is <b>Off</b>. Cloudflare advises <b>Full (strict)</b>.</li>
 <li>Open your address. You see the app's Home. If not yet, wait and try again.</li>
@@ -124,7 +123,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>At <span class="ad">console.firebase.google.com</span> open the app's project.</li>
 <li>Tap <b>Authentication</b>, then <b>Settings</b>, then <b>Authorized domains</b>.</li>
-<li>Tap <b>Add domain</b>. Type your address without https:// and without a / at its end.</li>
+<li>Tap <b>Add domain</b>. Type <b>{{nextHost}}</b> without https:// and without a / at its end.</li>
 <li>Leave the ones that stand there, <span class="ad">{{formerDomain}}</span> above all.</li>
 </ul>
 <p class="look"><b>Look:</b> open your own address and sign in there. If it says no, stop here and tell Claude. Google's key for the app can have a list of addresses too, and yours then goes on it.</p>
@@ -135,8 +134,8 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <section class="step" data-opens="former own"><h3><i>6</i>Give Claude the address</h3>
 <div class="chips"><span>You, then Claude</span><span>1 minute, then some hours</span><span class="tap">Open it with my progress</span></div>
 <ul>
-<li>Send Claude: "The new address opens", and the address.</li>
-<li>Claude writes it into one file, builds, runs every test and lands it.</li>
+<li>Send Claude: "The new address opens".</li>
+<li>Claude changes two lines in one file, builds, runs every test and lands it.</li>
 <li>Then open the app at <span class="ad">{{formerDomain}}/</span><wbr><span class="ad">{{formerFolder}}</span> on your phone. It says <b>We have a new home</b>.</li>
 <li>Tap <b>Open it with my progress</b>. Your lessons, puzzles, games and settings are at your own address now. Sign in there once on each device.</li>
 <li>From the icon on your Home Screen the app says three steps instead. Follow them.</li>

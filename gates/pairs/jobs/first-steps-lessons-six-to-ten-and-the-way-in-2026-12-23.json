@@ -136,7 +136,8 @@
     "known-kunal761",
     "known-se"
    ]
-  }
+  },
+  {"name": "two-puzzles-end-the-course", "patch": "breaks/545-two-puzzles-end-the-course.diff", "why": "the tree before: with a solved puzzle he is no new player any more, and Next takes him from lesson 2 of how the pieces move to the Italian Game", "mustFailIn": ["wayin-kunal761", "wayin-se", "wayin-sideways"]}
  ],
  "timeoutSec": 1800
 }

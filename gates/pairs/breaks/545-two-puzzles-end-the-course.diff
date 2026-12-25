@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2c7f19b9..148a3f35 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14529,7 +14529,7 @@ function AppMain(){
+   const fsNew=()=>!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);
+   /* AND A COURSE HE HAS BEGUN IS HIS NEXT LESSON UNTIL IT IS DONE (B42, the last read's lessons-4). After its first lesson the Today card's own Next leads to two puzzles; with those he was no new player any more, and
+      Next took him to the Italian Game, at lesson 2 of 'how the pieces move'. The New here card is still a new player's only (_first on Home). */
+-  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome'),p=fsPlaceRead();return (fsNew()||p.d.length>0||p.l>0||p.s>0)&&w!=='club'&&w!=='strong'&&fsOn(p)&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.some(id=>(acctMine||{})[id]!==false))
++  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome'),p=fsPlaceRead();return fsNew()&&w!=='club'&&w!=='strong'&&fsOn(p)&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.some(id=>(acctMine||{})[id]!==false))
+     &&(!_libReady||FSTEPS.length>0);}catch(e){return false;}};   /* a lessons file without the course (an older copy): the card and Next do what they did before */
+   const fsBack=()=>{const h=fsHomeRef.current;fsHomeRef.current=false;setLearnGroup(null);if(h)setHomeScreen(true);};
+   useEffect(()=>{if(libReady&&learnGroup==='first'&&!FSTEPS.length)fsBack();},[libReady,learnGroup]);   // the lessons file came without the course: the page has nothing to show, so it goes back where it was opened from

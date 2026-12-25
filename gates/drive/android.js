@@ -5,10 +5,10 @@
 //   for(const s of A.SCREENS){await A.reach(b,s);for(const p of A.PAGES){await A.page(b,p);const f=A.judge(s,p,await A.read(b));}}
 //
 // A SCREEN IS REACHED ONCE, upright on 360x672, by its own driver's real taps, and the page is then resized: what a phone turned or a foldable opened does. What is read, on each page:
-//   cut    what gates/drive/layout.js calls an overlap, a cut, a spill or a sideways scroll (its board and card kinds are asked here another way), and, on a board screen, a page or a
-//          column that has to be scrolled to see the rest of it
+//   cut    what gates/drive/layout.js calls an overlap, a cut, a spill or a sideways scroll (its board and card kinds are asked here another way), on a board screen a page or a column
+//          that has to be scrolled to see the rest of it, and the words that stand behind the tab bar where no scrolling brings them up (that reader leaves out what is under a fixed layer)
 //   under  the words drawn under 12 points, by gates/drive/drawn.js
-//   small  the controls a finger meets that take a tap over less than 44 either way, less the ones STAY names
+//   small  the controls a finger meets that take a tap over less than 44 either way, less the ones STAY names. One at the edge of a list that scrolls is read once it is brought to the middle
 //   board  how wide the board is, against what the page allows (LIMIT, else the full width upright and the full height sideways)
 const L=require('../lib'),LAY=require('./layout'),K=require('./kept');
 const H=require('./home'),D=require('./lesson'),P=require('./play'),Z=require('./puzzles'),R=require('./review'),M=require('./menu'),F=require('./first-steps');
@@ -16,6 +16,9 @@ const tapTile=async(b,re)=>{await F.discover(b);const p=await b.page.evaluate((s
 const pg=(screen,geo,upright)=>({screen,geo,upright,w:L.GEOS[geo].w,h:L.GEOS[geo].h,n:L.GEOS[geo].w+'x'+L.GEOS[geo].h});
 const PAGES=L.ANDROID.flatMap(([screen,up,side])=>[pg(screen,up,true),pg(screen,side,false)]).concat(pg('344x882',L.FOLD[0],true),pg('690x829',L.FOLD[1],true));
 const [CLOSED,OPEN]=PAGES.slice(-2);   // the folding phone, closed and open
+/* a small Android tablet: two pages more for the screens without a board (B50, layout-home-2, -3 and -9: Puzzles, Discover and New game were cut or small there) */
+const SMALLTAB={on:/^(the first question|Home|Home, the first time|New game|New game, online|the opponents|Discover|Puzzles|Look and feel)$/,pages:[pg('601x1007',L.SMALLTAB[0],true),pg('601x1007',L.SMALLTAB[1],false)]};
+const pagesOf=s=>s.board||!SMALLTAB.on.test(s.k)?PAGES:PAGES.concat(SMALLTAB.pages);
 const store=async(b,o)=>{await b.page.evaluate((o)=>{for(const k in o){if(o[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));}},o);await b.open();};
 const S=(k,board,go)=>({k,board,go});
 const SCREENS=[
@@ -39,29 +42,60 @@ const SCREENS=[
   S('Review, no games',0,b=>R.states['list-empty'](b)),S('Review',0,b=>R.states['list-stored'](b)),S('the summary',0,b=>R.states['summary'](b)),S('the review\'s More',0,b=>R.states['more-sheet'](b)),S('the picture to share',0,async b=>{await R.states['moves-ply31'](b);await b.tapCt('rev-more',450);await b.tapCt('rev-share',900);})   // RV80
 ];
 /* A CONTROL UNDER 44 THAT STAYS, with its reason: found by [its hook] and its words. */
-const STAY=[];
+const STAY=[
+  {re:/^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?(!!|!|\?|\?\?|\?!|!\?)?$/,why:'a move in a row of moves: in a Coach mode game the whole row takes its tap, for the nearest move and 44 tall (TC-LY31d); in the strip of Review it is 44 tall and as wide as its letters (TC-LY34b). The words of gate 475'},
+  {re:/^\[eval-graph-dot\]/,why:'a marked point on the graph of a review, which is one target as wide as the board: a tap beside a point opens the move that stands there (RV59, gate 482). The words of gate 475'}];
 /* WHERE THE ROWS ROUND A BOARD LEAVE IT LESS THAN THE PAGE'S WIDTH: the least it may be there, measured on the tree this file was written on. A page and a screen not named here give the board all of it. */
-const LIMIT={};
+// {page: [{on: which screens, w: the least it may be, why}]}. The two pages are an open folding phone in Chrome, nearly as tall as wide: under a board of the whole width there would be no room for a single row.
+const SQUARE_GAME='the page is about as tall as it is wide, and the rows are at their least: 46 for the top row, 24 for each player\'s bar (one line), 44 for the buttons, the move list behind its button';
+const SQUARE_PUZZLE='the page is about as tall as it is wide, and what stands round a puzzle\'s board is its top row with the count, the one line that says what to do, and the row of buttons';
+const LIMIT={
+  '673x673':[{on:/^two players/,w:531,why:SQUARE_GAME},{on:/^a game/,w:521,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:514,why:SQUARE_PUZZLE}],
+  '690x749':[{on:/^two players/,w:607,why:SQUARE_GAME},{on:/^a game/,w:597,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:590,why:SQUARE_PUZZLE}]};
 /* WHAT THE LAYOUT READER FINDS AND IS MEANT TO BE SO, by kind and words. */
 const MEANT=[];
 const CLEAR=['ct_keptgame','ct_mymistakes','ct_lastlesson','ct_daily3','ct_learnprog','ct_tacplace','ct_tacsolved','ct_firststeps','ct_lineintro'];
 async function reach(b,s){await b.page.setViewportSize({width:360,height:672});await b.open();await store(b,Object.assign({ct_welcome:'harness'},Object.fromEntries(CLEAR.map(x=>[x,null]))));await s.go(b);await b.settle(500);}
-async function page(b,p,ms){await b.page.setViewportSize({width:p.w,height:p.h});await b.page.waitForTimeout(ms==null?420:ms);}
+/* THE PAGE HAS ITS SIZE AND STANDS STILL: the board's box, and how tall the page is, the same for ten frames; the app fits a page to a new size within a few. ms: wait that long instead */
+const STILL=()=>new Promise(ok=>{const t0=performance.now();let last='',n=0;const sig=()=>{const r=document.getElementById('root');return innerWidth+'x'+innerHeight+' '+(r?r.scrollHeight:0)+' '+[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>{const q=d.getBoundingClientRect();return [q.left,q.top,q.width].map(v=>Math.round(v*2)).join();}).join(' ');};
+  const f=()=>{const s=sig(),t=performance.now()-t0;n=s===last?n+1:0;last=s;if((n>=10&&t>200)||t>1500)ok(Math.round(t));else requestAnimationFrame(f);};requestAnimationFrame(f);});
+async function page(b,p,ms){await b.page.setViewportSize({width:p.w,height:p.h});if(ms!=null)await b.page.waitForTimeout(ms);else await b.page.evaluate(STILL);}
 const READ=()=>{
-  const r1=v=>Math.round(v*10)/10;const X=window.__ctDrawn;const c=X.small(43.5),vis=X.shown;
+  const r1=v=>Math.round(v*10)/10;const X=window.__ctDrawn;const vis=X.shown;
+  const up=(e)=>{let p=e.parentElement;for(;p&&p!==document.documentElement;p=p.parentElement)if(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+1)return p;return null;};   // the box a finger scrolls it in
+  const mid=(e)=>{const p=up(e);if(!p)return null;const was=p.scrollTop,q=e.getBoundingClientRect(),v=p.getBoundingClientRect();p.scrollTop+=(q.top+q.height/2)-(Math.max(0,v.top)+Math.min(innerHeight,v.bottom))/2;const m=X.reach(e,30);p.scrollTop=was;return m;};
+  const c={n:0,small:[]};for(const e of document.querySelectorAll('button,a[href],input,select,textarea,[role=button],[role=tab],[role=switch]')){if(!vis(e)||e.disabled)continue;let m=X.reach(e,30);if(!m.met)continue;c.n++;if(m.rh>=43.5&&m.rw>=43.5)continue;const k=mid(e);if(k&&k.met)m=k;if(m.rh>=43.5&&m.rw>=43.5)continue;
+    c.small.push({n:((e.innerText||'').replace(/\s+/g,' ').trim()||e.getAttribute('aria-label')||e.getAttribute('title')||e.getAttribute('placeholder')||e.type||e.tagName).slice(0,34),ct:e.getAttribute('data-ct')||'',d:m.w+'x'+m.h,r:m.rw+'x'+m.rh,y:m.top});}
+  const tb=[...document.querySelectorAll('[data-ct="tabbar"]')].filter(vis).map(e=>e.getBoundingClientRect()).find(q=>q.width>innerWidth/2&&q.top>innerHeight/2),behind=[];
   const grids=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));const under=[];
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let t;(t=w.nextNode());){const p=t.parentElement;if(!t.nodeValue.trim()||!p||p.closest('script,style,option')||!vis(p))continue;const g=document.createRange();g.selectNodeContents(t);const q=g.getBoundingClientRect();
-    if(q.width<1||q.right<0||q.left>innerWidth||q.bottom<0||q.top>innerHeight)continue;const x=Math.min(innerWidth-1,Math.max(0,q.left+q.width/2)),y=Math.min(innerHeight-1,Math.max(0,q.top+q.height/2));const h=document.elementFromPoint(x,y);if(h&&!(h===p||p.contains(h)||h.contains(p)))continue;
+    if(q.width<1||q.right<0||q.left>innerWidth||q.bottom<0||q.top>innerHeight)continue;const x=Math.min(innerWidth-1,Math.max(0,q.left+q.width/2)),y=Math.min(innerHeight-1,Math.max(0,q.top+q.height/2));const foot=tb&&q.bottom>tb.top+1&&!p.closest('[data-ct="tabbar"]')?document.elementFromPoint(x,Math.min(innerHeight,q.bottom)-2):null;if(foot&&foot.closest('[data-ct="tabbar"]')){const s=up(p),z=s?s.scrollHeight-s.clientHeight-s.scrollTop:0;if(q.bottom-tb.top>z+1)behind.push('"'+t.nodeValue.trim().slice(0,24)+'" stands '+r1(q.bottom-tb.top)+' under the tab bar\'s top');}
+    const h=document.elementFromPoint(x,y);if(h&&!(h===p||p.contains(h)||h.contains(p)))continue;
     if(grids.some(k=>k.contains(p)))continue;const f=X.px(p);if(f<11.95)under.push(t.nodeValue.trim().slice(0,24)+' '+r1(f));}
   const bd=grids.map(d=>d.getBoundingClientRect()).filter(q=>q.width>=60).sort((a,b)=>b.width-a.width)[0];
   const scr=[];for(const e of document.querySelectorAll('#root,.ctside')){const dy=e.scrollHeight-e.clientHeight,o=getComputedStyle(e).overflowY;if(dy>1&&/auto|scroll/.test(o)&&vis(e))scr.push((e.id==='root'?'the page':'the column beside the board')+' '+dy);}
-  return {vw:innerWidth,vh:innerHeight,n:c.n,small:c.small,under:[...new Set(under)],board:bd?{x:r1(bd.left),y:r1(bd.top),w:r1(bd.width),h:r1(bd.height)}:null,scr};};
+  return {vw:innerWidth,vh:innerHeight,n:c.n,small:c.small,under:[...new Set(under)],behind:[...new Set(behind)],board:bd?{x:r1(bd.left),y:r1(bd.top),w:r1(bd.width),h:r1(bd.height)}:null,scr};};
 async function read(b){const m=await b.page.evaluate(READ);m.found=(await b.page.evaluate(LAY.MEASURE)).findings.filter(f=>f.kind!=='board'&&f.kind!=='card').map(f=>f.kind+' | '+f.desc+' | '+JSON.stringify(f.detail));return m;}
-const limit=(s,p)=>{const v=LIMIT[p.n]&&LIMIT[p.n][s.k];return v!=null?v:p.upright?p.w:p.h;};
-function judge(s,p,m){const f={cut:m.found.filter(x=>!MEANT.some(q=>q.re.test(x)&&(!q.on||q.on.test(s.k)))),under:m.under.slice(),small:m.small.map(x=>'['+x.ct+'] '+x.n+' '+x.r).filter(x=>!STAY.some(q=>q.re.test(x))),board:[]};
-  if(s.board){f.cut.push(...m.scr.filter(x=>!MEANT.some(q=>q.re.test(x)&&(!q.on||q.on.test(s.k)))));const lim=limit(s,p);if(!m.board)f.board.push('no board');else if(m.board.w<lim-1)f.board.push(m.board.w+' of '+lim);
+const USED=new Map(),use=(q,s,p)=>{if(!USED.has(q))USED.set(q,new Set());USED.get(q).add(s.k+' at '+p.n);};   // which entry let what pass
+const all=p=>p.upright?p.w:p.h,limit=(s,p)=>{const v=(LIMIT[p.n]||[]).find(q=>q.on.test(s.k));return v?v.w:all(p);};
+const named=(list,s,p,x)=>{const q=list.find(q=>q.re.test(x)&&(!q.on||q.on.test(s.k))&&(!q.at||q.at.test(p.n)));if(q)use(q,s,p);return !!q;};
+/* for the end of a run: each entry that let something pass, with how often and its reason, and each that nothing needed */
+const uses=()=>[...STAY.map(q=>['STAY '+q.re,q]),...MEANT.map(q=>['MEANT '+q.re,q]),...Object.entries(LIMIT).flatMap(([n,l])=>l.map(q=>['LIMIT '+n+' '+q.on+' '+q.w,q]))].map(([k,q])=>{const u=[...(USED.get(q)||[])];return k+': '+(u.length?u.length+' ('+u.slice(0,3).join('; ')+(u.length>3?'; ...':'')+') - '+q.why:'NOT NEEDED in this run');});
+function judge(s,p,m){const f={cut:m.found.concat(m.behind).filter(x=>!named(MEANT,s,p,x)),under:m.under.slice(),small:m.small.filter(x=>!named(STAY,s,p,(x.ct?'['+x.ct+'] ':'')+x.n)).map(x=>'['+x.ct+'] '+x.n+' '+x.r),board:[]};
+  if(s.board){f.cut.push(...m.scr.filter(x=>!named(MEANT,s,p,x)));const lim=limit(s,p);if(!m.board)f.board.push('no board');else{if(m.board.w<lim-1)f.board.push(m.board.w+' of '+lim);else if(m.board.w<all(p)-1)use(LIMIT[p.n].find(q=>q.on.test(s.k)),s,p);}
     if(m.board&&(m.board.x<-0.6||m.board.y<-0.6||m.board.x+m.board.w>p.w+0.6||m.board.y+m.board.h>p.h+0.6))f.board.push('it runs off the page');}
   return f;}
+/* A GAME STARTED ON ITS PAGE (block G). The walk reaches a screen on one page and then gives the page its size; a phone has its size from the start, and there the final read of 24 Dec 2026 saw what a
+   page resized forgives (layout-home-1 and -7): a game's board 256 of 360, and one drawn smaller for a frame that then grew. start() opens the app on the page, starts a game by real taps, makes a
+   move, and gives the reading of the walk with mv: where the board stood, in every painted frame in which it was in sight, one entry for each place and size. */
+const START=['w360h512','w375h553','w360h568','w393h659','w585h746','w673h673','w690h749'].map(g=>pg(L.GEOS[g].label.replace(/^\S+ /,''),g,true)).flatMap(p=>[{k:'two players',p},{k:'a game',p}]).concat({k:'two players with a clock',p:PAGES[0]});
+const REC=()=>{const M=window.__mv=[];let last='';const f=()=>{try{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>[d,d.getBoundingClientRect()]).filter(q=>q[1].width>=150).sort((a,b)=>b[1].width-a[1].width)[0];
+    if(g){const q=g[1];let seen=0;for(const [x,y] of [[.06,.94],[.94,.94],[.5,.7]]){const h=document.elementFromPoint(q.left+q.width*x,q.top+q.height*y);if(h&&g[0].contains(h))seen++;}
+      if(seen>=2){const k=[q.left,q.top,q.width].map(v=>Math.round(v*10)/10).join(' ');if(k!==last){last=k;M.push(k);}}}}catch(e){}requestAnimationFrame(f);};requestAnimationFrame(f);};
+async function start(b,x){await b.page.evaluate(()=>{try{localStorage.removeItem('ct_keptgame');}catch(e){}}).catch(()=>{});await b.page.setViewportSize({width:x.p.w,height:x.p.h});await b.open();await b.tile('Play');await b.settle(300);
+  if(x.k==='a game'){await P.tapBtn(b,/^Computer$/,300);await P.tapStart(b,900);await b.move('e2','e4',900);}
+  else{await P.tapBtn(b,/^Pass & Play$/,250);await P.selectTime(b,x.k==='two players'?null:'5 min');await P.tapStart(b,700);await b.move('e2','e4',450);}
+  const m=await read(b);m.mv=await b.page.evaluate(()=>window.__mv);return m;}
 /* WHERE HE IS, for the phone that folds: the pieces of the 64 squares and the way round, the words that say where he is on that screen, and the board's box. Found by hooks older than this job. */
 const FOLDS=[
   {k:'a game',words:{moves:'[data-ct="play-moverow"]',above:'[data-ct="pbar-top"]',below:'[data-ct="pbar-bottom"]'},go:b=>P.states['cpu-4ply'](b)},
@@ -74,4 +108,4 @@ const HERE=(words)=>{const r1=v=>Math.round(v*10)/10;const g=[...document.queryS
   const W={};for(const k in words){const [sel,at]=words[k].replace(/^@/,'').split('|');const e=[...document.querySelectorAll(sel)].find(x=>at||(x.textContent||'').trim());W[k]=!e?null:at?e.getAttribute(at):(e.textContent||'').replace(/\d+:\d\d/g,'').replace(/(^|\s|[a-z])([+\-\u2212]?\d{1,2}\.\d|[+\-\u2212]?[M#]\d+)(?=\s|$|[A-Z])/g,'$1').replace(/\s+/g,' ').trim();}
   return {pieces:sq.map(x=>{const i=x.querySelector('img');return i?h(i.src):'-';}).join(' '),n:sq.filter(x=>x.querySelector('img')).length,round:sq.slice(56).map(x=>(x.innerText||'').trim().slice(-1)).join(''),words:W,board:{x:r1(q.left),y:r1(q.top),w:r1(q.width),h:r1(q.height)},vw:innerWidth,vh:innerHeight};};
 const here=(b,f)=>b.page.evaluate(HERE,f.words);
-module.exports={PAGES,CLOSED,OPEN,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,reach,page,read,judge,limit,store};
+module.exports={PAGES,CLOSED,OPEN,SMALLTAB,pagesOf,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,uses,reach,page,read,judge,limit,store,START,REC,start};

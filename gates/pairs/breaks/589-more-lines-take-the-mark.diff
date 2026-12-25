@@ -1,0 +1,19 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3e58041f..912887d0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8012,12 +8012,12 @@ const lpMarks=(a,b)=>({...((a.whole||b.whole)?{whole:1}:(a.whole===0||b.whole===
+ /* what a store of days (P) says of a lesson and its lines: read on the lesson, on the Train page and in the coach's plan */
+ const linesOf=(op)=>{const a=[{key:op.name,name:'Main line'}];(op.vars||[]).forEach(v=>a.push({key:op.name+'§'+v.name,name:v.name}));return a;};
+ const lpDays=(P,k)=>{const c=P[k];return (c&&Array.isArray(c.days))?c.days:[];};
+-const lpStats=(op,P)=>{const ls=linesOf(op),u=new Set();let lr=0;ls.forEach(l=>{const d=lpDays(P,l.key);if(d.length>=1)lr++;d.forEach(x=>u.add(x));});const own=P[op.name],cov=lr>=ls.length||!!(own&&own.whole===1&&lr>0);
++const lpStats=(op,P)=>{const ls=linesOf(op),u=new Set();let lr=0;ls.forEach(l=>{const d=lpDays(P,l.key);if(d.length>=1)lr++;d.forEach(x=>u.add(x));});const own=P[op.name],cov=lr>=ls.length;
+   return {lines:ls.length,linesLearned:lr,unionDays:u.size,coverage:cov,more:cov?ls.length-lr:0 /* lines that came after he had learned the lesson */,mastered:u.size>=LEARN_GOAL&&cov};};
+ const newLines=(n)=>n+' new line'+(n===1?'':'s');
+ const lpSay=(st)=>st.mastered?'\u2605 Mastered'+(st.more?' \u00b7 '+newLines(st.more):''):st.coverage?'Learned \u2713 \u00b7 '+(st.more?newLines(st.more):st.unionDays+'/'+LEARN_GOAL+' clean runs' /* HM21, row 22: the table's 'clean runs to Mastered' is 283 wide in the row's 272 on a 375 phone and would take a second line; the lesson's own page and its finish card say what the runs count toward */):st.linesLearned>0?'In progress \u00b7 '+st.linesLearned+'/'+st.lines+' lines learned':'';   // the Train page's words; '' none of it learned
+ const lpMastered=(P,lib)=>lib.filter(o=>groupOf(o.cat)!=='endgames'&&lpStats(o,P).mastered).length+Object.values(P).filter(e=>e&&e.star).length;   // the plan's 'mastered overall': openings and gambits, and those of LS42's fourteen that he had mastered as lessons
+-const lpTick=(P,k)=>{const c=P[k];return c&&c.star?'\u2605 ':lpDays(P,k).length>=1?'\u2713 ':'';};   // before a side line's name: learned, or the star of the lesson it was
++const lpTick=(P,k)=>{return lpDays(P,k).length>=1?'\u2713 ':'';};   // before a side line's name: learned, or the star of the lesson it was
+ const lpPut=(P,op,key,days,bseq)=>{const q={...P,[key]:{...P[key],learned:true,days,bseq}},m=q[op.name];if(m)q[op.name]={...m,whole:(m.whole===1||linesOf(op).every(l=>lpDays(q,l.key).length>0))?1:0};return q;};   // a clean run is kept (finishRep)
+ const migLearnProg=(o)=>{if(!o||typeof o!=='object')return o;let ch=false;const out={...o};
+   for(const k of Object.keys(o)){const nk=libLineKey(k);if(nk===k)continue;ch=true;const a=out[nk]||{},b=o[k]||{};const days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();
