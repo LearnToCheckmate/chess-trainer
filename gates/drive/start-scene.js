@@ -2,7 +2,7 @@
 // gates/drive/start-scene.js - the scene at the start on Home (HM30, batch 18 #557, B62; story US-R453), stopped at a moment. Written for gate 637, used by gate 593 (TC-LY39l).
 //
 // THE SCENE HAS NO SWITCH FOR A TEST, and needs none: it puts its parts in place once for every frame the browser gives it, by the time that comes with the frame. The clock put in here stands behind
-// requestAnimationFrame: it goes 48 milliseconds a frame until the moment asked for and then stands still, so the app itself shows that moment, over and over. Which of the functions that ask for a frame is the scene's is
+// requestAnimationFrame: it goes 16 milliseconds a frame through the scene's first 0.6 seconds, in which it asks whether frames come late, then 48, until the moment asked for, and there it stands still, so the app itself shows that moment, over and over. Which of the functions that ask for a frame is the scene's is
 // seen by what it does: it is the first one after which a pawn has a place of its own. While it plays its parts stand in a tree of their own (a shadow root), where nothing that reads the page meets them; this file does.
 //   await S.init(b)                 before b.open(): the clock is there from the first frame on; the scene waits at its beginning. S.init(b,true): the browser's own time, and the frames of the scene are only counted
 //   await S.hold(b)                 on a page that is open: the clock is put in and the scene begun again
@@ -22,7 +22,7 @@ const CLOCK=(free)=>{if(window.__scene||window!==window.top)return;const R=windo
   // the parts of the scene: the ones that play, or the three that stay
   window.__sceneParts=()=>{const e=document.querySelector('[data-ct="home-elephant"]'),h=e&&[...e.children].find(x=>x.shadowRoot);return h?[...h.shadowRoot.children]:e&&e.children[0]?[...e.children[0].children]:[];};
   const placed=()=>{const k=window.__sceneParts();return k.length>3&&!!k[3].style.transform;};
-  window.requestAnimationFrame=(f)=>R((ms)=>{if(ms!==real){real=ms;now=free?ms:Math.min(now+48,from===null?Infinity:from+goal);}const t=now,was=!mine&&placed();f(t);if(!mine&&!was&&placed()){mine=f;from=t;}if(f===mine)S.frames.push(performance.now());});};
+  window.requestAnimationFrame=(f)=>R((ms)=>{if(ms!==real){real=ms;now=free?ms:Math.min(now+(from===null||now-from<600?16:48),from===null?Infinity:from+goal);}const t=now,was=!mine&&placed();f(t);if(!mine&&!was&&placed()){mine=f;from=t;}if(f===mine)S.frames.push(performance.now());});};
 const two=(b)=>b.page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
 const begun=(b,ms)=>b.page.waitForFunction(()=>window.__scene.at()>=0,null,{timeout:ms||12000}).then(()=>true,()=>false);
 const init=(b,free)=>b.ctx.addInitScript(CLOCK,!!free);

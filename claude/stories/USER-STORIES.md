@@ -5147,7 +5147,7 @@ As a player I see the elephant when I open the app: it walks in from the right, 
 - It never keeps me waiting: whatever I tap does its work at once, and the scene ends with that tap. (TC-HM30d)
 - Nothing else of Home moves for it. (TC-HM30c)
 - It is as large as the room allows, on my phone, an iPad and a computer, and never cut. (TC-HM30i, TC-HM30j)
-- It runs smoothly on a slow phone, and on one that is too slow for it the elephant just stands there. When it has ended nothing of it costs anything any more. (TC-HM30e)
+- It runs smoothly on a slow phone. If the app is still busy with its start the elephant waits until the phone has time for it; on a phone that is too slow for it, it just stands there. When it has ended nothing of it costs anything any more. (TC-HM30e)
 - If I have asked my phone for less motion, the elephant just stands there, too. (TC-HM30f)
 - Home does not wait for the pictures. If they are not there in two seconds the queen plays as before, and the elephant comes the next time. (TC-HM30g)
 - Once I have opened the app with a connection it plays without one, too. (TC-HM30m)

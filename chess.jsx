@@ -11498,9 +11498,10 @@ function QueenGlyph({idp='q',style}){
        times that is 3 of the 16 thousandths of a second a frame has (one canvas took 14, a picture of its own for each drawing 4). They stand in a tree of their own (a shadow root) in one box as wide as the window,
        which cuts what is outside: Home is never wider for them, and nothing that reads or measures the page meets them. What stays is an ordinary picture on the page, with the same shadow and the same light.
      IT ENDS at START_T, or at once with a touch anywhere: the touch does what it does, and the last picture stands. A touch on the scene when it stands plays it again. When it has ended nothing of it runs.
-     Whoever asked his phone for less motion sees the last picture, and nothing moves. The first half second, in which the elephant is not there yet, is used to put up every drawing once, too faint to be seen: so none
-       has to be unpacked on the way, and a phone on which half of these frames come late could not show fifty a second: it gets the last picture, until the app is started again (_startSlow). */
-const START_T=4.1,START_WAIT=2000,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
+     Whoever asked his phone for less motion sees the last picture, and nothing moves. In the first half second the elephant is not there yet, and every drawing is put up once, too faint to be seen: so none has to be
+       unpacked on the way. It comes when the phone has time for it: while half of the last twenty frames come late (the app is still starting, or the phone could not show fifty a second) the pawns stand and wait, up to
+       START_CALM; then the last picture is there instead, and after the second time that is all until the app is started again (_startSlow). */
+const START_T=4.1,START_WAIT=2000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
 function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_cl(u);return u*u*(3-2*u);};
   const ex=(t)=>{const p=_cl((t-T0)/(T1-T0));return x0*(1-(p<.72?p*p*.55/.5184:.55+.45*(1-Math.pow(1-(p-.72)/.28,2))));},xb=ex(TL);
   const hit=START_PX.map((x,i)=>{for(let t=T0;i&&t<T1;t+=.002)if(ex(t)-53.3<=x+START_PW*.3)return t;return null;}),bump=hit.filter(h=>h!==null);
@@ -11542,19 +11543,19 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil
   const to=(i,x,y,o,r,s)=>{const e=E[i].style;e.transform='translate('+(x*k).toFixed(2)+'px,'+(y*k).toFixed(2)+'px)'+(r?' rotate('+r.toFixed(3)+'deg)':'')+(s!==undefined?' scale('+s.toFixed(3)+')':'');e.opacity=o;};
   E[0].style.opacity=S.glow;to(1,S.under[0],0,S.on?1:0,0,S.under[1]);S.pawns.forEach(([X,Y,R,o,s,so],i)=>{to(2+2*i,X,0,so,0,s);to(3+2*i,X,Y,o,R);});S.dust.forEach((d,i)=>{if(d)to(10+i,d[0],d[1],d[3],0,d[2]);else E[10+i].style.opacity=0;});to(N,S.x,S.y,S.on?1:faint,S.r);
   [a,b].forEach((e,i)=>{const p=two[i];e.opacity=p?p[1]:0;if(p)e.backgroundPosition=p[0]%5*25+'% '+(p[0]/5|0)*25+'%';});trunk.opacity=of(24);trunk.transform='rotate('+S.trunk+'rad)';last.opacity=of(25);}
-let _startCut=0,_startSlow=false;   // the time stamp of the touch that ended the scene; a phone that cannot draw it
+let _startCut=0,_startSlow=0;   // the time stamp of the touch that ended the scene; how often this phone had no time for it
 const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:(e)=>{const own=_startCut&&e.timeStamp-_startCut<1000;_startCut=0;if(!own)again();}});   // on the stage: the touch that ends the scene does not begin it again
 const lessMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 const startAsk=(k)=>{if(_cvAt[k]===2&&!_cvIm[k])_cvAt[k]=0;carvedAsk(k);};   // one that did not come the last time has another chance
 const startLate=(g)=>{g.sort((a,b)=>a-b);const q=(f)=>g[g.length*f|0];return q(.5)>22&&!(q(.2)>30&&q(.8)<37);};   // half of the frames come late. A phone that saves its battery gives everything thirty a second, and evenly: that is not late
 function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=useState(0),box=useRef(null),tall=useRef(h);tall.current=h;
-  useLayoutEffect(()=>{if(end)return;const c=box.current,root=c.attachShadow({mode:'open'}),st=c.closest('.ct-intro'),s=st.closest('[data-ct="home-scroller"]');let off=false,raf=0,E=null,at=null,seen='',t=0,last=0,was=0,n=0,gaps=[];
+  useLayoutEffect(()=>{if(end)return;const c=box.current,root=c.attachShadow({mode:'open'}),st=c.closest('.ct-intro'),s=st.closest('[data-ct="home-scroller"]');let off=false,raf=0,E=null,at=null,seen='',t=0,last=0,n=0,gaps=[],wait=0;
     const stop=()=>{if(!off){off=true;cancelAnimationFrame(raf);setEnd(true);}},touch=(e)=>{if(e.type==='pointerdown')_startCut=e.timeStamp;stop();};
     // the boxes are made for the size the stage has, now and whenever it or the window is another one. side: how far the window goes on beside the stage, in the stage's own points (Home may be drawn larger, homeFit)
     const fit=()=>{const q=st.getBoundingClientRect(),W=s?s.clientWidth:window.innerWidth,v=[q.left,q.width,q.height,W].join();if(v===seen)return;seen=v;const k=tall.current/92,zoom=q.height/tall.current||1,m=Math.max(0,Math.min(q.left,W-q.right))/zoom;setSide(m);at=startAt(Math.max(262,(q.width/zoom/2+m)/k+54));E=startMake(root,k);};
-    const step=(ms)=>{if(off)return;if(last)t+=Math.min(.05,(ms-last)/1000);last=ms;if(t>=START_T)return stop();   // a page nobody sees gets no frame, and goes on where it was
-      fit();const S=at(t),k=tall.current/92;if(t<.5){const p=performance.now();if(was)gaps.push(p-was);was=p;S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;startPut(E,S,k,.004);}
-      else{if(gaps){const g=gaps;gaps=null;if(g.length>5&&startLate(g)){_startSlow=true;return stop();}}startPut(E,S,k,0);}raf=requestAnimationFrame(step);};
+    const step=(ms)=>{if(off)return;const d=last?ms-last:0;last=ms;t+=Math.min(.05,d/1000);if(t>=START_T)return stop();   // a page nobody sees gets no frame, and goes on where it was
+      if(gaps){if(d)gaps.push(d);if(t>=.5){if(!startLate(gaps.slice(-20)))gaps=null;else if((wait+=d)<START_CALM)t=.499;else{_startSlow++;return stop();}}}
+      fit();const S=at(t);if(gaps){S.pics=[[n%24,1],[(n+12)%24,1],[24,1],[25,1]];n++;}startPut(E,S,tall.current/92,gaps?.004:0);raf=requestAnimationFrame(step);};
     window.addEventListener('pointerdown',touch,true);window.addEventListener('keydown',touch,true);fit();
     Promise.all(['elephant','stands'].map(k=>{const i=_cvIm[k];return i&&i.decode?i.decode().catch(()=>{}):null;})).then(()=>{if(!off)raf=requestAnimationFrame(step);});
     return()=>{off=true;cancelAnimationFrame(raf);window.removeEventListener('pointerdown',touch,true);window.removeEventListener('keydown',touch,true);};},[end]);
@@ -11568,7 +11569,7 @@ function HomeIntro({big,compact,force,whole,hold,fit=1}){   /* whole [batch 18 L
   const pH=compact?10+18*fit:(big?40:32), pW=pH*48/58;
   const stageH=compact?24+68*fit:(big?(padPage()?130:176) /* LY38: on an upright iPad the empty room over the queen goes into Home's own size */:122), base=compact?3+5*fit:whole?Math.max(8,Math.ceil(pW*.34)):8;   /* LY39, 24 Dec 2026 (gate 593 at 1366x1024 and 1920x1080): half way down a pawn's corner reaches a third of its width under the line it stands on, so on the largest stage, where the pawns are 33 wide, the line is 12 up: they lost 3 points at the stage's edge */
   const offs=[-2.1,-0.85,0.85,2.1].map(m=>m*pW);
-  const [go,setGo]=useState(false),[show,setShow]=useState(0),[calm]=useState(()=>lessMotion()||_startSlow);   // show: 0 nothing yet, 1 the elephant, 2 the queen. What has begun is played to its end
+  const [go,setGo]=useState(false),[show,setShow]=useState(0),[calm]=useState(()=>lessMotion()||_startSlow>1);   // show: 0 nothing yet, 1 the elephant, 2 the queen. What has begun is played to its end
   useEffect(()=>{if(!go||hold||show)return;const want=calm?['stands']:['elephant','stands'],f=()=>{if(want.some(k=>_cvAt[k]===2))setShow(2);else if(want.every(k=>_cvAt[k]===1))setShow(1);};   /* hold: Home stands under the welcome of a new player */
     want.forEach(startAsk);_cvOn.add(f);f();const t=setTimeout(()=>setShow(s=>s||2),START_WAIT);return()=>{_cvOn.delete(f);clearTimeout(t);};},[go,hold,show]);
   useEffect(()=>{
