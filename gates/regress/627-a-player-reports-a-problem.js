@@ -14,7 +14,7 @@
 //     again under the same id, so it is one note;
 //  e  the sixth note of a day is refused with a kind line, and nothing is sent; ten that wait are the most;
 //  f  the menu's row and Home's foot fit at every size asked for, at 100, 125 and 150 percent text: nothing under 44 points to tap, no word cut and none under 12 points, no button over another or over the edge;
-//     and the sheet fits its screen, or scrolls to its Send;
+//     and the sheet fits its screen, or scrolls to its Send; Home stands as it stays from its first frame on (the button's words once started Home's own fitting again and again, and it stood too tall for a second);
 //  g  while sending is not on a player sees no button and nothing is sent; his own account sees both, is told so, and shares or copies the note; the function's yes brings the buttons for everybody, is asked
 //     for once a day at most, holds without a connection, and goes after three days that had a connection and no yes;
 //  h  the error page has the button: one tap sends the error's text, where he was, the position that was on the board and a picture of the page;
