@@ -534,7 +534,7 @@ L.run(async()=>{
   L.note('geometries: '+GEOS.map(g=>g[0]).join(' ')+(pick.length?'  (CT_G15_GEOS subset)':'')+(NC?'   NEGATIVE CONTROL '+NC+' at card '+NC_CARD:''));
   // WALK-BODY-BEGIN: this loop is BYTE-IDENTICAL in gates/regress/15-gallery-playall.js and gates/regress/249-gallery-walk-375x812-and-the-gallery-blocks.js (#553 split); gate 249 asserts the md5 of the text between these two markers matches
   for(const [lab,geo] of GEOS){
-    const b=await L.launch({geo:L.geoKey(geo),name:'playall-'+lab,store:Object.assign({ct_pool:'3'},WALK_SEG)});await b.open();
+    const b=await L.launch({geo:L.geoKey(geo),name:'playall-'+lab,store:Object.assign({ct_pool:'3'},WALK_SEG)});await b.ctx.addInitScript(require('../drive/aloud').VOICE({ms:60}));/* #557 LS47: headless Chromium has no voice, and five of the cards are about one: a stand-in */await b.open();
     /* #451: the pin reads the ASK QUEUE, not every card in the gallery. The gallery also renders the eight fixed
        states the harness drives, and those are NOT asks - see chess.jsx const TS. BOTH populations are asserted
        below, so this pin does not rest solely on the data-ct scoping that one commit introduced (#432: a check that
