@@ -7885,7 +7885,7 @@ function weekStill(A,B,not){let b=null;for(const k of Object.keys(A)){const x=A[
 const weekN=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
 const weekEnded=(x)=>[[x.w,'won'],[x.d,'drawn'],[x.l,'lost']].filter(q=>q[0]>0).map(q=>q.join(' ')).join(', ');
 const weekPart=(v,n)=>(v||'none')+' of '+n;
-const WEEK_NAME={wins:['wins you kept','wins that got away'],ends:['level endings you held','level endings you lost'],fast:['taking your time','moves made too fast'],let:['what you let through','moves that let through']};
+const WEEK_NAME={wins:['wins you kept','wins that got away'],ends:['level endings you held','level endings you lost'],fast:['taking your time','moves made too fast'],let:['what you let through','moves that let something through']};
 function weekSaid(k,A,B,good,lost){const x=A[k],y=B[k]||{n:0,bad:0,good:0},then=y.n?' The week before it was '+weekPart(good?y.good:y.bad,y.n)+'.':' The week before there was no such game.';
   if(/^spot/.test(k))return {name:x.name,say:weekN(x.n,'game')+': '+weekEnded(x)+'. The week before '+(y.n?weekN(y.n,'game')+': '+weekEnded(y)+'.':'none.')};const name=WEEK_NAME[k][good?0:1];
   if(k==='wins')return {name,say:'You were three pawns ahead in '+weekN(x.n,'game')+' and '+(good?x.good===x.n?'won them all':'won '+x.good+' of them':x.n===1?'it got away':x.bad===x.n?'all of them got away':x.bad===1?'one of them got away':x.bad+' of them got away')+'.'+then};
@@ -21383,8 +21383,8 @@ function AppMain(){
       const tell=()=>setSpotS(x=>x&&{...x,away:awayTally(rows,K.w),ends:endTally(rows,K.w),fast:fastTally(rows,K.t,clocked)/* DR20 */,let:letTally(rows,K.l)/* DR21 */}),left=()=>rows.find(r=>!K.w[r.k]&&!past.has('w'+r.k)&&held.has(r.k));
       const whole=async(r,g,asker)=>{const it=loadSteps(parsePGN(g.pgn));let x,u=Date.now();while(!(x=it.next()).done){if(Date.now()-u<8)continue;await rest(0);if(dead)return false;u=Date.now();}
         const v=await wholeRead(x.value,r.side,r.res,awayTimed(g.pgn),asker);if(dead||!v)return false;K.w[r.k]=v;await quick(r,g,x.value,asker);await thru(r,x.value,asker)/* DR21 */;return !dead;};
-      /* HM25: WHILE THE PAGE YOUR WEEK IS UP the games of its two weeks are read, the newest first, and nothing else: each to its end, with the move that cost most and what he let through (DR20, DR21). The page counts
-         down what is left; where the engine is not there it stands still, and the next visit goes on. */
+      /* HM25: WHILE THE PAGE YOUR WEEK IS UP the games of its two weeks are read, the newest first, and nothing else: each to its end, with the move that cost most and what he let through (DR20, DR21). The page says
+         how many are read; where the engine is not there it stands still, and the next visit goes on. */
       if(week){const W=weekOf(Date.now(),weekHad()),A=rows.filter(r=>r.at>=(W.was||W.mon)&&r.at<W.end),X={w:K.w,t:K.t,l:K.l,may:clocked};for(let no=0;no<3;){const r=A.find(r=>held.has(r.k)&&weekWaits(r,X));if(!r)return;while(!dead&&!alive())await rest(400);if(dead)return;
           const g=held.get(r.k),asker=spotAsker(g,r.k,alive,kept);if(K.w[r.k]){const R=loadSANs(parsePGN(g.pgn));if(await quick(r,g,R,asker))await thru(r,R,asker);}else await whole(r,g,asker);if(dead)return;if(weekWaits(r,X)){no++;await rest(400);continue;}no=0;spotSave(K);tell();await rest(20);}return;}
       const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
