@@ -15,9 +15,11 @@
 //     data-app="name"                      the element's whole content is that value
 //     data-app="Terms of Service · {name}" the same with words around it
 //     data-app-href="{address}terms.html"  the value stands in that attribute (href here; content, src and any other work the same way)
-//     data-app-in="name=Chess Trainer"     the value stands somewhere in the element's own words, and is these words today: for a sentence. The script puts
+//     data-app-in="name=<today's name>"   the value stands somewhere in the element's own words, and is these words today: for a sentence. The script puts
 //                                          the new value in their place and into the mark. Unlike a <span> around the name it leaves the sentence one piece of
 //                                          text, so its letters stand to the pixel where they stood. Not for a value that may be empty.
+//     data-app="seller" data-app-else="{maker}"   what the element says while its value is empty, where something true can be said without it. Then the place is
+//                                          no gap: the pages name the maker until the company exists. The day it does, "seller" is filled in and every place says the company.
 //   chess.jsx and functions/index.js: the one line   const APP_SET={...};   // app-settings.json
 //   manifest.webmanifest: its "name" and its "short_name".
 //   og-card.png, the picture a shared link shows, cannot be written here: it is drawn from site/share-picture.html, a page with marks, by
@@ -25,17 +27,24 @@
 //   <file>.tpl under site/, store/, android/, ios/ or host/, for a file that cannot carry a mark (JSON, XML, Gradle, YAML, text): {{name}}, or
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
-// THE VALUES: name, shortName, address (whole, ending in /), seller, email, package; and formerAddress, which is empty until the app has moved. Made from them: NAME (capitals), host (the address as people
+// THE VALUES: name, shortName, address (whole, ending in /), seller, email, package; formerAddress, which is empty until the app has moved; nextAddress, the address the app will
+//   move to (THE THREE ADDRESSES, below); and maker, whom the pages name while there is no seller. Made from them: NAME (capitals), host (the address as people
 //   read it: no https://, no last /), domain and path (the same address in its two parts, name.example and /path/, which the store files ask for one
 //   by one); formerHost, formerDomain, formerFolder and formerAccount (the address before the move in its parts, and today's while the app has not moved: "name.example/path",
-//   "name.example", "path", "name"); and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two lines), mailto (the email as a link) and
+//   "name.example", "path", "name"); nextHost, nextDomain and nextPath (the next address in its parts, and today's where there is no next one); and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two lines), mailto (the email as a link) and
 //   servedBy (the privacy page's sentence on who serves the app at these addresses).
 //
-// AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-gap words, or
+// THE THREE ADDRESSES (his word of 24 Dec 2026, when he had bought the next one). "address" is where the app answers TODAY, and every link the app hands out is made from it: a link a
+//   player shares today must open today. "nextAddress" is bought and has no page behind it before the move, so it stands only in what is prepared for the stores, which come after the move:
+//   the answers for their forms, the Android project, his pages of steps. The app and the functions do not even get it (NOT_IN_APP), so nothing in them can send a player there. On the day
+//   of the move "address" becomes the next one and "formerAddress" today's; read() refuses a file in which two of the three are mixed up, and gate 516 names every door that hands out a link.
+//
+// AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-app-else words when it has some, else its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
 //
 // MOVING TO A NEW ADDRESS (WB4, seat B12; story US-R327; gate 514). A phone keeps what the app has saved under the address it was saved at, so a new address opens empty. The way over is
 // built (chess.jsx, search MOVE) and off: it is on when address is the new one and formerAddress the one before. write refuses a new address that says neither the former one nor "none".
+//   On that day "address" = "nextAddress" and "formerAddress" = the address of today, three words in one file; "nextAddress" stays as it is.
 //   HIS STEPS, each with its button, are the page host/steps.html; what a landing does on that day is claude/agents/wb15/the-day-it-goes-on.md (WB15).
 //   1. The new address must answer on its own, beside the old one. A custom domain on this repository's own GitHub Pages does not do, as far as we know (GitHub's own page about it
 //      could not be opened from the build machine): every visit of the old address is then sent on to the new one, no page of ours opens there again, and nobody can reach what was
@@ -48,7 +57,8 @@
 //   picks the file up in the new icon; the app tells him the three steps. Signed in, his account brings lessons, ratings and lists by itself.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const KEYS=['name','shortName','address','seller','email','package'],MOVED='formerAddress';   // MOVED: the one value that is allowed to be missing
+const KEYS=['name','shortName','address','seller','email','package'],MOVED='formerAddress',NEXT='nextAddress',MAKER='maker',MAY_MISS=[MOVED,NEXT,MAKER];   // MAY_MISS: a file without one of them has it empty
+const NOT_IN_APP=[NEXT,MAKER];   // what the app's and the functions' own line does not hold: neither has a use for it, and the next address must not be within their reach
 const GAP='[to be filled in before the store opens]';
 const PLAN_PAGES=['chess-tracker.html','chess-tracker.template.html'];   // gen_tracker.py's page about the project, not the app
 const FOLDERS=['site','store','android','ios','host'];                   // read when they are there
@@ -61,13 +71,17 @@ function read(file){
   try{S=JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){throw new Error(name+' cannot be read: '+e.message);}
   const bad=[];
   for(const k of KEYS)if(typeof S[k]!=='string')bad.push('"'+k+'" is missing or is not text');
-  if(S[MOVED]===undefined)S[MOVED]='';
-  for(const k of Object.keys(S))if(!KEYS.includes(k)&&k!==MOVED)bad.push('"'+k+'" is not one of its values');
+  for(const k of MAY_MISS)if(S[k]===undefined)S[k]='';
+  for(const k of Object.keys(S))if(!KEYS.includes(k)&&!MAY_MISS.includes(k))bad.push('"'+k+'" is not one of its values');
   if(!bad.length){
-    for(const k of KEYS.concat(MOVED))if(typeof S[k]!=='string')bad.push('"'+k+'" is not text');else if(S[k]!==S[k].trim()||/[\u0000-\u001f\u2028\u2029]/.test(S[k]))bad.push('"'+k+'" has a space at an end or a line break in it');
+    for(const k of KEYS.concat(MAY_MISS))if(typeof S[k]!=='string')bad.push('"'+k+'" is not text');else if(S[k]!==S[k].trim()||/[\u0000-\u001f\u2028\u2029]/.test(S[k]))bad.push('"'+k+'" has a space at an end or a line break in it');
     for(const k of ['name','shortName','address'])if(!S[k])bad.push('"'+k+'" is empty: the app cannot do without it');
-    for(const k of ['address',MOVED])if(S[k]&&!(k===MOVED&&S[k]==='none')&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[A-Za-z0-9._~-]+)*\/$/.test(S[k]))bad.push('"'+k+'" is not of the form https://name.example/ or https://name.example/path/, with the / at the end');
+    for(const k of ['address',MOVED,NEXT])if(S[k]&&!(k===MOVED&&S[k]==='none')&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[A-Za-z0-9._~-]+)*\/$/.test(S[k]))bad.push('"'+k+'" is not of the form https://name.example/ or https://name.example/path/, with the / at the end');
     if(S[MOVED]&&S[MOVED]===S.address)bad.push('"'+MOVED+'" is the address itself: it is the one the app had before, or empty, or none');
+    // the three addresses, not mixed up (THE THREE ADDRESSES): before the move address and nextAddress differ and formerAddress is empty; after it address is the next one and formerAddress the first
+    if(S[NEXT]){if(S[NEXT]===S[MOVED])bad.push('"'+NEXT+'" and "'+MOVED+'" are the same address: the one the app goes to and the one it comes from are mixed up');
+      else if(S[NEXT]===S.address&&!S[MOVED])bad.push('"address" is the next address already, and "'+MOVED+'" does not say which one the app had before: every link the app hands out would open there today');
+      else if(/^https?:/.test(S[MOVED])&&S.address!==S[NEXT])bad.push('"'+MOVED+'" is filled in, so the app has moved, and "address" is not the next address');}
     if(S.email&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(S.email))bad.push('"email" is not an email address');
     if(S.package&&!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(S.package))bad.push('"package" is not of the form com.example.app (small letters, digits and _)');
   }
@@ -81,7 +95,8 @@ function movedWithoutAWord(root,S){let was='';try{const m=/^const APP_SET=(\{.*\
   return (was&&was!==S.address&&S[MOVED]!==was&&S[MOVED]!=='none')?was:null;}
 const bare=(a)=>a.replace(/^https:\/\//,'').replace(/\/$/,'');
 const former=(S)=>/^https?:/.test(S[MOVED]||'')?S[MOVED]:S.address;   // the address before the move; while there was none, today's
-function values(S){const u=new URL(S.address),f=new URL(former(S));return Object.assign({},S,{NAME:S.name.toUpperCase(),host:bare(S.address),domain:u.hostname,path:u.pathname,formerHost:bare(former(S)),formerDomain:f.hostname,formerFolder:f.pathname.replace(/^\/|\/$/g,''),formerAccount:f.hostname.split('.')[0]});}
+const next=(S)=>S[NEXT]||S.address;   // the address the stores are given: the one the app moves to, and today's while there is no other
+function values(S){const u=new URL(S.address),f=new URL(former(S)),x=new URL(next(S));return Object.assign({},S,{nextAddress:next(S),nextHost:bare(next(S)),nextDomain:x.hostname,nextPath:x.pathname,NAME:S.name.toUpperCase(),host:bare(S.address),domain:u.hostname,path:u.pathname,formerHost:bare(former(S)),formerDomain:f.hostname,formerFolder:f.pathname.replace(/^\/|\/$/g,''),formerAccount:f.hostname.split('.')[0]});}
 
 // ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
 const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -126,11 +141,11 @@ function fillHtml(text,S,file){
     const get=(k)=>attrs.find(a=>a.k===k);
     const put=(k,v,before)=>{const a=get(k);if(a){if(a.v!==v){a.v=v;a.raw=a.sp+k+'="'+v+'"';}}else attrs.splice(before<0?attrs.length:before,0,{sp:' ',k,v,raw:' '+k+'="'+v+'"'});};
     const drop=(k)=>{const i=attrs.findIndex(a=>a.k===k);if(i>=0)attrs.splice(i,1);};
-    for(const a of attrs.filter(a=>/^data-app-(?!in$)/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
+    for(const a of attrs.filter(a=>/^data-app-(?!(?:in|else)$)/.test(a.k))){const k=a.k.slice(9);if(!k||!a.v)throw new Error(where+': the mark '+a.k+' is empty');
       const v=expand(a.v,S,where,true);if(v===null)drop(k);else put(k,v,attrs.indexOf(a));marks++;}
     const whole=get('data-app');let end=token.lastIndex,inner=null;
     if(whole){if(!whole.v)throw new Error(where+': the mark data-app is empty');if(/\//.test(m[4]))throw new Error(where+': an element that closes itself has no content to fill');
-      end=closes(text,tag,end,where);const v=expand(whole.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
+      end=closes(text,tag,end,where);const other=get('data-app-else');let v=expand(whole.v,S,where,false);if(v===null&&other)v=expand(other.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
       if(/\sdata-app[\s=-]/.test(text.slice(token.lastIndex,end)))throw new Error(where+': a mark stands inside another mark');
       if(v===null){const g=get('data-gap');inner=g&&g.v?g.v:GAP;put('class',cls.concat('ph').join(' '),0);}
       else{inner=v;if(get('class')){if(cls.length)put('class',cls.join(' '),0);else drop('class');}}
@@ -143,7 +158,8 @@ function fillHtml(text,S,file){
 function fillJs(text,S,file){
   const n=(text.match(JS_LINE)||[]).length;
   if(n!==1)throw Object.assign(new Error(file+': the line "const APP_SET={...};   // app-settings.json" must stand there once; it stands there '+n+' times'),{noLine:n===0});
-  return {text:text.replace(JS_LINE,(m,a,b)=>a+JSON.stringify(S)+b),marks:1};
+  const own={};for(const k of Object.keys(S))if(!NOT_IN_APP.includes(k))own[k]=S[k];
+  return {text:text.replace(JS_LINE,(m,a,b)=>a+JSON.stringify(own)+b),marks:1};
 }
 function fillManifest(text,S,file){
   let d;try{d=JSON.parse(text);}catch(e){throw new Error(file+' cannot be read: '+e.message);}
@@ -197,7 +213,7 @@ function pictureOld(root){
 const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
 function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
 
-module.exports={appName,KEYS,MOVED,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureFrom,pictureOld};
+module.exports={appName,KEYS,MOVED,NEXT,MAKER,NOT_IN_APP,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,pngText,pictureFrom,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];

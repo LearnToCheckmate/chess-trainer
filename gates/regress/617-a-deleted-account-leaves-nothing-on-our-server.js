@@ -31,6 +31,7 @@
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-another-player-can-be-named.diff how=AC23 (batch 18, B2), the break another-player-can-be-named: TC-AC23c red (none of the other player's 14 documents is left)
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-it-answers-while-the-account-is-in-use.diff how=AC23 (batch 18, B2), the break it-answers-while-the-account-is-in-use: TC-AC23f red
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=6 scope=env:CT_ROOT=the-tree+617-what-lies-under-the-customer-stays.diff how=AC23 (batch 18, B2), the break what-lies-under-the-customer-stays: TC-AC23c, d, e, f, g and k red (the subscriptions, their invoices, the payments and the checkouts stay)
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=20 red=2 scope=full how=#557 (batch 18, B44), in node: THE PAIRS BREAK 617-he-stays-where-another-app-keeps-him: accountLeftovers leaves the games and tournaments of other players alone - red: TC-AC23w, TC-AC23x; the tree itself 20 of 20
 const L=require('../lib'),S=require('../drive/server'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G617_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const ROOT=process.env.CT_ROOT||path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},J=JSON.stringify;
@@ -118,7 +119,7 @@ L.run(async()=>{
       L.say(n===20&&MINE.test(no)&&he==='answered'&&ap.n===0/* no yes yet */&&ap2.n===20&&names.length===3&&names.every(p=>/^_limits\/p-[0-9a-f]{40}_ask$/.test(p))&&!J(docs).includes('10987654321')&&!J(docs).includes('000123'),
         T+'TC-AC23u an account deleted and made again with the same Google sign-in, eleven times over, has twenty questions a day in all ('+n+', then '+no+'), and the next player\'s first question is answered ('+he+'); an account made with Apple has its own twenty ('+ap2.n+'); the count\'s name holds neither that sign-in\'s number nor our ID ('+names[0]+')',{n,no,he,ap2,names});}
     {const d0=(k)=>new Date(Date.now()-k*DAY).toISOString().slice(0,10),docs={'users/u1':{day:d0(9),x:1},'_limits/a_ask':{day:d0(0),n:3},'_limits/b_ask':{day:d0(1),n:3},'_limits/c_ask':{day:d0(2),n:20},'_limits/all_ask':{day:d0(5),n:200},'_limits/d_streak':{day:d0(3)},'_limits/e_streak':{day:d0(-1)},'_limits/f_scan':{['relay_'+d0(9)]:4}},f=open(docs);for(let i=0;i<230;i++)docs['_limits/old'+i+'_ask']={day:d0(30),n:1};let e0='';try{await f.run(()=>f.ex.nightly.fn({}));}catch(e){e0=String(e&&e.message);}
-      const left=Object.keys(docs).sort().join(' '),other=f.asked.filter(a=>!/ (nearby|_limits)(\/| |$)/.test(a)),X=f.ex.nightly;
+      const left=Object.keys(docs).sort().join(' '),other=f.asked.filter(a=>!/ (nearby|_limits)(\/| |$)/.test(a)&&!/^ask feedback ts < \d+$/.test(a)/* HM27: and the notes older than a year, gate 628 TC-HM27n */),X=f.ex.nightly;
       L.say(!e0&&!!X&&X.kind==='clock'&&left==='_limits/a_ask _limits/b_ask _limits/e_streak _limits/f_scan users/u1'&&!other.length,T+'TC-AC23v once a day ('+((X&&X.opts)||{}).schedule+') every count older than yesterday goes, 233 here, those of accounts that are gone and the whole app\'s too; today\'s and yesterday\'s stay, and one of the old kind with no day in it (it goes with its account); nothing else is read or touched (left: '+left+(e0?'; '+e0:'')+')',{left,other,e0});}}
 
   // ════════ the page ════════
@@ -128,8 +129,8 @@ L.run(async()=>{
     const others=[];if(line)for(const v of [{data:{ok:false}},{data:{}},{data:null},null,{data:{ok:'yes'}}])others.push(await door(async()=>v).C._leftovers());
     L.say(!!line&&r===true&&his(f.db.docs,ME).length===0&&!!f.ex[q[1]]&&g[2]===f.ex[q[1]].opts.region&&J(q[3])==='{}'&&(q[2]||{}).timeout<=10000&&others.length===5&&others.every(x=>x===false),
       T+'TC-AC23k index.html asks for '+(q[1]||'nothing')+' in '+(g[2]||'-')+', where it is deployed, sends no ID ('+J(q[3])+') and gives up after '+(((q[2]||{}).timeout||0)/1000)+' seconds; its yes is taken ('+r+'), and nothing less than a yes ('+others.join(' ')+')',{r,q,g,others});
-    const app=rd('chess.jsx'),sw=(re)=>(re.exec(app)||[])[1],OFF=[['the server\'s reviews','reviewJobs',sw(/const SRV_REVIEW_DEFAULT\s*=\s*(true|false)/)],['the notes of the feedback box','feedback',sw(/const FB_CLOUD_SEND\s*=\s*(true|false)/)]],lo=rd('functions/leftovers.js').replace(/\/\/[^\n]*/g,'');
-    const owed=OFF.filter(([,c,v])=>v!=='false'&&!new RegExp('["\']'+c+'["\']').test(lo));
+    const app=rd('chess.jsx'),sw=(re)=>(re.exec(app)||[])[1],OFF=[['the server\'s reviews','reviewJobs',sw(/const SRV_REVIEW_DEFAULT\s*=\s*(true|false)/)],['the notes players send','feedback','true' /* HM27: no switch in the app holds them back, the function that takes them does */]],lo=rd('functions/leftovers.js').replace(/\/\/[^\n]*/g,'');
+    const owed=OFF.filter(([,c,v])=>v!=='false'&&!new RegExp('["\']'+c+'["\']').test(lo)&&!(c==='feedback'&&/\bforget\(store\.notes, uid,/.test(lo))/* HM27: by its own part, functions/notes.js forget, tried in gate 628 TC-HM27m */);
     L.say(OFF.every(x=>x[2]!==undefined)&&owed.length===0,T+'TC-AC23l '+OFF.map(x=>x[0]+' ('+x[1]+') '+(x[2]==='false'?'are switched off in the app':'are on')).join(', ')+': before one is switched on, functions/leftovers.js removes it too (owed: '+(owed.map(x=>x[1]).join(' ')||'none')+')',OFF);}
 
   // ════════ the words ════════

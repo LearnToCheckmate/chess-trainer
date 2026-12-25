@@ -27,10 +27,16 @@ function load(dir,db,o){o=o||{};const asked=[],logs=[],pushed=[],GONE={__gone:1}
   const mask=(d,f)=>{const out={};for(const k of f){const w=k.split('.');let x=d;for(const y of w)x=x==null?undefined:x[y];if(x===undefined)continue;let to=out;w.forEach((y,i)=>{if(i===w.length-1)to[y]=x;else to=to[y]=to[y]||{};});}return out;};
   const fs={collection:(c)=>col(c),doc:ref,getAll:async(...a)=>{const m=a[a.length-1]&&a[a.length-1].fieldMask?a.pop().fieldMask:null;return a.map(r=>{no('get',r.path);const d=db.get(r.path);return snap(r.path,d&&m?mask(d,m):d);});},
     recursiveDelete:async(r)=>{no('tree',r.path);db.keys().filter(p=>p===r.path||p.startsWith(r.path+'/')).forEach(p=>db.del(p));},
-    runTransaction:async(f)=>{const w=[];const r=await f({get:async(x)=>x.get(),set:(x,v,opt)=>{w.push([x.path,v,opt]);},update:(x,v)=>{w.push([x.path,v,'update']);},delete:(x)=>{w.push([x.path]);}});w.forEach(x=>x.length===1?(no('delete',x[0]),db.del(x[0])):x[2]==='update'?(no('update',x[0]),db.put(x[0],mix(db.get(x[0]),dots(db.get(x[0]),x[1])))):write(...x));return r;}};
+    runTransaction:(f)=>{const p=(fs.last||Promise.resolve()).then(()=>once(f));fs.last=p.catch(()=>{});return p;}};   // one after the other, as the service sees to it: two at once never read the same thing and both write
+  const once=async(f)=>{const w=[];const r=await f({get:async(x)=>x.get(),set:(x,v,opt)=>{w.push([x.path,v,opt]);},update:(x,v)=>{w.push([x.path,v,'update']);},delete:(x)=>{w.push([x.path]);}});w.forEach(x=>x.length===1?(no('delete',x[0]),db.del(x[0])):x[2]==='update'?(no('update',x[0]),db.put(x[0],mix(db.get(x[0]),dots(db.get(x[0]),x[1])))):write(...x));return r;};
   const firestore=()=>fs;firestore.FieldValue={delete:()=>GONE};
-  const admin={apps:[1],initializeApp(){},firestore,auth:()=>({verifyIdToken:async(t)=>({uid:t})}),messaging:()=>({sendEachForMulticast:async(m)=>{asked.push('push '+m.tokens.join(','));pushed.push({to:m.tokens.slice(),title:(m.notification||{}).title,body:(m.notification||{}).body});return {responses:m.tokens.map(()=>({success:true}))};}})};
-  class HttpsError extends Error{constructor(c,m){super(m);this.code=c;}}
+  // Storage, for the pictures of the notes [HM27, batch 18 B48]: f.files is {path: {bytes, type, at}}, at the day it came
+  const files=o.files||{},pic=(p)=>({name:p,get metadata(){return {timeCreated:new Date(files[p].at).toISOString(),size:String(files[p].bytes.length),contentType:files[p].type};},
+    save:async(b,q)=>{no('keep',p);files[p]={bytes:Buffer.from(b),type:q&&q.contentType,at:Date.now()};},download:async()=>{no('read',p);if(!files[p])throw Object.assign(new Error('No such object'),{code:404});return [Buffer.from(files[p].bytes)];},
+    delete:async(q)=>{no('drop',p);if(!files[p]&&!(q&&q.ignoreNotFound))throw Object.assign(new Error('No such object'),{code:404});delete files[p];}});
+  const bucket=()=>({file:pic,deleteFiles:async(q)=>{no('drop all',q.prefix);for(const p of Object.keys(files))if(p.startsWith(q.prefix))delete files[p];},getFilesStream:(q)=>Object.keys(files).filter(p=>p.startsWith(q.prefix)).map(pic)});
+  const admin={apps:[1],initializeApp(){},firestore,storage:()=>({bucket}),auth:()=>({verifyIdToken:async(t)=>({uid:t})}),messaging:()=>({sendEachForMulticast:async(m)=>{asked.push('push '+m.tokens.join(','));pushed.push({to:m.tokens.slice(),title:(m.notification||{}).title,body:(m.notification||{}).body});return {responses:m.tokens.map(()=>({success:true}))};}})};
+  class HttpsError extends Error{constructor(c,m,d){super(m);this.code=c;if(d!==undefined)this.details=d;}}
   const fn=(k)=>(opts,f)=>({opts,fn:f,kind:k}),val=(name,d)=>({value:()=>o.value&&o.value[name]!==undefined?o.value[name]:d}),log=(k)=>(...a)=>{logs.push([k,...a]);};
   const F={onRequest:(opts,f)=>Object.assign(f,{opts}),onCall:fn('call'),onDocumentWritten:fn('written'),onSchedule:fn('clock'),HttpsError,defineSecret:(k)=>val(k,'test-key'),defineString:(k,d)=>val(k,d&&d.default),info:log('info'),warn:log('warn'),error:log('error')};
   const orig=Module._load,file=path.join(dir,'index.js');let ex={},err=null;const mine=()=>Object.keys(require.cache).filter(k=>path.dirname(k)===path.resolve(dir));
@@ -38,8 +44,8 @@ function load(dir,db,o){o=o||{};const asked=[],logs=[],pushed=[],GONE={__gone:1}
   try{mine().forEach(k=>{delete require.cache[k];});ex=require(path.resolve(file));}catch(e){err=e;}finally{Module._load=orig;}
   // the outside world: only what the gate hands in
   const run=async(f)=>{const had=global.fetch;global.fetch=async(url,q)=>{asked.push('fetch '+String(url).split('?')[0]);if(!o.fetch)throw new Error('no network');return o.fetch(String(url),q||{});};try{return await f();}finally{global.fetch=had;}};
-  const call=(name,uid,data)=>run(async()=>{const x=ex[name];if(!x)return {e:{code:'not-found',msg:'no such function'}};const at=asked.length;try{return {r:await x.fn({auth:uid===null?undefined:{uid},data}),asked:asked.slice(at)};}catch(e){return {e:{code:e&&e.code,msg:e&&e.message,kind:e instanceof HttpsError},asked:asked.slice(at)};}});
-  return {ex,err,asked,logs,pushed,db,run,call,HttpsError};}
+  const call=(name,uid,data,raw)=>run(async()=>{const x=ex[name];if(!x)return {e:{code:'not-found',msg:'no such function'}};const at=asked.length;try{return {r:await x.fn({auth:uid===null?undefined:{uid},data,rawRequest:raw}),asked:asked.slice(at)};}catch(e){return {e:{code:e&&e.code,msg:e&&e.message,kind:e instanceof HttpsError,details:e&&e.details},asked:asked.slice(at)};}});
+  return {ex,err,asked,logs,pushed,db,run,call,HttpsError,files};}
 // everything our server keeps under one ID and no player may remove. The endings of the counts are written here, and not read from the list under test
 const EIGHT=['','_scan','_ask','_alerts','_asks','_streak','_review','_review_deepest'];
 const kept=(id)=>Object.assign({['customers/'+id]:{stripeId:'cus_1',email:'x@example.test'},['customers/'+id+'/subscriptions/s1']:{status:'canceled'},['customers/'+id+'/subscriptions/s1/invoices/i1']:{total:99},

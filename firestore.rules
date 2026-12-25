@@ -1,5 +1,5 @@
 rules_version = '2';
-// Chess Trainer - Cloud Firestore security rules.
+// Cloud Firestore security rules.
 //
 // #550 SEC-03 [docs/security-privacy-2026-11-12; Kunal "All 20, serious first", 12 Nov 2026]: until this file there were no rules in
 // the repository at all - the live rules existed only in the Firebase console, unreviewable, unversioned and untested. This file is
@@ -538,24 +538,17 @@ service cloud.firestore {
       allow get: if true;
     }
 
-    // ── feedback/{id}: a note sent from the app's feedback sheet (#554 item 99, jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling
-    // orchestrator-B15-Q18-RULING-2026-12-01). A signed-in player may only CREATE one, under their own uid, in exactly the shape the app's
-    // CTCloud.fbDoc builds (index.html); nobody may read, list, change or delete one from the app - the notes are read in the Firebase
-    // console (or by whoever Kunal names to sweep the folder), which bypasses these rules. The picture, when there is one, is in Storage under
-    // feedback/{uid}/ (storage.rules) and `picture` may only name a path there.
+    // ── feedback/{id}: THE NOTES PLAYERS SEND with Report a problem (HM26 and HM27, batch 18; his answer A to question 327, 24 Dec 2026). What a note is stands in functions/note-shape.json.
+    //   read:   HIS ACCOUNT ALONE, the one whose users/{uid} carries dev exactly true (set by hand in the console, see users above). Not the sender either.
+    //   create: nobody, signed in or not. Every note comes through the server's function sendNote, which takes the account from the sign-in and checks the shape, the sizes and how many a day
+    //           (functions/notes.js). It took a player's own note here until then (#554); no app that is out there ever sent one that way.
+    //   update: his account turns open into done and back, and nothing else of a note.
+    //   delete: nobody from the app. Our server removes them, with a deleted account and after twelve months.
     match /feedback/{id} {
-      allow create: if signedIn()
-        && request.resource.data.uid == me()
-        && id.matches(me() + '-.*')
-        && request.resource.data.keys().hasOnly(['uid', 'note', 'ctx', 'ts', 'build', 'picture', 'status'])
-        && shortStr(request.resource.data.note, 4000) && request.resource.data.note.size() > 0
-        && shortStr(request.resource.data.ctx, 1000)
-        && request.resource.data.ts is number
-        && shortStr(request.resource.data.build, 60)
-        && (request.resource.data.picture == null
-            || (shortStr(request.resource.data.picture, 200) && request.resource.data.picture.matches('feedback/' + me() + '/.*')))
-        && request.resource.data.status == 'open';
-      allow read, update, delete: if false;
+      function hisAccount() { return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.get('dev', false) == true; }
+      allow read: if hisAccount();
+      allow update: if hisAccount() && changed().hasOnly(['status']) && request.resource.data.status in ['open', 'done'];
+      allow create, delete: if false;
     }
 
     // ── reviewJobs/{id}: a server review (#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-
@@ -577,13 +570,14 @@ service cloud.firestore {
     // ON7 (batch 18; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23): `streak` is the third such list, for the one alert in the evening; `off`, there only
     // while that list holds a phone, is how many minutes east of UTC his phone's clock is, which is how alertStreak finds the accounts whose evening it is; `here` is
     // when the app was last in front of him towards that hour (a screen he is looking at gets no alert).
+    // HM27 (batch 18): `note` is the fourth, 'A player sent a note'. Only the owner's account is ever sent one (functions/alerts.js onNote); in anybody else's document the list does nothing.
     match /pushTokens/{uid} {
       function tokenList(k) { return !(k in request.resource.data) || (request.resource.data[k] is list && request.resource.data[k].size() <= 10); }
       allow get: if signedIn() && me() == uid;
       allow create, update: if signedIn() && me() == uid
-        && request.resource.data.keys().hasOnly(['tokens', 'move', 'ask', 'streak', 'off', 'here', 'at'])
+        && request.resource.data.keys().hasOnly(['tokens', 'move', 'ask', 'streak', 'note', 'off', 'here', 'at'])
         && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 10
-        && tokenList('move') && tokenList('ask') && tokenList('streak')
+        && tokenList('move') && tokenList('ask') && tokenList('streak') && tokenList('note')
         && (!('off' in request.resource.data) || (request.resource.data.off is int && request.resource.data.off >= -720 && request.resource.data.off <= 840))
         && (!('here' in request.resource.data) || request.resource.data.here is number);
       allow delete: if signedIn() && me() == uid;

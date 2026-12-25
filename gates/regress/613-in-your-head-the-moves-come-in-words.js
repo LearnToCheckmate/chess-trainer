@@ -24,7 +24,7 @@
 //  TC-PZ26i two moves ahead is open from the start; the next one opens at ten right without a look, not at nine, one step at a time.
 //  TC-PZ26j the marks stand with the solved puzzles and are none of the Journey's: its count is the same with them and without.
 //  TC-PZ26k two phones: what each found is put together by the account's rule for solved puzzles and by the move to a new address, so a step open on one is open on both.
-//  THE PAGE (the bundle under test, CT_APP) - WRITTEN, NOT RUN IN A BROWSER YET; what needs no layout was tried in the no-browser tool. Its blocks are listed over page() below: TC-PZ26l..z.
+//  THE PAGE (the bundle under test, CT_APP) - run in a browser on 24 Dec 2026 by the orchestrator: 79 checks, 0 red, tree 97ce52ab (as the final read of batch 18 notes it); what needs no layout was tried in the no-browser tool before. Its blocks are listed over page() below: TC-PZ26l..z.
 // CT_G613_BLOCKS=lines,wrong,steps,page; CT_G613_GEOS=kunal761,app,se,w375h667,side,tablet; CT_G613_LIST=<step>:<from>:<how many> prints lines for a reader, with the sentences of some wrong answers, and tests nothing.
 // CONTROLS: gates/pairs/jobs/see-the-board-in-your-head-2026-12-24.json (the words, in node) and ...--the-page.json (the page: four of its five breaks were red in the no-browser tool, the fifth is a matter of size).
 // CONTROL-RECORD: 9608af51 2026-12-24 total=4 red=1 scope=env:CT_SRC=the-break,CT_G613_BLOCKS=wrong,CT_G613_STEPS=3 how=#557 PZ26 (batch 18, B28), in node on a copy of chess.jsx: breaks/613-any-check-is-taken-as-right.diff - TC-PZ26g red (moves that only give check are judged right, and their why is not true)
