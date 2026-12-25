@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c6e05288..01ee85b1 100644
+index bce9d68..e8c10d1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20463,3 +20463,3 @@ function AppMain(){
+@@ -20529,3 +20529,3 @@ function AppMain(){
      M.of.set(g,r);return r;};
--  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
-+  const myGameRows=()=>{const all=ccGames/* BREAK: the games that wait behind the list's button are not in the Train page's figures */,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.lib===libReady)return m.rows;
+-  const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
++  const myGameRows=()=>{const all=ccGames/* BREAK: the games that wait behind the list's button are not in the Train page's figures */,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
      const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}

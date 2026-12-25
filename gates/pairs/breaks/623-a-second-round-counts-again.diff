@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12976,7 +12976,7 @@
+        dayCard    a card is answered: a wrong move, or a right one that ends it. doMove asks.
+        dayFull    two phones, or a pull: what each of them had together is DAY_CARDS. Then it counts here.
+      The day is the phone's own at the moment of the answer, also in an app left open over midnight. */
+-  const dayStep=(k,card)=>{const t=dstr(new Date()),d=daily3Ref.current,D=(d&&d.date===t)?d:{date:t,lesson:0,puz:0},key='drill:'+k;if(D.ids&&D.ids[key])return;
++  const dayStep=(k,card)=>{const t=dstr(new Date()),d=daily3Ref.current,D=(d&&d.date===t)?d:{date:t,lesson:0,puz:0},n0=Object.keys(D.ids||{}).length,key='drill:'+k+(D.ids&&D.ids['drill:'+k]?n0:'');
+     if(card){const C=(D.cards||{})[k]||{};if(C[card])return;if(Object.keys(C).length+1<DAY_CARDS){const nx={...D,cards:{...(D.cards||{}),[k]:{...C,[card]:1}}};daily3Ref.current=nx;setDaily3(nx);try{localStorage.setItem('ct_daily3',JSON.stringify(nx));}catch(e){}return;}}
+     bumpDaily('puz',key);};
+   const dayCard=()=>{const c=(mistakeQueueRef.current||[])[mistakeIdxRef.current],q=drillKindRef.current,k=q==='mistake'||q==='brilliant'?q:q!=='spot'||!c?'':c.fast?'fast':'spot';if(k&&c&&c.fen)dayStep(k,c.fen+(c.uci?' '+c.uci:''));};

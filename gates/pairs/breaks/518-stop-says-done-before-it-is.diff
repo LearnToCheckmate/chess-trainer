@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19050,3 +19050,3 @@
+     r.busy=true;setNearbyBusy(true);setNearbyMsg('Stopping…');let p=null;
+-    try{p=C.nearbyLeave();await netWait(p);gone();}
++    try{p=C.nearbyLeave();gone();}
+     catch(e){if(n===r.n)setNearbyMsg('Not stopped yet. Check your connection and tap Stop again.');if(p&&p.then)p.then(gone,()=>{});}   /* SS7: it had no limit, and nothing was said for as long as he looked */
