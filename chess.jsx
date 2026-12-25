@@ -21006,8 +21006,10 @@ function AppMain(){
      its 44-point buttons 33 to 38. A phone held sideways has the width, not the height: there the sheet is TWO HALVES AT FULL SIZE, no zoom - the
      opponents with the two scan buttons under them on the left, the game's choices with Start game under them on the right - as wide as the
      screen lets it be inside the side strips the phone keeps for its camera and corners. _setSd is that state: Home's own rule for a phone held
-     sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column. */
-  const _setSd=vp.w>vp.h&&vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000&&vp.w>=560;
+     sideways (hSide), from 560 wide up. Laptop and tablet windows keep DSK-09's 660 column and its zoom (_sw2); upright keeps the 420 column.
+     WB6 (#557 B50; the final read of 24 Dec 2026, layout-home-9): and so has every window under 528 tall, however wide it is. A small tablet held sideways leaves 1007 by 433 in Chrome, and there
+     the 660 column was drawn at 0.75 to 0.85: words of 9.7 to 11.4 on the glass, buttons of 36 to 39. From 528 up the column stands at its full size. */
+  const _setSd=vp.w>vp.h&&(vp.h<528||(vp.h<=560 /* batch 18 WB6: was 500; an open foldable held sideways leaves 505 in Chrome */&&vp.w<=1000))&&vp.w>=560;
   const _sw2=!_setSd&&vp.w>vp.h&&vp.w>=720;
   const _sg=(c)=>_sw2?{gridColumn:String(c)}:undefined;const _psN=_sw2&&padSide;   /* batch 18 LY39 (his A on question 284: 'New game keeps its two halves, with even rows'): the opponents and the scan card at the left, White or Black, Coach mode and Time at the right, as his pick on question 268 for a phone held sideways. The right half's three rows are 52 and 12 apart, the two rows of tiles 86 and 8 apart: both halves end on one line */
   const setupSheetRef=useRef(null);
@@ -21026,9 +21028,10 @@ function AppMain(){
   /* #555 B2, jobs/play-setup-and-home-scroll-in-landscape-aud-r22-2026-12-01, the Home half: his pick A on question 132 (docs/run-answers
      build__1796085192000-q29-answer-layout, 2 Dec 2026): SIDEWAYS ON A PHONE Home is one screen with nothing to scroll - the streak (Today)
      card and the first-lesson card side by side at the top, the coach line under them, and the four tiles in ONE row along the bottom; tiles at
-     least 44pt, text at least 12px, no zoom. Sideways only (wider than tall and at most 500 tall, at most 1000 wide, so a computer window keeps
-     DSK-01/02's one centred column); upright Home does not change. The height fits (homeFit, homePh) stand down here: the layout fits as drawn. */
-  const hSide=!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1000;
+     least 44pt, text at least 12px, no zoom. Sideways only (wider than tall and at most 500 tall, at most 1040 wide, so a computer window keeps
+     DSK-01/02's one centred column; 1040 since WB6, #557 B50: a small tablet held sideways is 1007 or 1024 by 433 in Chrome, and there the
+     column scrolled by 75 to 95 for a new player); upright Home does not change. The height fits (homeFit, homePh) stand down here: the layout fits as drawn. */
+  const hSide=!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1040;
   const hShort=hSide&&vp.h<340;   /* batch 18 HM13 (jobs/first-open-and-home-fit-sideways-2026-12-23): the smallest phone held sideways (568x320). The coach line, the padding under Home and the first-lesson card's own padding make the room there; no word changes */
   /* the cards row stops short of the fixed account and menu buttons (top right, 2 x 44 + 8 apart, 8 from the edge), less the scroller's side room. Batch 18 WB6 (the lead's note of
      23 Dec, seen on B14's pictures): that room is the side strip where a phone has one (47 on his, held sideways) and 12 where it has none, on both sides, as the two buttons keep out
