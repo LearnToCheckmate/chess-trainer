@@ -66,7 +66,7 @@ L.run(async()=>{
       const tap1=chip.click(),t0=m0.t,seen=[];let end=null;   // the board is read from before the tap on: on a loaded machine the tap's call can return when the line's first position has gone
       for(let k=0;k<700;k++){const m=await rd();if(!seen.length||seen[seen.length-1].occ!==m.occ||m.over.length||m.green)seen.push(m);const played=seen.filter(x=>x.occ===states[5]).length>=2||seen.length>9;if(played&&m.occ===m0.occ){if(end===null)end=m.t;if(m.t-end>1200)break;}else end=null;await b.page.waitForTimeout(40);}
       await tap1;
-      if(cn==='side'){try{await R.gradeSheet(b,true);await b.settle(500);}catch(e){L.note('side: the words did not open again: '+String(e).slice(0,120));}}   /* and the row of the best line stands with the words of the move, in that bubble (RV64) */
+      if(cn==='side'){try{await b.page.locator('[data-ct="rev-side-say"]').first().click({timeout:4000});await b.settle(500);}catch(e){L.note('side: the words did not open again: '+String(e).slice(0,120));}}   /* a tap on the move opens its words again after their x (RV42), and the row of the best line stands with them, in that bubble (RV64) */
       const z=await rd();if(process.env.CT_G540_SHOT&&!old)await b.shot(process.env.CT_G540_SHOT+'-'+cn+'-after-the-line');
       const first=seen.find(x=>x.occ===states[1]);const order=[];for(const x of seen)if(states.includes(x.occ)&&order[order.length-1]!==x.occ)order.push(x.occ);const want=states.filter((s,i)=>i===0||s!==states[i-1]),twice=want.concat(want);
       if(!old){
