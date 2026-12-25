@@ -1,16 +1,16 @@
 diff --git a/chess.jsx b/chess.jsx
-index 23cf882..9eff986 100644
+index 8f3eb91..3687ccf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -24732,3 +24732,3 @@ function AppMain(){
+@@ -27295,3 +27295,3 @@ function AppMain(){
                  {_chip(!!_F.mist,'? mistake','gf-mist',()=>gfTog('mist',1),'#f0a24e')}
 -                {vp.w<360&&_marksQ({margin:'10px'})}
 +                {null}
                  {/* #553 B1: the Result and Time control groups, in the panel's chip look (44px), each group starting on its own line */}
-@@ -24766,4 +24766,4 @@ function AppMain(){
+@@ -27334,4 +27334,4 @@ function AppMain(){
                <div ref={gamesListRef} data-ct="glist-line" style={{display:'flex',...(vp.w<280?{flexWrap:'wrap'}:null) /* the red of gate 178, 24 Dec 2026: at 256 wide the count ran off the screen; the buttons and the count take the line under the title */,alignItems:'center',justifyContent:'space-between',gap:8,minHeight:_gfIn?36:44}}>
 -                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>}
--                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2px'})}
+-                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2.5px' /* its tap of 44 stops short of the gear beside it wherever the row falls between two pixels (gate 553) */})}
 +                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span></span>}
 +                {null}
                  {/* #548 item (123), jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's pick

@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 23cf882..38469f6 100644
+index 8f3eb91..f9eea1e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -24766,4 +24766,3 @@ function AppMain(){
+@@ -27334,4 +27334,3 @@ function AppMain(){
                <div ref={gamesListRef} data-ct="glist-line" style={{display:'flex',...(vp.w<280?{flexWrap:'wrap'}:null) /* the red of gate 178, 24 Dec 2026: at 256 wide the count ran off the screen; the buttons and the count take the line under the title */,alignItems:'center',justifyContent:'space-between',gap:8,minHeight:_gfIn?36:44}}>
 -                {_gfInput||<span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>}
--                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2px'})}
+-                {_gfInput&&vp.w>=360&&_marksQ({margin:'0 2.5px' /* its tap of 44 stops short of the gear beside it wherever the row falls between two pixels (gate 553) */})}
 +                <span style={{display:'inline-flex',alignItems:'center',gap:10}}><span style={{fontSize:'clamp(15px,3.4vw,17px)',fontWeight:800,color:'#fff',whiteSpace:'nowrap'}}>Your games</span>{_marksQ()}</span>
                  {/* #548 item (123), jobs/the-476-review-filter-row-pushes-the-games-list-below-the-fold-on-kunals-phone-2026-10-06, Kunal's pick
-@@ -24784,2 +24783,3 @@ function AppMain(){
+@@ -27352,2 +27351,3 @@ function AppMain(){
                {ownerHere()&&pasteOlder()>0&&(<div data-ct="paste-acct" role="note" style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.75)'}}>{'Your account keeps the newest '+PASTE_ACCT+' games you pasted. '+(pasteOlder()===1?'1 older one is':pasteOlder()+' older ones are')+' on this device only.'}</div>)}
 +              {_gfInput}
                {/* #476 `||_anyF` IS LOAD-BEARING, NOT DEFENSIVE. The row renders above six games, but gFil
