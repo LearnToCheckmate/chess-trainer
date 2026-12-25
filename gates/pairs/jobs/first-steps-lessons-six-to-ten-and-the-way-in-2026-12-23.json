@@ -139,7 +139,8 @@
    ]
   },
   {"name": "the-tick-waits-for-go-on", "patch": "breaks/545-the-tick-waits-for-go-on.diff", "why": "the tree before: the tick and the day's lesson come only when he taps Go on, or a second after the last move, so a lesson left there is not done and asks for its last step again", "mustFailIn": ["leave-kunal761"]},
-  {"name": "two-puzzles-end-the-course", "patch": "breaks/545-two-puzzles-end-the-course.diff", "why": "the tree before: with a solved puzzle he is no new player any more, and Next takes him from lesson 2 of how the pieces move to the Italian Game", "mustFailIn": ["wayin-kunal761", "wayin-se", "wayin-sideways"]}
+  {"name": "two-puzzles-end-the-course", "patch": "breaks/545-two-puzzles-end-the-course.diff", "why": "the tree before: with a solved puzzle he is no new player any more, and Next takes him from lesson 2 of how the pieces move to the Italian Game", "mustFailIn": ["wayin-kunal761", "wayin-se", "wayin-sideways"]},
+  {"name": "a-king-six-squares-up-stands-in-front", "patch": "breaks/545-a-king-six-squares-up-stands-in-front.diff", "why": "the tree before: any man on the pawn's file is said to stand right in front of it, a king six squares up too", "mustFailIn": ["node"]}
  ],
  "timeoutSec": 1800
 }
