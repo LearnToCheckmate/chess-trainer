@@ -102,7 +102,9 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const laid=(s,m)=>{if(!opt.echo||s.t.coll)return m;s.base=m;const p=s.t.path;let v=m.has(p)?clone(m.get(p)):null;for(const w of mine)for(const o of w.ops)if(o.path===p)v=o.k==='delete'?null:(o.k==='update'&&!v)?v:S.merged(v,o.data,o.k==='update'?'update':o.merge||false,null);return v?new Map([[p,v]]):new Map();};
   const echo=()=>{for(const s of [...subs])if(s.told&&!s.t.coll){const m=laid(s,s.base||s.last);if(!same(s.last,m))setImmediate(()=>{if(!subs.has(s))return;const now=laid(s,s.base||s.last);if(!same(s.last,now))say(s,now,line!=='up');});}};
   const same=(a,b)=>!!a&&!!b&&JSON.stringify([...a])===JSON.stringify([...b]);
-  const say=(s,m,mem)=>{s.last=m;s.told++;try{s.cb(s.t.coll?qsnap([...m.keys()],m,mem):snap(s.t.path,m,mem));}catch(e){}};
+  // WHAT IT COSTS [PL19]: P.cost.reads, as the service bills them: one for each document an answer brings (an empty answer counts one), and for a listener one for each document that has changed since
+  const cost={reads:0};
+  const say=(s,m,mem)=>{if(!mem&&line==='up'){const l=s.last;cost.reads+=!l||!s.told?Math.max(1,m.size):[...new Set([...m.keys(),...l.keys()])].filter(k=>JSON.stringify(m.get(k))!==JSON.stringify(l.get(k))).length;}s.last=m;s.told++;try{s.cb(s.t.coll?qsnap([...m.keys()],m,mem):snap(s.t.path,m,mem));}catch(e){}};
   const hold=async()=>{if(opt.wait)await new Promise(r=>setTimeout(r,opt.wait));else await tick();};
   const nested=(v,inList)=>v&&v.__at?v.__at.some(x=>nested(x[1],false)):Array.isArray(v)?(inList||v.some(x=>nested(x,true))):!!v&&typeof v==='object'&&Object.keys(v).some(k=>nested(v[k],false));
   const flat=(ops)=>{for(const o of ops)if(o.data&&nested(o.data,false))throw fail('invalid-argument','Function called with invalid data. Nested arrays are not supported (found in document '+o.path+')');return ops;};
@@ -115,14 +117,14 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     where:(f,op,v)=>({f,op,v}),orderBy:(by,dir)=>({by,dir}),limit:(max)=>({max}),startAfter:(sn)=>({after:sn.ref.path}),query:(c,...w)=>Object.assign({path:c.path,coll:true},...w.filter(x=>!x.op),{wh:(c.wh||[]).concat(w.filter(x=>x.op))}),   // HM27: an order, a limit and a place to go on from
    
     arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),serverTimestamp:()=>({__op:'now'}),
-    getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
-    getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}if(!S.mayList(q,who))throw fail('permission-denied','Missing or insufficient permissions.');return qsnap(S.match(q),S.docs,false);},
+    getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');cost.reads++;S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
+    getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}if(!S.mayList(q,who))throw fail('permission-denied','Missing or insufficient permissions.');const got=S.match(q);cost.reads+=Math.max(1,got.length);return qsnap(got,S.docs,false);},
     setDoc:(r,d,o)=>{asked.push('setDoc '+r.path);return write([{k:'set',path:r.path,data:d,merge:how(o)}]);},
     // what index.html's own writes to the account use [batch 18 B34, the final read's copy of this driver]: an update by field path, a batch, and the read that asks the server or fails
     FieldPath:class{constructor(...n){this.n=n;}},
     updateDoc:(r,...a)=>{asked.push('updateDoc '+r.path);return write([{k:'update',path:r.path,data:byPath(a)}]);},
     writeBatch:()=>{const ops=[],b={update:(r,...a)=>{ops.push({k:'update',path:r.path,data:byPath(a)});return b;},set:(r,d,o)=>{ops.push({k:'set',path:r.path,data:d,merge:how(o)});return b;},delete:(r)=>{ops.push({k:'delete',path:r.path});return b;},commit:()=>{asked.push('batch '+[...new Set(ops.map(o=>o.path))].join(' '));return write(ops);}};return b;},
-    getDocFromServer:async(r)=>{asked.push('getDocFromServer '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document from server.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
+    getDocFromServer:async(r)=>{asked.push('getDocFromServer '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document from server.');cost.reads++;S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
     deleteDoc:(r)=>{asked.push('deleteDoc '+r.path);return write([{k:'delete',path:r.path}]);},
     addDoc:(c,d)=>{const p=c.path+'/'+S.newId();asked.push('addDoc '+p);return write([{k:'set',path:p,data:d}]).then(()=>({path:p,id:idOf(p)}));},
     // the default listener: a first answer (the server's on a line that is up; memory's, marked so, when the SDK is offline), then only when its documents change
@@ -133,7 +135,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     // a transaction asks the server: its reads see the store as it is, a read after a write is refused as the SDK refuses it, a throw inside writes nothing
     runTransaction:async(db,fn)=>{asked.push('runTransaction'+(line==='dead'?' (refused: offline)':''));await hold();const dead=()=>{if(line==='dead')throw fail('unavailable','No connection established.');};dead();
       for(let left=5;;){const n=S.newTx(),ops=[],had=new Map();let wrote=false;
-      const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();dead();S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);had.set(r.path,S.ver(r.path));return snap(r.path,S.docs,false);},
+      const tx={get:async(r)=>{if(wrote)throw new Error('Firestore transactions require all reads to be executed before all writes.');await tick();dead();cost.reads++;S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);had.set(r.path,S.ver(r.path));return snap(r.path,S.docs,false);},
         set:(r,d,o)=>{wrote=true;ops.push({k:'set',path:r.path,data:d,merge:how(o)});return tx;},update:(r,...a)=>{wrote=true;ops.push({k:'update',path:r.path,data:byPath(a)});return tx;},delete:(r)=>{wrote=true;ops.push({k:'delete',path:r.path});return tx;}};
       const out=await fn(tx);if(opt.between)await opt.between(n);await tick();dead();
       if([...had].some(([p,v])=>S.ver(p)!==v)){if(--left)continue;throw fail('aborted','the documents this transaction read have changed');}
@@ -168,7 +170,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   if(!/\bimport\(/.test(s2))throw new Error('bridge.js: cloudRun\'s script imports nothing - the page loads the SDK another way now, and this driver does not follow it');
   vm.runInContext(s2.replace(/\bimport\(/g,'__imp('),box,{filename:'index.html (cloudRun)'});
   const C=box.window.CTCloud;await C._when();
-  const P={C,auth,uid:user&&user.uid,asked,subs,index:file,msg,ls,nav:win.navigator,sdk:storeMod,zone(m){zone=m;return P;},at(ms){at=ms;return P;},
+  const P={C,auth,uid:user&&user.uid,asked,cost,subs,index:file,msg,ls,nav:win.navigator,sdk:storeMod,zone(m){zone=m;return P;},at(ms){at=ms;return P;},
     line(v){if(v===undefined)return line;if(['up','mem','dead'].indexOf(v)<0)throw new Error('bridge.js: a line is up, mem or dead');const was=line;line=v;
       if(v==='up'&&was!=='up'){for(const go of queue.splice(0))go();P._heard();}return was;},
     // the server changed, or this phone's line came back: a listener speaks when its documents are not what it last told (and never for a line that is not up)

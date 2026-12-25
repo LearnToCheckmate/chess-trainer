@@ -265,12 +265,25 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       nearbyMine:function(){ return this._nearbyMine ? this._nearbyMine() : this._late('_nearbyMine',[]); },
       nearbyLeave:function(){ return this._nearbyLeave ? this._nearbyLeave() : this._late('_nearbyLeave',[]); },   /* it waits for the files as nearbyJoin does, so that a late join is still followed by it */
       nearbyList:function(geo,cb){ return this._nearbyList ? this._nearbyList(geo,cb) : this._lateWatch('_nearbyList',[geo,cb]); },
-      tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : this._late('_tourCreate',[d]); },   /* SS7 (batch 18, the final read): d.id and d.createdAt, where the app gives them: a second try writes the same tournament */
-      tourDrop:function(id){ return this._tourDrop ? this._tourDrop(id) : this._late('_tourDrop',[id]); },   /* his own tournament is taken back */
+      /* PL19 (batch 18; jobs/a-tournament-that-works-2026-12-24, US-R450, gate 634): A TOURNAMENT, everybody plays everybody. What the record holds and who may write what: firestore.rules, tournaments; what is written
+         when: chess.jsx, tourHand. tourHas: are the new rules published? false: the page says that tournaments open soon, and nothing is written. tourId: an ID for a new one, made before the first try, so that a second
+         try writes the same tournament. tourList(cb): {open: the newest that wait for players, mine: his own}. tourWatch(id, cb): the record, or null when it is gone. tourGame(id, cb): the record of one of its games,
+         null while nobody has opened it. tourSee(id): the same once, 'hidden' where it runs between two others. tourPlay: his game is opened, or he joins it. tourLeft: he takes back the game he waits in.
+         tourWrite(id, step): step gets the server's own copy of the record and answers what is to be written, or null. srvOff: how many milliseconds the server's clock is ahead of this phone's. */
+      tourHas:function(){ return this._tourHas ? this._tourHas() : this._late('_tourHas',[]); },
+      tourId:function(){ let t=''; const r=new Uint8Array(8); crypto.getRandomValues(r); r.forEach(function(b){ t+='0123456789abcdefghijklmnopqrstuvwxyz'[b%36]; }); return String(9999999999-Math.floor(Date.now()/1000))+'x'+t; },   /* it begins with a number that gets smaller, so the newest come first in every answer of the database, without an index of our own */
       tourList:function(cb){ return this._tourList ? this._tourList(cb) : this._lateWatch('_tourList',[cb]); },
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
-      tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
-      tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
+      tourGame:function(id,cb){ return this._tourGame ? this._tourGame(id,cb) : this._lateWatch('_tourGame',[id,cb]); },
+      tourSee:function(id){ return this._tourSee ? this._tourSee(id) : this._late('_tourSee',[id]); },
+      tourCreate:function(d){ return this._tourCreate ? this._tourCreate(d) : this._late('_tourCreate',[d]); },
+      tourJoin:function(id){ return this._tourJoin ? this._tourJoin(id) : this._late('_tourJoin',[id]); },
+      tourLeave:function(id){ return this._tourLeave ? this._tourLeave(id) : this._late('_tourLeave',[id]); },
+      tourStart:function(id){ return this._tourStart ? this._tourStart(id) : this._late('_tourStart',[id]); },
+      tourPlay:function(t,p,w,m){ return this._tourPlay ? this._tourPlay(t,p,w,m) : this._late('_tourPlay',[t,p,w,m]); },
+      tourLeft:function(id){ return this._tourLeft ? this._tourLeft(id) : this._late('_tourLeft',[id]); },
+      tourWrite:function(id,f){ return this._tourWrite ? this._tourWrite(id,f) : this._late('_tourWrite',[id,f]); },
+      srvOff:function(){ return this._srvOff ? this._srvOff() : 0; },
       /* HM27 (batch 18, B48): his list of the notes players send, the reading side: nobody but his own account is answered (firestore.rules feedback/{id}, functions/ notePicture). See C._notesNew below. */
       notesNew:function(){ return this._notesNew ? this._notesNew() : this._late('_notesNew',[]); },
       notesPage:function(more){ return this._notesPage ? this._notesPage(more) : this._late('_notesPage',[more]); },
@@ -303,7 +316,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
     function cloudRun(appMod, authMod, storeMod, fnMod){
     const { initializeApp } = appMod;
     const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, reauthenticateWithPopup, deleteUser } = authMod;
-    const { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, writeBatch, FieldPath, query, where } = storeMod;
+    const { getFirestore, doc, getDoc, getDocFromServer, setDoc, updateDoc, onSnapshot, arrayUnion, arrayRemove, collection, addDoc, getDocs, deleteDoc, runTransaction, writeBatch, FieldPath, query, where, limit } = storeMod;
     const { getFunctions, httpsCallable } = fnMod;
     const cfg = {
       apiKey:"AIzaSyA_Z2O3L7I1QAHZmTdCwpUUpIG2z5Ck_QM",
@@ -600,19 +613,51 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         try{ deleteDoc(r).catch(function(){}); }catch(e){}
         return {t0:t0,t1:t1,srv:(v&&typeof v.toMillis==='function')?v.toMillis():null}; };
       // ---- Tournaments (collection "tournaments") ----
-      C._tourCreate = async function(d){ const u=auth.currentUser; if(!u) throw new Error('signin');
-        const now=Date.now(); const data=Object.assign({createdAt:now}, d, {host:u.uid, updatedAt:now, status:(d&&d.status)||'upcoming'}); const id=data.id; delete data.id;
-        if(id){ await setDoc(doc(db,'tournaments',id), data); return id; }
-        const ref=await addDoc(collection(db,'tournaments'), data); return ref.id; };
-      C._tourDrop = function(id){ return deleteDoc(doc(db,'tournaments',id)); };
-      /* AO-15: one that is not of the form the app writes is left out: with a number as its status, or a record as its name, it stopped the page for every player */
-      const _tourOf=function(v){ if(!_isMap(v)||typeof v.name!=='string'||typeof v.format!=='string'||typeof v.status!=='string') return null;
-        const o=_kinds(_kinds(Object.assign({}, v), ['host','rounds'], 'string'), ['startAt','startedAt','createdAt','updatedAt'], 'number'); o.players=(Array.isArray(v.players)?v.players:[]).map(_seatOf).filter(Boolean);
-        o.tc=_isMap(v.tc) ? _kinds(Object.assign({}, v.tc), ['init','inc'], 'number') : null; return o; };
-      C._tourList = function(cb){ if(C._tu){try{C._tu();}catch(e){}} C._tu=onSnapshot(collection(db,'tournaments'), function(s){ const arr=[]; s.forEach(function(d){ const v=_tourOf(d.data()); if(v){ v.id=d.id; arr.push(v); } }); arr.sort(function(a,b){ return (a.startAt||0)-(b.startAt||0); }); cb(arr); }, function(){ cb([]); }); return C._tu; };
-      C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ var v=s.exists() ? _tourOf(s.data()) : null; if(v) v.id=id; cb(v); }, function(){ cb(null); }); };
-      C._tourJoin = function(id,p){ return updateDoc(doc(db,'tournaments',id), {players:arrayUnion(p), updatedAt:Date.now()}); };
-      C._tourUpdate = function(id,patch){ return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
+      /* PL19 (gate 634): the record of a tournament, as the app takes it: only the form this app writes (v 2), whatever else lies in the collection. Its two times are the server's, in milliseconds. */
+      const _tref=function(id){ return doc(db,'tournaments',id); }, _ms=function(v){ return v&&typeof v.toMillis==='function' ? Math.floor(v.toMillis()) : typeof v==='number' ? v : 0; };
+      const _tourOf=function(v,id){ if(!_isMap(v)||v.v!==2||typeof v.name!=='string'||['open','live','over'].indexOf(v.status)<0||!Array.isArray(v.players)||!Array.isArray(v.ids)||v.ids.length!==v.players.length||!v.ids.length||v.ids.length>8||!_isMap(v.tc)) return null;
+        const pick=function(o,ok){ const x={}; if(_isMap(o)) Object.keys(o).forEach(function(k){ if(ok(o[k])) x[k]=o[k]; }); return x; };
+        return {id:id, v:2, name:_text(v.name,60), host:_text(v.host,128), status:v.status, tc:_kinds(_kinds(Object.assign({}, v.tc), ['label','kind'], 'string'), ['init','inc'], 'number'), ids:v.ids.map(function(x){ return _text(x,128); }),
+          players:v.players.map(function(p){ return _seatOf(p)||{uid:'',name:'Player',photo:''}; }), round:typeof v.round==='number'?v.round:0, roundAt:_ms(v.roundAt), createdAt:_ms(v.createdAt), endedAt:_ms(v.endedAt),
+          res:pick(v.res,function(x){ return typeof x==='string'; }), out:pick(v.out,function(x){ return typeof x==='number'; })}; };
+      const _tno=function(w){ const e=new Error(w); e.code='ct/'+w; return e; }, _tme=function(u,meta){ const p={uid:u.uid,name:_text(u.displayName||'Player',80),photo:_text(u.photoURL||'',1000)}; if(meta&&typeof meta.rating==='number'){ p.rating=Math.round(meta.rating); p.rgames=Math.max(0,Math.round(meta.rgames||0)); } return p; };
+      /* one change of the record, worked out on the server's own copy: f(the record as the app takes it, what stands there) answers the names to write, or null. It is done again on the new copy where another phone was quicker */
+      const _tchange=function(id,f){ const ref=_tref(id); return runTransaction(db, async function(tx){ const s=await tx.get(ref), d=s.exists()?s.data():null, t=d&&_tourOf(d,id); if(!t) throw _tno('gone');
+          const w=await f(t,d,tx,ref); if(!w) return false; tx.update.apply(tx, [ref].concat(w,['updatedAt',Date.now()])); return true; }); };
+      /* THE SERVER'S CLOCK, for a phone whose own is wrong: how far it is ahead is read off his own writes (_offs, above). A phone that has made none yet writes one word of its own and reads it back, once */
+      let _probed=null; const _probe=function(id){ const u=auth.currentUser; if(_offs.length||_probed||!u||!_srvNow) return; const r=doc(db,'tournaments',id,'here',u.uid), ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        _probed=setDoc(r,{at:_srvNow()}).then(async function(){ const got=Date.now(), s=await ask(r), ms=s.exists()?_ms(s.data().at):0; if(ms) _offs.push(ms-got); deleteDoc(r).catch(function(){}); }).catch(function(){ _probed=null; }); };
+      C._srvOff = function(){ return _offs.length ? Math.max.apply(null,_offs) : 0; };
+      /* are our rules there? _open/tournaments may be read by the new ones alone, and _open/closed by none of ours: a database that lets both be read is an open one, and not ours */
+      C._tourHas = async function(){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc, can=async function(k){ try{ await ask(doc(db,'_open',k)); return true; }catch(e){ if(e&&e.code==='permission-denied') return false; throw e; } }; return (await can('tournaments'))&&!(await can('closed')); };
+      /* what the page's list costs: the 30 newest that wait and the 15 newest of his own, once, and one reading for each that changes while he looks at it. A tournament that has waited for a day is not shown */
+      C._tourList = function(cb){ const u=auth.currentUser, col=collection(db,'tournaments'); let a=null,b=null; const out=function(){ if(a&&b) cb({open:a,mine:b}); }, read=function(s){ const l=[], day=Date.now()+C._srvOff()-86400000; s.forEach(function(d){ const t=_tourOf(d.data(),d.id); if(t&&(t.status!=='open'||!t.createdAt||t.createdAt>day)) l.push(t); }); return l; };
+        const u1=onSnapshot(query(col,where('status','==','open'),limit(30)), function(s){ a=read(s); out(); }, function(){ a=[]; out(); });
+        const u2=u ? onSnapshot(query(col,where('ids','array-contains',u.uid),limit(15)), function(s){ b=read(s); out(); }, function(){ b=[]; out(); }) : function(){ };
+        return function(){ u1(); u2(); }; };
+      C._tourWatch = function(id,cb){ return onSnapshot(_tref(id), function(s){ const t=s.exists()?_tourOf(s.data(),id):null, u=auth.currentUser; if(t&&t.status==='live'&&u&&t.ids.indexOf(u.uid)>=0) _probe(id); cb(t); }, function(){ cb(null); }); };
+      C._tourGame = function(id,cb){ let un=null, off=false, t=0; const go=function(){ if(off) return; un=onSnapshot(doc(db,'games',id), function(s){ cb(s.exists()?_gameOf(s.data()):null); }, function(){ un=null; t=setTimeout(go,10000); }); }; go(); return function(){ off=true; clearTimeout(t); if(un) un(); }; };
+      C._tourSee = async function(id){ let s; try{ s=await (typeof getDocFromServer==='function' ? getDocFromServer : getDoc)(doc(db,'games',id)); }catch(e){ if(e&&e.code==='permission-denied') return 'hidden'; throw e; } return s.exists()?_gameOf(s.data()):null; };
+      C._tourCreate = async function(d){ const u=auth.currentUser; if(!u) throw new Error('signin'); const ref=_tref(d.id);
+        return runTransaction(db, async function(tx){ const s=await tx.get(ref); if(s.exists()) return d.id;   /* an earlier try of his has arrived after all */
+          tx.set(ref, {v:2, name:_text(d.name,40), host:u.uid, format:'everybody', tc:d.tc, status:'open', players:[_tme(u)], ids:[u.uid], round:0, res:{}, out:{}, createdAt:_srvNow(), updatedAt:Date.now()}); return d.id; }); };
+      C._tourJoin = async function(id){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t,d){ if(t.ids.indexOf(u.uid)>=0) return null; if(t.status!=='open') throw _tno('started'); if(t.ids.length>=8) throw _tno('full');
+          return ['players',d.players.concat([_tme(u)]), 'ids',d.ids.concat([u.uid])]; }); };
+      /* before the start: he goes from the list, the next in it is the host when he was, and the last one out takes the tournament along */
+      C._tourLeave = async function(id){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t,d,tx,ref){ const i=t.ids.indexOf(u.uid); if(i<0) return null; if(t.status!=='open') throw _tno('started'); if(t.ids.length===1){ tx.delete(ref); return null; }
+          const rest=function(l){ return l.filter(function(_,k){ return k!==i; }); }, ids=rest(d.ids); return ['players',rest(d.players), 'ids',ids].concat(t.host===u.uid ? ['host',ids[0]] : []); }); };
+      C._tourStart = async function(id){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t){ if(t.status!=='open') return null; if(t.ids.indexOf(u.uid)<0||t.ids.length<3) throw _tno('refused'); return ['status','live', 'round',1, 'roundAt',_srvNow(), 'startedAt',_srvNow()]; }); };
+      C._tourWrite = async function(id,step){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t){ const p=step(t), i=t.ids.indexOf(u.uid); if(!p||i<0) return null; const w=['by',i];
+          ['res','out'].forEach(function(n){ Object.keys(p[n]||{}).forEach(function(k){ w.push(new FieldPath(n,k), p[n][k]); if(n==='res') w.push('pair',[+k[0],+k[1]]); }); }); if(p.round) w.push('round',p.round, 'roundAt',_srvNow()); if(p.over) w.push('status','over', 'endedAt',_srvNow()); return w; }); };
+      /* HIS GAME OF THE ROUND: an ordinary online game whose ID follows from the tournament and the pair, so it is there once, whoever taps Play first. The first opens it with his own seat, as an invite that waits for one
+         player; the second joins, and the clock starts, as with every invite. */
+      C._tourPlay = async function(t,p,white,meta){ const u=auth.currentUser; if(!u) throw new Error('signin'); const id=t.id+'-'+p[0]+p[1], ref=doc(db,'games',id), me=white?'w':'b', other=t.ids[white?p[1]:p[0]];
+        const got=await runTransaction(db, async function(tx){ const s=await tx.get(ref), g=s.exists()?s.data():null, now=Date.now(), clk={w:t.tc.init*1000,b:t.tc.init*1000};
+          if(!g){ const d={code:id,tour:t.id,pair:[p[0],p[1]],invite:other,status:'waiting',moves:[],result:null,chat:[],tc:{kind:'live',label:t.tc.label||'',init:t.tc.init,inc:t.tc.inc||0},clk:clk,createdAt:now,updatedAt:now,moveAt:now}; d[me]=_tme(u,meta); tx.set(ref,d); return 'waiting'; }
+          if(g[me]&&g[me].uid) return g[me].uid===u.uid ? g.status : 'full';
+          const w={status:'active',clk:clk,moveAt:now,invite:null}; w[me]=_tme(u,meta); tx.update(ref,_stamp(w)); return 'active'; });   /* invite: he is here, and his ID stands in his seat alone from now on */
+        if(got==='full') throw _tno('full'); try{ await mine(u, {games:arrayUnion(id), updatedAt:Date.now()}); }catch(e){} return {id:id,color:me,status:got}; };
+      C._tourLeft = function(id){ const u=auth.currentUser, ref=doc(db,'games',id); return runTransaction(db, async function(tx){ const s=await tx.get(ref), g=s.exists()?s.data():null; if(g&&g.status==='waiting'&&u&&((g.w&&g.w.uid===u.uid)||(g.b&&g.b.uid===u.uid))) tx.delete(ref); return true; }); };
       // ---- Quick match (matchmaking queue in collection "mm") ----
       /* AO-8, AO-9 (the final read of batch 18; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622 TC-PL18y and z):
          (1) HE GOES INTO THE QUEUE FIRST AND READS IT THEN. t in his entry is the server's time, and it is written again every half minute for as long as his phone looks. So an entry older than a minute and a half
@@ -1012,7 +1057,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'nearby',u.uid)); };
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
       /* AO-7: the doors that leave something of his where other players see it, and the one where he pays */
-      ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
+      ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_tourPlay','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
       /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
          keyed to the uid is removed or scrubbed, and only when all of that succeeded is the Firebase Auth account deleted (a partial
          failure throws, the account stays, and tapping again finishes the job - every step is safe to repeat). What the browser may not
@@ -1074,7 +1119,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
         await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
         try{ if(!late&&typeof _alertsForget==='function') _alertsForget(); }catch(e){}
-        await step('tournaments', async function(){ const sn=await all(collection(db,'tournaments')); const ps=[];
+        /* PL19: his tournaments. Before the start he goes from the list; once one runs or is over his place stays, as "Deleted player", or the others' pairs would no longer be theirs (firestore.rules, forgets) */
+        await step('tournaments', async function(){ const T=collection(db,'tournaments'), ps=[];
+          (await all(query(T,where('ids','array-contains',uid)))).forEach(function(d){ const t=d.data()||{}; ps.push((t.status==='open' ? C._tourLeave(d.id) : _tchange(d.id, function(t,raw){ const i=t.ids.indexOf(uid); if(i<0) return null;
+              const put=function(l,v){ const a=l.slice(); a[i]=v; return a; }, w=['by',i, 'ids',put(raw.ids,''), 'players',put(raw.players,{uid:'',name:'Deleted player',photo:''})]; if(t.host===uid) w.push('host','');
+              if(t.status==='live'&&typeof t.out[i]!=='number') w.push(new FieldPath('out',String(i)),t.round); return w; })).catch(function(e){ if(!denied(e)) throw e; left++; })); });
+          const sn=await all(query(T,where('format','in',['roundrobin','knockout','swiss'])));   /* the older kind, which no app makes any more */
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; }), said=mine.map(function(p){ return JSON.stringify(p); }); let no=0;   /* two entries that are the same go at once */
             const one=mine.filter(function(p,i){ return said.indexOf(said[i])===i; }).map(function(p){ return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}).catch(function(e){ if(!denied(e)) throw e; no=1; }); });
