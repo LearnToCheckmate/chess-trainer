@@ -95,4 +95,21 @@ const TURN=require('../drive/strategy-turn')({gate:'586',code:'TS13',words:'seve
      ['won',/your bishop is free to move, so you keep the extra piece/,(g,T)=>ends(T).every(e=>{const h={...e,turn:'w',ep:null};const b=find(h,'w','b')[0];return !!b&&material(e)===3&&E.getLegal(h).some(m=>m.fr===b.r&&m.fc===b.c);})]],
 /*MORE*/  };}
 });
-L.run(()=>TURN.run(),'586-strategy-ends-with-your-turn-seven-more');
+/* CASTLING BY THE KING ON HIS OWN ROOK (block rook; the final read of batch 18, puzzles-tactics-8): the main board castles when the king is tapped on his own rook, and in these two turns, whose goal is to castle, the
+   same two taps only picked the rook up, without a word. TC-TS13x: "Get your king to safety", the king and then the rook on h1; TC-TS13y: "Castle your king", the block first, then the king and the rook on a1. A
+   tap from the king to a rook he cannot castle with (the king is in check) still picks that rook up. */
+const D=require('../drive/lesson'),E=require('../engine-extract');
+async function rook(G){const P=G.k+': ',b=await L.launch(L.geoOpts(Object.assign({geo:G.geo,name:'g586-rook-'+G.k,store:{ct_pool:'3',ct_demodone:'1',ct_tacplace:{t:'strategy',m:0,s:5}}},G.realInsets?{realInsets:G.realInsets}:null)));
+  // the men of White on his first rank, by the board as it is painted against the turn's own positions
+  const pics=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('[data-ct="tactics-board"]')].find(e=>e.getBoundingClientRect().width>100);return g?[...g.children].slice(0,64).map(c=>{const m=c.querySelector('img');return m?(m.currentSrc||m.src).slice(-60):'';}):null;});
+  const start=async(s)=>{await b.page.evaluate((n)=>{try{localStorage.setItem('ct_tacplace',JSON.stringify({t:'strategy',m:0,s:n}));}catch(e){}},s);await b.open();await D.states['tactics'](b);await b.settle(700);await b.tapCt('strat-turn-go',500);};
+  const row1=(a)=>a.slice(56),said=()=>b.page.evaluate(()=>{const t=(k)=>{const e=[...document.querySelectorAll('[data-ct="'+k+'"]')].find(x=>x.getBoundingClientRect().height>0);return e?(e.innerText||'').replace(/\s+/g,' ').trim():'';};return {done:t('strat-done'),slip:t('strat-slip'),goal:t('strat-goal')};});
+  let err='';const r={};
+  try{await b.open();await start(5);const a0=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('h1');await b.settle(900);const a1=await pics();r.x={a0,a1,w:await said()};
+    await start(1);const c0=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('h1');await b.settle(600);const c1=await pics();await b.tapSq('h1');await b.settle(300);await b.tapSq('f1');await b.settle(300);await b.tapSq('e2');await b.settle(1300);const c2=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('a1');await b.settle(900);const c3=await pics();r.y={c0,c1,c2,c3,w:await said()};
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  const X=r.x,Y=r.y,K=X&&X.a0&&X.a0[60],R=X&&X.a0&&X.a0[63];
+  L.say(!err&&!!K&&!!R&&K!==R&&X.a1[62]===K&&X.a1[61]===R&&!X.a1[60]&&!X.a1[63]&&/^\u2713 Goal reached!/.test(X.w.done),P+'TC-TS13x "Get your king to safety": the king tapped on his own rook on h1 castles, and the goal is reached ("'+(X&&X.w.done.slice(0,60))+'")'+(err?' ('+err+')':''),X&&X.w);
+  L.say(!err&&!!Y&&Y.c1.join()===Y.c0.join()&&Y.c2[52]===Y.c0[61]&&Y.c3[58]===K&&Y.c3[59]===R&&!Y.c3[60]&&!Y.c3[56]&&/^\u2713 Goal reached!/.test(Y.w.done),P+'TC-TS13y "Castle your king": in check the same two taps play nothing; with the bishop on e2 the king tapped on the rook on a1 castles that way, and the goal is reached ("'+(Y&&Y.w.done.slice(0,60))+'")'+(err?' ('+err+')':''),Y&&Y.w);
+  L.say(b.errs.length===0,P+'TC-TS13x zero app errors',b.errs.slice(0,3));await b.close();}
+L.run(()=>TURN.run({rook:async(a)=>{for(const G of a.geos.filter(x=>x.k==='kunal761'||x.k==='se'))await rook(G);}}),'586-strategy-ends-with-your-turn-seven-more');

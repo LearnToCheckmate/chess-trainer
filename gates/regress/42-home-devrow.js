@@ -20,7 +20,9 @@
 'use strict';
 const L=require('../lib');
 
-const SELS=[['preview','[data-ct="home-preview"]'],['feedback','[data-ct="home-feedback"]']];
+// RE-KEYED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): the second one is everybody's Report a problem now, a button with a word, in the same row and as tall; it covers nothing and is
+// reachable, as the developer's 💬 in its place was. How much of its words a narrow phone shows is gate 627's (TC-HM26f).
+const SELS=[['preview','[data-ct="home-preview"]'],['problem','[data-ct="home-problem"]']];
 
 // what each button overlaps: painted, text-bearing, not an ancestor or descendant of it
 const covers=(b,sel)=>b.page.evaluate((s)=>{
@@ -104,7 +106,7 @@ L.run(async()=>{
            in-flow half is asserted from the chain instead: no scroller exists, and the nearest pinned ancestor is the full-viewport
            Home layer itself, not a row or corner box - which is what a corner-pinned control would show. */
         L.say(sc.found&&(sc.moved||(sc.scrollers===0&&gm.pinnedFull)),g.label+': the '+name+' button SCROLLS WITH THE CONTENT rather than floating over it - the test is behavioural because the static one is not available: the whole home screen is a legitimate fixed full-viewport layer, so "no fixed ancestor" is red on a correct build, and asking only for the BUTTON\'s own position lets a control that pins the ROW walk straight past. A corner-pinned control does not move when the column scrolls; an in-flow one does',sc);
-        L.say(Math.abs(gm.w-44)<0.6&&Math.abs(gm.h-44)<0.6,g.label+': the '+name+' button is 44x44 - the same button, moved into the compact Home\'s one footer row at full tap size [#550 H01; it was 34x34 from #386 to #549]',gm);
+        L.say((name==='problem'?gm.w>43.4:Math.abs(gm.w-44)<0.6)&&Math.abs(gm.h-44)<0.6,g.label+': the '+name+' button is '+(name==='problem'?Math.round(gm.w)+' wide and 44 tall':'44x44')+' - the same button, moved into the compact Home\'s one footer row at full tap size [#550 H01; it was 34x34 from #386 to #549]',gm);
       }
       const cv=await covers(b,sel);
       L.say(Array.isArray(cv)&&cv.length===0,g.label+': the '+name+' button covers nothing - measured against every painted, text-bearing element on the screen. Before #386 this was the Review tile at 320 and the banner and Look picker at 375',cv);
@@ -114,8 +116,8 @@ L.run(async()=>{
     const st=await geom(b,'[data-ct="home-build"]');
     const pv=await geom(b,'[data-ct="home-preview"]');
     L.say(!!st&&!!pv&&pv.top<st.top,g.label+': the dev row sits above the build stamp at the foot of the column',{row:pv&&pv.top,stamp:st&&st.top});
-    const fb=await geom(b,'[data-ct="home-feedback"]');
-    L.say(!!pv&&!!fb&&Math.abs(pv.top-fb.top)<0.6&&fb.left>pv.left,g.label+': the two are side by side on one row, preview then feedback',{pv,fb});
+    const fb=await geom(b,'[data-ct="home-problem"]');
+    L.say(!!pv&&!!fb&&Math.abs(pv.top-fb.top)<0.6&&pv.left>fb.left,g.label+': the two are side by side on one row, Report a problem then preview',{pv,fb});
 
     // BELOW THE FOLD IS NOT UNREACHABLE - proved by actually scrolling, not by scrollIntoView
     for(const [name,sel] of SELS){

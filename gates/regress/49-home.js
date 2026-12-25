@@ -699,7 +699,7 @@ const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
     ['puzzle', /0 of 8 ranks reached(?: ·| 🔥 0 best 0)? 0 solved/u,  'the puzzle roadmap'],   // batch 18 PZ25: a dot stands only between two words of one line. RE-KEYED B31, 24 Dec 2026 (PZ25's second part, the card's head): the streak and its best stand to the right of the ranks and come between them and the count in the page's words where the solved count has the next line
-    ['analyze',/Review any game, from anywhere|Analyze game/,'Game review'],   // batch 13 (Q25 B): the list's heading line is cut; its Analyze game button (an icon, its name in its text) is on both trees
+    ['analyze',/(^| )Add games /,'Game review'],   // RE-KEYED [B33, 24 Dec 2026]: the Add games row, there for every player; it was the heading (cut in batch 13) or Analyze game, which is folded away with the row for whoever has games (RV41)
     ['play',   null,                                        'the New Game setup sheet'],
   ];
   let n=23;
@@ -1218,7 +1218,7 @@ const HOME_ROSTER=[
   {id:'home-look',     kind:'sheet'                }, // the Look and feel picker, [data-ct="look"], drawn over Home
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                }, // 🎬 the preview gallery (dev)
-  {id:'home-feedback', kind:'sheet'                }, // 💬 the feedback sheet
+  {id:'home-problem',  kind:'sheet'                }, // Report a problem's sheet (RE-KEYED batch 18 HM26: it was the developer's 💬, home-feedback)
   {id:'intro',         kind:'sheet'                }, // the animated title block: it carries an onclick and does not navigate
 ];
 // THE EARNED ROSTER. Same loop, same kinds, same assertions - a roster and a seed, which is what the job asked
@@ -1239,7 +1239,7 @@ const HOME_ROSTER_EARNED=[
   {id:'home-look',     kind:'sheet'                },
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                },
-  {id:'home-feedback', kind:'sheet'                },
+  {id:'home-problem',  kind:'sheet'                },
   {id:'intro',         kind:'sheet'                },
 ];
 // THE EARNED SEED IS THE ONE BLOCK E ALREADY USES, deliberately, so this block introduces no new fixture to
@@ -1303,13 +1303,13 @@ const WHERE=(b)=>b.page.evaluate(()=>{
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
   const mid=ov?document.elementFromPoint(Math.round(innerWidth/2),Math.round(innerHeight/2)):null;
   const t=((document.querySelector('#root')||document.body).innerText||'').replace(/\s+/g,' ');
-  const q=(s)=>!!document.querySelector(s);
+  const q=(s)=>!!document.querySelector(s),drawn=(s)=>[...document.querySelectorAll(s)].some(e=>e.getBoundingClientRect().width>1);
   return {home:!!ov,homeCoversMiddle:!!(ov&&mid&&ov.contains(mid)),
     lesson:q('[data-ct="lesson-note"]'),
     learn:/What do you want to learn\?/.test(t),
     puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/\d+ of \d+ ranks reached/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today'; batch 18 HM21: '0 of 8 ranks reached' (it read 'Rank 0 of 8', and this line asked for 'Rank') */
     course:q('[data-ct="fs-board"]'),   // batch 18 LS31: First steps, found by its board
-    review:/Review any game, from anywhere|Analyze game/.test(t)||q('[data-ct="rev-row1"]'),   /* batch 13 (Q25 B): the heading line is cut */
+    review:drawn('[data-ct="add-games-toggle"]')||q('[data-ct="rev-row1"]'),   /* RE-KEYED [B33, 24 Dec 2026, red on the stores earned and lessondone]: the list's page is known by its Add games row, which is there for every player, folded or open. It was known by its heading (cut in batch 13) or by "Analyze game", which is inside that row, and the row is folded for whoever has games since RV41. drawn: the page stays in the document while another screen is up, without a box */
     play:q('[data-ct="setup-sheet"]')||q('[data-ct="play-home"]'),
     look:q('[data-ct="look"]'),
     txt:t.slice(0,90)};});

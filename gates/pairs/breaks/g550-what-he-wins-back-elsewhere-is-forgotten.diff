@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1d5204f..b74e591 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2625,3 +2625,3 @@ function _drawByChecks(g3){const key=(g)=>g.board.map(r=>r.map(q=>q?q.c+q.t:'-')
+   return go(g3,[],3);}
+-function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
++function _backFor(p0,g2,c,V0,took){try{return {v:0,t:null};const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
+     if(_drawByChecks(g3))return {v:99,t:null,off:true,draw:true};
