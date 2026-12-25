@@ -1368,7 +1368,7 @@
      "id": "r-ugc",
      "q": "Capabilities: User-Generated Content",
      "a": "Yes",
-     "why": "Every signed-in player can see the names of tournaments, which players write, and who has joined them; a username is seen by who types it. A name with a word from our list of insults is not taken. Report and Block are beside a player's name in the chat of a game, in Friends and on a friend request. Beside a tournament there is neither yet.",
+     "why": "Every signed-in player can see the names of tournaments, which players write, and who has joined them. In the app a username is seen by who types it and by a player's friends. A name with a word from our list of insults is not taken. Report and Block are beside a player's name in the chat of a game, in Friends and on a friend request. Beside a tournament there is neither yet.",
      "proof": [
       [
        "code",
