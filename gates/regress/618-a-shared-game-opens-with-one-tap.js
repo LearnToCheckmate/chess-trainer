@@ -32,6 +32,11 @@
 //      open
 //   o  Review the whole game reviews it on this phone, and it is then a pasted game of his; before that tap nothing is kept
 //   p  zero app errors
+// CONTROL-RECORD: 1e43a91a 2026-12-24 total=11 red=3 scope=env:CT_G618_ONLY=node,trial:1ec62dd51b4f how=RV86 (batch 18, B32): break the-moves-are-not-sorted, its chess.jsx through CT_SRC: TC-RV86b twice and c red
+// CONTROL-RECORD: bbff7aa0 2026-12-24 total=10 red=6 scope=env:CT_G618_ONLY=bad,trial:c1693c75e7f9 how=RV86 (batch 18, B32): break the-check-is-not-asked: a cut and a changed link open as games, TC-RV86m red; in Node (1e43a91a, trial:4f25d3c5c54a) TC-RV86d red
+// CONTROL-RECORD: 1e43a91a 2026-12-24 total=8 red=2 scope=env:CT_G618_ONLY=sheet,trial:147cc20da59d how=RV86 (batch 18, B32): break the-names-always-go: TC-RV86g and h red, both names in links that were sent without them
+// CONTROL-RECORD: 30394ece 2026-12-25 total=16 red=3 scope=env:CT_G618_ONLY=friend,trial:8d979d71cfdd how=RV86 (batch 18, B32): break the-address-keeps-the-game: TC-RV86i twice and n red
+// CONTROL-RECORD: 02294958 2026-12-25 total=11 red=1 scope=env:CT_G618_ONLY=over,trial:21d78c579658 how=RV86 (batch 18, B32): break what-he-had-is-not-put-back: TC-RV86n red, his own review stands the friend's way round; the tree itself, bundle fe62bdbfd4b6: 141 of 141 in six parts
 // THE INSTRUMENT. The friend's board is read by the picture on each square (gate 584's way) and held to the sender's, never to the link. The controls of the letters are links made worse by hand,
 // not by the coder; the order of the moves is worked out from their names in gates/drive/link.js. What goes over the wire is read by a server of this gate's own in front of the harness's, for a
 // browser's own list of requests shows the address with its # and cannot say what was sent.
