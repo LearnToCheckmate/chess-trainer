@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 10ddd467..fc184b7b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10142,7 +10142,7 @@ function screenCopy(){
+     else if(a.tagName==='SELECT')[...B[i].options].forEach((o,k)=>{if(k===a.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});}
+   for(const [e,x,y] of moved){e.style.overflow='hidden';for(const c of e.children)if(c.style)c.style.transform='translate('+(-x)+'px,'+(-y)+'px) '+(c.style.transform||'');}
+   if(root.scrollTop&&clone.firstElementChild)clone.firstElementChild.style.marginTop=(-root.scrollTop)+'px';   /* the page's own scroller: a margin and no transform, or the bars that stand on the screen would move with it */
+-  clone.querySelectorAll('[data-ct="menu-sheet"],[data-ct="problem"]').forEach(e=>{const v=e.parentElement;(v&&v!==clone?v:e).remove();});
++  clone.querySelectorAll('[data-ct="problem"]').forEach(e=>{const v=e.parentElement;(v&&v!==clone?v:e).remove();});
+   clone.querySelectorAll('script,iframe,video,canvas').forEach(e=>e.remove());
+   const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(t);const ts=getComputedStyle(t),strip={top:ts.paddingTop,right:ts.paddingRight,bottom:ts.paddingBottom,left:ts.paddingLeft};t.remove();
+   return {W,H,clone,strip,bg:bs.backgroundColor||'#14161b',font:bs.fontFamily,ink:bs.color};}

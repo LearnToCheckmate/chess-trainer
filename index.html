@@ -397,7 +397,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          (the account that wrote it is not signed in here: uid), 'day' and 'hour' (the function takes no more until then), 'bad' (it can never go), anything else: no answer came, so it goes later.
          A second try carries the same id, and the function takes it as the same note. */
       C._feedbackSend = async function(d,file,uid){ const bad=function(code){ const e=new Error(code); e.code=code; return e; };
-        if(uid&&(!auth.currentUser||auth.currentUser.uid!==uid)) throw bad('signed-out');
+        if(C._holding||(uid&&(!auth.currentUser||auth.currentUser.uid!==uid))) throw bad('signed-out');   /* _holding (AC15): nothing is sent while this device deletes the account */
         let data=null; if(file&&file.size>0) data=await new Promise(function(ok){ const r=new FileReader(); r.onload=function(){ ok(String(r.result).replace(/^[^,]*,/,'')); }; r.onerror=function(){ ok(null); }; r.readAsDataURL(file); });
         const x={v:2,id:d.id,kind:d.kind,note:d.note,ctx:d.ctx,fen:d.fen,ts:d.ts,build:d.build,reply:d.reply,picture:data?{type:file.type,data:data}:null}; let r=null;
         try{ r=await httpsCallable(getFunctions(app),'sendNote',{timeout:60000})(x); }

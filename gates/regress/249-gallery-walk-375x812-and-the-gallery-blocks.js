@@ -1102,8 +1102,8 @@ L.run(async()=>{
         const gone=await b.page.evaluate(()=>!!document.querySelector('[data-ct="rec-cap"]'));
         L.say(gone===false,'M7: tapping Hide clears the instruction',{stillUp:gone});
         if(onHomeHeld){await b.settle(600);const back=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="home-devrow"]');if(!e)return null;
-            return {preview:!!e.querySelector('[data-ct="home-preview"]'),feedback:!!e.querySelector('[data-ct="home-feedback"]')};});
-          L.say(!!back&&back.preview&&back.feedback,'M13: after Hide the dev row is back on Home, Preview and feedback both - the hide is bounded, not for the session',back);}}
+            return {preview:!!e.querySelector('[data-ct="home-preview"]'),problem:!!document.querySelector('[data-ct="home-problem"]')};});
+          L.say(!!back&&back.preview&&back.problem,'M13: after Hide the dev row is back on Home, Preview and beside it Report a problem (RE-KEYED batch 18 HM26: it was the feedback button) - the hide is bounded, not for the session',back);}}
     }
     const badM=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
     L.say(badM.length===0,'M: no app error while holding and hiding the instruction',{other:badM.slice(0,2)});

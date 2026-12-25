@@ -3923,6 +3923,27 @@ gates/pairs/jobs/merida-leaves-the-piece-styles-and-classic-names-its-freer-lice
 | TC-LS46f-h | US-R428 | Gate 611, no browser: (f) the winners are named as they write their names, British India stands beside Sultan Khan and nowhere else, and (must not) no flag, no picture, no web address and no word that ties a player to the app; (g) the sentences speak to him as the winner, never call the winner by a color or a name, (must not) write no move down before it is found, and no two are the same; (h) the line at the end is the one whose source is kept, and what it says was given up is gone from the last board. |
 | TC-LS46r | US-R428 | Gate 611, no browser: the reader of facts says no as well as yes: each form of a fact is asked once where it is so and once where it is not, on a board written by hand and on the Opera Game. |
 
+## Registered at batch 18 from the gate's own source - A PLAYER REPORTS A PROBLEM (TC-HM26)
+
+HM26, jobs/a-player-reports-a-problem-2026-12-24 (question 327, answer A). Gate 627 opens the sheet from the screens a player is on, by their own menu buttons, sends, and reads what arrived at a stand-in for the
+server: the picture point by point against a photograph of the page, the position piece by piece against the board. One part needs no browser: index.html's own hand-over on a stand-in for the SDK, and the shape in
+functions/note-shape.json. The controls are the breaks of gates/pairs/jobs/a-player-reports-a-problem-2026-12-24.json.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-HM26a | US-R443 | Gate 627 at 375x761 and 320x568, from Home, a review, a lesson, a puzzle and a game against the computer: the picture that arrives is the screen before the menu, 95 of 100 points the same as in a photograph taken before, clearly fewer than with the menu open; a PNG at twice the screen's points, within the size the shape allows. |
+| TC-HM26b | US-R443 | Gate 627, the same five: the position is the one on the squares ('' from Home); the line says the screen, and the lesson, the puzzle's number, the move, its grade and the sentence where they are there; no player's name stands in it; the note has the keys of the shape, its own id and the time, and needed no kind and no word. |
+| TC-HM26c | US-R443 | Gate 627: the four kinds, one at a time and none needed; with the picture's tick out no picture leaves, with the email tick out no address; ticked, the account's own goes, or signed out the one he typed, and what is no address is asked for again with nothing sent; the last line follows the ticks; a new note starts empty. |
+| TC-HM26d | US-R443 | Gate 627: with no connection the note waits and the sheet says so; it is there after a restart; it goes with its picture when the line is back, once, and not again after another restart; one whose answer was lost goes again under the same id and is one note; where the function takes no more today it waits for tomorrow. |
+| TC-HM26e | US-R443 | Gate 627: the sixth note of a day is refused before he writes a word, with a kind line, and nothing is sent; ten notes wait at the most. |
+| TC-HM26f | US-R443 | Gate 627, for a player and for his own account: Home's foot and the menu's row at 375x761, 320x568, 667x375 and 820x1180, at 125 and 150 percent text: both buttons there, 44 points to tap, no word cut, none under 12 points, nothing over anything or over the edge; and the sheet stands inside the screen, whole or scrolling to its Send. |
+| TC-HM26g | US-R443 | Gate 627: while sending is not on a player sees no button, no picture is taken and nothing is sent; the function is asked once a day at most; its yes brings the buttons for everybody, holds through two bad days and is gone on the third; his own account sees them all the time, is told that sending is not on, and Share hands note and picture to the phone. |
+| TC-HM26h | US-R443 | Gate 627: Something went wrong has the button; one tap sends the error's text, the screen he was on, the position that was on the board and a picture of the page; with sending not on a player's page is as it was. |
+| TC-HM26i | US-R443 | Gate 627: the page is copied once, and only after the menu has been on the screen for a frame; the copy is thrown away when the menu closes without a report. |
+| TC-HM26j | US-R443 | Gate 627: signing out says that a note still waits; then the waiting notes and their pictures are off the device, and the day's count stays. |
+| TC-HM26k | US-R443 | Gate 627, IN NODE: the app's own line is the shape of functions/note-shape.json; index.html hands every note to the one function sendNote with the keys of the shape, says of each answer what the app does with the note, sends only while the note's own account is signed in, and asks the same function whether sending is on. |
+| TC-HM26m | US-R443 | Gate 627: zero app errors on every page it opens. |
+
 ## Registered at batch 18 from the gate's own source - THE DRILLS AND THE NEW TRAININGS COUNT FOR THE DAY (TC-HM24)
 
 HM24, jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (question 323, answer A). Gate 623 opens each training by its own door, plays it on the board, reads Home by its words, and runs

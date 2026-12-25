@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 10ddd467..bdbd19bc 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20829,7 +20829,7 @@ function AppMain(){
+      page, when nothing of the app is drawn any more: it reads the state the last good drawing had and leaves out what only the screen can tell. */
+   const fbAt=(gone)=>{const at=navPlace||'',bare=NO_BOARD.test(at),up=!bare&&showBoard,op=(mode==='learn'&&openIdx!==null&&at.indexOf('/lesson')>0)?LIB[openIdx]:null;
+     const h=(up&&boardGame&&boardGame.history)||[],n=h.length,own=mode==='play'||(op&&!op.fen);let fen='',mv='',gr='',num='',said='';
+-    try{if(!bare)fen=gone?(up?toFEN(boardGame):''):boardDrawn();}catch(e){}
++    try{if(!bare)fen=up?toFEN(initGame()):gone?'':boardDrawn();}catch(e){}
+     try{if(up&&inReview&&!anaMode&&ply>0){mv=revNoTxt(review,ply-1)+' '+review.plies[ply-1].san;gr=(curCls&&curCls.label)||'';}else if(n)mv=(own?Math.ceil(n/2)+(n%2?'. ':'\u2026 '):'')+h[n-1].san;}catch(e){}
+     if(!gone&&!bare)try{said=saidDrawn();const e=[...document.querySelectorAll(['pz','drill','tactics','lesson','fs','head'].map(k=>'[data-ct="'+k+'-count-txt"]').join(','))].find(drawnOn);if(e)num=(e.getAttribute('data-full')||e.textContent||'').replace('\u25be','').trim();}catch(e){}
+     if(mode==='puzzle'&&!mistakeMode&&up&&curPuz&&curPuz.id!=null)num=curPuz.id+(num?' ('+num+')':'');
