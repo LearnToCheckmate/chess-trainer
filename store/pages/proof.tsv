@@ -6,8 +6,8 @@ updated	text	-	-	the day the words were last changed; the check compares it with
 intro	text	-	-	what the page is; the check holds it to it: every kind of data has its five answers, every address the app talks to is named
 who-we-are	his	-	operator and contact	both come from app-settings.json and are empty until he gives them
 short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	nothing is saved to an account while nobody is signed in
-short-account	code	chess.jsx	C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),...lk},syncBaseRef.current)	the progress is saved to the account
-short-account	code	index.html	C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return;	only for a signed-in player
+short-account	code	chess.jsx	C.save({ctProgress:prog,...(done||pzOwes()	the progress is saved to the account
+short-account	code	index.html	C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return;	only for a signed-in player, and not while he deletes his account
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
@@ -62,7 +62,7 @@ sync-lessons	code	chess.jsx	'ct_lessonfin','ct_firststeps' /* LS44 */	the place 
 sync-lessons	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify(q))	the lesson, the step and the lessons he finished are what is kept
 sync-daily	code	chess.jsx	case 'ct_daily3':	comes down from the account
 sync-daily	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
-sync-puzzles	code	chess.jsx	const pzSend=()=>(pzAcctRef.current=pzForSync());	goes up to the account
+sync-puzzles	code	chess.jsx	try{Promise.resolve(C.save({pz:pzSend()}))	goes up to the account, when the account lacks some of them (the line as it stands since AO-5, batch 18)
 sync-puzzles	code	chess.jsx	'ct_pzshown','ct_run3' /* PZ25 */	the puzzles he was shown and his best in 3 minutes are in the list of what is synced
 sync-puzzles	code	chess.jsx	const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});	the number and the day it was made are what is kept (PZ25)
 sync-tactics	code	chess.jsx	if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co))	the ticks of two devices are put together (AC13)
@@ -102,7 +102,7 @@ sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser
 sync-names	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-handle	code	index.html	if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});	the username is in the account
 sync-ask18	code	chess.jsx	await netWait(C.save({ask18:yes}));setAskYes(yes);	the yes, and the taking back of it, are saved in the account
-sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:all?readHintPrefs():hintOut()}	goes up to the account, less what the last player left on a cleared phone (AC20)
+sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:all?readHintPrefs():hintOut()}	goes up to the account, less what the last player left on a cleared phone (AC20) and what the account has already (AO-5, AO-19)
 sync-settings	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-codes	code	index.html	const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };	the code is added to the account
 prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	each device reads it when it opens
@@ -153,7 +153,7 @@ game-seen	code	firestore.rules	allow get: if signedIn() && (resource == null || 
 game-seen	code	firestore.rules	allow list: if false;	nobody can list the games
 game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a game with moves cannot be deleted by either player
 game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name and photo
-game-remove	code	index.html	upd.chat=g.chat.filter(function(m){ return !his(m); });	the messages
+game-remove	code	index.html	if(Array.isArray(g.chat)&&g.chat.some(his)) upd.chat=g.chat.filter(function(m){ return !his(m); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
 mm-what	code	index.html	tx.set(ref, {uid:s.u.uid,name:s.me.name,photo:s.me.photo,tc:s.tc,status:'waiting',t:_srvNow?_srvNow():Date.now()});	the entry in the list
 mm-why	code	index.html	cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc)	another player's search looks through the list
@@ -332,8 +332,8 @@ pay-now	code	chess.jsx	const PRO_ON_SALE=false;	the switch
 pay-now	gate	gates/regress/438-pro-is-coming-until-it-is-on-sale.js	TC-AC7	no plan button, no way to pay
 pay-what	code	index.html	if(d.error){ done=true;	a payment is made on the page Stripe sends back, not in the app
 pay-what	code	index.html	else if(d.url){ done=true; try{unsub();}catch(e){} resolve(); window.location.assign(d.url); }	Stripe's own page takes the card
-pay-what	code	index.html	const colS=collection(db,'customers',u.uid,'subscriptions')	whether it is active
-pay-what	code	index.html	refG=doc(db,'ownerGrants',u.uid)	the note when we gave it
+pay-what	code	index.html	const colS=collection(db,'customers',u.uid,'subscriptions'), refG=doc(db,'ownerGrants',u.uid);	whether it is active
+pay-what	code	index.html	const s2=onSnapshot(refG, function(g){	the note when we gave it
 pay-why	code	index.html	cb(subActive===true||granted===true, sub);	Pro is on for either
 pay-why	code	index.html	C._proPortal = async function(){	Manage subscription
 pay-where	code	firestore.rules	match /customers/{uid} {\n      allow read: if signedIn() && me() == uid;	only its owner
@@ -433,7 +433,8 @@ d-open	code	app-settings.json	"address": "https://	the app is a website, so any 
 d-account	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home, beside the menu
 d-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 d-pro	code	chess.jsx	data-ct="acct-delete-manage" onClick={openPortal}	the button, in the question itself (AC14)
-d-pro	code	chess.jsx	{subRuns?'Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.	the app says so too
+d-pro	code	chess.jsx	{subRuns?'Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.'	the app says so too
+d-pro	code	index.html	if(subs&&subs.runs) stop('ct/subscribed');	and when he has confirmed it is asked once more, of the server, before anything is deleted (AO-13)
 d-pro	code	chess.jsx	const doDeleteAccount=async()=>{if(subRuns||subWait)return;	while it runs a tap on Delete my account does nothing, and the button is off
 d-tap	code	chess.jsx	data-ct="acct-delete"	Delete account
 d-tap	code	chess.jsx	>Delete my account</button>	Delete my account
@@ -461,7 +462,8 @@ d-tournaments	code	index.html	return updateDoc(d.ref,{players:arrayRemove(p), up
 d-invites	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	invites
 d-invites	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	call details
 d-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	name and photo
-d-games	code	index.html	upd.chat=g.chat.filter(function(m){ return !his(m); });	messages
+d-games	code	index.html	if(Array.isArray(g.chat)&&g.chat.some(his)) upd.chat=g.chat.filter(function(m){ return !his(m); });	messages
+d-games	code	functions/leftovers.js	if (Array.isArray(g.chat)) up.chat = g.chat.filter((m) => !has(m, uid));	and where another player's app keeps him from it, our own function does it (AO-14)
 d-notes	code	functions/notes.js	const mine = await store.notesOf(uid), out = [...new Set(	those of the account, and those the device names
 d-notes	code	index.html	localStorage.getItem('ct_notes_out')	the numbers this device kept of what it sent with nobody signed in
 d-notes	gate	gates/regress/628-his-list-of-the-players-notes.js	TC-HM27m	tried on a stand-in database
