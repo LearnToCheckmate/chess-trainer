@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js - WHAT HE DID ON ONE PHONE, OR IN ONE TAB, IS NOT LOST TO THE OTHER. TC-AC15a..s.
+// gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js - WHAT HE DID ON ONE PHONE, OR IN ONE TAB, IS NOT LOST TO THE OTHER. TC-AC15a..t.
 //
 // WHY [batch 18 #557 B2, AC15; jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23; the play and account reader's PA11, PA12, PA14, PA16, PA21 and its open question on Delete account;
 // US-R343]: some values were taken whole from the phone that changed them last. A friend he had marked "not mine" on one phone fed his drill again when the other phone marked another; a coach plan
@@ -12,6 +12,7 @@
 // share it; it is merged field by field as Firestore merges, and refuses a write to a document that it has seen and that is gone, as the bridge does (l).
 //  node: (a) marks: both phones' stay, and one taken back is gone on both; (b) the plan with more tiers cleared stands with its own openings, and with the same number the later change;
 //  (c) eight streaks of two phones; (d) training: lesson by lesson the later practice, account by account the later answer;
+//  (t) (batch 18 B44, the final read's AO-23) the review depth picked for each game, game by game: a pick on one phone took every pick of the other away, there and in the account;
 //  (l) the bridge: once the account's document has been seen no kind of write makes it again when it is gone, and the app hears of it; a new account's first write does make it; what is written goes
 //      name by name; while this device deletes the account nothing is read or written.
 //  one tab: (e) the pull brings both phones' marks into the store and the account; (f) an account that the other phone follows and he has not answered about is asked about here, his own name is not;
@@ -71,6 +72,15 @@ L.run(async()=>{
       const r=A.map(([n,l,c,w])=>{const x=one('ct_daily',l,c,5,9),o=x?P(x):l;return {n,got:o.streak,date:o.date,ok:o.streak===w&&o.date===[l.date,c.date].sort()[1]};});L.say(r.every(x=>x.ok),'node TC-AC15c a streak is the days of both phones ('+r.map(x=>x.n+': '+x.got).join('; ')+')',r.filter(x=>!x.ok));}
     {const q=(l,c,lt,ct)=>P(one('ct_train',l,c,lt,ct))||l,le=(n,at)=>({learned:true,reps:n,last:at,due:at+9});const x=q({X:le(5,900),Y:le(1,100)},{X:le(2,200),Y:le(2,950)},900,950),a=P(one('ct_acctasked',{'cc:ann':777},{'cc:ann':1,'cc:bob':5},700,900));
       L.say(x.X.reps===5&&x.Y.reps===2&&!!a&&a['cc:ann']===777&&a['cc:bob']===5,'node TC-AC15d training is merged lesson by lesson, the later practice of each (X '+x.X.reps+' times, Y '+x.Y.reps+'), and his answers account by account',{x,a});}
+    // the review depth picked for each game (batch 18 B44, the final read's AO-23): two phones and the account, the app's own stamp and merge; a pick is written as setGameDepth writes it (gate 173 reads that in the app)
+    {const K='ct_gdepth',SM='ct_syncmeta',H=36e5,now=Date.now,ph=()=>({v:'{}',m:{t:{},s:{}}}),pick=(p,g,lv,t)=>{const o=P(p.v)||{};if(lv>0||o[g]!==undefined)o[g]=lv;const n=J(o);E.syncUnkept[SM]=J(p.m);Date.now=()=>t;try{E.syncStamp(K,p.v,n);p.m=E.syncMetaLoad();}finally{Date.now=now;delete E.syncUnkept[SM];}p.v=n;},
+        pull=(p,a)=>{const w=p.v+a.v;if(a.v!=null){const mm=E.syncMetaMerge(p.m,a.m),r=E.syncOne(K,p.v,a.v,p.m,a.m,mm,{});if(r!=null)p.v=r;p.m=mm;}a.v=p.v;a.m=P(J(p.m));return w!==p.v+a.v;},t=now()-9*H,
+        run=(f)=>{const pad=ph(),pho=ph(),a={v:null,m:{t:{},s:{}}};f(pad,pho,a,(p)=>pull(p,a));let n=0,q=0;while(n<9&&q<2){q=pull(n%2?pad:pho,a)?0:q+1;n++;}const x=[pad.v,pho.v,a.v].map(v=>J(Object.entries(P(v)).sort()));return {n,same:x.every(y=>y===x[0]),got:P(pad.v)};};
+      const R=[['Deep for one game on the iPad, an hour later Deepest for another on the phone',(i,p,a,pull)=>{pick(i,'g1',2,t);pull(i);pick(p,'g2',3,t+H);},{g1:2,g2:3}],
+        ['the same game on both, the later pick; the first one has picked another game since',(i,p,a,pull)=>{pick(i,'g1',2,t);pull(i);pull(p);pick(p,'g1',3,t+H);pull(p);pick(i,'g2',1,t+2*H);},{g1:3,g2:1}],
+        ['Quick again on the phone, while the iPad picks another',(i,p,a,pull)=>{pick(i,'g1',2,t);pull(i);pull(p);pick(p,'g1',0,t+H);pick(i,'g2',1,t+2*H);},{g1:0,g2:1}],
+        ['the other phone is still on the older version, which keeps no mark',(i,p,a,pull)=>{pick(i,'g1',2,t);pull(i);a.v=J({g1:1});a.m.t[K]=t+H;},{g1:1}]].map(([n,f,w])=>{const r=run(f);return {name:n,...r,ok:r.same&&r.n<9&&J(Object.entries(r.got).sort())===J(Object.entries(w).sort())};});
+      L.say(R.length===4&&R.every(x=>x.ok),'node TC-AC15t the review depth he picked for a game stays when he picks one for another game on his other phone, and of two picks for one game the later stands, Quick too ('+R.map(x=>x.name+': '+J(x.got)+(x.ok?'':x.same?' WRONG':' and the phones DIFFER')).join('; ')+')',R.filter(x=>!x.ok));}
     // the bridge's own writing, over a stand-in Firestore
     const src=fs.readFileSync(IDX,'utf8'),i=src.indexOf("let seenDoc=''"),j=src.indexOf('\n',src.indexOf('C._save    = ')),fac=(/deleteAccount:function\(\)\{[^\n]*\n/.exec(src)||[''])[0];const fire=()=>{const D=new Map(),log=[];const nf=()=>{const e=new Error('no document');e.code='not-found';return e;},cp=(o)=>JSON.parse(J(o)),mg=(o,v)=>{for(const k of Object.keys(v)){if(v[k]&&typeof v[k]==='object'&&!Array.isArray(v[k])&&o[k]&&typeof o[k]==='object')mg(o[k],v[k]);else o[k]=v[k];}return o;};
       class FP{constructor(...p){this.p=p;}}const put=(o,p,v)=>{let x=o;for(const k of p.slice(0,-1))x=x[k]=x[k]&&typeof x[k]==='object'?x[k]:{};x[p[p.length-1]]=v;};
