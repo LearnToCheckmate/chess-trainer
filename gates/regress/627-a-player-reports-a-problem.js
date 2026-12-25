@@ -22,15 +22,16 @@
 //  j  signing out takes the waiting notes and their pictures off the device; the count of the day stays;
 //  k  (no browser) the app's line NOTE and index.html's hand-over agree with functions/note-shape.json, the one shape the function is held to as well; index.html runs as it is, on a stand-in for the SDK;
 //  m  zero app errors.
-// HOW IT IS RUN IN PIECES: CT_G627_PART=node,places,ticks,line,fit,switch,error (any of them), CT_G627_GEO=kunal761,se,w667h375,w820h1180. With neither: everything that a suite run needs (places, ticks and line at
-// his phone and 320x568, fit at all four, switch and error at his phone).
+// HOW IT IS RUN IN PIECES: CT_G627_PART=node,places,ticks,line,fit,switch,his,error (any of them), CT_G627_GEO=kunal761,se,w667h375,w820h1180, CT_G627_PLACE='a review' (one place alone). What does not change
+// with the size of the screen - the count of the day, an answer that is lost, the sign-out, two of the five places - is read at his phone only. With neither: everything that a suite run needs (places, ticks and line at
+// his phone and 320x568, fit at all four, switch, his and error at his phone).
 // WHAT IT CANNOT SAY: that Safari draws the picture as Chromium does (a page drawn into a picture is each browser's own); and nothing about the service itself: the function, the rules and his list are gate 628's.
 const L=require('../lib');const fs=require('fs'),path=require('path');
 const R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play');
 const SHAPE=JSON.parse(fs.readFileSync(path.join(L.ROOT,'functions','note-shape.json'),'utf8'));
 const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
 const only=(v)=>String(process.env[v]||'').split(',').map(x=>x.trim()).filter(Boolean);
-const PARTS=only('CT_G627_PART'),GEO=only('CT_G627_GEO');const part=(p)=>!PARTS.length||PARTS.includes(p);const geos=(d)=>GEO.length?d.filter(g=>GEO.includes(g)):d;
+const PARTS=only('CT_G627_PART'),GEO=only('CT_G627_GEO'),PLACE=only('CT_G627_PLACE'),FULL='kunal761';const part=(p)=>!PARTS.length||PARTS.includes(p);const geos=(d)=>GEO.length?d.filter(g=>GEO.includes(g)):d;
 const PIECES={};{const m=src.match(/const PIECE_IMG = \{([\s\S]*?)\n\};/);for(const x of (m?m[1]:'').matchAll(/"([wb])([kqrbnp])": "([^"]+)"/g))PIECES[x[3]]=x[1]==='w'?x[2].toUpperCase():x[2];}
 const MAIL='sam.rivers@example.com';
 /* the stand-in server. ct-test-line: 'up', 'dead' (no answer), 'lost' (the note arrives, the answer does not), 'day' (it takes no more today). What arrived is kept for the tab, its pictures by size and kind; the
@@ -74,9 +75,9 @@ const pct=(v)=>(Math.round(v*1000)/10)+'%';
 const PLACES=[
   {k:'Home',go:async b=>{await b.home();await b.settle(700);},screen:/screen=Home/,has:[],not:/(lesson|move|moves|said|number)=/,board:false},
   {k:'a review',store:()=>R.ownStore(),go:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.settle(900);},screen:/screen=Review(?!,)/,has:[/move=5\u2026? ?\S+|move=5\. ?\S+/,/grade=[A-Z][a-z]+/,/moves=\S+( \S+){9}(?! \S)/],board:true},
-  {k:'a lesson',go:async b=>{await D.states['demo-m4'](b);await b.settle(700);},screen:/screen=Lesson(?!,)/,has:[/lesson=[A-Z]/,/phase=demo/,/step=4/,/said=\S/,/number=\d|number=Lesson \d/],board:true},
+  {k:'a lesson',short:1,go:async b=>{await D.states['demo-m4'](b);await b.settle(700);},screen:/screen=Lesson(?!,)/,has:[/lesson=[A-Z]/,/phase=demo/,/step=4/,/said=\S/,/number=\d|number=Lesson \d/],board:true},
   {k:'a puzzle',go:async b=>{await Z.states['train'](b);await b.settle(700);},screen:/screen=Puzzle(?!s)/,has:[/number=g0 \(/,/said=\S/],board:true},
-  {k:'a game against the computer',go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true}];
+  {k:'a game against the computer',short:1,go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true}];
 
 /* ── k: no browser ── */
 async function node(){
@@ -103,7 +104,7 @@ async function node(){
   L.say(!/firebase-storage\.js|collection\(db,'feedback'\)|doc\(db,'feedback'/.test(fs.readFileSync(path.join(L.ROOT,'index.html'),'utf8').replace(/[^\n]*notes(Watch|Page)[^\n]*/g,'')),'node TC-HM26k the app writes no note and no picture past that function: index.html loads no Storage library');}
 
 /* ── a and b ── */
-async function places(geo){for(const pl of PLACES){const Q=geo+' '+pl.k+': ';let b=null;try{
+async function places(geo){for(const pl of PLACES){if(PLACE.length?!PLACE.includes(pl.k):(geo!==FULL&&pl.short))continue;const Q=geo+' '+pl.k+': ';let b=null;try{
     b=await launch({geo,name:'places',store:pl.store?pl.store():{}});await pl.go(b);const before=(await b.page.screenshot()).toString('base64'),bd=pl.board?await board(b):'';
     await openMenu(b);const menu=(await b.page.screenshot()).toString('base64');await tapCt(b,'menu-problem');await until(b,()=>!!document.querySelector('[data-ct="problem"]'),4000);const got=await drawn(b);await b.settle(200);
     const ok=await send(b),said=await txt(b,'problem-say'),N=await notes(b),x=N[0]||null,d=x?x.d:{};const pic=await b.page.evaluate(()=>window.__pic);
@@ -139,9 +140,9 @@ async function ticks(geo){const Q=geo+': ';let b=null;
     L.say(e0.text===''&&e0.mail==='false'&&e0.pic==='true'&&own===MAIL&&!field&&N.length===2&&x.d.reply===MAIL&&!!x.pic&&/your address/.test(g||''),Q+'TC-HM26c a new note starts empty, with the picture on and the email off; ticked, the account\'s address goes ("'+x.d.reply+'"), the sheet shows it and asks for none, and the line says so',{e0,own,field,g,x});
     await tapCt(b,'problem-done');await b.settle(500);
     // e: the sixth of the day
-    for(let i=3;i<=5;i++){await openSheet(b);await tapCt(b,'problem-pic');await b.page.locator('[data-ct="problem-text"]').fill('Note '+i);await send(b);await tapCt(b,'problem-done');await b.settle(450);}
+    if(geo===FULL){for(let i=3;i<=5;i++){await openSheet(b);await tapCt(b,'problem-pic');await b.page.locator('[data-ct="problem-text"]').fill('Note '+i);await send(b);await tapCt(b,'problem-done');await b.settle(450);}
     const five=(await srv(b));await openSheet(b);await b.settle(400);const no=await txt(b,'problem-say'),can=await b.page.evaluate(()=>!!document.querySelector('[data-ct="problem-send"]'));await b.settle(700);const six=(await srv(b));
-    L.say(Object.keys(five.notes).length===5&&!!no&&/five notes today/.test(no)&&/tomorrow/.test(no)&&!can&&six.tries===five.tries&&Object.keys(six.notes).length===5,Q+'TC-HM26e five notes went today; the sixth is refused before he writes a word: "'+no+'", and nothing more was sent ('+six.tries+' tries for 5 notes)',{five:Object.keys(five.notes).length,can});
+    L.say(Object.keys(five.notes).length===5&&!!no&&/five notes today/.test(no)&&/tomorrow/.test(no)&&!can&&six.tries===five.tries&&Object.keys(six.notes).length===5,Q+'TC-HM26e five notes went today; the sixth is refused before he writes a word: "'+no+'", and nothing more was sent ('+six.tries+' tries for 5 notes)',{five:Object.keys(five.notes).length,can});}
     L.say(b.errs.length===0,Q+'TC-HM26m zero app errors',b.errs.slice(0,3));}
   catch(e){L.say(false,Q+'TC-HM26c the ticks were tried ('+String(e).slice(0,200)+')');}
   if(b)await b.browser.close();
@@ -162,8 +163,9 @@ async function waits(geo){const Q=geo+': ';let b=null;const start=(b)=>b.page.re
     L.say(w2.length===1&&w2[0].d.id===(w[0]&&w[0].d.id)&&(await srv(b)).tries===0,Q+'TC-HM26d it is there after a restart, and nothing went ('+w2.length+' waiting)');
     await b.page.evaluate(()=>{sessionStorage.removeItem('ct-test-off');window.dispatchEvent(new Event('online'));});await until(b,()=>Object.keys(window.__srv().notes).length>0,9000);await b.settle(700);let s=await srv(b),x=Object.values(s.notes)[0];
     L.say(!!x&&x.d.id===w[0].d.id&&x.d.note==='Written in the train.'&&!!x.pic&&x.pic.type==='image/png'&&x.pic.size>5000&&x.times===1&&(await waiting(b)).length===0,Q+'TC-HM26d the line is back: it goes by itself, with its picture ('+(x&&x.pic&&x.pic.size)+' bytes), and waits no more',{x,tries:s.tries});
-    await start(b);await b.page.evaluate(()=>window.dispatchEvent(new Event('online')));await b.settle(5200);s=await srv(b);const pics=await b.page.evaluate(()=>new Promise(ok=>{const r=indexedDB.open('ct-notes');r.onerror=()=>ok('none');r.onsuccess=()=>{const db=r.result;if(!db.objectStoreNames.contains('pics')){db.close();ok(0);return;}const q=db.transaction('pics').objectStore('pics').count();q.onsuccess=()=>{db.close();ok(q.result);};};}));
+    await start(b);await b.page.evaluate(()=>window.dispatchEvent(new Event('online')));await b.settle(4600);s=await srv(b);const pics=await b.page.evaluate(()=>new Promise(ok=>{const r=indexedDB.open('ct-notes');r.onerror=()=>ok('none');r.onsuccess=()=>{const db=r.result;if(!db.objectStoreNames.contains('pics')){db.close();ok(0);return;}const q=db.transaction('pics').objectStore('pics').count();q.onsuccess=()=>{db.close();ok(q.result);};};}));
     L.say(Object.keys(s.notes).length===1&&Object.values(s.notes)[0].times===1&&pics===0,Q+'TC-HM26d after another restart it does not go again ('+Object.values(s.notes).map(n=>n.times).join()+' time), and its picture is off the device ('+pics+' kept)');
+    if(geo!==FULL){L.say(b.errs.length===0,Q+'TC-HM26m zero app errors',b.errs.slice(0,3));await b.browser.close();return;}
     // the answer is lost on its way
     await line(b,'lost');await openSheet(b);await tapCt(b,'problem-pic');await b.page.locator('[data-ct="problem-text"]').fill('Did this one arrive?');await send(b);const say2=await txt(b,'problem-say');await line(b,'up');await b.page.evaluate(()=>window.dispatchEvent(new Event('online')));await until(b,()=>JSON.parse(localStorage.getItem('ct_notes')||'[]').length===0,9000);s=await srv(b);const l=Object.values(s.notes).filter(n=>n.d.note==='Did this one arrive?');
     L.say(l.length===1&&l[0].times===2&&/waits on this device/.test(say2||'')&&(await waiting(b)).length===0,Q+'TC-HM26d a note whose answer was lost is sent again under the same id: '+l.length+' note, '+(l[0]&&l[0].times)+' times, and then it waits no more',{say2,l});
@@ -210,20 +212,23 @@ async function fit(geo){for(const dev of [false,true]){let b=null;const who=dev?
     if(b)await b.browser.close();}}
 
 /* ── g ── */
-async function onoff(geo){const Q=geo+': ';let b=null;const both=(b)=>b.page.evaluate(()=>({home:!!document.querySelector('[data-ct="home-problem"]'),menu:!!document.querySelector('[data-ct="menu-problem"]'),any:/Report a problem|Send feedback/i.test(document.body.innerText||'')}));
-  const look=async(b)=>{await b.home();await b.settle(500);const h=await both(b);await openMenu(b);const m=await both(b);await b.page.keyboard.press('Escape');await b.settle(500);return {home:h.home,menu:m.menu,any:h.any||m.any};};
-  try{b=await launch({geo,name:'off',live:false,on:false});const p=await look(b);await b.settle(5000);const s=await srv(b),p2=await look(b);
+const both=(b)=>b.page.evaluate(()=>({home:!!document.querySelector('[data-ct="home-problem"]'),menu:!!document.querySelector('[data-ct="menu-problem"]'),any:/Report a problem|Send feedback/i.test(document.body.innerText||'')}));
+const look=async(b)=>{await b.home();await b.settle(500);const h=await both(b);await openMenu(b);const m=await both(b);await b.page.keyboard.press('Escape');await b.settle(500);return {home:h.home,menu:m.menu,any:h.any||m.any};};
+async function onoff(geo){const Q=geo+': ';let b=null;
+  const asked=async(b,n)=>{await until(b,(n)=>window.__srv().asks>=n,7000,n);await b.settle(300);};
+  try{b=await launch({geo,name:'off',live:false,on:false});const p=await look(b);await asked(b,1);const s=await srv(b),p2=await look(b);
     L.say(!p.home&&!p.menu&&!p.any&&!p2.home&&!p2.menu&&s.tries===0&&s.asks===1,Q+'TC-HM26g while sending is not on a player sees no button, on Home or in the menu ('+JSON.stringify(p)+'); the function was asked once ('+s.asks+') and sent nothing ('+s.tries+')',{p,p2,s});
     const g=await b.page.evaluate(()=>window.__copies.length);L.say(g===0,Q+'TC-HM26g and the menu took no picture for him ('+g+')');
-    await b.page.reload({waitUntil:'domcontentloaded'});await b.settle(6500);const s2=await srv(b);L.say(s2.asks===1,Q+'TC-HM26g it is asked once a day at most: after a restart still '+s2.asks);
+    await b.page.reload({waitUntil:'domcontentloaded'});await b.settle(5200);const s2=await srv(b);L.say(s2.asks===1,Q+'TC-HM26g it is asked once a day at most: after a restart still '+s2.asks);
     // the function is there: the next day's question brings the buttons, and they hold without a connection
-    await b.page.evaluate(()=>{sessionStorage.setItem('ct-test-on','yes');const v=JSON.parse(localStorage.getItem('ct_noteson'));v.d='2026-1-1';localStorage.setItem('ct_noteson',JSON.stringify(v));});await b.page.reload({waitUntil:'domcontentloaded'});await b.settle(6500);const y=await look(b),k=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_noteson')));
+    await b.page.evaluate(()=>{sessionStorage.setItem('ct-test-on','yes');const v=JSON.parse(localStorage.getItem('ct_noteson'));v.d='2026-1-1';localStorage.setItem('ct_noteson',JSON.stringify(v));});await b.page.reload({waitUntil:'domcontentloaded'});await asked(b,2);const y=await look(b),k=await b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_noteson')));
     L.say(y.home&&y.menu&&k.on===true,Q+'TC-HM26g the function says yes: Home and the menu have the button for everybody ('+JSON.stringify(k)+')',y);
-    const later=async(no)=>{await b.page.evaluate((no)=>{sessionStorage.setItem('ct-test-on','no');const v=JSON.parse(localStorage.getItem('ct_noteson'));v.d='2026-1-'+no;localStorage.setItem('ct_noteson',JSON.stringify(v));},no);await b.page.reload({waitUntil:'domcontentloaded'});await b.settle(6000);return b.page.evaluate(()=>!!document.querySelector('[data-ct="home-problem"]'));};
+    const later=async(no)=>{await b.page.evaluate((no)=>{sessionStorage.setItem('ct-test-on','no');const v=JSON.parse(localStorage.getItem('ct_noteson'));v.d='2026-1-'+no;localStorage.setItem('ct_noteson',JSON.stringify(v));},no);const n=(await srv(b)).asks;await b.page.reload({waitUntil:'domcontentloaded'});await asked(b,n+1);return b.page.evaluate(()=>!!document.querySelector('[data-ct="home-problem"]'));};
     const d1=await later(1),d2=await later(2),d3=await later(3);L.say(d1&&d2&&!d3,Q+'TC-HM26g he takes the function away: one bad day and a second one leave the button ('+d1+', '+d2+'), the third takes it off ('+(d3?'IT IS STILL THERE':'gone')+')');
     L.say(b.errs.length===0,Q+'TC-HM26m zero app errors',b.errs.slice(0,3));}
   catch(e){L.say(false,Q+'TC-HM26g the switch was tried ('+String(e).slice(0,200)+')');}
-  if(b)await b.browser.close();
+  if(b)await b.browser.close();}
+async function his(geo){const Q=geo+': ';let b=null;
   try{b=await launch({geo,name:'his',live:false,on:false,dev:true,user:SAM});await b.page.evaluate(()=>{window.__shared=[];Object.defineProperty(Navigator.prototype,'share',{value:(o)=>{window.__shared.push({text:o.text,files:(o.files||[]).map(f=>f.type+' '+f.size)});return Promise.resolve();},configurable:true,writable:true});Object.defineProperty(Navigator.prototype,'canShare',{value:(o)=>!!(o&&o.files&&o.files.length),configurable:true,writable:true});});
     const p=await look(b);await openSheet(b);await drawn(b);await b.settle(300);const off=await txt(b,'problem-off'),words=await b.page.evaluate(()=>document.querySelector('[data-ct="problem"]').innerText);await b.page.locator('[data-ct="problem-text"]').fill('His own note.');await tapCt(b,'problem-broken');await tapCt(b,'problem-share');await b.settle(600);const sh=await b.page.evaluate(()=>window.__shared),say=await txt(b,'problem-say'),s=await srv(b);
     L.say(p.home&&p.menu&&/not on yet/.test(off||'')&&!(await b.page.evaluate(()=>!!document.querySelector('[data-ct="problem-send"]'))),Q+'TC-HM26g his own account sees both buttons and is told: "'+off+'"',{p,off});
@@ -258,5 +263,6 @@ L.run(async()=>{
   if(part('line'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761','se']))await waits(g);
   if(part('fit'))for(const g of geos(Object.keys(SIZES)))await fit(g);
   if(part('switch'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761']))await onoff(g);
+  if(part('his'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761']))await his(g);
   if(part('error'))for(const g of geos(GEO.length?Object.keys(SIZES):['kunal761']))await broken(g);
 });
