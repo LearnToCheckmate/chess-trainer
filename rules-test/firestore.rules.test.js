@@ -267,6 +267,17 @@ test('nearby: your own entry only', async () => {
   await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
   await assertFails(deleteDoc(doc(as('u-x'), 'nearby/u-a')));
 });
+// SS6 (batch 18, the final read): opened again the app reads its player's own entry, so that Stop is there, and Stop removes it; an entry always has its time, or it would never end
+test('nearby: his own entry can be read and removed, there or not, and always carries its time', async () => {
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1'}));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 'never'}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(getDoc(doc(as(null), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));   // two taps on Stop, or two phones
+});
 
 // ── customers (SEC-09)
 test('customers: no client ever writes a subscription; checkout sessions are the owner\'s', async () => {
@@ -420,68 +431,47 @@ test('an unknown collection is denied', async () => {
   await assertFails(getDoc(doc(as('u-a'), 'anything/x')));
 });
 
-// ── feedback (HM27, batch 18; jobs/his-list-of-the-players-notes-2026-12-24): a note a player sent. What one is: functions/note-shape.json. A signed-in player creates one, five a day, under a name made
-// of his ID, the day and a number; his account alone (users/{uid}.dev is true) reads them and sets one to done; nobody changes or deletes one. Gate 628 asks these rules a good deal more.
-const noteDay = (t) => { const d = new Date(t === undefined ? Date.now() : t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };
-const noteId = (n, uid, t) => 'feedback/' + (uid || 'u-a') + '_' + noteDay(t) + '_' + n;
-const note = (o) => Object.assign({v: 2, id: 'abcdefghij0123456789', uid: 'u-a', kind: 'broken', note: 'the board jumped', ctx: 'build=#557 · screen=review', fen: '', ts: Date.now(), build: '#557', picture: null,
+// ── feedback (HM27, batch 18; jobs/his-list-of-the-players-notes-2026-12-24): the notes players send. Every one comes through our function sendNote, which these rules do not stop, so from the app nobody
+// creates one; his account alone (users/{uid}.dev is true) reads them and sets one to done; nobody changes or deletes one.
+const noteOf = (uid, o) => Object.assign({v: 2, id: 'abcdefghij0123456789', uid, kind: 'broken', note: 'the board jumped', ctx: 'build=#557 · screen=review', fen: '', ts: Date.now(), build: '#557', picture: null,
   reply: '', status: 'open'}, o || {});
-const him = (db) => setDoc(doc(db, 'users/u-him'), {dev: true});
-test('feedback: a signed-in player sends a note under his own name, five a day', async () => {
-  for (let n = 1; n <= 5; n++) await assertSucceeds(setDoc(doc(as('u-a'), noteId(n)), note({id: 'abcdefghij000000000' + n})));
-  await assertFails(setDoc(doc(as('u-a'), noteId(6)), note()));                                                          // the sixth
-  await assertFails(setDoc(doc(as('u-a'), noteId(1, 'u-a', Date.now() - 86400000)), note()));                            // yesterday's name
-  await assertFails(setDoc(doc(as('u-a'), noteId(1, 'u-a', Date.now() + 86400000)), note()));                            // tomorrow's
-  await assertFails(setDoc(doc(as(null), 'feedback/out-abcdefghij0123456789'), note({uid: ''})));                       // signed out: only through our function
-  await assertFails(setDoc(doc(as('u-b'), 'feedback/out-abcdefghij0123456789'), note({uid: ''})));                      // nor by somebody signed in
-  await assertFails(setDoc(doc(as('u-b'), noteId(2, 'u-b')), note()));                                                   // his own name, somebody else's ID in it
-  await assertFails(setDoc(doc(as('u-b'), noteId(2, 'u-c')), note({uid: 'u-b'})));                                       // a name with somebody else's ID
-  await assertSucceeds(setDoc(doc(as('u-b'), noteId(1, 'u-b')), note({uid: 'u-b', note: '', kind: '', picture: noteId(1, 'u-b').replace('feedback/', 'feedback/u-b/') + '.png'})));   // a picture says enough
-});
-test('feedback: nothing but the app\'s shape gets in', async () => {
-  const bad = [{v: 1}, {v: '2'}, {id: 'short'}, {id: 'ABCDEFGHIJ0123456789'}, {id: 5}, {kind: 'praise'}, {kind: null}, {note: 'x'.repeat(4001)}, {note: {a: 1}}, {note: ['x']}, {note: null}, {note: '', kind: ''}, {ctx: ''},
-    {ctx: 'x'.repeat(2001)}, {ctx: 7}, {fen: 'not a position'}, {fen: 'x'.repeat(101)}, {fen: null}, {ts: 0}, {ts: '1'}, {ts: Date.now() + 2 * 86400000}, {build: ''}, {build: 'x'.repeat(61)}, {reply: 'nobody'},
-    {reply: 'a@b.co?bcc=c@d.co'}, {reply: 'a@b.co, c@d.co'}, {reply: 'x'.repeat(250) + '@b.co'}, {reply: null}, {picture: 'feedback/u-b/x.png'}, {picture: 'feedback/u-a/x.png'}, {picture: ''}, {picture: {a: 1}},
-    {picture: noteId(2).replace('feedback/', 'feedback/u-a/') + '.png'}, {picture: noteId(1).replace('feedback/', 'feedback/u-a/') + '.html'}, {status: 'done'}, {status: ''}, {extra: 1}];
-  for (const b of bad) await assertFails(setDoc(doc(as('u-a'), noteId(1)), note(b)));
-  for (const k of Object.keys(note())) { const d = note(); delete d[k]; await assertFails(setDoc(doc(as('u-a'), noteId(1)), d)); }       // one of the twelve is missing
-  await assertSucceeds(setDoc(doc(as('u-a'), noteId(1)), note({note: 'x'.repeat(4000), ctx: 'y'.repeat(2000), fen: 'r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R b kq - 1 11', reply: "o'brien+chess@mail.example.com",
-    ts: Date.now() - 40 * 86400000, picture: noteId(1).replace('feedback/', 'feedback/u-a/') + '.svg'})));                              // the longest note there is, written forty days ago with no connection
+const NOTE_ONE = 'feedback/abcdefghij0123456789', NOTE_OUT = 'feedback/zzzzzzzzzz0123456789', NOTE_554 = 'feedback/u-a-1-abc';
+test('feedback: nobody writes one from the app, signed in or not, whatever it says', async () => {
+  await seed((db) => setDoc(doc(db, 'users/u-him'), {dev: true}));
+  for (const u of ['u-a', 'u-him', null]) {
+    for (const uid of ['u-a', 'u-him', '', 'u-b']) await assertFails(setDoc(doc(as(u), NOTE_ONE), noteOf(uid)));
+    await assertFails(setDoc(doc(as(u), 'feedback/' + (u || 'x') + '-1790000000000-abc'), {uid: u || '', note: 'n', ctx: 'c', ts: 1, build: '#554', picture: null, status: 'open'}));   // the shape of #554
+    await assertFails(addDoc(collection(as(u), 'feedback'), noteOf(u || '')));
+  }
 });
 test('feedback: his account alone reads the notes and sets one to done', async () => {
-  await seed(async (db) => { await him(db); await setDoc(doc(db, 'users/u-a'), {theme: 1}); await setDoc(doc(db, 'users/u-text'), {dev: 'true'}); await setDoc(doc(db, noteId(1)), note());
-    await setDoc(doc(db, 'feedback/out-abcdefghij0123456789'), note({uid: ''})); await setDoc(doc(db, 'feedback/u-a-1-abc'), {uid: 'u-a', note: 'n', ctx: 'c', ts: 1, build: '#554', picture: null, status: 'open'}); });
-  for (const p of [noteId(1), 'feedback/out-abcdefghij0123456789', 'feedback/u-a-1-abc']) {
+  await seed(async (db) => { await setDoc(doc(db, 'users/u-him'), {dev: true}); await setDoc(doc(db, 'users/u-a'), {theme: 1}); await setDoc(doc(db, 'users/u-text'), {dev: 'true'}); await setDoc(doc(db, 'users/u-one'), {dev: 1});
+    await setDoc(doc(db, NOTE_ONE), noteOf('u-a')); await setDoc(doc(db, NOTE_OUT), noteOf('')); await setDoc(doc(db, NOTE_554), {uid: 'u-a', note: 'n', ctx: 'c', ts: 1, build: '#554', picture: null, status: 'open'}); });
+  for (const p of [NOTE_ONE, NOTE_OUT, NOTE_554]) {
     await assertSucceeds(getDoc(doc(as('u-him'), p)));
-    for (const u of ['u-a', 'u-b', 'u-text', null]) {                                                                    // the sender, another player, one whose mark is a text, nobody
+    for (const u of ['u-a', 'u-b', 'u-text', 'u-one', null]) {                                                             // the sender, a player with no document, a mark that is a text or a 1, nobody
       await assertFails(getDoc(doc(as(u), p)));
-      await assertFails(updateDoc(doc(as(u), p), {status: 'done'}));
-      await assertFails(updateDoc(doc(as(u), p), {note: 'changed'}));
+      for (const d of [{status: 'done'}, {note: 'changed'}, {uid: u || ''}]) await assertFails(updateDoc(doc(as(u), p), d));
       await assertFails(deleteDoc(doc(as(u), p)));
     }
     await assertSucceeds(updateDoc(doc(as('u-him'), p), {status: 'done'}));
     await assertSucceeds(updateDoc(doc(as('u-him'), p), {status: 'open'}));
-    await assertFails(updateDoc(doc(as('u-him'), p), {status: 'lost'}));
-    await assertFails(updateDoc(doc(as('u-him'), p), {note: 'changed'}));
-    await assertFails(updateDoc(doc(as('u-him'), p), {status: 'done', note: 'changed'}));
+    for (const d of [{status: 'lost'}, {status: null}, {note: 'changed'}, {status: 'done', note: 'changed'}, {reply: 'x@example.com'}, {extra: 1}, {picture: deleteField()}]) if (p !== NOTE_554 || !d.picture) await assertFails(updateDoc(doc(as('u-him'), p), d));
     await assertFails(deleteDoc(doc(as('u-him'), p)));
   }
   await assertSucceeds(getDocs(collection(as('u-him'), 'feedback')));
   await assertSucceeds(getDocs(query(collection(as('u-him'), 'feedback'), where('status', '==', 'open'))));
-  for (const u of ['u-a', 'u-b', 'u-text', null]) {
+  for (const u of ['u-a', 'u-b', 'u-text', 'u-one', null]) {
     await assertFails(getDocs(collection(as(u), 'feedback')));
     await assertFails(getDocs(query(collection(as(u), 'feedback'), where('uid', '==', u || ''))));
   }
 });
-test('feedback: the very same note once more is a yes, a changed one is not', async () => {
-  const n = note();
-  await assertSucceeds(setDoc(doc(as('u-a'), noteId(1)), n));
-  await assertSucceeds(setDoc(doc(as('u-a'), noteId(1)), n));
-  await assertFails(setDoc(doc(as('u-a'), noteId(1)), Object.assign({}, n, {note: 'another word'})));
-  await assertFails(setDoc(doc(as('u-a'), noteId(1)), Object.assign({}, n, {id: 'bbbbbbbbbbbbbbbbbbbb'})));               // another note under a name that is taken
-  await assertFails(setDoc(doc(as('u-b'), noteId(1)), n));                                                                // somebody else's
-  await seed((db) => updateDoc(doc(db, noteId(1)), {status: 'done'}));
-  await assertFails(setDoc(doc(as('u-a'), noteId(1)), n));                                                                // he has set it to done, and the sender does not open it again
+test('feedback: a player cannot make himself the one who reads them', async () => {
+  await assertFails(setDoc(doc(as('u-a'), 'users/u-a'), {dev: true}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'users/u-a'), {theme: 1}));
+  await assertFails(updateDoc(doc(as('u-a'), 'users/u-a'), {dev: true}));
+  await seed((db) => setDoc(doc(db, NOTE_ONE), noteOf('u-b')));
+  await assertFails(getDoc(doc(as('u-a'), NOTE_ONE)));
 });
 
 // ── reviewJobs (#555 B2, job 51; NOT LIVE): only the Cloud Functions write a job (admin rights); the owner may read his own, nobody else

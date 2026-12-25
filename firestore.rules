@@ -312,13 +312,16 @@ service cloud.firestore {
 
     // ── nearby/{uid}: Play nearby (SEC-16). Your own entry only, under your own uid. Signed-in players can read entries (the client
     // asks for its own cell); the stored cell is coarse (0.1 degree, or the AREA part of a postcode only - chess.jsx nearbyArea), and
-    // the entry is removed on sign-out and account deletion. RESIDUAL: rules cannot force a reader to filter by cell; a time limit
-    // needs a Firestore TTL policy on the 'at' field, set in the console.
+    // the entry is removed by Stop, on sign-out and on account deletion. It counts for 14 days ('at', the phone's time as a number): after
+    // that the app shows it to nobody and removes its player's own, and our server removes what is left once a day (functions/index.js,
+    // nightly, once it is deployed). An entry without a time would stand for ever, so 'at' is asked for (batch 18, SS6 of the final
+    // read; every app so far writes it). RESIDUAL: rules cannot force a reader to filter by cell or by age.
     match /nearby/{uid} {
       allow read: if signedIn();
       allow create, update: if signedIn() && me() == uid && request.resource.data.uid == uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'geo', 'at'])
-        && shortStr(request.resource.data.get('name', ''), 80) && shortStr(request.resource.data.get('geo', ''), 40);
+        && shortStr(request.resource.data.get('name', ''), 80) && shortStr(request.resource.data.get('geo', ''), 40)
+        && request.resource.data.get('at', null) is number;
       allow delete: if signedIn() && me() == uid;
     }
 
@@ -355,37 +358,17 @@ service cloud.firestore {
       allow get: if true;
     }
 
-    // ── feedback/{name}: A NOTE A PLAYER SENT with Report a problem (HM26 and HM27, batch 18; his answer A to question 327, 24 Dec 2026; the box it grew from is #554's, and no app that is out there
-    // ever sent one of those). What a note is stands in functions/note-shape.json: twelve fields, all of them always there. Gate 628 holds these lines, the app and the server's function to it.
+    // ── feedback/{id}: THE NOTES PLAYERS SEND with Report a problem (HM26 and HM27, batch 18; his answer A to question 327, 24 Dec 2026). What a note is stands in functions/note-shape.json.
     //   read:   HIS ACCOUNT ALONE, the one whose users/{uid} carries dev exactly true (set by hand in the console, see users above). Not the sender either.
-    //   create: a signed-in player, under his own ID and in exactly that shape. ONE ACCOUNT CANNOT FLOOD IT: the name is the sender, the day (UTC, as this server has it: 2026-12-24, 2027-1-5) and a
-    //           number from 1 to 5, and a name that is taken cannot be created again. `picture` can only name the picture that has the note's own name (storage.rules). `ts` is when he pressed Send, by
-    //           his device's clock: a note may have waited for weeks, but it cannot come from the future, because the twelve months count from it.
-    //   update: his account turns open into done and back, and nothing else of it. The sender may write the very same note once more, which changes nothing: so a second try, after an answer that got
-    //           lost on the way, is a yes and never a second note.
-    //   delete: nobody from the app. Our server removes them, with a deleted account and after twelve months (functions/notes.js).
-    // A PLAYER WHO IS SIGNED OUT WRITES NOTHING HERE HIMSELF: the function sendNote does, as out-{id}, after the same checks.
-    match /feedback/{name} {
-      function n() { return request.resource.data; }
-      function today() { return string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day()); }
+    //   create: nobody, signed in or not. Every note comes through the server's function sendNote, which takes the account from the sign-in and checks the shape, the sizes and how many a day
+    //           (functions/notes.js). It took a player's own note here until then (#554); no app that is out there ever sent one that way.
+    //   update: his account turns open into done and back, and nothing else of a note.
+    //   delete: nobody from the app. Our server removes them, with a deleted account and after twelve months.
+    match /feedback/{id} {
       function hisAccount() { return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.get('dev', false) == true; }
-      function who() { return n().uid == me() && name.matches(me() + '_' + today() + '_[1-5]') && n().status == 'open'; }
-      function words() {
-        return n().kind in ['', 'broken', 'chess', 'hard', 'idea', 'error'] && shortStr(n().note, 4000) && shortStr(n().ctx, 2000) && n().ctx.size() > 0
-          && (n().note.size() > 0 || n().kind != '' || n().picture != null)
-          && shortStr(n().reply, 254) && (n().reply == '' || n().reply.matches("^[A-Za-z0-9._+'-]{1,64}@[A-Za-z0-9.-]{1,180}[.][A-Za-z]{2,24}$"));
-      }
-      function rest() {
-        return n().v == 2 && n().id is string && n().id.matches('^[a-z0-9]{20}$') && n().ts is number && n().ts > 0 && n().ts < request.time.toMillis() + 86400000
-          && shortStr(n().build, 60) && n().build.size() > 0
-          && shortStr(n().fen, 100) && (n().fen == '' || n().fen.matches('^[pnbrqkPNBRQK1-8]+(/[pnbrqkPNBRQK1-8]+){7} [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( [0-9]{1,3} [0-9]{1,3})?$'))
-          && (n().picture == null || n().picture in ['feedback/' + me() + '/' + name + '.png', 'feedback/' + me() + '/' + name + '.svg']);
-      }
       allow read: if hisAccount();
-      allow create: if signedIn() && n().keys().hasOnly(['v', 'id', 'uid', 'kind', 'note', 'ctx', 'fen', 'ts', 'build', 'picture', 'reply', 'status']) && who() && words() && rest();
-      allow update: if signedIn() && resource.data.uid == me() && changed().size() == 0;
-      allow update: if hisAccount() && changed().hasOnly(['status']) && n().status in ['open', 'done'];
-      allow delete: if false;
+      allow update: if hisAccount() && changed().hasOnly(['status']) && request.resource.data.status in ['open', 'done'];
+      allow create, delete: if false;
     }
 
     // ── reviewJobs/{id}: a server review (#555 B2, jobs/long-reviews-run-on-the-server-as-a-paid-pro-feature-with-a-ready-notification-

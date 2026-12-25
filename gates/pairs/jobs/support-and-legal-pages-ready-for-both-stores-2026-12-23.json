@@ -1,9 +1,9 @@
 {
  "job": "support-and-legal-pages-ready-for-both-stores-2026-12-23",
- "about": "batch 18 #557 B15, WB3: every sentence of the support, privacy and delete pages has its proof (a line of code that stands where the table says, a word that stands nowhere, a service's own page, or a word that is Kunal's), no sentence has changed since its proof was read, every address the app and its server talk to is named, each kind of data gets the same five answers, and each point Apple and Google ask of these pages has the sentence that answers it (TC-WB3a..l, store/pages/check.js, run by gate 518). As drawn at kunal761, se, 812x375 and 1280x800: the pages are whole, their texts have their contrast, their links take a tap of 44, their lines are short enough on a laptop, and with the network off each opens and is itself (TC-WB3m..r). NOT covered: whether a proof really proves its sentence and whether a sentence reads well (a person reads that); the values Kunal has not given yet; Safari.",
+ "about": "batch 18 #557 B15, WB3: every sentence of the support, privacy and delete pages has its proof (a line of code that stands where the table says, a word that stands nowhere, a service's own page, or a word that is Kunal's), no sentence has changed since its proof was read, every address the app and its server talk to is named, each kind of data gets the same five answers, and each point Apple and Google ask of these pages has the sentence that answers it (TC-WB3a..l, store/pages/check.js, run by gate 518). As drawn at kunal761, se, 812x375 and 1280x800: the pages are whole, their texts have their contrast, their links take a tap of 44, their lines are short enough on a laptop, and with the network off each opens and is itself (TC-WB3m..r). NOT covered: whether a proof really proves its sentence and whether a sentence reads well (a person reads that); the values Kunal has not given yet; Safari. SINCE THE FINAL READ (SS6 and SS7, B43): what the privacy page says of Play nearby is walked too (TC-WB3t..z), in node on index.html's own account code, the real rules and the server's daily run, and on the screen over the stand-in account service, at kunal761 and se.",
  "gate": "gates/regress/518-the-pages-say-what-the-code-does.js",
  "checks": [
-  "^TC-WB3[a-s] "
+  "^TC-WB3[a-z] "
  ],
  "build": "auto",
  "situations": [
@@ -26,6 +26,14 @@
   {
    "name": "w1280h800",
    "match": "^TC-WB3[m-r] w1280h800 "
+  },
+  {
+   "name": "play-nearby-in-node",
+   "match": "^TC-WB3[tvy] near node "
+  },
+  {
+   "name": "play-nearby",
+   "match": "^TC-WB3[ruwxz] near (kunal761|se) "
   }
  ],
  "breaks": [
@@ -84,6 +92,38 @@
    "why": "the worker no longer stores the pages, so with no network they do not open",
    "mustFailIn": [
     "kunal761"
+   ]
+  },
+  {
+   "name": "stop-is-gone-once-the-app-was-closed",
+   "patch": "breaks/518-stop-is-gone-once-the-app-was-closed.diff",
+   "why": "Play nearby is on, the app is closed and opened again, and the page does not know it: no Stop, and others go on seeing his name and area, as before",
+   "mustFailIn": [
+    "play-nearby"
+   ]
+  },
+  {
+   "name": "a-late-entry-stays-behind-could-not-turn-on",
+   "patch": "breaks/518-a-late-entry-stays-behind-could-not-turn-on.diff",
+   "why": "on a line that hangs the app says that it could not turn Play nearby on, and when the line is back he is on the list",
+   "mustFailIn": [
+    "play-nearby"
+   ]
+  },
+  {
+   "name": "stop-says-done-before-it-is",
+   "patch": "breaks/518-stop-says-done-before-it-is.diff",
+   "why": "Stop is said to be done before the server has heard of it, so on a line that hangs he believes that nobody sees him",
+   "mustFailIn": [
+    "play-nearby"
+   ]
+  },
+  {
+   "name": "nobody-removes-who-never-comes-back",
+   "patch": "breaks/518-nobody-removes-who-never-comes-back.diff",
+   "why": "the server's daily run finds nothing to remove, so the name and the area of a player who never comes back stay for ever",
+   "mustFailIn": [
+    "play-nearby-in-node"
    ]
   }
  ]

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1346890..afff111 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20786,4 +20786,4 @@ function AppMain(){
+   const awayStop=(T,end)=>{T.end=end;T.busy=false;T.want=null;setPuzSide(null);   /* no man can be lifted any more */
+-    if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
+-    dayStep(T.kind);   /* HM24: a win taken, or an ending held */
++    dayStep(T.kind);if(end.k==='lost'||end.k==='drawn'){awayTell(T);return;}
++   /* HM24: a win taken, or an ending held */
+     T.told=true;awayTries.current.delete(T.k);const shown=!!pzShownRef.current;pzShownSpend();setPuzSolved(true);setPzBurst(Date.now());setTimeout(()=>setPzBurst(0),1200);

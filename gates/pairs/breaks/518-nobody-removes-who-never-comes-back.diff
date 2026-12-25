@@ -1,0 +1,8 @@
+diff --git a/functions/index.js b/functions/index.js
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -599,3 +599,3 @@
+       return n; };
+-    const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", Date.now() - NEARBY_DAYS * 86400000));
++    const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", 0));
+     const counts = await clearOut(_fs().collection("_limits").where("day", "<", utcDay(Date.now() - 86400000)));   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)

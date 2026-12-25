@@ -1,27 +1,16 @@
 rules_version = '2';
 // Chess Trainer - Cloud Storage security rules.
 //
-// The only thing the app stores in Storage is the picture of the screen that goes with a note a player sends (Report a problem: HM26 and HM27, batch 18; his answer A to question 327, 24 Dec 2026;
-// first written at #554 item 99). A signed-in player may only CREATE one, in his OWN folder, a PNG or an SVG of at most 2 MB, under the name of the note it belongs to: the sender, the day (UTC) and a
-// number from 1 to 5 (firestore.rules, feedback/{name}). So one account can store five notes' pictures a day, whatever a changed client does, and a name that is taken cannot be written again.
-// NOBODY READS ONE FROM HERE, his own account neither: his list asks the server's function notePicture, which knows him by the same mark as firestore.rules does. The picture of a player who is signed
-// out is put into feedback/out/ by the function sendNote. Our server removes them, with a deleted account and after twelve months. Everything else is denied. Gate 628 reads this file.
+// NOBODY READS OR WRITES HERE FROM THE APP. The only thing Storage holds is the picture of the screen that goes with a note a player sends (Report a problem: HM26 and HM27, batch 18; his answer A to
+// question 327, 24 Dec 2026). The server's function sendNote puts it there, for a player who is signed in and for one who is not, and notePicture hands it to his account's list; both work with the
+// server's own rights, which these rules do not stop. (At #554 a signed-in player's app was to write its own; no app that is out there ever did.) Gate 628 reads this file.
 //
 // NOT DEPLOYED BY ANY BUILD RUN. Kunal publishes it himself in the Firebase console (Storage > Rules), or with
 //   firebase deploy --only storage
-// on his own machine. Until he has, the app's send stays off (chess.jsx FB_CLOUD_SEND = false).
+// on his own machine.
 
 service firebase.storage {
   match /b/{bucket}/o {
-    match /feedback/{uid}/{file} {
-      function today() { return string(request.time.year()) + '-' + string(request.time.month()) + '-' + string(request.time.day()); }
-      allow create: if request.auth != null
-        && request.auth.uid == uid
-        && file.matches(uid + '_' + today() + '_[1-5][.](png|svg)')
-        && request.resource.size > 0 && request.resource.size <= 2097152
-        && request.resource.contentType == (file.matches('.*[.]png') ? 'image/png' : 'image/svg+xml');
-      allow read, update, delete: if false;
-    }
     match /{allPaths=**} {
       allow read, write: if false;
     }

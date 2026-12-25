@@ -57,17 +57,19 @@ function flat(v, n) {
 }
 // a daily counter; true while the day's count under `key` is below max. AC23 (batch 18): a player's count is named by countOf and by nothing else, from the one list of them in
 // ./leftovers.js, so that every count goes when he deletes his account; "all_..." is the whole app's and has nobody's ID in it (gate 617)
-const {countOf, clear: clearLeftovers} = require("./leftovers.js");
+// SS3 (batch 18, the final read): A COUNT IS OF ONE DAY. The document holds that day and its number, the next day's first one is written over it, and what is past goes by itself (nightly, below). It kept
+// a number for every day there was.
+const {countOf, personOf, clear: clearLeftovers} = require("./leftovers.js");
+const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
 async function underLimit(key, max) {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = utcDay();
   const ref = admin.firestore().collection("_limits").doc(key);
   return admin.firestore().runTransaction(async (tx) => {
     const cur = await tx.get(ref);
-    const d = cur.exists ? cur.data() : {};
-    const at = "relay_" + day;
-    const n = (d && typeof d[at] === "number") ? d[at] : 0;
+    const d = (cur.exists && cur.data()) || {};
+    const n = (d.day === day && typeof d.n === "number") ? d.n : 0;
     if (n >= max) return false;
-    tx.set(ref, {[at]: n + 1}, {merge: true});
+    tx.set(ref, {day, n: n + 1});
     return true;
   });
 }
@@ -367,6 +369,8 @@ exports.scanBoard = onCall(
 //   not decide, and a yes that was taken back stops the very next question. No birth date is asked or kept;
 //   3. the question and the position can be used;  4. ASK_PER_DAY questions a day for one player;  5. ASK_PER_DAY_ALL a day for the whole
 //   app, counted after the player's own so that nobody's refused questions use up everybody's;  6. the one call.
+// THE TWENTY ARE THE PERSON'S, NOT THE ACCOUNT'S (SS3, batch 18's final read; gate 617 TC-AC23t, u): the count stands under a code made from the Google or Apple account behind the sign-in (personOf). Under
+// our own ID for the account a changed app set it back to nothing as often as it liked, by deleting what it had here and making it again, and one person used up the 200 of everybody.
 // His third lid on the cost is the monthly limit he sets in his account at Anthropic; when it is reached the player is told so (monthSpent).
 // THE KEY is his own, from platform.claude.com, set with `firebase functions:secrets:set ANTHROPIC_API_KEY` and nowhere in this repository.
 // NOT DEPLOYED BY ANY BUILD RUN. The app shows Ask why to nobody but him until the function is deployed and has answered (chess.jsx
@@ -403,7 +407,7 @@ exports.askWhy = onCall(
     if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);   // the app opens its window on this code
     const a = ASK.cleanAsk(req.data);
     if (a.err) throw new HttpsError("invalid-argument", a.err);
-    if (!(await underLimit(countOf("ask", uid), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
+    if (!(await underLimit(countOf("ask", personOf(req.auth)), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
     if (!(await underLimit("all_ask", ASK_PER_DAY_ALL))) {
       logger.warn("askWhy: the whole app has asked its " + ASK_PER_DAY_ALL + " questions of today");
       throw new HttpsError("resource-exhausted", ASK_SAY.all);
@@ -566,39 +570,41 @@ exports.alertNote = onDocumentWritten({document: "feedback/{name}", region: "us-
   });
 
 // ---- The notes players send (HM27, #557 batch 18; jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327) ----
-// "Report a problem" sends a note and a picture of the screen. A player who is signed in writes his own into feedback/ (firestore.rules, storage.rules). For one who is signed out sendNote does it;
-// notePicture hands his list a picture; notesOld removes what is twelve months old, every night. What a note is, how many may come in and when they go: ./notes.js and ./note-shape.json; this is only
-// the wiring to Firestore and Storage. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: README.md, "The notes players send". Nothing a player wrote, and nobody's address, stands in the log.
+// "Report a problem" sends a note and a picture of the screen. EVERY NOTE COMES THROUGH sendNote, signed in or not: it takes the account from the sign-in token and never from the note, checks the shape,
+// the sizes and how many, and writes the note into Firestore (feedback/) and the picture into Storage; nobody else may write there (firestore.rules, storage.rules). It answers {ask: "on"} with {on: true}:
+// so the app shows players the button from the day this is deployed, and no second build is needed. notePicture hands his list a picture. What a note is, how many may come in and when they go: ./notes.js
+// and ./note-shape.json; this is only the wiring. NOT LIVE AND NOT DEPLOYED BY ANY BUILD RUN: README.md, "The notes players send". Nothing a player wrote, and nobody's address, stands in the log.
 const NT = require("./notes.js");
-const _note = (name) => _fs().collection("feedback").doc(name), _book = () => _fs().collection("_limits").doc("all_notes"), _pics = () => admin.storage().bucket();
-const _named = (q) => q.docs.map((d) => ({name: d.id, picture: (d.data() || {}).picture || null}));
+const _note = (id) => _fs().collection("feedback").doc(id), _book = () => _fs().collection("_limits").doc("all_notes"), _pics = () => admin.storage().bucket();
+const _notes = (q) => q.docs.map((d) => ({id: d.id, picture: (d.data() || {}).picture || null}));
 const noteStore = {
-  has: async (name) => (await _note(name).get()).exists === true,
+  get: async (id) => { const d = await _note(id).get(); return d.exists ? d.data() : null; },
   book: async () => { const d = await _book().get(); return d.exists ? d.data() : null; },
-  write: (name, doc, decide) => _fs().runTransaction(async (tx) => {
-    if ((await tx.get(_note(name))).exists) return {there: true};
+  write: (id, doc, decide) => _fs().runTransaction(async (tx) => {
+    if ((await tx.get(_note(id))).exists) return {there: true};
     const b = await tx.get(_book()), r = decide(b.exists ? b.data() : null);
-    if (!r.wait) { tx.set(_book(), r.next); tx.set(_note(name), doc); }
+    if (!r.wait) { tx.set(_book(), r.next); tx.set(_note(id), doc); }
     return r;
   }),
   keep: (path, bytes, type) => _pics().file(path).save(bytes, {resumable: false, contentType: type}),
   drop: (path) => _pics().file(path).delete({ignoreNotFound: true}),
   dropAll: (prefix) => _pics().deleteFiles({prefix, force: true}),
-  read: async (path) => ({bytes: (await _pics().file(path).download())[0]}),
-  notesOf: async (uid) => _named(await _fs().collection("feedback").where("uid", "==", uid).get()),
-  older: async (ms, n) => _named(await _fs().collection("feedback").where("ts", "<", ms).limit(n).get()),
-  gone: (name) => _note(name).delete(),
+  read: async (path) => (await _pics().file(path).download())[0],
+  notesOf: async (uid) => _notes(await _fs().collection("feedback").where("uid", "==", uid).get()),
+  older: async (ms, n) => _notes(await _fs().collection("feedback").where("ts", "<", ms).limit(n).get()),
+  gone: (id) => _note(id).delete(),
   oldPictures: async (ms) => { const out = []; for await (const f of _pics().getFilesStream({prefix: "feedback/"})) if (Date.parse(f.metadata.timeCreated) < ms) out.push(f.name); return out; },
   endDay: (day) => _fs().runTransaction(async (tx) => { const b = await tx.get(_book()); if (b.exists && b.data().day !== day) tx.delete(_book()); }),
 };
 const _noteErr = (what, e) => { if (e && e.code && e.message && !(e instanceof Error)) return _herr(e); logger.error(what, (e && e.code) || "no code"); return new HttpsError("internal", "That did not work. Try again in a moment."); };
-// No sign-in is asked for and none is read. One request at a time in an instance and two instances at most: what a stranger can make it cost is in README.md.
+// One request at a time in an instance and two instances at most: what a stranger can make it cost in a day is in README.md.
 exports.sendNote = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, concurrency: 1, cpu: "gcf_gen1", timeoutSeconds: 30, memory: "512MiB"}, async (req) => {
-  const who = NT.caller(req.rawRequest);
+  if (NT.isAsk(req.data)) return {on: true};
+  const who = Object.assign(NT.caller(req.rawRequest), req.auth && req.auth.uid ? {uid: req.auth.uid, person: personOf(req.auth)} : null);
   try {
     const r = await NT.send(noteStore, req.data, who, Date.now());
-    logger.info("sendNote: ok" + (r.n ? ", number " + r.n + " of this hour" + (r.picture ? ", with a picture" : "") : ", it was there already") + "; " + who.hops + (who.hops === 1 ? " address" : " addresses") + " in the line");   // his first try reads the last word: README.md
-    return {ok: true};
+    logger.info("sendNote: ok" + (r.n ? ", number " + r.n + " of this hour" + (r.picture ? ", with a picture" : "") : ", it was there already") + "; " + who.hops + (who.hops === 1 ? " address" : " addresses") + " in the line");   // his first try reads the last words: README.md
+    return {ok: true, out: r.out};
   } catch (e) { throw _noteErr("sendNote", e); }
 });
 exports.notePicture = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
@@ -606,10 +612,6 @@ exports.notePicture = onCall({cors: ORIGINS, region: "us-central1", maxInstances
   if (!(await isOwner(req.auth.uid))) throw new HttpsError("permission-denied", "This account does not read the notes.");
   try { return await NT.picture(noteStore, req.data); } catch (e) { throw _noteErr("notePicture", e); }
 });
-exports.notesOld = onSchedule({schedule: "5 0 * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 540, retryCount: 1},
-  async () => {
-    try { const r = await NT.old(noteStore, Date.now()); if (r.notes || r.pictures) logger.info("notesOld", r); } catch (e) { logger.error("notesOld", (e && e.code) || "no code"); throw new Error("notesOld did not finish"); }
-  });
 
 // ---- What a deleted account leaves behind (AC23, #557 batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24; behind his answer 302 A) ----
 // The app calls this in the middle of Delete account, after every step of its own and before the sign-in account goes (index.html, C._deleteAccount), and waits ten seconds at the most.
@@ -619,9 +621,37 @@ exports.notesOld = onSchedule({schedule: "5 0 * * *", timeZone: "Etc/UTC", regio
 const leftStore = {
   inUse: async (uid) => (await _fs().collection("users").doc(uid).get()).exists === true,
   remove: (col, id) => _fs().collection(col).doc(id).delete(),
+  // one count, unless it is of today: that one goes at night (nightly, below)
+  removePast: (id) => _fs().runTransaction(async (tx) => {
+    const ref = _fs().collection("_limits").doc(id), c = await tx.get(ref);
+    if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);
+  }),
   removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
   notes: noteStore,
 };
 exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
   try { return await clearLeftovers(leftStore, req.auth, req.data); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
 });
+
+// ---- What goes by itself, once a day (SS6 and SS3 of the final read, #557 batch 18; jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23) ----
+// (1) PLAY NEARBY. Who turns it on stands there for 14 days (chess.jsx NEARBY_MS): after that the app shows him to nobody, and his own phone removes his name and his area the next time he opens the app. Of
+// a player who never comes back nobody but our server may remove them (firestore.rules), and this does. (2) THE DAILY COUNTS. Each is of one day (underLimit), and is gone within three days, whether or
+// not the account still stands; alerts.js's day of the last evening alert too. That is why accountLeftovers may leave the count of the day itself standing: nobody can start a day's limit anew by deleting
+// what he has here. (3) THE NOTES PLAYERS SENT go after twelve months with their pictures, and the book of who sent how many when its day is over (./notes.js old, HM27). It reads what is past its time and nothing else, and what is written anew in that very moment stays (lastUpdateTime). NOT DEPLOYED BY ANY BUILD RUN: it goes up beside
+// accountLeftovers, in the same command (README.md). Gates 518 (TC-WB3v) and 617 (TC-AC23v).
+const NEARBY_DAYS = 14;
+exports.nightly = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 300, retryCount: 1},
+  async () => {
+    const clearOut = async (what) => { let n = 0;
+      for (let round = 0; round < 50; round++) {
+        const q = await what.limit(200).get();
+        const done = await Promise.allSettled(q.docs.map((d) => d.ref.delete({lastUpdateTime: d.updateTime})));
+        n += done.filter((x) => x.status === "fulfilled").length;
+        if (q.docs.length < 200) break;
+      }
+      return n; };
+    const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", Date.now() - NEARBY_DAYS * 86400000));
+    const counts = await clearOut(_fs().collection("_limits").where("day", "<", utcDay(Date.now() - 86400000)));   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)
+    const notes = await NT.old(noteStore, Date.now()).catch((e) => { logger.error("nightly, the notes", (e && e.code) || "no code"); return null; });   // (3): what is past its time waits for the next night
+    if (nearby || counts || (notes && (notes.notes || notes.pictures))) logger.info("nightly", {nearby, counts, notes});
+  });

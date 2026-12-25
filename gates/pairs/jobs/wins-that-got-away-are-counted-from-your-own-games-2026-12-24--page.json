@@ -4,10 +4,10 @@
  "gate": "gates/regress/606-wins-that-got-away-are-counted-from-your-own-games.js",
  "env": {
   "CT_G606_ONLY": "page",
-  "CT_G606_PARTS": "t,b,v"
+  "CT_G606_PARTS": "t,b,v,o"
  },
  "checks": [
-  "^TC-DR15[t-wz] "
+  "^TC-DR15[t-xz] "
  ],
  "build": "auto",
  "situations": [
@@ -22,6 +22,10 @@
   {
    "name": "Back over the list",
    "match": "^TC-DR15z "
+  },
+  {
+   "name": "while his online game runs",
+   "match": "^TC-DR15x "
   }
  ],
  "breaks": [
@@ -47,6 +51,14 @@
    "why": "the phone's Back does not know the list of games, so it closes the page under it and he stands on Review's list",
    "mustFailIn": [
     "Back over the list"
+   ]
+  },
+  {
+   "name": "it-reads-on-while-his-game-runs",
+   "patch": "breaks/606-it-reads-on-while-his-game-runs.diff",
+   "why": "the engine reads his games while the clock of his online game runs",
+   "mustFailIn": [
+    "while his online game runs"
    ]
   }
  ]
