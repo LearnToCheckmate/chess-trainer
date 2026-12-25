@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21524,7 +21524,7 @@
+@@ -21569,7 +21569,7 @@
    /* DR21: with them the moves that let something through (letLook), of reviewed games and of the others that Trouble spots has read. A round opened from its card there (lookDoorRef) wants those first, one opened from Puzzles
       after his other ones. A move that both know is there once, and no position is asked about twice in one round, however many of his games came to it. */
    const lookDoorRef=useRef('puzzle'),lookList=()=>{const O=lookOwn(),P=[],L=letList(hisNew(),spotKept().l),has=new Set(L.map(e=>e.gid+'#'+e.ply)),T=letLooks(L);for(const k of lookGames().keys())for(const [i,ok,th,r] of O[k]||[])if(!has.has(k+'#'+i))P.push({id:k+'#'+i,gid:k,i,k:th?'they':'me',ok,r});

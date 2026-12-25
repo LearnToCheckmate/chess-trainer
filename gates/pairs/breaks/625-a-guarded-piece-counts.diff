@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7660,7 +7660,7 @@
+@@ -7667,7 +7667,7 @@
    if(n&&!again){const l=b2[n.fr][n.fc],x=b2[n.tr][n.tc];if(l&&'rbq'.includes(l.t)&&his(x)&&big(x)&&x.t!=='k'&&moveHits(b2,n.fr,n.fc,n.tr,n.tc)){const b0=b2.map(q=>q.slice());b0[m.fr][m.fc]=man;if(!moveHits(b0,n.fr,n.fc,n.tr,n.tc))return {k:'discovered',at:[[n.fr,n.fc],[n.tr,n.tc]]};}}
    return null;}
  // does this move take a piece for nothing: took is what his own move had taken

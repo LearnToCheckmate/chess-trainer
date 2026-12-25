@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7637,7 +7637,7 @@
+@@ -7644,7 +7644,7 @@
  const LET_COST=10;      // of 100 winning chances
  const LET_NEAR=7;       // from here on a light number is asked for again, deeper
  const LET_GAIN=2;       // in pawns: what a piece for nothing is worth beyond what his own move took
