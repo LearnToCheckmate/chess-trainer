@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16265,7 +16265,7 @@
+   /* batch 18 WB6 (#557 B50): A SMALL UPRIGHT TABLET AND AN OPEN FOLD (padUp, 600 to 743 wide) take the same steps: their pages are nearly square (673x673 and 690x749 in Chrome), so the height decides
+      the board there as it does on a short phone. The iPads, 744 wide and up, have their own sums (padBar). And a game with the evaluation bar switched off or at the left of the board takes them too. */
+   const padSmall=padUp&&vp.w<744;
+-  const playUp=mode==='play'&&opponent==='computer'&&!wide&&!_psLay&&(vp.w<600||padSmall);
++  const playUp=mode==='play'&&opponent==='computer'&&!wide&&!_psLay&&(vp.w<600||padSmall)&&(evalUnder||hideEval);
+   /* #554 batch 15 item 2 (jobs/short-upright-boards-sized-to-height-2026-11-12, reopened; decisions/the-board-is-as-big-as-the-screen-allows-on-every-
+      screen-2026-11-11): PASS & PLAY TAKES THE SAME ORDER, and (batch 17 ON1) an online game, which puts its list behind the button last of all (_onBare). They measured
+      their way through the steps, one a pass, and what was shaved off the board on the way stayed: 256 of 360 at 360x512 (WB6). Now every step is counted, as the computer's. */

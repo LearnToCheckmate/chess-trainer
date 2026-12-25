@@ -36,7 +36,7 @@
 //   US-HM-05  each tile opens ITS screen and Home comes down with it
 //   US-HM-06  the ☰ and the 👋 open the menu sheet and the account sheet OVER Home, without dismounting it
 //   [#550 jobs/build-home-one-today-card, Kunal's Desk yes to bench-home-one-today-card + orchestratorRuling_2026_11_07: US-HM-07's streak
-//   card (the 🔥/⭐/🎯 1/5 strip) and US-HM-08's Daily 3 card are ONE Today card now - 'Today n of 3' with the streak on it and Next. Block E
+//   card (the streak, points and goal 1/5 strip) and US-HM-08's Daily 3 card are ONE Today card now - 'Today n of 3' with the streak on it and Next. Block E
 //   asserts the strip ABSENT on every store and the Today card's words; block G drives three store shapes. Proposal measurements:
 //   claude/agents/BENCHMARK-HOME-2026-09-18.md. The two lines below are kept as the history of what these stories said.]
 //   US-HM-07  the streak card: it is absent on a fresh store, present once anything is earned, and its three
@@ -529,7 +529,7 @@ const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'},PICS={learn:'disc
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
 const CLIP={se:{clipped:false},kunal730:{clipped:false}};   // #553: at se Home is scaled to 0.85, so the sentence now fits (257 of 257); re-pinned with the fit
 // #550 AUD-H01: on a phone the 🎬/💬 pair sits INSIDE the look row (one 44pt row), so it is no longer a card of its own in the column
-// #550 jobs/build-home-one-today-card: the 🔥/⭐/🎯 strip ('streak') and the Daily 3 card ('daily3') are ONE card now, 'today'. The earned
+// #550 jobs/build-home-one-today-card: the streak, points and goal strip ('streak') and the Daily 3 card ('daily3') are ONE card now, 'today'. The earned
 // column is therefore one card SHORTER than the fresh one - the strip no longer takes a slot when anything is earned.
 const FRESH_SIG=['intro','today','newhere','tiles','coachline','lookrow','home-build'];
 const EARNED_SIG=['intro','today','tiles','coachline','lookrow','home-build'];
@@ -1173,7 +1173,7 @@ if(blk('F'))for(const geo of ['se','kunal730'].filter(g=>GEOS.includes(g)))ST.pl
 //   fresh   ☰ · 👋 · "Daily 3 … 1 lesson" · "NEW HERE? START HERE" · 🔭 · 🧩 · 🔍 · ♟ · 🎓 · Colours & pieces
 //           · Style · 🎬 · 💬 · intro(div)                                                        = 14
 //   earned  ☰ · 👋 · "Daily 3 … Continue: …" ·        (NEW HERE GONE)        · 🔭 · 🧩 · 🔍 · ♟ · 🎓
-//           · Colours & pieces · Style · 🎬 · 💬 · intro(div) · "🔥 4 DAYS ⭐ 120 XP 🎯 2/5 TODAY"(div) = 14
+//           · Colours & pieces · Style · 🎬 · 💬 · intro(div) · "🔥 4 DAYS ⭐ 120 XP 2/5 TODAY"(div) = 14
 // So the earned shape is not "the fresh shape plus two": it TRADES newhere for streak, and the counts are
 // equal by coincidence. Asserting a count would have been green on either roster; the population assertion
 // compares the id SET, which is why it can tell them apart.
