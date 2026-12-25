@@ -130,6 +130,8 @@ look at a game in progress).
 | iPad sideways | 13 | 65 | 5 min 51 s | WID 25, WEL 18, SRE 25, SWH 18, SLE 36, STA 10, SPU 31, SPL 30, SOU 24, BRX 38, PAS 15, HED 40, SEV 32 |
 | the computer screen | 23 | 131 | 12 min 28 s | WID 25, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, MIS 32, MOV 25, SHR 21, WHY 54, LIS 30, ACC 11, TRB 61, WIN 36, FAS 20, END 23, LKT 29, TMN 22, MND 28, GRT 36 |
 
+The five cards of LS47 (VRV, VLS, VHN, VAL and VST, 8 steps, after GRT on the upright items and on the computer) are not in these sums: each stands until the phone's own voice is through, about a minute together.
+
 Worked out from the holds in the app and the time each step took to come up on the walks of 24 December (headless Chromium, 375x761, 761x375, 820x1180 and
 1180x820); his phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the cards between WAI and it, and the step waits only if it is not done yet.
 
@@ -140,7 +142,7 @@ screen, the app raised no error, and the picture was looked at.
 
 | size | which cards | |
 |---|---|---|
-| 375x761, his phone upright | all 26 cards, 134 steps | TRB, WIN, FAS, END, LKT, TMN, MND and GRT on the evening's trees; TAC, PUZ, RDY, MIS, LSL, WAI, WHY and LIS on the afternoon's, the others on the morning's |
+| 375x761, his phone upright | all 31 cards, 142 steps | TRB, WIN, FAS, END, LKT, TMN, MND and GRT on the evening's trees; TAC, PUZ, RDY, MIS, LSL, WAI, WHY and LIS on the afternoon's, the others on the morning's; VRV, VLS, VHN, VAL and VST in the night, with a voice of our own in the place of the phone's (headless Chromium has none) |
 | 761x375, his phone sideways | all 12 cards, 60 steps | SEV and SOU on the evening's trees; WEL, HED, BRX, SWH and SRE on the afternoon's, the others on the morning's |
 | 820x1180, an iPad upright | PAD, 5 steps | the phone's cards on the iPad: not walked |
 | 1180x820, an iPad sideways | WID, 5 steps | the phone's cards on the iPad: not walked |

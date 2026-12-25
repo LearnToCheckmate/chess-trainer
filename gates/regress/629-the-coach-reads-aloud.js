@@ -41,7 +41,12 @@
 //  TC-LS47z zero app errors.
 // KNOW ITS LIMITS: there is no iPhone and no voice here. Whether the phone's own voice says "b3", "the A file" and "minus 2.5" as meant is for his ear, in the gallery.
 // CT_G629_BLOCKS=words,voice,page; CT_G629_WORDS=<sources of aloud.js>; CT_G629_GAMES=<from>-<to> takes those of the 40 games (a slice of about 20 fits two minutes); CT_G629_GEOS, CT_G629_PARTS and CT_G629_SCREENS (lesson,first,tactics,strategy,puzzle,great,review: those of 'place') narrow the page.
-// CONTROLS: gates/pairs/jobs/the-coach-reads-aloud-2026-12-24.json.
+// CONTROLS: gates/pairs/jobs/the-coach-reads-aloud-2026-12-24.json (no browser) and ...--the-page.json.
+// CONTROL-RECORD: efe680ab 2026-12-24 total=6 red=1 scope=trial:0b310a9b659c how=#557 LS47 (batch 18, B49), in a browser: breaks/629-the-speaker-takes-a-line.diff, part place, the lesson at 375x761 - TC-LS47m red (the bubble 72 tall without the speaker, 116 with it)
+// CONTROL-RECORD: efe680ab 2026-12-24 total=10 red=2 scope=trial:72284026ad3d how=#557 LS47 (batch 18, B49), in a browser: breaks/629-it-reads-on-in-the-background.diff, part tap at 375x761 - TC-LS47o red (the app is put away and the voice goes on; the line after it finds it still reading)
+// CONTROL-RECORD: efe680ab 2026-12-24 total=4 red=1 scope=trial:2e2263831f92 how=#557 LS47 (batch 18, B49), in a browser: breaks/629-the-long-name-on-a-narrow-phone.diff, part menu at 320x568 - TC-LS47s red (Off sticks out of the row)
+// CONTROL-RECORD: feeef6a9 2026-12-24 total=6 red=1 scope=trial:4302b4cd3c24 how=#557 LS47 (batch 18, B49), in a browser: breaks/629-always-reads-it-again.diff, part always at 375x761 - TC-LS47q red (the third bubble is read twice)
+// CONTROL-RECORD: feeef6a9 2026-12-24 total=6 red=1 scope=trial:778b3e121f21 how=#557 LS47 (batch 18, B49), in a browser: breaks/629-always-does-not-wait-for-the-board.diff, part always at 375x761 - TC-LS47q red (three quick moves, three sentences begun)
 const fs=require('fs');const L=require('../lib');const A=require('../drive/aloud');
 const list=(k,d)=>(process.env[k]||d).split(',').map(s=>s.trim()).filter(Boolean);const BLOCKS=list('CT_G629_BLOCKS','words,voice,page');const few=(l,n=4)=>l.length?': '+l.slice(0,n).join(' || '):'';
 
