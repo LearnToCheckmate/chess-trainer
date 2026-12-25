@@ -1,0 +1,96 @@
+{
+ "job": "a-player-reports-a-problem-2026-12-24",
+ "about": "HM26 (#557, batch 18, B47; question 327 on the Desk, his answer A of Thu 24 Dec 2026: 'As drawn: in the menu of every screen and at the foot of Home'): Report a problem, a button in every menu and on Home, and a sheet that sends the screen and the position along. Gate 627 opens it from Home, a review, a lesson, a puzzle and a game by their own menu buttons at his phone 375x761, sends, and reads what arrived at a stand-in for the server: the picture point by point against a photograph of the page taken before the menu, the position piece by piece against the board; then the ticks, the note that waits for a connection over a restart, the sixth note of a day, the switch the function holds, the sign-out, and index.html's own hand-over in Node. Every try builds a trial bundle (build always): the repository's app.js is the last landed build and does not carry this job. The other sizes and the error page are the gate's own parts fit and error, which a suite run has. The function, the rules and his list are HM27's (gate 628).",
+ "gate": "gates/regress/627-a-player-reports-a-problem.js",
+ "env": {
+  "CT_G627_PART": "node,places,ticks,line,switch",
+  "CT_G627_GEO": "kunal761"
+ },
+ "checks": [
+  "TC-HM26[a-m] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "Home",
+   "match": "^kunal761 Home: "
+  },
+  {
+   "name": "a review",
+   "match": "^kunal761 a review: "
+  },
+  {
+   "name": "a lesson",
+   "match": "^kunal761 a lesson: "
+  },
+  {
+   "name": "a puzzle",
+   "match": "^kunal761 a puzzle: "
+  },
+  {
+   "name": "a game against the computer",
+   "match": "^kunal761 a game against the computer: "
+  },
+  {
+   "name": "the ticks and the count",
+   "match": "^kunal761: TC-HM26[cei] "
+  },
+  {
+   "name": "no connection, a restart, a sign-out",
+   "match": "^kunal761: TC-HM26[dj] "
+  },
+  {
+   "name": "sending on and off",
+   "match": "^kunal761: TC-HM26g "
+  },
+  {
+   "name": "no browser",
+   "match": "^node "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-menu-is-in-the-picture",
+   "patch": "breaks/627-the-menu-is-in-the-picture.diff",
+   "why": "the copy of the page keeps the menu that stands over it, so the picture that arrives shows the menu and not the screen he was on",
+   "mustFailIn": [
+    "a review",
+    "a game against the computer"
+   ]
+  },
+  {
+   "name": "the-position-is-the-start-of-the-game",
+   "patch": "breaks/627-the-position-is-the-start-of-the-game.diff",
+   "why": "the note says the start position on every screen with a board, whatever stands on it",
+   "mustFailIn": [
+    "a review",
+    "a lesson"
+   ]
+  },
+  {
+   "name": "the-pictures-tick-takes-nothing-out",
+   "patch": "breaks/627-the-pictures-tick-takes-nothing-out.diff",
+   "why": "the picture goes along also when he has taken its tick out",
+   "mustFailIn": [
+    "the ticks and the count"
+   ]
+  },
+  {
+   "name": "a-note-goes-again-after-a-restart",
+   "patch": "breaks/627-a-note-goes-again-after-a-restart.diff",
+   "why": "a note that has arrived is not taken off the list, so it waits on, and goes again at every start",
+   "mustFailIn": [
+    "no connection, a restart, a sign-out"
+   ]
+  },
+  {
+   "name": "a-player-sees-the-button-before-sending-is-on",
+   "patch": "breaks/627-a-player-sees-the-button-before-sending-is-on.diff",
+   "why": "the buttons stand for everybody although the function has not said that sending is on, so a player writes a note that nobody can get",
+   "mustFailIn": [
+    "sending on and off"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

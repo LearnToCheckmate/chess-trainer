@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 10ddd467..193379c0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10225,7 +10225,7 @@ async function noteTry(id){const x=notesAll().find(y=>y.d.id===id),C=window.CTCl
+   if((x.not||0)>Date.now()||ctOffline()||window.__ctStartAgain||!C||typeof C.feedbackSend!=='function'||(x.uid&&x.uid!==NOTES.uid)){end('wait');return false;}
+   const d=x.d.ts>Date.now()?{...x.d,ts:Date.now()}:x.d,tries=(x.tries|0)+1;noteEdit(id,y=>({...y,d,tries,not:0}));
+   try{const r=await C.feedbackSend(d,x.pic&&tries<=5?await notePicGet(id):null,x.uid);   // a picture that did not get through five times does not hold the words back
+-    noteDrop(id);if(r&&r.out)try{const o=JSON.parse(localStorage.getItem(NOTES_OUT_K)||'[]');localStorage.setItem(NOTES_OUT_K,JSON.stringify((Array.isArray(o)?o:[]).concat(id).slice(-50)));}catch(e){}   // the ids of what he sent signed out: Delete account hands them over, or nobody could know they were his (HM27)
++    if(r&&r.out)try{const o=JSON.parse(localStorage.getItem(NOTES_OUT_K)||'[]');localStorage.setItem(NOTES_OUT_K,JSON.stringify((Array.isArray(o)?o:[]).concat(id).slice(-50)));}catch(e){}   // the ids of what he sent signed out: Delete account hands them over, or nobody could know they were his (HM27)
+     end('ok');return false;}
+   catch(e){const c=e&&e.code;if(c==='bad'){noteDrop(id);end('bad');return false;}
+     const later=c==='day'||c==='hour';if(later){const t=new Date();t.setUTCHours(c==='hour'?t.getUTCHours()+1:24,2,0,0);noteEdit(id,y=>({...y,not:t.getTime()}));}

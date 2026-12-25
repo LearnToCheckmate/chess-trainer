@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 10ddd467..25f11e91 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -10261,7 +10261,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+   const doShare=async()=>{if(!okTo){setAsk(true);return;}try{await navigator.share({title:APP_SET.name+' feedback',text:words(),...(picOn?{files:[pic]}:null)});kept(picOn?pic.type:'');if(live.current)setSay('shared');}catch(e){/* he closed the share sheet: the note stays for another try */}};
+   const doCopy=async()=>{if(!okTo){setAsk(true);return;}const t=words();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();ok=document.execCommand('copy');a.remove();}catch(x){}}
+     kept('');if(live.current)setSay(ok?'copied':'nocopy');};
+-  const send=async()=>{if(busy)return;if(!okTo){setAsk(true);return;}setBusy(true);const f=picOn?await Promise.race([made.current,new Promise(ok=>setTimeout(()=>ok(null),6000))]):null;
++  const send=async()=>{if(busy)return;if(!okTo){setAsk(true);return;}setBusy(true);const f=await Promise.race([made.current,new Promise(ok=>setTimeout(()=>ok(null),6000))]);
+     const how=GAL.on?'ok':await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,()=>{if(live.current)setSay('ok');});   // a gallery recording sends nothing
+     if(how==='ok'||how==='wait'){NOTE_DRAFT.kind='';NOTE_DRAFT.text='';}if(!live.current)return;setBusy(false);setSay(how==='wait'&&ctOffline()?'off':how);};
+   const two=vw>vh&&vh<=500,low=!two&&vh<640,gap=low?7:10,SAYS={...NOTE_SAYS,shared:'Sent to the share sheet'+(picOn?' with its picture.':'.'),copied:'Copied. Paste it wherever it should go.',nocopy:'It could not be copied. Please try Share, or take a screenshot.'};
