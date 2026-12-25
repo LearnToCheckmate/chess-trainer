@@ -1,7 +1,7 @@
 diff --git a/sw.js b/sw.js
 --- a/sw.js
 +++ b/sw.js
-@@ -51,3 +51,3 @@
+@@ -55,3 +55,3 @@
  let resting = null;   // one round at a time
 -const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
 +const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))

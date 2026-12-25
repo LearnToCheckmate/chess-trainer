@@ -126,6 +126,14 @@
    ]
   },
   {
+   "name": "pages-that-did-not-come-are-not-asked-again",
+   "patch": "breaks/161-pages-that-did-not-come-are-not-asked-again.diff",
+   "why": "the line goes in the seconds after a new build's first opening: the privacy page and the great games of the build before stay beside the new app until yet another build comes",
+   "mustFailIn": [
+    "behind the worker before this one"
+   ]
+  },
+  {
    "name": "the-name-and-the-icon-stay",
    "patch": "breaks/161-the-name-and-the-icon-stay.diff",
    "why": "the manifest and the icons are taken once, when the worker is installed, and never asked for again: a phone that has opened the app keeps the old name and the old icon for its Home Screen after every later build",

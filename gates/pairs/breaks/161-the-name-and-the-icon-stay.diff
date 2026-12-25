@@ -1,8 +1,8 @@
 diff --git a/sw.js b/sw.js
 --- a/sw.js
 +++ b/sw.js
-@@ -49,3 +49,3 @@
- const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
--const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).catch(() => {});
-+const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
- let resting = null;   // one round at a time
+@@ -52,3 +52,3 @@
+ const LATE = './pages-late';
+-const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
++const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
+ const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});
