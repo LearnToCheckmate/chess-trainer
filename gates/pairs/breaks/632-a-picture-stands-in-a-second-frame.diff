@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index d13629cd..ccf6803a 100644
+index 045820c8..210b6863 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -44,3 +44,3 @@ const carvedShade=(s)=>'0 '+Math.min(6,s*.075)+'px '+Math.min(14,s*.175)+'px rgb

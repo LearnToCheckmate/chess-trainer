@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 045820c8..06a2b612 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -29,3 +29,3 @@ function useCarved(k,now){const [,up]=useState(0),on=!!CARVED[k]&&_cvAt[k]!==2;
+   return on;}
+-const CarvedPic=({k,now})=>now===false&&_cvAt[k]!==1?null:(<img data-cv={k} src={carvedUrl(k)} alt="" draggable={false} decoding={_cvAt[k]===1?'sync':'async'} style={{display:'block',width:'100%',height:'100%',pointerEvents:'none'}}/>);
++const CarvedPic=({k,now})=>now===false&&_cvAt[k]!==1?null:(<img data-cv={k} src={carvedUrl(k)} alt={k} draggable={false} decoding={_cvAt[k]===1?'sync':'async'} style={{display:'block',width:'100%',height:'100%',pointerEvents:'none'}}/>);
+ const CARVED_R=.235,_cvR=(k,s)=>CARVED[k][2]?'50%':s*CARVED_R;   // the corner of a tile is the picture's own, so nothing of the tile looks out behind it

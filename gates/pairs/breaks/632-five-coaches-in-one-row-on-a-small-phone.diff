@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 045820c8..48c2bd82 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -25245,3 +25245,3 @@ function AppMain(){
+           {coachLookOpen&&<div data-ct="menu-coach-pick" style={{width:'100%',marginTop:6}}>
+-              <div style={{display:'grid',gridTemplateColumns:'repeat('+(vp.w<360?3:5)+',minmax(0,1fr))' /* HM28: five portraits of 50 with their names on one line; under 360 wide a fifth of the row is narrower than 'Professor', so three stand over two */,gap:5 /* #548 (113): minmax(0,..) - with a bare 1fr the five cells sized to their content and the Owl ran to 327 on a 320 screen */}}>
++              <div style={{display:'grid',gridTemplateColumns:'repeat(5,minmax(0,1fr))' /* HM28: five portraits of 50 with their names on one line; under 360 wide a fifth of the row is narrower than 'Professor', so three stand over two */,gap:5 /* #548 (113): minmax(0,..) - with a bare 1fr the five cells sized to their content and the Owl ran to 327 on a 320 screen */}}>
+                 {COACHES.map(([k,t])=>{const on=coachStyle===k;return(

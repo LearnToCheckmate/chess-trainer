@@ -31,7 +31,7 @@ L.run(async()=>{
       L.say(t.length===7&&t.every(Boolean),geo+' '+name+': '+id+' DENOMINATOR the seven Discover tiles were found by their labels',t);
       if(t.length===7&&t.every(Boolean)){
         const WANTSET={'2':'medieval-b','1':'classic-a1-3d'}[skin];
-        if(WANTSET)L.say(t.every(x=>x.svg&&x.set===WANTSET&&x.w>40&&x.h>40&&Math.abs(x.w-x.h)<=1&&!EMOJI.some(e=>x.txt.includes(e))),geo+' '+name+': '+id+' every tile draws the '+WANTSET+' SVG, painted and square ('+t.map(x=>x.lab+' '+x.w+'x'+x.h).join(', ')+'), and no emoji',t);
+        if(WANTSET)L.say(t.every(x=>x.svg&&x.set===WANTSET&&x.w>=38&&x.h>=38 /* RE-KEYED batch 18 HM28: the three small doors of the last row are 38 on a phone under 620 tall since LS45 put Great games beside them; it asked for more than 40 */&&Math.abs(x.w-x.h)<=1&&!EMOJI.some(e=>x.txt.includes(e))),geo+' '+name+': '+id+' every tile draws the '+WANTSET+' SVG, painted and square ('+t.map(x=>x.lab+' '+x.w+'x'+x.h).join(', ')+'), and no emoji',t);
         else L.say(t.every((x,i)=>!x.svg&&x.txt.includes(EMOJI[i])),geo+' '+name+': '+id+' every tile keeps today\'s emoji ('+t.map(x=>x.txt).join(' ')+') and no SVG',t);
       }
       L.say(b.errs.length===0,geo+' '+name+': zero app errors',b.errs.slice(0,3));
