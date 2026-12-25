@@ -253,7 +253,7 @@ note-when	code	functions/index.js	if (NT.isAsk(req.data)) return {on: true};	whi
 note-when	code	chess.jsx	data-ct="problem-goes"	the line above Send that says what goes along
 note-when	code	chess.jsx	await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	a note goes from the button Send and from nowhere else in the sheet
 note-what	code	functions/note-shape.json	"keys": ["v", "id", "uid", "kind", "note", "ctx", "fen", "ts", "build", "picture", "reply", "status"],	all that a note holds; v, id and status are the shape's own number, the note's own number and open or done
-note-what	code	chess.jsx	return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',placeName(at)	the line that goes along: version, screen, size, lesson, puzzle, move, grade, sentence, moves
+note-what	code	chess.jsx	return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',(/\/drill/.test(at)?drillTitle()	the line that goes along: version, screen, size, lesson, puzzle, move, grade, sentence, moves
 note-what	code	chess.jsx	['error',noteCut((er&&er.message&&txt.indexOf(er.message)<0	the error, from the page the app shows when it has stopped
 note-what	code	functions/index.js	req.auth && req.auth.uid ? {uid: req.auth.uid, person: personOf(req.auth)} : null	the user ID, from the sign-in and not from the note
 note-what	code	chess.jsx	const to=rep?(mail||addr.trim()):''	the address only with its tick

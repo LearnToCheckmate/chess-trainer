@@ -67,6 +67,14 @@
    ]
   },
   {
+   "name": "his-carved-icons-are-holes-in-the-picture",
+   "patch": "breaks/627-his-carved-icons-are-holes-in-the-picture.diff",
+   "why": "the app's own picture files are not put into the picture that goes along, and a page inside a picture may load nothing: the four tiles of Home are empty in it",
+   "mustFailIn": [
+    "Home"
+   ]
+  },
+  {
    "name": "the-position-is-the-start-of-the-game",
    "patch": "breaks/627-the-position-is-the-start-of-the-game.diff",
    "why": "the note says the start position on every screen with a board, whatever stands on it",

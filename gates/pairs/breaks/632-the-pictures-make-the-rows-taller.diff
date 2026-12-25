@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d13629cd..0d1182fa 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24101,3 +24101,3 @@ function AppMain(){
+               {rows.map((r,ri)=>(<button key={ri} onClick={r.on} style={{display:'flex',alignItems:'center',gap:13,width:'100%',padding:'14px 14px',borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',color:'#fff',cursor:'pointer',textAlign:'left',boxShadow:SHADOW_BOX,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
+-                <Portrait k={r.cv} s={42} over={4}/>
++                <Portrait k={r.cv} s={50}/>
+                 <span style={{flex:1,minWidth:0}}><span style={{display:'block',fontSize:'clamp(15px,3.5vw,17px)',fontWeight:800}}>{r.lab}</span><span style={{display:'block',fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.55)',marginTop:1 /* batch 18 LY24: the line wraps ('Drill the lines you know, move by move' was cut with dots, 233 of its 256 at 375) */}}>{r.sub}</span></span>

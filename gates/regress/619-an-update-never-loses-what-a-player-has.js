@@ -35,6 +35,7 @@
 // CONTROL-RECORD: 8e804b28 2026-12-24 total=9 red=2 scope=env:CT_G619_ONLY=store,CT_APP=cbb5e66fca75 how=the break a-kept-review-is-not-read-any-more (the name a review is kept under changes): TC-QA53g - with no engine it is made anew by the rough one, other grades - and i
 // CONTROL-RECORD: 8e804b28 2026-12-24 total=9 red=4 scope=env:CT_G619_ONLY=store,CT_APP=08b40ea3dee6 how=the break a-store-is-set-aside (another shape of the solved puzzles is expected, and nothing is moved into it): TC-QA53b, d, f and i
 // CONTROL-RECORD: 8e804b28 2026-12-24 total=4 red=2 scope=env:CT_G619_ONLY=way,CT_SW=c76546f27e1c how=the break the-worker-before-the-mend (sw.js without fresh): TC-QA53k - page later, app after, three times, out of the browser's own memory - and l
+// CONTROL-RECORD: 41c181a0 2026-12-25 total=6 red=1 scope=env:CT_G619_ONLY=way,trial:5a06bd2d472e how=#557 batch 18, B43, in a browser: the break the-old-pages-stay-beside-the-new-app: TC-QA53n red
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),vm=require('vm');
 const L=require('../lib'),H=require('../drive/place'),E=require('../engine-extract');
 const MOVED={

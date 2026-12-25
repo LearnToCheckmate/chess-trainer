@@ -1,18 +1,18 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 355 files, 13827 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	85296	page	the app's page
-app.js	2527482	ask	the app
-sw.js	13091	ask	the worker: no connection, and a new build whole or not at all
+# 369 files, 14274 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	93052	page	the app's page
+app.js	2546958	ask	the app
+sw.js	13400	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	980	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
 badge-96.png	1543	ask	the icon
-lessons.js	292088	ask	the lessons
+lessons.js	292243	ask	the lessons
 support.html	7120	page	a page of text
-privacy.html	34151	page	a page of text
+privacy.html	34334	page	a page of text
 terms.html	7229	page	a page of text
 refund.html	4452	page	a page of text
-delete-account.html	9796	page	a page of text
+delete-account.html	9831	page	a page of text
 licenses.html	51508	page	a page of text
 great-games.js	29611	ask	the great games, when their page is opened
 icons/home-discover-1.webp	20182	year	one of his carved icons
@@ -61,6 +61,20 @@ icons/bots-milo-1.webp	20750	year	one of his carved icons
 icons/bots-astrid-1.webp	23732	year	one of his carved icons
 icons/bots-viktor-1.webp	25386	year	one of his carved icons
 icons/bots-computer-1.webp	23046	year	one of his carved icons
+icons/home-large-discover-1.webp	36156	year	one of his carved icons
+icons/home-large-puzzles-1.webp	34244	year	one of his carved icons
+icons/home-large-review-1.webp	34476	year	one of his carved icons
+icons/home-large-play-1.webp	32246	year	one of his carved icons
+icons/learn-large-openings-1.webp	39980	year	one of his carved icons
+icons/learn-large-gambits-1.webp	31360	year	one of his carved icons
+icons/learn-large-endgames-1.webp	27162	year	one of his carved icons
+icons/learn-large-tactics-1.webp	32736	year	one of his carved icons
+icons/coach-elephant-1.webp	27564	year	one of his carved icons
+icons/coach-professor-1.webp	23490	year	one of his carved icons
+icons/coach-teacher-1.webp	21904	year	one of his carved icons
+icons/coach-trainer-1.webp	21256	year	one of his carved icons
+icons/coach-owl-1.webp	27002	year	one of his carved icons
+icons/coach-no-photo-1.webp	18742	year	one of his carved icons
 icons/newgame-online-1.webp	21784	year	one of his carved icons
 icons/newgame-computer-1.webp	20564	year	one of his carved icons
 icons/newgame-pass-and-play-1.webp	19336	year	one of his carved icons
@@ -346,13 +360,13 @@ site/pics/summary.webp	32274	year	a picture of the front page
 site/pics/puzzle.webp	19466	year	a picture of the front page
 site/pics/lesson.webp	34914	year	a picture of the front page
 site/pics/play.webp	28444	year	a picture of the front page
-store/forms/reviewers.html	4682	page	a page for the stores' reviewers, who have its address
+store/forms/reviewers.html	4835	page	a page for the stores' reviewers, who have its address
 store/forms/pics/online-start.jpg	127078	ask	a picture on it
 store/forms/pics/online-game.jpg	118816	ask	a picture on it
 store/forms/pics/chat.jpg	104685	ask	a picture on it
 store/forms/pics/friends.jpg	80399	ask	a picture on it
 store/forms/pics/nearby.jpg	50111	ask	a picture on it
-store/forms/pics/tournaments.jpg	50483	ask	a picture on it
+store/forms/pics/tournaments.jpg	71213	ask	a picture on it
 store/forms/pics/account.jpg	105525	ask	a picture on it
 404.html	1064	page	for an address that is not there
 _headers	1815	-	for the host: how long each file may be kept
