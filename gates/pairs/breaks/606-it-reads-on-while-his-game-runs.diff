@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 12dd67d..efa4571 100644
+index a7eafa6..30504ae 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20830,3 +20830,3 @@ function AppMain(){
+@@ -20962,3 +20962,3 @@ function AppMain(){
      return look;};
--  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
-+  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+-  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,week=weekUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
++  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,week=weekUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
      (async()=>{
