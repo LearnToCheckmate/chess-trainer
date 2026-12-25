@@ -4016,10 +4016,10 @@ As the owner, I change the name, the address, the seller, the support email or t
 - A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
 - What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
-- The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
+- The picture a shared link shows carries the app's own name, and no address: a message app writes the right one under it by itself. (TC-WB1d, TC-WB1o; the address went with WB17, US-R452)
 - With today's values nothing on a screen is different from before.
 ### US-R330 A front page for the website, in the look and with the words I picked
-*Added in batch 18 (#557, builder seat B3), jobs/a-front-page-for-the-website-2026-12-23 (WB2): his question 217 of 19 Dec 2026 (the website first), his answer 298 A (look A: dark, with the app in front) and 297 A (the words the stores show). It lives in site/, the app does not link to it, and it asks not to be listed, until he has an address for it.*
+*Added in batch 18 (#557, builder seat B3), jobs/a-front-page-for-the-website-2026-12-23 (WB2): his question 217 of 19 Dec 2026 (the website first), his answer 298 A (look A: dark, with the app in front) and 297 A (the words the stores show). It lives in site/, the app does not link to it, and it asks not to be listed, until he has an address for it. Its top is his own picture since WB17 (question 335, US-R452).*
 As somebody who gets the address, I see what the app does, in a few words and in pictures of the app itself, and one button opens it.
 - The headline is "Learn chess. Understand why." and the first sentence "Learn openings, solve puzzles, and see why a move in your game was a mistake."; the review of your own games comes right after. (TC-WB2p)
 - One large button opens the app, on Home. (TC-WB2f, TC-WB2m)
@@ -4031,7 +4031,7 @@ As somebody who gets the address, I see what the app does, in a few words and in
 - The two store buttons are out of sight until they have an address. (TC-WB2j)
 - Nothing in the app links to it, and it asks not to be listed. (TC-WB2a)
 ### US-R336 One command makes every picture the stores ask for, and a shared link shows the same look
-*Added in batch 18 (#557, builder seat B3), jobs/store-pictures-made-by-script-2026-12-23 (WB10): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and his answer 298 A: the share picture and the store pictures take the front page's dark look and its headline. The name is not final, so no picture is drawn by hand: each takes the name from app-settings.json when it is made.*
+*Added in batch 18 (#557, builder seat B3), jobs/store-pictures-made-by-script-2026-12-23 (WB10): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and his answer 298 A: the share picture and the store pictures take the front page's dark look and its headline. The banner and the share picture are cut from his own picture since WB17 (question 335, US-R452). The name is not final, so no picture is drawn by hand: each takes the name from app-settings.json when it is made.*
 As the owner, I run one command after a change to a screen, a new name or a new icon, and every picture both stores ask for is made again from the app itself.
 - The sizes are the ones the two stores ask for, read on their own pages, with the pages and the day written beside them. (TC-WB10a)
 - Each picture is a real screen of the app with an example game, under one short line of words from the store texts. (TC-WB10b, TC-WB10e, TC-WB10f)
@@ -5048,3 +5048,15 @@ As a player who practices to get better, I want one page a week that tells me ho
 - What I practiced: the seven days, how many puzzles, lessons and drills, and what comes back this week. (TC-HM25k, TC-HM25l, TC-HM25u)
 - My totals and my badges, which that line opened before, stand under the week. (TC-HM25p, TC-HM25v)
 - From Monday on the line says that my week is ready, until I have opened it. No alert, no mail, and nothing of it leaves the phone. (TC-HM25m, TC-HM25t, TC-HM25u)
+
+### US-R452 The website opens with my own picture
+*Added in batch 18 (#557, builder seat B58), jobs/the-front-page-gets-his-elephant-at-the-top-2026-12-24 (WB17): his question 335, answered at 7:13pm ET on 24 Dec 2026: "Your fort and the elephant on a chessboard". He made the picture himself. The page is the one of US-R330, with its words; only its top and its colors changed.*
+As the owner, I want the front page to open with my picture, a fort at sunset and an elephant on a chessboard, in the colors of the app icon, so that somebody who gets the address remembers it, and still reads at once what the app does.
+- My picture fills the top. No phone stands beside it, and the app's own screen, a game under review, comes right below. (TC-WB17d, TC-WB17e, TC-WB17j)
+- On a computer the words stand on the picture's dark side and end before the elephant begins. On a phone and an iPad held upright the picture stands under the words, and not one line lies on it. Nothing of the elephant is cut off. (TC-WB17e)
+- Every word reads, at every point of the picture behind it. (TC-WB17f)
+- The ground is dark from the start. The words are there before the picture has come, on a slow line too, and nothing jumps when it comes. If it does not come, the page still reads. (TC-WB17a, TC-WB17g, TC-WB17h, TC-WB17l)
+- Nothing is cut on the smallest phone, no letter is under 12 points, and every button is 44 or more. (TC-WB17i)
+- The page and the picture's description say a fort at sunset and an elephant on a chessboard. No text names a country: the app is for everybody. (TC-WB17b)
+- The colors are the icon's: a ground almost black, brown panels, cream words, a golden button. (TC-WB17c)
+- Google Play's banner and the picture a shared link shows are cut from the same picture, with the app's name and one line. One command draws both when the name is final: node store/pictures.js --set banner,share. (TC-WB17m, TC-WB17n)
