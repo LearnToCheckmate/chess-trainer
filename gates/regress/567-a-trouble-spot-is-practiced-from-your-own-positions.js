@@ -57,7 +57,7 @@ L.run(async()=>{
  // his 40 games of September, read out of their stored reviews: what f and j read, and the player of the page lines
  const HIS=await (async()=>{const D=JSON.parse(fs.readFileSync(path.join(ROOT,'gates/fixtures/kunal/kunal-40-evals.json'),'utf8')).games,byGi={};for(const u of Object.keys(D))byGi[D[u].gi]=D[u].entry;
    const t=fs.readFileSync(path.join(ROOT,'gates/fixtures/kunal/kunal-40.pgn'),'utf8').split(/\n\n(?=\[Event )/).filter(s=>s.trim()),tag=(p,k)=>(new RegExp('\\['+k+' "([^"]*)"').exec(p)||[])[1]||'';
-   const mine=t.map((p,i)=>{const side=tag(p,'White').toLowerCase()==='kunal2023'?'w':'b',R=tag(p,'Result');return row('k'+i,side,p,R==='1/2-1/2'?'draw':(R==='1-0')===(side==='w')?'win':'loss',Date.UTC(2026,8,1)+i*6e7);}),reads={},num=new Map(),led=new Map();
+   const mine=t.map((p,i)=>{const side=tag(p,'White').toLowerCase()==='kunal2023'?'w':'b',R=tag(p,'Result');return row('k'+i,side,p,R==='1/2-1/2'?'draw':(R==='1-0')===(side==='w')?'win':'loss',Date.parse(tag(p,'UTCDate').replace(/\./g,'-')+'T'+tag(p,'UTCTime')+'Z')/* the file's own days, as gates/trouble-spots.js has them, which made 567-spot-cards.json: made-up days the other way round dealt one position the fixture does not have, and the engine was asked for it */);}),reads={},num=new Map(),led=new Map();
    for(let i=0;i<mine.length;i++){const e=byGi[i],R=E.loadSANs(mine[i].sans);reads['k'+i]=await E.spotRead(mine[i],true,async(f,j)=>({cp:e.evW[j],best:e.bU[j]||null}));
      R.positions.forEach((g,j)=>{const k=four(E.toFEN(g));num.set(k,{cp:e.evW[j],best:e.bU[j]||null,cp2:e.ev2W?e.ev2W[j]:null,alt:e.aU?e.aU[j]:null});if(j)led.set(k,[E._mvUci(R.plies[j-1].move),R.positions[j-1].board[R.plies[j-1].move.tr][R.plies[j-1].move.tc]?1:0]);});}
    return {mine,reads,num,led,texts:t,tag};})();
@@ -191,7 +191,7 @@ L.run(async()=>{
   const kept={},cards={};HIS.mine.forEach((r,i)=>{kept[key(i)]=HIS.reads[r.k];});for(const f of FX.none)cards[f]=0;for(const f of Object.keys(FX.poor))cards[f]=FX.poor[f];for(const c of FX.cards)cards[c.fen]=Object.assign({},c,{at:c.at.map(([k,i])=>[key(no(k)),i,HIS.mine[no(k)].at])});
   /* read by hand off the two boards: a pawn goes from e3 to e4 beside the one on d4; and the knight on f3, which a pawn on e4 attacks, goes to e5, is taken there and taken back. That two of his games went on with
      8...Nxe5 is planted here (the fixture has the engine's answer), so that the words for it are read on the screen */
-  const ASK=['In 2 of your games you missed the right move. What is it?','Your knight on f3 is under attack from the pawn on e4. In 2 of your games you missed the right move. What is it?'],FROM=['From your game of Sep 14.','From your game of Sep 5.'],
+  const ASK=['In 2 of your games you missed the right move. What is it?','Your knight on f3 is under attack from the pawn on e4. In 2 of your games you missed the right move. What is it?'],FROM=['From your game of Sep 9.','From your game of Sep 15.']/* the days of k19 and k6 in the file */,
    LOW='Your knight on f3 is under attack from the pawn on e4. What is the right move?',DONE=['e4 is right. e4 puts your pawns side by side in the center.','dxe5 is right. Ne5 moves the knight out of the attack from the pawn on e4.'],ON='\u2713 Ne5 is right. Black answers Nxe5, as in 2 of your games. What now?';
   {const two=cards['r3k2r/ppp1bppq/2n1pn1p/8/3Pp3/2P2N2/PP1N1PPP/R1BQR1K1 w kq -'];two.from=[2];}
   // a position with two right moves on the card (Ne5, Rad1): the engine reads Bd2 0.05 under the best at depth 16, and Qxf5 gives the queen for a knight
