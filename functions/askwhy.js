@@ -36,11 +36,43 @@ const flat = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]
 // SC7: THE GAME AS IT GOES TO ANTHROPIC: its moves, its opening, its result and the kind of clock. The two players' names, the site, the dates,
 // the ratings, the clock times and every note written into the game stay behind: a coach has no use for the names, the other player never
 // agreed to be named, a note can hold anything, and every character is paid for.
-const GAME_TAGS = /^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/;
+// SS2 (batch 18, the final read; gate 571 TC-SC7q): WHAT MAY GO IS TAKEN OUT OF THE TEXT, AND NOTHING ELSE GOES. It took out what it knew, whole lines of one shape, and a
+// game pasted as one line, a tag in an iPhone's curly quotes, a remark behind a semicolon or one with a brace inside took the names along. Now a
+// tag goes only when it is one of these and its value has the shape that kind of value has, and of the rest only what is written as a move, a
+// move's number or a result. The app sends no more than that itself (chess.jsx pgnForAsk); this is for whatever else calls the function.
+const GAME_TAGS = {Result: /^(1-0|0-1|1\/2-1\/2|\*)$/, ECO: /^[A-E]\d\d$/, FEN: FEN_RE, SetUp: /^[01]$/, TimeControl: /^[\d+/*:=-]{1,20}$/, Opening: /^[A-Z][^"[\]{}\\]{2,80}$/};
+const SAN_RE = /^(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|(?:[a-h]x)?[a-h][1-8](?:=[QRBN])?)[+#]?$/;
+// the text without what stands in brackets: the notes, the side lines and the tags, one inside the other too. A bracket nobody closed is taken away alone. In one pass, however deep they stand.
+function noBrackets(s) {
+  const open = {"}": [], ")": [], "]": []}, close = {"{": "}", "(": ")", "[": "]"}, gone = [];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (close[c]) open[close[c]].push(i);
+    else if (open[c]) {
+      const from = open[c].pop();
+      gone.push([from === undefined ? i : from, i]);
+      if (from !== undefined) for (const k in open) while (open[k].length && open[k][open[k].length - 1] > from) open[k].pop();
+    }
+  }
+  for (const k in open) for (const i of open[k]) gone.push([i, i]);
+  let out = "", at = 0;
+  for (const [a, b] of gone.sort((x, y) => x[0] - y[0] || y[1] - x[1])) if (b >= at) { if (a > at) out += s.slice(at, a); out += " "; at = b + 1; }
+  return out + s.slice(at);
+}
 function askGame(pgn) {
-  return String(pgn == null ? "" : pgn).replace(/\r/g, "")
-    .replace(/^[ \t]*\[([A-Za-z0-9_]+)[ \t]+"[^\n]*"\][ \t]*(\n|$)/gm, (line, tag) => GAME_TAGS.test(tag) ? line : "")
-    .replace(/\{[^}]*\}/g, " ").replace(/[ \t]{2,}/g, " ").replace(/ +$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+  let s = String(pgn == null ? "" : pgn).replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"').replace(/\r/g, "");
+  const tags = {}, who = [];
+  for (const m of s.matchAll(/\[[ \t]*([A-Za-z0-9_]+)[ \t]*"([^"\n]*)"[ \t]*\]/g)) {
+    if (GAME_TAGS[m[1]]) { if (!(m[1] in tags) && GAME_TAGS[m[1]].test(m[2].trim())) tags[m[1]] = m[2].trim(); } else who.push(...m[2].toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
+  }
+  if (tags.Opening && tags.Opening.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((w) => who.includes(w) && !/^(the|and|game|open|chess|club|online|live|london|vienna)$/.test(w))) delete tags.Opening;   // an opening's name that holds a word of any other tag (a player, a place, an event) stays behind too
+  s = noBrackets(s).replace(/;[^\n]*/g, " ");
+  const out = [];
+  for (const w of s.split(/\s+/)) {
+    const m = /^(\d{1,3}\.(?:\.\.)?)?(.*)$/.exec(w), move = m[2].replace(/[!?]+$/, "");
+    if (SAN_RE.test(move) || (m[1] && !m[2]) || (!m[1] && GAME_TAGS.Result.test(move))) out.push((m[1] || "") + move);
+  }
+  return (Object.keys(GAME_TAGS).filter((k) => k in tags).map((k) => "[" + k + " \"" + tags[k] + "\"]").join("\n") + "\n\n" + out.join(" ")).trim();
 }
 
 // the request, cleaned; {err} with a sentence the app shows as written when it cannot be used

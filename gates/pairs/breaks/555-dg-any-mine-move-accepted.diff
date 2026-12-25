@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 51b4d02..aa92c28 100644
+index 694afee..b806b6e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17359,3 +17359,3 @@ function AppMain(){
-       if(p.great&&(isMate||matchesLine||matchesAlso)){greatRight(ng,mv,played,matchesLine,isMate);return;}   /* LS45 */
+@@ -18704,3 +18704,3 @@ function AppMain(){
+       if(p.mine&&!(matchesLine&&!isMate&&step+1<p.sol.length))dayCard();   /* HM24: not yet when a right move only goes on */
 -      if(isMate||matchesLine||matchesAlt2||matchesAlso){
 +      if(isMate||matchesLine||matchesAlt2||matchesAlso||(p.mine&&!p.brill&&step===0)){
          setGame(ng);setLastMv(mv);setPuzReveal(false);setPzHintMsg('');   /* batch 18 PZ13: the hint goes once its move is played (it stayed and still said 'mate in two' with one move left) */UI.current={sel:null,tgts:[],drag:null,dragging:false};

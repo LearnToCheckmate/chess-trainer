@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22111,3 +22111,3 @@
+         const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+-          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
++          const dr=(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
+           try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}

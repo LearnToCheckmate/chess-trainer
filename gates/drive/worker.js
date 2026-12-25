@@ -7,6 +7,7 @@
 //     opt.full             true or a function of the address: the phone has no room to store it (put reads the file to its end and then fails, as a browser's does)
 //     opt.unreadable       the phone's storage cannot be read at all
 //     opt.stream           what this browser does with an answer made around a stream: 'refuses' (it throws) or 'text' (it makes the words [object ReadableStream] of it)
+//     opt.ahead            this phone's clock: so many ms ahead of the right time (a clock set by hand, or a computer that starts two systems)
 //   w.install() w.activate() w.keep()   the events; keep is the message the page sends at every open
 //   w.ask(address, mode)   one request, answered with {t, status, type, ct, cc, tag, made, ms}: ms is when the worker answered, not when the text was read; cc its Cache-Control, tag its ETag;
 //                          made: the worker made this answer itself (new Response) and did not hand on the one the store or the network gave it
@@ -23,13 +24,13 @@ const basic=(r)=>{try{Object.defineProperty(r,'type',{value:'basic'});}catch(e){
 async function file(text,o){o=o||{};const t0=Date.now();if(o.at)await wait(o.at);const h={'content-type':'text/plain'};if(o.etag)h.etag=o.etag;const cc=o.cc===undefined?'max-age=600':o.cc;if(cc)h['cache-control']=cc;if(o.age!==null)h.date=new Date(Date.now()-(o.age||0)*1000).toUTCString();const left=(o.end||0)-(Date.now()-t0);
   const body=left<=0&&!o.cut?text:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(text.slice(0,1)));setTimeout(()=>{try{if(o.cut)c.error(new TypeError('network error'));else{c.enqueue(new TextEncoder().encode(text.slice(1)));c.close();}}catch(e){}},Math.max(0,left));}});
   return basic(new Response(body,{status:o.status||200,headers:h}));}
-function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={},behind=[],n=0;const code=fs.readFileSync(sw,'utf8');
+function worker(sw,net,opt){opt=opt||{};const names=new Map(),asked=[];let on={},behind=[],n=0;const code=(opt.ahead?'{const n=Date.now;Date.now=()=>n()+('+opt.ahead+');}\n':'')+fs.readFileSync(sw,'utf8');
   // WB15 (batch 18, B29): an answer remembers that a host sent it on (redirected), in a cache as well, and a browser opens no page from one (the fetch standard, "HTTP fetch": an answer
   // with more than one address, to a request that does not follow, is a network error). ask() does the same, so a worker that hands one out for a page fails here as it does on a phone
   const back=(r,rec)=>rec.road?sentOn(r):r;
   const out=(r)=>back(basic(new Response(r.b.slice(0),{status:r.s,headers:r.h})),r),bad=()=>{if(opt.unreadable)throw new Error('UnknownError');};
   const cache=(m)=>({put:async(k,r)=>{const rec={s:r.status,h:[...r.headers],road:r.redirected,b:await r.arrayBuffer()};bad();if(opt.full&&(opt.full===true||opt.full(short(abs(k)))))throw Object.assign(new Error('no room'),{name:'QuotaExceededError'});m.set(abs(k),rec);},
-    match:async(k)=>{bad();const r=m.get(abs(k));return r?out(r):undefined;},delete:async(k)=>m.delete(abs(k)),keys:async()=>[...m.keys()].map(url=>({url})),
+    match:async(k)=>{bad();const r=m.get(abs(k));return r?out(r):undefined;},delete:async(k,o)=>{if(!(o&&o.ignoreSearch))return m.delete(abs(k));const p=abs(k).split('?')[0];let hit=false;for(const u of [...m.keys()])if(u.split('?')[0]===p){m.delete(u);hit=true;}return hit;},keys:async()=>[...m.keys()].map(url=>({url})),
     addAll:async(l)=>{const got=await Promise.all(l.map(u=>go(u)));if(got.some(r=>!r.ok))throw new TypeError('addAll');const recs=[];for(const r of got)recs.push({s:r.status,h:[...r.headers],road:r.redirected,b:await r.arrayBuffer()});l.forEach((u,i)=>m.set(abs(u),recs[i]));}});
   const go=async(x)=>{const a=short(abs(x));asked.push(a);return net(a,++n,typeof x==='object'&&x.mode==='navigate');};   // the third: a page is being opened, so the host's "it is over there" is handed back as it is
   const caches={open:async(k)=>{bad();if(!names.has(k))names.set(k,new Map());return cache(names.get(k));},has:async(k)=>names.has(k),keys:async()=>{bad();return [...names.keys()];},delete:async(k)=>names.delete(k),

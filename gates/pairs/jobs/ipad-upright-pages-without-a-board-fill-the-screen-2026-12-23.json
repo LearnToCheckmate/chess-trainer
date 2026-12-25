@@ -20,7 +20,7 @@
   },
   {
    "name": "his phone 375x761",
-   "match": "^kunal761[ :]"
+   "match": "^(kunal761|phone)[ :]"
   }
  ],
  "breaks": [
@@ -48,6 +48,14 @@
    "why": "Discover's words grow and its four pictures stay at the 160 points they have today",
    "mustFailIn": [
     "an upright iPad 820x1180"
+   ]
+  },
+  {
+   "name": "discovers-small-row-is-not-counted",
+   "patch": "breaks/592-discovers-small-row-is-not-counted.diff",
+   "why": "what stands beside the four pictures is the number 250 again, not read off the page, and since Great games the small row under them is taller than that: at 768x1024 its last line runs 10 under the edge of the tab bar",
+   "mustFailIn": [
+    "the shortest iPad 768x1024"
    ]
   },
   {

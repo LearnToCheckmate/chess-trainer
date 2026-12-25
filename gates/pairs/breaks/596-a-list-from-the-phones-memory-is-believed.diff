@@ -1,0 +1,8 @@
+diff --git a/index.html b/index.html
+--- a/index.html
++++ b/index.html
+@@ -890,3 +890,3 @@
+         const fails=[]; let late=false, sent=false;
+-        const sure=function(s){ if(s&&s.metadata&&s.metadata.fromCache){ const e=new Error('offline'); e.code='unavailable'; throw e; } return s; };
++        const sure=function(s){ if(false){ const e=new Error('offline'); e.code='unavailable'; throw e; } return s; };
+         const step=async function(label,fn){ if(late){ fails.push(label+': not tried'); return; } let t=0;

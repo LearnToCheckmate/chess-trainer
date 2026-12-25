@@ -1,18 +1,18 @@
 diff --git a/chess.jsx b/chess.jsx
-index 51b4d02..a833536 100644
+index 694afee..3a1ca4f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11697,3 +11697,3 @@ function AppMain(){
-       case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);}break;
+@@ -13000,3 +13000,3 @@ function AppMain(){
+       case 'ct_daily3':if(o&&o.date){daily3Ref.current=o;setDaily3(o);dayFull();/* HM24 */}break;
 -      case 'ct_elo':setMyElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
 +      case 'ct_elo':setCpuElo(parseInt(v));break;   /* AC12, rule 6: his level, not the game's */
        case 'ct_rating':if(o&&typeof o.r==='number')setRating(o);break;
-@@ -11709,3 +11709,3 @@ function AppMain(){
+@@ -13012,3 +13012,3 @@ function AppMain(){
        case 'ct_sound':setSoundOn(v!=='0');break;
 -      case 'ct_bot':setMyBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
 +      case 'ct_bot':setSelBot(v||null);break;   /* AC12, rule 4: '' is his own strength, no named opponent */
        case 'ct_spotwork':spotWorkRef.current=null;repaint();break;   // DR13: read from the store again, by the page and by the practice
-@@ -14496,3 +14496,3 @@ function AppMain(){
+@@ -15798,3 +15798,3 @@ function AppMain(){
      coachIdRef.current=r.coach?r.coach.id:null;setCoachGame(!!r.coach);setCoachNotes(r.coach?r.coach.notes:{});setCoachReqs(r.coach?r.coach.reqs:[]);setCoachNoteAt(null);setCoachEngTxt('');
 -    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);pinLevel({elo:typeof r.elo==='number'?r.elo:myElo,bot:r.bot||null});   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */
 +    setOpponent(r.opp);setPColor(r.pc);timeCtrlRef.current=r.tc;setTimeCtrl(r.tc);setCpuElo(r.elo);setSelBot(r.bot);   /* AC12, rule 6: the game's own, from its record; what he set stays as it is */

@@ -265,6 +265,8 @@ x
 y
 Zoe
 Zoe Lindqvist
+Zed Quillon
+Yolanda Vrooom
 Castles Late
 Example player
 hisname

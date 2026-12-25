@@ -1,0 +1,8 @@
+diff --git a/sw.js b/sw.js
+--- a/sw.js
++++ b/sw.js
+@@ -134,3 +134,3 @@
+       // connection says that it needs one, which is so. The page of the app asks for them too, as soon as this worker is its own (index.html).
+-      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET, PAGES, GAMES).map((u) => c.delete(u, { ignoreSearch: true }))))
++      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET).map((u) => c.delete(u, { ignoreSearch: true }))))
+       .catch(() => {}).then(() => self.clients.claim()).then(() => { keepRest(); })

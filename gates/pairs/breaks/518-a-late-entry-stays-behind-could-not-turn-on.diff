@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19026,3 +19026,3 @@
+     try{await netWait(C.nearbyJoin(cell,(cloudUser&&cloudUser.name)||'Player'));if(n===r.n){setNearbyGeo(cell);setNearbyMsg('');}}
+-    catch(e){if(e&&e.message==='no answer')try{C.nearbyLeave().catch(()=>{});}catch(x){}setNearbyMsg('Could not turn on nearby right now. Please try again.');}
++    catch(e){setNearbyMsg('Could not turn on nearby right now. Please try again.');}
+     r.busy=false;setNearbyBusy(false);};
