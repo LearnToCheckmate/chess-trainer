@@ -15738,7 +15738,9 @@ function AppMain(){
      has a clock behind it, is drawn as before.
      The final read of batch 18 (puzzles-tactics-1): IT WAITS FOR HIS CLOCK TOO (rrBusy, below at gameResult): it lay over 32 of the 64 squares while his three minutes ran on. */
   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false),rrBusyRef=useRef(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
-  const _tourCall=!_onCall&&!menuOpen?TOUR.tourCall:null;   // PL19: a round has opened and he is somewhere else in the app
+  /* PL19: a round has opened and he is somewhere else in the app. At the finished game of that tournament the card over the board is the result's own, with the way back on it: it says so itself (_tourNext), and
+     no second card lies over it (seen on four pages, 24 Dec 2026) */
+  const _tourNext=TOUR.tourCall&&onlineGame&&onlineGame.result&&onlineGame.tour===TOUR.tourCall.t.id&&_onFront?TOUR.tourCall:null,_tourCall=!_onCall&&!menuOpen&&!_tourNext?TOUR.tourCall:null;
   useLayoutEffect(()=>{if(!_rrOn&&!_onCall&&!_tourCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
@@ -28587,6 +28589,7 @@ function AppMain(){
               return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',zIndex:9,pointerEvents:'auto'}}><div style={{background:'rgba(10,12,18,.93)',border:'2px solid rgba(var(--acr),.6)',borderRadius:16,padding:'18px 22px',textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)',maxWidth:'90%'}}>
                 <div style={{fontSize:'clamp(20px,5.2vw,38px)',fontWeight:800,color:'#fff',letterSpacing:.5,lineHeight:1.05}}>{head}</div>
                 {sub&&<div style={{fontSize:'clamp(14px,3vw,17px)',fontWeight:700,color:'rgba(255,255,255,.82)',marginTop:4}}>{sub}</div>}
+                {_tourNext&&<div data-ct="online-tour-next" role="status" style={{fontSize:'clamp(14px,3.6vw,16px)',fontWeight:700,color:'#f0d48a',lineHeight:1.35,marginTop:10}}>{_tourNext.m.is==='called'?_tourNext.m.name+' is waiting for you.':'Round '+_tourNext.t.round+' has begun.'} Start within {tourTime(_tourNext.left)}.</div>}
                 <div style={{marginTop:14,display:'flex',gap:9,justifyContent:'center',flexWrap:'wrap'}}>{actions}</div>
               </div></div>);})()}
                         {/* #366 y15b: the round Analyze button, on the board's bottom-right corner. The board keeps its full
