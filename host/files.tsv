@@ -1,9 +1,9 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 369 files, 14274 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 371 files, 14665 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	93052	page	the app's page
-app.js	2546958	ask	the app
-sw.js	13400	ask	the worker: no connection, and a new build whole or not at all
+app.js	2558504	ask	the app
+sw.js	13438	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	980	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
 badge-96.png	1543	ask	the icon
@@ -81,6 +81,8 @@ icons/newgame-pass-and-play-1.webp	19336	year	one of his carved icons
 icons/newgame-friends-1.webp	17146	year	one of his carved icons
 icons/newgame-nearby-1.webp	18080	year	one of his carved icons
 icons/newgame-tournaments-1.webp	21114	year	one of his carved icons
+icons/start-elephant-1.webp	371714	year	one of his carved icons
+icons/start-stands-1.webp	17128	year	one of his carved icons
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
