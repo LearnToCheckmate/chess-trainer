@@ -637,7 +637,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       /* before the start: he goes from the list, the next in it is the host when he was, and the last one out takes the tournament along */
       C._tourLeave = async function(id){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t,d,tx,ref){ const i=t.ids.indexOf(u.uid); if(i<0) return null; if(t.status!=='open') throw _tno('started'); if(t.ids.length===1){ tx.delete(ref); return null; }
           const rest=function(l){ return l.filter(function(_,k){ return k!==i; }); }, ids=rest(d.ids); return ['players',rest(d.players), 'ids',ids].concat(t.host===u.uid ? ['host',ids[0]] : []); }); };
-      C._tourStart = async function(id){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t){ if(t.status!=='open') return null; if(t.host!==u.uid||t.ids.length<3) throw _tno('refused'); return ['status','live', 'round',1, 'roundAt',_srvNow(), 'startedAt',_srvNow()]; }); };
+      C._tourStart = async function(id){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t){ if(t.status!=='open') return null; if(t.ids.indexOf(u.uid)<0||t.ids.length<3) throw _tno('refused'); return ['status','live', 'round',1, 'roundAt',_srvNow(), 'startedAt',_srvNow()]; }); };
       C._tourWrite = async function(id,step){ const u=auth.currentUser; if(!u) throw new Error('signin'); return _tchange(id, function(t){ const p=step(t), i=t.ids.indexOf(u.uid); if(!p||i<0) return null; const w=['by',i];
           ['res','out'].forEach(function(n){ Object.keys(p[n]||{}).forEach(function(k){ w.push(new FieldPath(n,k), p[n][k]); if(n==='res') w.push('pair',[+k[0],+k[1]]); }); }); if(p.round) w.push('round',p.round, 'roundAt',_srvNow()); if(p.over) w.push('status','over', 'endedAt',_srvNow()); return w; }); };
       /* HIS GAME OF THE ROUND: an ordinary online game whose ID follows from the tournament and the pair, so it is there once, whoever taps Play first. The first opens it with his own seat, as an invite that waits for one
@@ -646,7 +646,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const got=await runTransaction(db, async function(tx){ const s=await tx.get(ref), g=s.exists()?s.data():null, now=Date.now(), clk={w:t.tc.init*1000,b:t.tc.init*1000};
           if(!g){ const d={code:id,tour:t.id,pair:[p[0],p[1]],invite:other,status:'waiting',moves:[],result:null,chat:[],tc:{kind:'live',label:t.tc.label||'',init:t.tc.init,inc:t.tc.inc||0},clk:clk,createdAt:now,updatedAt:now,moveAt:now}; d[me]=_tme(u,meta); tx.set(ref,d); return 'waiting'; }
           if(g[me]&&g[me].uid) return g[me].uid===u.uid ? g.status : 'full';
-          const w={status:'active',clk:clk,moveAt:now}; w[me]=_tme(u,meta); tx.update(ref,_stamp(w)); return 'active'; });
+          const w={status:'active',clk:clk,moveAt:now,invite:null}; w[me]=_tme(u,meta); tx.update(ref,_stamp(w)); return 'active'; });   /* invite: he is here, and his ID stands in his seat alone from now on */
         if(got==='full') throw _tno('full'); try{ await mine(u, {games:arrayUnion(id), updatedAt:Date.now()}); }catch(e){} return {id:id,color:me,status:got}; };
       C._tourLeft = function(id){ const u=auth.currentUser, ref=doc(db,'games',id); return runTransaction(db, async function(tx){ const s=await tx.get(ref), g=s.exists()?s.data():null; if(g&&g.status==='waiting'&&u&&((g.w&&g.w.uid===u.uid)||(g.b&&g.b.uid===u.uid))) tx.delete(ref); return true; }); };
       // ---- Quick match (matchmaking queue in collection "mm") ----
@@ -1096,7 +1096,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
         await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
         try{ if(!late&&typeof _alertsForget==='function') _alertsForget(); }catch(e){}
-        await step('tournaments', async function(){ const sn=await all(collection(db,'tournaments')); const ps=[];
+        /* PL19: his tournaments. Before the start he goes from the list; once one runs or is over his place stays, as "Deleted player", or the others' pairs would no longer be theirs (firestore.rules, forgets) */
+        await step('tournaments', async function(){ const T=collection(db,'tournaments'), ps=[];
+          (await all(query(T,where('ids','array-contains',uid)))).forEach(function(d){ const t=d.data()||{}; ps.push((t.status==='open' ? C._tourLeave(d.id) : _tchange(d.id, function(t,raw){ const i=t.ids.indexOf(uid); if(i<0) return null;
+              const put=function(l,v){ const a=l.slice(); a[i]=v; return a; }, w=['by',i, 'ids',put(raw.ids,''), 'players',put(raw.players,{uid:'',name:'Deleted player',photo:''})]; if(t.host===uid) w.push('host','');
+              if(t.status==='live'&&typeof t.out[i]!=='number') w.push(new FieldPath('out',String(i)),t.round); return w; })).catch(function(e){ if(!denied(e)) throw e; left++; })); });
+          const sn=await all(query(T,where('format','in',['roundrobin','knockout','swiss'])));   /* the older kind, which no app makes any more */
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
             const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; }), said=mine.map(function(p){ return JSON.stringify(p); }); let no=0;   /* two entries that are the same go at once */
             const one=mine.filter(function(p,i){ return said.indexOf(said[i])===i; }).map(function(p){ return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}).catch(function(e){ if(!denied(e)) throw e; no=1; }); });

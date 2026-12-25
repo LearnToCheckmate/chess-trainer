@@ -186,7 +186,7 @@ const onlineCounts=(og)=>(og.moves||[]).length>1;
    _gameLast): the one that runs on a clock, else an invite of his that still waits, else one that has ended and is not counted yet (done: ct_rated), all of the last week. The app listens to it again,
    wherever he is, and what it had says the rest: his move comes with the card of PZ18, and an end is told in a line (onlineEndSay). */
 const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g.b.uid===uid?'b':null,age=(g)=>now-(g.updatedAt||g.createdAt||0),all=(gs||[]).filter(g=>g&&me(g)&&onlineClocked(g)&&age(g)<7*864e5),rated=(s)=>!!s&&typeof s.rating==='number';
-  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
+  const g=all.find(g=>g.status==='active'&&g.result==null)||all.find(g=>g.status==='waiting'&&!g.tour/* PL19: that one waits on the tournament's page */&&age(g)<3600000)||all.find(g=>g.result!=null&&onlineCounts(g)&&rated(g.w)&&rated(g.b)&&!done.includes(onlineRatedKey(g)));
   return g?{id:g.id,color:me(g)}:null;};
 // an online game that ended while its board was not in front of him
 const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};
@@ -277,6 +277,8 @@ function onlineHand(clock,noLine){
 const TOUR_MIN=3;
 const TOUR_MAX=8;
 const TOUR_COME_MS=5*60000;   // how long a round's game waits for the two of them. The same number stands in firestore.rules
+const TOUR_START_MS=10*60000;   // the host has not started it by then (his phone sleeps): any of them can. In firestore.rules too
+const TOUR_STALE_MS=12*3600000;   // a round that opened so long ago: they have all gone, and nobody goes on with it
 const tourLast=(n)=>n%2?n:n-1;   // how many rounds it takes
 const tourWhite=(a,b,n)=>{const z=n-1;if(n%2===0&&(a===z||b===z)){const x=a===z?b:a;return x<n/2?x:z;}return (a+b)%2?Math.min(a,b):Math.max(a,b);};
 const tourPairs=(n,r)=>{const m=tourLast(n),x=(r-1)*((m+1)/2)%m,out=[],put=(a,b)=>{const w=tourWhite(a,b,n);out.push([w,w===a?b:a]);};if(n%2===0)put(x,n-1);for(let i=1;i<=(m-1)/2;i++)put((x+i)%m,(x-i+m)%m);return out;};   // [White, Black] as places in the list
@@ -295,6 +297,8 @@ const tourTable=(t)=>{const ps=t.players||[],n=ps.length,rows=ps.map((p,i)=>({i,
   const same=(x,y)=>x.pts===y.pts&&x.among===y.among&&x.wins===y.wins;rows.sort((a,b)=>b.pts-a.pts||b.among-a.among||b.wins-a.wins||a.i-b.i);
   rows.forEach((x,k)=>{x.place=k&&same(rows[k-1],x)?rows[k-1].place:k+1;});return rows;};
 const tourWinners=(t)=>tourTable(t).filter(x=>x.place===1);
+const tourStale=(t,now)=>t.status==='live'&&now-t.roundAt>TOUR_STALE_MS;
+const tourMayStart=(t,uid,now)=>t.status==='open'&&t.ids.length>=TOUR_MIN&&t.ids.indexOf(uid)>=0&&(t.host===uid||(t.createdAt>0&&now>t.createdAt+TOUR_START_MS));
 /* where one player stands in the round that runs. g: the record of his game of this round, null while there is none, undefined while this phone has not heard. at: his place in the list, opp: the other's, white: his
    color. is: 'out' not in it | 'left' | 'bye' no game in this round | 'play' nobody has opened it | 'wait' he has, the other has not come | 'called' the other waits for him | 'on' it runs | 'done' (res: the result) */
 const tourMe=(t,uid,g)=>{const n=(t.players||[]).length,at=(t.ids||[]).indexOf(uid),r=t.round||1;if(at<0)return {is:'out',at};if(t.out&&typeof t.out[at]==='number')return {is:'left',at};
@@ -1627,7 +1631,7 @@ function DotCard({at,rows,onClose}){const ref=useRef(null),[top,setTop]=useState
       {rows.filter(Boolean).map(r=>(<button key={r.k} data-ct={'dots-'+r.k} role="menuitem" onClick={r.go} style={{display:'block',width:'100%',minHeight:44,boxSizing:'border-box',padding:'8px 11px',borderRadius:10,background:'none',border:'none',textAlign:'left',cursor:'pointer',fontFamily:'inherit'}}>
         <span style={{display:'block',fontSize:16,fontWeight:700,lineHeight:1.25,color:r.c||'#fff',overflowWrap:'anywhere'}}>{r.t}</span>{r.s?<span style={{display:'block',fontSize:13,lineHeight:1.35,color:'rgba(255,255,255,.7)'}}>{r.s}</span>:null}</button>))}
     </div></div>);}
-function DotsBtn({name,onOpen,ct,on}){return(<button data-ct={ct||'dots'} aria-label={'More about '+name} aria-haspopup="menu" aria-expanded={!!on} onClick={e=>{const q=e.currentTarget.getBoundingClientRect();onOpen({t:q.top,b:q.bottom,r:q.right});}} style={{width:44,height:44,flexShrink:0,borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:on?'rgba(255,255,255,.18)':'rgba(255,255,255,.08)',color:'#fff',fontSize:20,fontWeight:800,lineHeight:1,padding:0,cursor:'pointer'}}>{'\u22ef'}</button>);}
+function DotsBtn({name,onOpen,ct,on,plain}){return(<button data-ct={ct||'dots'} aria-label={'More about '+name} aria-haspopup="menu" aria-expanded={!!on} onClick={e=>{const q=e.currentTarget.getBoundingClientRect();onOpen({t:q.top,b:q.bottom,r:q.right});}} style={{width:44,height:44,flexShrink:0,borderRadius:12,border:'1px solid rgba(255,255,255,.22)',background:on?'rgba(255,255,255,.18)':'rgba(255,255,255,.08)',color:'#fff',fontSize:20,fontWeight:800,lineHeight:1,padding:0,cursor:'pointer',...(plain?{border:'none',background:'none',color:'rgba(255,255,255,.8)',marginRight:-8}:null) /* PL19: in a list of players, one under the other */}}>{'\u22ef'}</button>);}
 const AskBox=({ct,label,onClose,children})=>(<div data-ct={ct+'-veil'} onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
     <div data-ct={ct} role="dialog" aria-label={label} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:320,maxHeight:'calc(100vh - 32px)',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:18,border:'1px solid rgba(255,255,255,.12)',padding:18,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',color:'#fff'}}>
       <div style={{fontSize:18,fontWeight:800,lineHeight:1.3,marginBottom:10,overflowWrap:'anywhere'}}>{label}</div>{children}</div></div>);
@@ -1673,9 +1677,10 @@ function tourHand(C,id,uid,o){o=o||{};const clock=o.clock||(()=>Date.now()),tell
   const H={id,t:undefined,g:undefined,now:()=>clock()+((C.srvOff&&C.srvOff())||0),
     hear(t){if(off)return;H.t=t;if(t&&t.round!==round){round=t.round;seen={};wait=0;}
       const m=t&&t.status==='live'?tourMe(t,uid,null):null,want=m&&m.p?id+'-'+tourKey(m.p):null;
+      if(gid&&H.g&&H.g.status==='waiting'&&(want!==gid||m.res))C.tourLeft(gid).catch(()=>{});   // the game he waited in for nothing: its word stands in the record now
       if(want!==gid){if(ung)ung();ung=null;gid=want;H.g=undefined;if(want)ung=C.tourGame(want,g=>{if(off||gid!==want)return;H.g=g;tell(H);});}
       tell(H);},
-    look(){const t=H.t;if(off||busy||!t||t.status!=='live'||(o.dead||ctOffline)())return null;const now=H.now(),at=(t.ids||[]).indexOf(uid);if(now<wait||at<0||(t.out&&typeof t.out[at]==='number'))return null;
+    look(){const t=H.t;if(off||busy||!t||t.status!=='live'||(o.dead||ctOffline)())return null;const now=H.now(),at=(t.ids||[]).indexOf(uid);if(now<wait||at<0||tourStale(t,now)||(t.out&&typeof t.out[at]==='number'))return null;
       const d=tourDue(t,at,H.g,now,seen);if(!d)return null;busy=true;const end=(ms)=>{busy=false;wait=Math.max(wait,H.now()+ms);},write=(w)=>C.tourWrite(id,x=>tourStep(x,w));
       const p=d.see?C.tourSee(id+'-'+d.see).then(g=>{if(g==='hidden'||(g&&g.status!=='waiting')){seen[d.see]={n:0};return null;}return write({key:d.see,v:tourAbsent(g)});}):write(d);
       return Promise.resolve(p).then(()=>end(500),e=>{const s=d.guess&&seen[d.key];if(s&&e&&e.code==='permission-denied'){s.n++;s.next=s.n%3?0:H.now()+60000;end(500);}else end(e&&e.code==='permission-denied'?5000:3000);});},
@@ -1701,8 +1706,8 @@ function useTour(user,netOn,ARef){
   useEffect(()=>{if(!uid||!(inId||look))return;const t=setInterval(()=>{Object.values(hands.current).forEach(x=>{x.look();});draw(n=>n+1);},1000);return ()=>clearInterval(t);},[uid,inId,look]);
   const H=look?hands.current[look]:null,B=inId?hands.current[inId]:null,rec=H?H.t:undefined,mineNow=B&&B.t&&B.t.status==='live'?tourMe(B.t,uid,B.g):null;
   // which tournament he is in: the one he looks at, once he stands in its list; no longer when it is over, when he has left, or when it is gone
-  useEffect(()=>{if(rec&&uid&&rec.status!=='over'&&rec.ids.indexOf(uid)>=0&&tourMe(rec,uid,null).is!=='left'&&inId!==rec.id)keepIn(rec.id);});
-  useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourMe(t,uid,null).is==='left')keepIn(null);});
+  useEffect(()=>{if(rec&&uid&&rec.status!=='over'&&!tourStale(rec,H.now())&&rec.ids.indexOf(uid)>=0&&tourMe(rec,uid,null).is!=='left'&&inId!==rec.id)keepIn(rec.id);});
+  useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourStale(t,B.now())||tourMe(t,uid,null).is==='left')keepIn(null);});
   // the two are in it: the game goes on the board. He sits at the page, or a card tells him
   const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen&&tourSel===inId);});
   const go=(v,id)=>{setTourMsg('');setTourAsk(null);setTourBusy(false);setTourSel(v==='detail'?id:null);setTourView(v);};
@@ -1726,8 +1731,9 @@ function useTour(user,netOn,ARef){
     return doing(c=>c.tourPlay(t,m.p,m.white,ARef.current.rating()),e=>e&&e.message==='full'?'Your game is running on another device.':'Could not open the game. Try again.');};
   const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
   // a round has opened and he is somewhere else in the app
-  const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round),go:()=>{go('detail',inId);setTourOpen(true);if(tourHas!==true)setTourHas(true);}}:null;
-  return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourDrop:()=>keepIn(null),tourHideIt:hide,
+  const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
+  const show=(id)=>{go('detail',id);setTourHas(true);setTourOpen(true);};
+  return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourShow:show,tourDrop:()=>keepIn(null),tourHideIt:hide,
     page:{me:user,open:tourHas,view:look&&rec===undefined?'wait':tourView,tours:{mine:tours.mine.filter(t=>tourHide.indexOf(t.id)<0),open:tours.open.filter(t=>tourHide.indexOf(t.id)<0&&!(ARef.current.blocks||{})[t.host]&&t.ids.indexOf(uid)<0)},t:look?rec:null,g:H?H.g:null,now:H?H.now():Date.now(),msg:tourMsg,busy:tourBusy,name:tourName,setName:setTourName,tc:tourTc,setTc:setTourTc,ask:tourAsk,setAsk:setTourAsk,go,make,join,leave,start,play}};}
 /* ════════ batch 18 PL19: THE TOURNAMENTS PAGE, its four screens: the list with Create, the room where the players gather, the running round (his sketch on question 338, B), and the end. It draws what it is
    given and does nothing itself: go(view, id), and one function for each button. t: the record he looks at, g: his own game of the round, now: the server's time, open: whether the server's half is there (null:
@@ -1754,8 +1760,8 @@ function TourRound({t,r,uid,mine}){const n=(t.players||[]).length,bye=tourBye(n,
         {k?<span data-ct="tour-score" style={{flexShrink:0,display:'flex',gap:10,fontWeight:800,color:'#fff'}}><span>{k[0]}</span><span>{k[1]}</span></span>:<span data-ct="tour-score" style={{flexShrink:0,fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{me&&me.is==='on'?'playing':me&&me.is!=='done'?'not played':'not over yet'}</span>}</div>);})}
     {bye>=0&&<div data-ct="tour-bye" style={{fontSize:13,lineHeight:1.4,color:'rgba(255,255,255,.62)',marginTop:4}}>{w(bye)==='You'?'You have':w(bye)+' has'} no game in this round.</div>}</div>);}
 function TourPage({me,open,view,tours,t,g,now,msg,busy,wide,name,setName,tc,setTc,ask,setAsk,go,make,join,leave,start,play,dots,who}){
-  const uid=me&&me.uid,clk=(x)=>tourClock(x.tc),n=t?(t.players||[]).length:0,isIn=!!(t&&(t.ids||[]).indexOf(uid)>=0),host=!!(t&&t.host===uid),hostName=t?((t.players||[]).find(p=>p.uid===t.host)||{}).name||'The host':'';
-  const col={width:'100%',maxWidth:460,margin:'0 auto',display:'flex',flexDirection:'column',gap:12},two=wide&&t&&t.status!=='upcoming'&&view==='detail';
+  const uid=me&&me.uid,clk=(x)=>tourClock(x.tc),n=t?(t.players||[]).length:0,isIn=!!(t&&(t.ids||[]).indexOf(uid)>=0),host=!!(t&&t.host===uid),may=!!(t&&tourMayStart(t,uid,now)),stale=!!(t&&tourStale(t,now)),hostName=t?((t.players||[]).find(p=>p.uid===t.host)||{}).name||'The host':'';
+  const col={width:'100%',maxWidth:460,margin:'0 auto',display:'flex',flexDirection:'column',gap:12},two=wide&&t&&t.status!=='open'&&view==='detail';
   const say=msg&&<div data-ct="tour-msg" role="status" style={{fontSize:14,lineHeight:1.45,color:'#f0d48a',background:'rgba(224,168,58,.14)',border:'1px solid rgba(224,168,58,.4)',borderRadius:10,padding:'9px 12px'}}>{msg}</div>;
   if(open!==true)return(<div style={col}>{say}{open===false?<div data-ct="tour-soon" style={{...TOUR_CARD,padding:'18px 16px',textAlign:'center',fontSize:16,fontWeight:700,lineHeight:1.45,color:'#fff'}}>Tournaments open soon.</div>:<div data-ct="tour-look" role="status" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>{open===null?'Looking for tournaments\u2026':open}</div>}</div>);
   if(view==='create')return(<div style={col}>{say}
@@ -1768,36 +1774,37 @@ function TourPage({me,open,view,tours,t,g,now,msg,busy,wide,name,setName,tc,setT
   if(view==='detail'&&!t)return(<div style={col}>{say}<div data-ct="tour-gone" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>This tournament is not there any more.</div><button data-ct="tour-more" onClick={()=>go('list')} style={TOUR_LOW}>All tournaments</button></div>);
   if(view!=='detail'||!t){const row=(x)=>{const k=(x.players||[]).length,inIt=(x.ids||[]).indexOf(uid)>=0,by=((x.players||[]).find(p=>p.uid===x.host)||{}).name||'Player',win=x.status==='over'?tourWinners(x):[];
       return(<button key={x.id} data-ct="tour-item" onClick={()=>go('detail',x.id)} style={{...TOUR_CARD,width:'100%',minHeight:62,textAlign:'left',cursor:'pointer',fontFamily:'inherit',color:'#fff',boxSizing:'border-box'}}>
-        <span style={{display:'flex',alignItems:'baseline',gap:10}}><span style={{...TOUR_NAME,flex:1,fontSize:16,fontWeight:800}}>{x.name}</span>{x.status==='live'&&<span style={{flexShrink:0,fontSize:12.5,fontWeight:800,color:'var(--ok)'}}>Round {x.round} of {tourLast(k)}</span>}</span>
+        <span style={{display:'flex',alignItems:'baseline',gap:10}}><span style={{...TOUR_NAME,flex:1,fontSize:16,fontWeight:800}}>{x.name}</span>{x.status==='live'&&(tourStale(x,now)?<span style={{flexShrink:0,fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}>Not finished</span>:<span style={{flexShrink:0,fontSize:12.5,fontWeight:800,color:'var(--ok)'}}>Round {x.round} of {tourLast(k)}</span>)}</span>
         <span style={{...TOUR_SUB,display:'block',fontSize:13.5,marginTop:3}}>{x.status==='over'?(win.map(w=>w.uid===uid?'You':w.name).join(' and ')+(win.length===1&&win[0].uid!==uid?' won':' won')+' \u00b7 '+clk(x)+' \u00b7 '+tourPeople(k)):x.status==='live'?clk(x)+' \u00b7 '+tourPeople(k):(x.host===uid?'by you':'by '+by)+' \u00b7 '+clk(x)+' \u00b7 '+k+' of '+TOUR_MAX+' players'}</span></button>);};
     const list=(l,h,ct)=>l.length>0&&<div data-ct={ct} style={{display:'flex',flexDirection:'column',gap:8}}><div style={{...TOUR_LBL,margin:'4px 0 0 2px'}}>{h}</div>{l.map(row)}</div>;
     return(<div style={col}>{say}<button data-ct="tour-create" onClick={()=>go('create')} style={TOUR_GO}>Create a tournament</button><div style={{...TOUR_SUB,fontSize:13.5,textAlign:'center'}}>Everybody plays everybody once. 3 to 8 players.</div>
       {list(tours.mine,'YOURS','tour-mine')}{list(tours.open,'WAITING FOR PLAYERS','tour-open')}
       {!tours.open.length&&<div data-ct="tour-none" style={{...TOUR_SUB,textAlign:'center',padding:'14px 6px'}}>{tours.mine.length?'No other tournament is waiting for players.':'No tournament is waiting for players. Create one, and others can join.'}</div>}</div>);}
-  const kind='Everybody plays everybody \u00b7 '+clk(t)+(t.status==='live'?' \u00b7 round '+t.round+' of '+tourLast(n):t.status==='over'?' \u00b7 '+tourPeople(n):'');
-  const head=<div style={{display:'flex',alignItems:'flex-start',gap:10}}><div style={{flex:1,minWidth:0}}><div data-ct="tour-title" style={{...TOUR_NAME,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div><div data-ct="tour-kind" style={{...TOUR_SUB,fontSize:13.5,marginTop:2}}>{kind}</div></div>{!host&&<DotsBtn ct="tour-dots" name={'the tournament '+t.name} onOpen={dots}/>}</div>;
-  if(t.status==='upcoming'){const need=TOUR_MIN-n,full=n>=TOUR_MAX;
+  const kind='Everybody plays everybody \u00b7 '+clk(t)+(stale?' \u00b7 not finished':t.status==='live'?' \u00b7 round '+t.round+' of '+tourLast(n):t.status==='over'?' \u00b7 '+tourPeople(n):'');
+  const head=<div><div style={{display:'flex',alignItems:'center',gap:10}}><div data-ct="tour-title" style={{...TOUR_NAME,flex:1,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div>{!host&&<DotsBtn ct="tour-dots" plain name={'the tournament '+t.name} onOpen={dots}/>}</div>
+    <div data-ct="tour-kind" style={{...TOUR_SUB,fontSize:13.5,marginTop:host?2:-6}}>{kind}</div></div>;
+  if(t.status==='open'){const need=TOUR_MIN-n,full=n>=TOUR_MAX;
     return(<div style={col}>{say}{head}
       <div data-ct="tour-room" style={TOUR_CARD}><div style={TOUR_LBL}>PLAYERS {'\u00b7'} {n} OF {TOUR_MAX}</div>
-        {(t.players||[]).map((p,i)=>(<div key={i} data-ct="tour-player" style={{display:'flex',alignItems:'center',gap:10,minHeight:44}}><TourFace p={p}/><span style={{...TOUR_NAME,flex:1,fontSize:15,fontWeight:700,color:p.uid===uid?'var(--ac2)':'#fff'}}>{p.uid===uid?'You':p.name||'Player'}{t.host===p.uid&&<span style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}> starts it</span>}</span>{p.uid!==uid&&<DotsBtn name={p.name||'Player'} onOpen={at=>who(p,at)}/>}</div>))}</div>
-      <div data-ct="tour-need" role="status" style={{...TOUR_SUB,textAlign:'center',color:'#fff',fontWeight:600}}>{need>0?(need===1?'1 more player is needed.':need+' more players are needed.'):full?'Everybody is here. '+(host?'Start it now.':hostName+' starts it.'):host?'You can start it now, or wait for more players.':isIn?hostName+' starts it. More players can still join.':'More players can still join.'}</div>
-      {host&&need<=0&&<><button data-ct="tour-start" onClick={start} disabled={busy} style={{...TOUR_GO,opacity:busy?.6:1}}>{busy?'Starting\u2026':'Start'}</button><div style={{...TOUR_SUB,fontSize:13,textAlign:'center'}}>{tourLast(n)} rounds. After the start nobody else can join.</div></>}
+        {(t.players||[]).map((p,i)=>(<div key={i} data-ct="tour-player" style={{display:'flex',alignItems:'center',gap:10,minHeight:44}}><TourFace p={p}/><span style={{...TOUR_NAME,flex:1,fontSize:15,fontWeight:700,color:p.uid===uid?'var(--ac2)':'#fff'}}>{p.uid===uid?'You':p.name||'Player'}{t.host===p.uid&&<span style={{fontSize:12.5,fontWeight:700,color:'rgba(255,255,255,.62)'}}> host</span>}</span>{p.uid!==uid&&<DotsBtn plain name={p.name||'Player'} onOpen={at=>who(p,at)}/>}</div>))}</div>
+      <div data-ct="tour-need" role="status" style={{...TOUR_SUB,textAlign:'center',color:'#fff',fontWeight:600}}>{need>0?(need===1?'1 more player is needed.':need+' more players are needed.'):full?'Everybody is here. '+(host?'Start it now.':hostName+' starts it.'):host?'You can start it now, or wait for more players.':may?hostName+' has not started it. Any of you can.':isIn?hostName+' starts it. More players can still join.':'More players can still join.'}</div>
+      {may&&<><button data-ct="tour-start" onClick={start} disabled={busy} style={{...TOUR_GO,opacity:busy?.6:1}}>{busy?'Starting\u2026':'Start'}</button><div style={{...TOUR_SUB,fontSize:13,textAlign:'center'}}>{tourLast(n)} rounds. After the start nobody else can join.</div></>}
       {!isIn&&!full&&<button data-ct="tour-join" onClick={join} disabled={busy} style={{...TOUR_GO,opacity:busy?.6:1}}>{busy?'Joining\u2026':'Join'}</button>}
       {isIn&&<button data-ct="tour-leave" onClick={()=>setAsk('leave')} style={TOUR_LOW}>{n===1?'Cancel this tournament':'Leave'}</button>}
       {ask==='leave'&&<TourLeave t={t} uid={uid} onNo={()=>setAsk(null)} onYes={leave}/>}</div>);}
-  const m=tourMe(t,uid,g),left=(t.roundAt||now)+TOUR_COME_MS-now,s=t.status==='live'&&m.is!=='out'?tourSay(t,m,left):null,last=tourLast(n),win=t.status==='over'?tourWinners(t):[];
-  const nowCard=s&&<div data-ct="tour-now" data-is={m.is} style={{...TOUR_CARD,...(s.btn||m.is==='wait'?{background:'rgba(var(--acr),.2)',border:'1px solid rgba(var(--acr),.75)'}:null)}}><div style={TOUR_LBL}>{m.is==='bye'||m.is==='left'?'THIS ROUND':m.is==='done'?'YOUR GAME':'YOUR GAME NOW'}</div>
+  const m=tourMe(t,uid,g),left=(t.roundAt||now)+TOUR_COME_MS-now,s=stale?{head:'This tournament was not finished.',sub:'Its players left it.'}:t.status==='live'&&m.is!=='out'?tourSay(t,m,left):null,last=tourLast(n),win=t.status==='over'?tourWinners(t):[];
+  const nowCard=s&&<div data-ct="tour-now" data-is={m.is} style={{...TOUR_CARD,...(s.btn||m.is==='wait'?{background:'rgba(var(--acr),.2)',border:'1px solid rgba(var(--acr),.75)'}:null)}}>{!stale&&<div style={TOUR_LBL}>{m.is==='bye'||m.is==='left'?'THIS ROUND':m.is==='done'?'YOUR GAME':'YOUR GAME NOW'}</div>}
       <div data-ct="tour-head" style={{...TOUR_NAME,fontSize:16,fontWeight:800,lineHeight:1.35,color:'#fff'}}>{s.head}</div>{s.sub&&<div data-ct="tour-sub" style={{...TOUR_SUB,marginTop:3}}>{s.sub}</div>}
       {s.btn&&<div style={{display:'flex',justifyContent:'flex-end',marginTop:8}}><button data-ct="tour-play" onClick={play} disabled={busy} style={{...TOUR_GO,minWidth:112,padding:'10px 20px',opacity:busy?.6:1}}>{busy?'Opening\u2026':s.btn}</button></div>}</div>;
   const winCard=win.length>0&&<div data-ct="tour-win" style={{...TOUR_CARD,textAlign:'center',padding:'16px 14px',background:'rgba(240,194,77,.14)',border:'1px solid rgba(240,194,77,.55)'}}><div aria-hidden="true" style={{fontSize:34,lineHeight:1.2}}>{'\ud83c\udfc6'}</div>
       <div data-ct="tour-winner" style={{...TOUR_NAME,fontSize:20,fontWeight:800,lineHeight:1.3,color:'#fff'}}>{win.length===1?(win[0].uid===uid?'You win!':win[0].name+' wins!'):win.map(w=>w.uid===uid?'You':w.name).join(win.length===2?' and ':', ')+' share first place.'}</div><div style={{...TOUR_SUB,marginTop:2}}>{tourPoints(win[0].pts)} {win[0].pts===2||win[0].pts===1?'point':'points'} from {win[0].games===1?'1 game':win[0].games+' games'}</div></div>;
   const rounds=t.status==='over'?Array.from({length:last},(_,i)=>i+1):[t.round];
   const a=<>{winCard}{nowCard}<TourTable t={t} uid={uid}/></>,b=<>{rounds.map(r=><TourRound key={r} t={t} r={r} uid={uid} mine={t.status==='live'?m:null}/>)}
-      {t.status==='live'&&isIn&&m.is!=='left'&&<button data-ct="tour-leave" onClick={()=>setAsk('leave')} style={TOUR_LOW}>Leave the tournament</button>}
+      {t.status==='live'&&!stale&&isIn&&m.is!=='left'&&<button data-ct="tour-leave" onClick={()=>setAsk('leave')} style={TOUR_LOW}>Leave the tournament</button>}
       {t.status==='over'&&<button data-ct="tour-more" onClick={()=>go('list')} style={TOUR_LOW}>All tournaments</button>}</>;
   return(<div style={two?{...col,maxWidth:860}:col}>{say}{head}{two?<div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,alignItems:'start'}}><div style={{...col,maxWidth:'none'}}>{a}</div><div style={{...col,maxWidth:'none'}}>{b}</div></div>:<>{a}{b}</>}
     {ask==='leave'&&<TourLeave t={t} uid={uid} onNo={()=>setAsk(null)} onYes={leave}/>}</div>);}
-function TourLeave({t,uid,onYes,onNo}){const n=(t.players||[]).length,gone=n===1&&t.status==='upcoming',next=t.host===uid&&t.status==='upcoming'&&n>1?((t.players||[]).find(p=>p.uid!==uid)||{}).name||'Player':'';
+function TourLeave({t,uid,onYes,onNo}){const n=(t.players||[]).length,gone=n===1&&t.status==='open',next=t.host===uid&&t.status==='open'&&n>1?((t.players||[]).find(p=>p.uid!==uid)||{}).name||'Player':'';
   return(<AskBox ct="tour-ask" label={gone?'Cancel this tournament?':'Leave this tournament?'} onClose={onNo}><div style={ON8_P}>{gone?'It goes from the list.':t.status==='live'?'Every game you have not finished counts as lost. The others go on.':next?next+' starts it then.':'You can join again until it starts.'}</div>
     <button data-ct="tour-ask-yes" onClick={onYes} style={{...ON8_BTN(true),marginTop:14}}>{gone?'Cancel it':'Leave'}</button><button data-ct="tour-ask-no" onClick={onNo} style={{...ON8_BTN(false),marginTop:8}}>Stay</button></AskBox>);}
 function fetchFailMsg(site,e,n){const m=String((e&&e.message)||'');
@@ -15335,14 +15342,15 @@ function AppMain(){
      sheet's dark veil. The card waits (rrHold) until nothing stands over its place, and comes then: never under a veil, and never over the sheet he is tapping in. The online game's call, which
      has a clock behind it, is drawn as before. */
   const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
-  useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
+  const _tourCall=!_onCall&&!menuOpen?TOUR.tourCall:null;   // PL19: a round has opened and he is somewhere else in the app
+  useLayoutEffect(()=>{if(!_rrOn&&!_onCall&&!_tourCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
       let e=document.elementsFromPoint(best?best.x:W/2,best?best.y:H/2).find(n=>!(card&&card.contains(n))),over=false;for(;e&&!over;e=e.parentElement){const cs=getComputedStyle(e);over=cs.position==='fixed'&&(+cs.zIndex||0)>520;}setRrHold(over);
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
-    find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
+    find();return ()=>clearTimeout(t);},[_rrOn,_onCall,!!_tourCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
     if(revSide){const n=Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,el.clientWidth-RS_GAP-RS_COL)/8)*8);if(n!==anaBs)setAnaBs(n);return;}   /* LY36: beside the words - only the page can say how wide it is between the phone's side strips */
     const tb=document.querySelector('[data-ct="tabbar"]');const rt=document.getElementById('root');const _wh=window.__ctFullH||window.innerHeight;const lim=(tb&&!tb.dataset.side)?tb.getBoundingClientRect().top:_wh;   /* #554 item 1: the bottom of what is painted - the shell's screen height in the installed app (812 on his phone), not the 761 page, or the waiting board stops 51pt short */
@@ -19976,6 +19984,7 @@ function AppMain(){
   const onlineJoin=async(codeArg)=>{const C=window.CTCloud;
     if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}
     const raw=String((codeArg!=null?codeArg:onlineCodeInput)||'');
+    const _tg=/^([0-9]{10}x[a-z0-9]{8})-[0-7][0-7]$/.exec(raw.trim());if(_tg){setOnlineInfo('');TOUR.tourShow(_tg[1]);return;}   /* PL19: a tapped alert of his tournament's game */
     // #329: strip anything the code cannot contain (spaces, punctuation, autocorrect leftovers) exactly like the
     // invite-link path does. Typed codes used to go through with a stray character and 404 as 'not found'.
     const code=raw.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
@@ -20012,6 +20021,9 @@ function AppMain(){
     Promise.resolve(C.gameLast()).then(gs=>{let done=[];try{done=JSON.parse(localStorage.getItem('ct_rated')||'[]');}catch(e){}const b=onlineBack(gs,uid,Date.now(),Array.isArray(done)?done:[]),me=cloudUserRef.current;
       if(!b||onBackRef.current!==uid||onlineGameRef.current||!me||me.uid!==uid)return;setMyColor(b.color);onlineWatch(b.id,b.color);},()=>{if(onBackRef.current===uid)onBackRef.current='';});},[cloudUser,syncPulled,netOn,pendingJoin]);
   const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
+  /* PL19: from a game of a tournament back to its page, and one of his list opened again; one that still waits for the other player is started from the page, within its five minutes */
+  const tourBack=()=>{const og=onlineGameRef.current,id=og&&og.tour;if(!id)return;if(og.result)onlineLeave();TOUR.tourShow(id);};
+  const tourResume=(g)=>{if(g.status==='waiting'||!cloudUser){TOUR.tourShow(g.tour);return;}const c=g.w&&g.w.uid===cloudUser.uid?'w':'b';setOnlineErr('');setOnlineInfo('');setPreMv(null);setMyColor(c);onlineWatch(g.id,c);};
   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on
      screen if a move will not replay. */
   const onlinePos=(og)=>{const s=gameRef.current;if(modeRef.current==='play'&&opponentRef.current==='online'&&(s.history||[]).length===(og.moves||[]).length)return s;let g=null;try{g=onlineGameAt(og);}catch(e){}return g||s;};
@@ -22989,6 +23001,7 @@ function AppMain(){
     [botPick,'bot-back',()=>setBotPick(false)],
     [revReady,'rev-ready',()=>setRevReady(null),1],
     [_onCall,'online-call',_onDone,1],
+    [!!_tourCall,'tour-call',()=>_tourCall.later(),1],   // PL19
     [tourOpen,null,()=>setTourOpen(false)],
     [tourOpen&&tourView!=='list',null,()=>tourGo('list')],
     [tourOpen&&!!TOUR.page.ask,'tour-ask-no',()=>TOUR.page.setAsk(null)],
@@ -26870,7 +26883,7 @@ function AppMain(){
                 else if(waiting)sub='Waiting for opponent';
                 else sub=(myMove?'Your move':oppNm+' to move')+(corr?(' · '+(expired?(myMove?'you are out of time':'opponent out of time'):fmtLeft(left)+' left')):'');
                 const accent=finished?'rgba(255,255,255,.35)':(myMove?'#86d99a':'rgba(255,255,255,.6)');
-                return(<button key={g.id} onClick={()=>resumeGame(g.id)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',padding:'9px 11px',borderRadius:11,background:myMove?'rgba(134,217,154,.1)':'rgba(255,255,255,.05)',border:'1px solid '+(myMove?'rgba(134,217,154,.35)':'rgba(255,255,255,.12)'),cursor:'pointer',textAlign:'left'}}>
+                return(<button key={g.id} onClick={()=>g.tour?tourResume(g):resumeGame(g.id)} style={{display:'flex',alignItems:'center',gap:10,width:'100%',padding:'9px 11px',borderRadius:11,background:myMove?'rgba(134,217,154,.1)':'rgba(255,255,255,.05)',border:'1px solid '+(myMove?'rgba(134,217,154,.35)':'rgba(255,255,255,.12)'),cursor:'pointer',textAlign:'left'}}>
                   <span style={{width:30,height:30,borderRadius:6,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,background:myC==='w'?'#eee':'#222',color:myC==='w'?'#222':'#eee',border:'1px solid rgba(255,255,255,.2)'}}>{myC==='w'?'♔':'♚'}</span>
                   <span style={{flex:1,minWidth:0}}>
                     <span style={{display:'block',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:700,color:'#fff',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>vs {oppNm}</span>
@@ -26958,7 +26971,7 @@ function AppMain(){
               if(og.result){
                 if(oppReq)body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{_ratingLine}{banner('🔄 '+oppName+' wants a rematch')}<div style={g2}><button onClick={onlineDeclineRematch} style={cb(cG)}>Decline</button><button onClick={onlineAcceptRematch} style={acc}>Accept</button></div></div>);
                 else if(iReq)body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{_ratingLine}<button disabled style={{...cb(cG),opacity:.6,cursor:'default'}}>🔄 Rematch offered…</button><div style={g2}><button onClick={onlineCancelRematch} style={cb(cG)}>Cancel</button><button onClick={onlineLeave} style={cb(cV)}>← Leave</button></div></div>);
-                else body=(<div style={{display:'flex',flexDirection:'column',gap:_onLow?4:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+((_ovIc&&!_ovThree)?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{const r=await netWait(window.CTCloud.friendRequest(ou,on2));setOnlineInfo(r&&r.accepted?((r.name||on2)+" had already asked you. You are now friends."):"Friend request sent to "+on2+".");/* AO-20: ON10's answer, in the Friends sheet's words */}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
+                else body=(<div style={{display:'flex',flexDirection:'column',gap:_onLow?4:6}}>{_ratingLine}<div data-ct="online-over-actions" style={{display:'grid',gridTemplateColumns:'repeat('+((_ovIc&&!_ovThree)?6:3)+',minmax(0,1fr))',gap:_ovIc?4:6}}>{/* on a short phone (under 700 tall) the six are ONE row of icons, so the board keeps more of the width; #550 FMT-B-02 (Kunal's pick 12 Nov): at game over the board stays full width - the result is the card on the board - and this panel folds into rows of 44pt buttons, three to a row, nothing removed (each keeps its full name as its accessible name) */}{og.moves&&og.moves.length>=2&&<button onClick={reviewPlayedGame} aria-label="Review this game" style={c3(cB)}>{_ovIc?'🔍':'🔍 Review'}</button>}{og.tour?/* PL19: it is played once, and the way on is the table */<button data-ct="online-tour" onClick={tourBack} aria-label="Back to the tournament" style={c3('var(--ac)')}>{_ovIc?'🏆':'🏆 Table'}</button>:!oppBlocked/* ON8 */&&<button onClick={onlineOfferRematch} aria-label="Rematch" style={c3('var(--ac)')}>{_ovIc?'🔄':'🔄 Rematch'}</button>}<button onClick={()=>setFlip(f=>!f)} aria-label="Flip the board" style={c3(cV)}>{_ovIc?'⟳':'⟳ Flip'}</button><button onClick={onlineLeave} aria-label="Leave" style={c3(cG)}>{_ovIc?'←':'← Leave'}</button>{cloudUser&&(()=>{const ou=(myColor==='w'?(og.b&&og.b.uid):(og.w&&og.w.uid));const on2=(myColor==='w'?(og.b&&og.b.name):(og.w&&og.w.name))||'opponent';const isF=ou&&(friendsData.friends||[]).some(function(f){return f.uid===ou;});if(!ou||isF||oppBlocked)return null;return(<button onClick={async()=>{try{const r=await netWait(window.CTCloud.friendRequest(ou,on2));setOnlineInfo(r&&r.accepted?((r.name||on2)+" had already asked you. You are now friends."):"Friend request sent to "+on2+".");/* AO-20: ON10's answer, in the Friends sheet's words */}catch(e){const m=e&&e.message;setOnlineInfo(m==='pending'?("Request already sent to "+on2+"."):m==='already'?"Already friends.":"Could not send the request.");}}} aria-label={'Add '+on2+' as friend'} style={c3(cG)}>{_ovIc?'➕':'➕ Friend'}</button>);})()}<button data-ct="online-talk-open" onClick={()=>setOnTalkOpen(true)} aria-label="Chat" style={c3('rgba(255,255,255,.12)')}>{_ovIc?'💬':'💬 Chat'}{chat.length?' ('+chat.length+')':''}</button></div></div>);
               } else if(oppOffered){
                 body=(<div style={{display:'flex',flexDirection:'column',gap:_onGap}}>{banner('🤝 '+oppName+' offers a draw')}<div style={_on5?{...g2,gridTemplateColumns:_onLow?'minmax(0,1fr) minmax(0,1fr) 44px':'1fr 1fr 52px',gap:_onGap}:g2}><button onClick={onlineDeclineDraw} style={cb(cG)}>Decline</button><button onClick={onlineAcceptDraw} style={acc}>Accept ½-½</button>{_on5&&_talk({...cb('rgba(255,255,255,.12)'),padding:0,fontSize:20})}</div></div>);
               } else if(confirmResign){
@@ -28110,6 +28123,7 @@ function AppMain(){
               let actions;
               if(rB&&rB!==myColor)actions=(<><button onClick={onlineDeclineRematch} style={gBtn}>Decline</button><button onClick={onlineAcceptRematch} style={oBtn}>Accept rematch</button></>);
               else if(rB===myColor)actions=(<><button disabled style={{...gBtn,opacity:.6,cursor:'default'}}>Rematch offered…</button><button onClick={onlineCancelRematch} style={gBtn}>Cancel</button></>);
+              else if(og.tour)actions=<button data-ct="online-tour-card" onClick={tourBack} style={oBtn}>🏆 Back to the tournament</button>;   /* PL19 */
               else actions=(<><button onClick={onlineOfferRematch} style={oBtn}>🔄 Rematch</button><button onClick={onlineLeave} style={gBtn}>← Leave</button></>);
               return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',zIndex:9,pointerEvents:'auto'}}><div style={{background:'rgba(10,12,18,.93)',border:'2px solid rgba(var(--acr),.6)',borderRadius:16,padding:'18px 22px',textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)',maxWidth:'90%'}}>
                 <div style={{fontSize:'clamp(20px,5.2vw,38px)',fontWeight:800,color:'#fff',letterSpacing:.5,lineHeight:1.05}}>{head}</div>
@@ -28182,7 +28196,7 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {((_rrOn&&!rrHold)||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {((_rrOn&&!rrHold)||_onCall||_tourCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */
@@ -28193,12 +28207,18 @@ function AppMain(){
         const _go={flex:'1 1 auto',minHeight:44,padding:'0 12px',borderRadius:12,background:'#2f8a5b',border:'none',color:'#fff',fontWeight:800,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'},_not={flex:'0 0 auto',minWidth:96,minHeight:44,padding:'0 14px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1.5px solid rgba(255,255,255,.32)',color:'#fff',fontWeight:700,fontSize:'clamp(15px,4vw,16px)',cursor:'pointer',whiteSpace:'nowrap'};
         if(_onCall){const _th=(onlineGame[myColor==='w'?'b':'w']||{}).name||'Your opponent',_ls=_onN?onlineGame.moves[_onN-1]:'';   /* PZ18, see _onCall */
           return(<div ref={rrCardRef} data-ct="online-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="online-call-title" style={_box}>
-            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_onNew?'Match found':'Your move in the online game'}</div>
+            <div id="online-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_onNew?(onlineGame.tour?'Your tournament game has begun':'Match found'):'Your move in the online game'}</div>
             <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{_onNew?('You have '+(myColor==='w'?'White':'Black')+' against '+_th+'. '):''}{_ls?<>{_th+' played '}{sanTx(_ls)}{'. '}</>:_onNew?'':('The game with '+_th+' has started. ')}{!_onMine?'They move first.':_onLive?'Your clock is running.':_onN?'It is your move.':'You move first.'}</div>
             <div style={{display:'flex',gap:10,marginTop:10}}>
               <button onClick={onlineFront} style={_go}>Go to the game</button>
               <button onClick={_onDone} style={_not}>Later</button>
             </div>
+          </div>);}
+        if(_tourCall){const _tm=_tourCall.m;   /* PL19 */
+          return(<div ref={rrCardRef} data-ct="tour-call" data-at={rrAt?'board':'screen'} role="alertdialog" aria-modal="false" aria-labelledby="tour-call-title" style={_box}>
+            <div id="tour-call-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>{_tm.is==='called'?_tm.name+' is waiting for you':'Round '+_tourCall.t.round+' has begun'}</div>
+            <div style={{fontSize:'clamp(13.5px,3.6vw,14.5px)',fontWeight:600,color:'rgba(255,255,255,.78)',lineHeight:1.35,overflowWrap:'anywhere'}}>{'Tournament '+_tourCall.t.name+': you against '+_tm.name+'. Start within '+tourTime(_tourCall.left)+', or it counts as lost.'}</div>
+            <div style={{display:'flex',gap:10,marginTop:10}}><button data-ct="tour-call-go" onClick={()=>TOUR.tourShow(_tourCall.t.id)} style={_go}>Go there</button><button data-ct="tour-call-later" onClick={_tourCall.later} style={_not}>Later</button></div>
           </div>);}
         return(<div ref={rrCardRef} data-ct="rev-ready" data-at={rrAt?'board':'screen'} role="dialog" aria-modal="false" aria-labelledby="rev-ready-title" style={_box}>
           <div id="rev-ready-title" data-ct="rev-ready-title" style={{fontSize:'clamp(17px,4.6vw,19px)',fontWeight:800,color:'#fff',lineHeight:1.25}}>Your review is ready</div>

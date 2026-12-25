@@ -18,7 +18,7 @@
 // A FIELD THAT IS NOT THERE IS AN ERROR, and an error refuses. Whether a true on the other side of || saves it is said in two ways by people who use it, so every request
 // is answered both ways: ok is the strict answer (an error refuses at once), lenient the other. A gate asks that the two agree, so none of our rules stands on that point.
 // looks: how many documents get() and exists() read; the service allows ten for one request. steps: how many expressions were worked out (every one but a plain name or value); the service stops at 1000, by a
-// count of its own that is not told, so a gate keeps well under it. X.mostSteps, X.mostOf: the largest seen through forBridge, X.last: the last answer whole. [PL19]
+// count of its own that is not told, so a gate keeps well under it. X.mostSteps, X.mostOf: the largest seen through forBridge, X.last: the last answer whole, X.read: every document looked at so far (the service bills them). [PL19]
 // A QUERY (X.list) IS ALLOWED ONLY WHEN WHAT IT ASKS FOR PROVES THE RULE, as the service has it ("rules are not filters"): the list lines are asked about a document that has the
 // fields the query names, with their values, and no others. There the lenient reading counts: where('to','==',me) proves "from is me or to is me".
 // WHAT THIS IS NOT: the service. It orders nothing, knows no quota and no index. The emulator is still the last word, and rules-test/ is written for it.
@@ -106,9 +106,9 @@ function load(src){const top=parse(src);
     return {ok:false,looks:X.looks.size,steps:X.steps,why};};
   const ask=(q)=>{const s=once(q,false),l=once(q,true);return {ok:s.ok,lenient:l.ok,looks:Math.max(s.looks,l.looks),steps:Math.max(s.steps,l.steps),why:s.why};};
   // odd: requests the two readings of an error answer differently; most: the most documents one request looked at
-  const X={ask,odd:[],most:0,mostSteps:0,
+  const X={ask,odd:[],most:0,mostSteps:0,read:0,
     list:(q)=>{const d={};for(const w of q.wh||[])d[w.f]=w.op==='array-contains'?[w.v]:w.op==='in'?w.v[0]:w.v;return ask({op:'list',path:q.path+'/(any)',uid:q.uid,cur:d,next:null,docs:q.docs,now:q.now}).lenient;},
-    forBridge:(o)=>(op,path,cur,next,uid,docs)=>{const r=ask({op,path,cur,next,uid:uid&&uid!=='(signed out)'?uid:null,docs,now:o&&o.now?o.now():undefined});if(r.ok!==r.lenient)X.odd.push(op+' '+path+': '+r.why);X.most=Math.max(X.most,r.looks);if(r.steps>X.mostSteps){X.mostSteps=r.steps;X.mostOf=op+' '+path;}X.last=r;return r.ok;}};
+    forBridge:(o)=>(op,path,cur,next,uid,docs)=>{const r=ask({op,path,cur,next,uid:uid&&uid!=='(signed out)'?uid:null,docs,now:o&&o.now?o.now():undefined});if(r.ok!==r.lenient)X.odd.push(op+' '+path+': '+r.why);X.most=Math.max(X.most,r.looks);X.read+=r.looks;if(r.steps>X.mostSteps){X.mostSteps=r.steps;X.mostOf=op+' '+path;}X.last=r;return r.ok;}};
   return X;}
 // ── the rules' own test file, on this ──
 async function emulatorTests(file,text){const fs=require('fs'),path=require('path'),X=load(text),B=require('./bridge');let S=null;const ask=X.forBridge(),tests=[],hooks={before:[],after:[],beforeEach:[]};

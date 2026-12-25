@@ -582,12 +582,13 @@ const leftStore = {
     if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);
   }),
   removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
-  // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field; a player of a tournament stands in a list of records, which no query reaches, so those
-  // are read whole, as the app's own page of tournaments does
+  // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field, a tournament by its list of IDs (PL19). In one of the older kind a player stands in a
+  // list of records, which no query reaches, so those few are read whole: no app makes one any more
   gamesOf: async (uid) => { const g = _fs().collection("games"), out = {};
     (await Promise.all(["w.uid", "b.uid"].map((f) => g.where(f, "==", uid).get()))).forEach((q) => q.docs.forEach((d) => { out[d.id] = {id: d.id, d: d.data() || {}}; })); return Object.values(out); },
-  tournamentsOf: async (uid) => (await _fs().collection("tournaments").get()).docs.map((d) => ({id: d.id, d: d.data() || {}}))
-    .filter((x) => x.d.host === uid || (Array.isArray(x.d.players) && x.d.players.some((p) => p && p.uid === uid))),
+  tournamentsOf: async (uid) => { const c = _fs().collection("tournaments"), [now, old] = await Promise.all([c.where("ids", "array-contains", uid).get(), c.where("format", "in", ["roundrobin", "knockout", "swiss"]).get()]);
+    const of = (q) => q.docs.map((d) => ({id: d.id, d: d.data() || {}}));
+    return [...of(now), ...of(old).filter((x) => x.d.host === uid || (Array.isArray(x.d.players) && x.d.players.some((p) => p && p.uid === uid)))]; },
   change: (col, id, f) => _fs().runTransaction(async (tx) => { const ref = _fs().collection(col).doc(id), d = await tx.get(ref), up = d.exists ? f(d.data() || {}) : null; if (up) tx.update(ref, up); }),
 };
 exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
@@ -598,7 +599,8 @@ exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeo
 // (1) PLAY NEARBY. Who turns it on stands there for 14 days (chess.jsx NEARBY_MS): after that the app shows him to nobody, and his own phone removes his name and his area the next time he opens the app. Of
 // a player who never comes back nobody but our server may remove them (firestore.rules), and this does. (2) THE DAILY COUNTS. Each is of one day (underLimit), and is gone within three days, whether or
 // not the account still stands; alerts.js's day of the last evening alert too. That is why accountLeftovers may leave the count of the day itself standing: nobody can start a day's limit anew by deleting
-// what he has here. It reads what is past its time and nothing else, and what is written anew in that very moment stays (lastUpdateTime). NOT DEPLOYED BY ANY BUILD RUN: it goes up beside
+// what he has here. (3) TOURNAMENTS NOBODY STARTED (PL19). One waits for players for a day; after that the app shows it to nobody, and two days after it was made it goes. One that was started stays, with its
+// table. Of these it reads what is past its time and nothing else (of the tournaments: those that wait), and what is written anew in that very moment stays (lastUpdateTime). NOT DEPLOYED BY ANY BUILD RUN: it goes up beside
 // accountLeftovers, in the same command (README.md). Gates 518 (TC-WB3v) and 617 (TC-AC23v).
 const NEARBY_DAYS = 14;
 exports.nightly = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 300, retryCount: 1},
@@ -613,5 +615,7 @@ exports.nightly = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", regio
       return n; };
     const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", Date.now() - NEARBY_DAYS * 86400000));
     const counts = await clearOut(_fs().collection("_limits").where("day", "<", utcDay(Date.now() - 86400000)));   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)
-    if (nearby || counts) logger.info("nightly", {nearby, counts});
+    const wait = await _fs().collection("tournaments").where("status", "==", "open").limit(500).get(), old = wait.docs.filter((d) => { const at = (d.data() || {}).createdAt; return !at || typeof at.toMillis !== "function" || at.toMillis() < Date.now() - 2 * 86400000; });
+    const tours = (await Promise.allSettled(old.map((d) => d.ref.delete({lastUpdateTime: d.updateTime})))).filter((x) => x.status === "fulfilled").length;
+    if (nearby || counts || tours) logger.info("nightly", {nearby, counts, tours});
   });
