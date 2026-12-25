@@ -1,6 +1,6 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 294 files, 12361 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 296 files, 12391 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	68774	page	the app's page
 app.js	2452445	ask	the app
 sw.js	11277	ask	the worker: no connection, and a new build whole or not at all
@@ -278,9 +278,11 @@ flags/zw.png	1317	ask	a flag beside a player's name
 flags/gb-eng.png	196	ask	a flag beside a player's name
 flags/gb-sct.png	984	ask	a flag beside a player's name
 flags/gb-wls.png	3416	ask	a flag beside a player's name
-og-card.png	268692	ask	the picture a shared link shows
-site/index.html	10416	page	the front page
-site/pics/review.webp	44176	year	a picture of the front page
+og-card.jpg	133002	ask	the picture a shared link shows
+site/index.html	10571	page	the front page
+site/pics/top-wide.webp	118586	year	a picture of the front page
+site/pics/top-phone.webp	53926	year	a picture of the front page
+site/pics/review.webp	38336	year	a picture of the front page
 site/pics/summary.webp	32274	year	a picture of the front page
 site/pics/puzzle.webp	19466	year	a picture of the front page
 site/pics/lesson.webp	34914	year	a picture of the front page
