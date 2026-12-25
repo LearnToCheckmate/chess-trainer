@@ -27,7 +27,7 @@
 // CT_G468_ONLY=<block,...> narrows a run (up@kunal761, up@se, sw@w761h375, sw@w568h320, pdu@w820h1180, pds@w1180h820, dsk@w1440h900, stop, closed, refuse, list); CT_G468_SEG=<card>:<n> plays n cards of a recording from that
 // card on (its id, TAC, or its place counted from 0).
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
-const L=require('../lib');const fs=require('fs');const path=require('path');const {standIn}=require('../drive/stand-in-account');
+const L=require('../lib');const fs=require('fs');const path=require('path');const {standIn}=require('../drive/stand-in-account');const ST=require('../drive/stage')(L,{width:3});
 const ONLY=(process.env.CT_G468_ONLY||'').split(',').map(s=>s.trim()).filter(Boolean);const want=(b)=>!ONLY.length||ONLY.includes(b);
 const SEG1=(process.env.CT_G468_SEG||'').split(':').filter(Boolean);const X=process.env.CT_G468_X||'5';
 const SHOTS=process.env.CT_G468_SHOTS||'';
@@ -261,12 +261,15 @@ async function list(){const T='the list: ';const b=await launch('kunal761','list
   L.say(m.i.filter(x=>x.k==='up'||x.k==='sw').every(x=>x.cards.length>0)&&m.g.every(c=>c.g==='pd'||c.g==='wd'?m.i.some(x=>x.k===(c.g==='pd'?'pdu':'pds')&&x.cards[0]===c.id)&&!m.i.some(x=>(x.k==='up'||x.k==='sw')&&x.cards.includes(c.id)):m.i.some(x=>(x.k==='up'||x.k==='sw')&&x.cards.includes(c.id))),T+'TC-R557gal-m every card is in a phone recording, and the two that are about an iPad and a computer open theirs',m.i);
   L.say(b.errs.length===0,T+'TC-R557gal-n zero app errors',b.errs.slice(0,3));await b.close();}
 
-L.run(async()=>{
-  if(want('list'))await list();
-  for(const [g,geo] of [['up','kunal761'],['up','se'],['sw','w761h375'],['sw','w568h320']])if(want(g+'@'+geo))await play(g,geo);
+/* THREE RECORDINGS AT A TIME [batch 18, B66]: the two upright ones are about eight minutes each, the sideways ones about three, and one after the other they outran gates.sh's 900 seconds. Each is
+   its own page with its own store, and most of a recording is the app's own holds. No line, wait or reading is changed; every line names its recording. CT_STAGE_SERIAL=1 plays them one by one. */
+L.run(async()=>{await L.serve();
+  for(const [g,geo] of [['up','kunal761'],['up','se'],['sw','w761h375'],['sw','w568h320']])if(want(g+'@'+geo))ST.play(g+'@'+geo,()=>play(g,geo));
   /* the iPad's and the computer's own card, each on its screen; the rest of their recordings are the phone's cards */
-  for(const [g,geo,c] of [['pdu','w820h1180','PAD'],['pds','w1180h820','WID'],['dsk','w1440h900','WID']])if(want(g+'@'+geo))await play(g,geo,[c,'1']);
-  if(want('stop'))await half('stop');
-  if(want('closed'))await half('closed');
-  if(want('refuse'))await refuse();
+  for(const [g,geo,c] of [['pdu','w820h1180','PAD'],['pds','w1180h820','WID'],['dsk','w1440h900','WID']])if(want(g+'@'+geo))ST.play(g+'@'+geo,()=>play(g,geo,[c,'1']));
+  if(want('stop'))ST.play('stop',()=>half('stop'));
+  if(want('closed'))ST.play('closed',()=>half('closed'));
+  if(want('refuse'))ST.play('refuse',refuse);
+  if(want('list'))ST.play('list',list);
+  await ST.all();
 },'468-gallery-cards-play-on-an-example-copy');

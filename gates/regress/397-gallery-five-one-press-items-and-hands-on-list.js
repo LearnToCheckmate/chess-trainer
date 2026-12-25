@@ -27,7 +27,7 @@
 //  TC-R557qa47h on the computer screen everything each step names was drawn on the screen.
 //  TC-R557qa47f nothing in the five items makes a move for him to make: no step of any card of any item carries a tap pause (the app makes every move).
 //  TC-R557qa47g at 320x568 the five Record buttons and the hands-on opener are all on screen or reachable by scrolling the panel, each 44 tall or more.
-const L=require('../lib');
+const L=require('../lib');const ST=require('../drive/stage')(L,{width:2});   // two of the items at a time [batch 18, B66]: the iPad's and the computer's have grown to about eight, three and seven minutes, and one after the other they outran gates.sh's 900 seconds
 const ONLY=(process.env.CT_G397_ONLY||'').split(',').filter(Boolean);
 const KEYS=['up','sw','pdu','pds','dsk'];
 const NAMES={up:/iPhone/,sw:/iPhone/,pdu:/iPad upright/,pds:/iPad sideways/,dsk:/computer screen/};
@@ -35,8 +35,8 @@ const GEO={up:'kunal761',sw:'w761h375',pdu:'w820h1180',pds:'w1180h820',dsk:'w110
 const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND-OUT','HND-SHR','HND-ICN','HND-WEB','HND-SCN','HND-CPY','HND-PRV','HND-LTX','HND-CC'];   /* RE-KEYED [batch 18 QA47, B7]: + Copy moves in a lesson (LS4, it needs a real finger) and what is synced (AC6); [batch 18 SC5, B18]: + sharing a picture (RV80), which this list did not have yet, and three pictures of his own for the scan (SC5); [batch 18, B66]: + the new icon on his Home Screen (WB14) and the front page of the website (WB17), which are no screens of the app */
 const NOT_DESK=['WAI','RDY','SWP','GIP'];   /* RE-KEYED: what the computer item leaves out - the long review and its card, a finger across the board, the game he plays while he looks */
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
-L.run(async()=>{
-  if(!ONLY.length||ONLY.includes('static')){
+L.run(async()=>{await L.serve();
+  if(!ONLY.length||ONLY.includes('static'))ST.play('static',async()=>{
     const b=await L.launch({geo:'kunal761',name:'g397-static',store:{ct_pool:'3'}});await b.open();await openGallery(b);
     const m=await b.page.evaluate(()=>{const P=document.querySelector('[data-ct="gallery-panel"]');const line=document.querySelector('[data-ct="gal-line"]');const lt=line?line.getBoundingClientRect().top:Infinity;
       const above=[...(P?P.querySelectorAll('button'):[])].filter(x=>{const r=x.getBoundingClientRect();return r.height>0&&r.top<lt&&!/^Close the preview gallery$/.test(x.getAttribute('aria-label')||'')&&!/gallery-blurb-more/.test(x.getAttribute('data-ct')||'');}).map(x=>({d:x.getAttribute('data-ct')||'',t:(x.innerText||'').trim(),dis:!!x.disabled}));
@@ -74,8 +74,8 @@ L.run(async()=>{
     if(cap&&cap.done){await b.page.locator('[data-ct="rec-cap-done"]').click();await b.page.waitForTimeout(300);}
     L.say(await b.page.evaluate(()=>!document.querySelector('[data-ct="rec-cap"]')),'TC-R557qa47c the hide control clears it');
     L.say(b.errs.length===0,'TC-R557qa47 zero app errors (static)',b.errs.slice(0,3));await b.browser.close();
-  }
-  if(!ONLY.length||ONLY.includes('small')){
+  });
+  if(!ONLY.length||ONLY.includes('small'))ST.play('small',async()=>{
     const b=await L.launch({geo:'se',name:'g397-small',store:{ct_pool:'3'}});await b.open();await openGallery(b);
     /* below 640 tall the iPad, computer and hands-on controls fold under ONE line (gate 249 TC-GL-007: six buttons pushed the first card out of its clip at 320x568): up, sideways and that line are above, and opening it shows the other four */
     const rd=()=>b.page.evaluate(()=>{const out=[];const P=document.querySelector('[data-ct="gallery-panel"]');
@@ -87,11 +87,11 @@ L.run(async()=>{
     const r=await rd();
     L.say(r.out.length===7&&r.out.every(x=>!x.miss&&x.h>=44)&&r.cw,'TC-R557qa47g opened, the five Record buttons and the hands-on opener are each 44 tall or more and nothing spills sideways ('+r.out.map(x=>x.d.replace('gal-','')+':'+(x.h||'-')).join(' ')+')',r);
     L.say(b.errs.length===0,'TC-R557qa47 zero app errors (small)',b.errs.slice(0,3));await b.browser.close();
-  }
+  });
   // THE OPENING SOUND, on each of the five items: the two iPhone items must show the line and play the notes twice before their first card; the others none
   for(const k of KEYS){if(ONLY.length&&!ONLY.includes('sound')&&!ONLY.includes(k))continue;if(ONLY.length&&!ONLY.includes('sound')&&['pdu','pds','dsk'].includes(k))continue;
     if(!ONLY.length&&['pdu','pds','dsk'].includes(k))continue;   // the newer three are played whole below, and their sound line is read there
-    const b=await L.launch({geo:GEO[k],name:'g397-snd-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galstay:'1',ct_walkn:'1'}});await b.open();await openGallery(b);
+    ST.play('sound '+k,async()=>{const b=await L.launch({geo:GEO[k],name:'g397-snd-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galstay:'1',ct_walkn:'1'}});await b.open();await openGallery(b);
     await b.page.evaluate(()=>{window.__g397caps=[];new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c){const t=(c.innerText||'').replace(/\s+/g,' ');const a=window.__g397caps;if(a[a.length-1]!==t)a.push(t);}}).observe(document.body,{subtree:true,childList:true,characterData:true});});
     await b.page.locator('[data-ct="gal-rec-'+k+'"]').click();
     const t0=Date.now();let done=false;while(Date.now()-t0<120000){await b.page.waitForTimeout(500);done=await b.page.evaluate(()=>(window.__g397caps||[]).some(t=>/RECORDING COMPLETE/.test(t)));if(done)break;}
@@ -103,11 +103,11 @@ L.run(async()=>{
       L.say(r.snd===2,'TC-R557qa47d '+k+': the test notes were played twice before the first card ('+r.snd+' plays)',r.snd);
       L.say(iS>=0&&iCard>iS&&r.caps.findIndex(t=>/^🎬?.*START/.test(t)||/RECORD (UP|SIDE)/.test(t))<iSound,'TC-R557qa47d '+k+': order is opening frame, SOUND, then the first card',{iS,iCard});
     }else L.say(done&&iSound<0&&r.snd===0&&iS<0,'TC-R557qa47d '+k+': no sound frame and no test notes',{snd:r.snd});
-    L.say(b.errs.length===0,'TC-R557qa47 zero app errors (sound '+k+')',b.errs.slice(0,3));await b.browser.close();
+    L.say(b.errs.length===0,'TC-R557qa47 zero app errors (sound '+k+')',b.errs.slice(0,3));await b.browser.close();});
   }
   // THE THREE NEWER ITEMS, played whole at their own screens
   for(const k of ['pdu','pds','dsk']){if(ONLY.length&&!ONLY.includes(k)&&!ONLY.includes('play'))continue;
-    const b=await L.launch({geo:GEO[k],name:'g397-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galstay:'1'}});await b.open();await openGallery(b);
+    ST.play(k,async()=>{const b=await L.launch({geo:GEO[k],name:'g397-'+k,store:{ct_pool:'3',ct_galx:'25',ct_galstay:'1'}});await b.open();await openGallery(b);
     const want=await b.page.evaluate((k)=>((window.__ctGalItems||[]).find(x=>x.k===k)||{cards:[]}).cards.map(id=>({id,steps:((window.__ctGallery||[]).find(c=>c.id===id)||{steps:[]}).steps.map(s=>s.id)})),k);
     await b.page.evaluate(()=>{window.__g397done=false;new MutationObserver(()=>{const c=document.querySelector('[data-ct="rec-cap"]');if(c&&/RECORDING COMPLETE/.test(c.innerText||''))window.__g397done=true;}).observe(document.body,{subtree:true,childList:true,characterData:true});});
     await b.page.locator('[data-ct="gal-rec-'+k+'"]').click();
@@ -124,6 +124,7 @@ L.run(async()=>{
     L.say(!log.some(x=>x.k==='sound'),'TC-R557qa47d '+k+': it opened with no sound frame');
     // the engine's WASM trap is allowed here, as in gates 14 and 393: the item walk plays review cards, and a
     // trapped search is recovered by the app (sfBestLine resolves null); any other page error still fails
-    { const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)); L.say(bad.length===0,'TC-R557qa47 zero app errors ('+k+')',bad.slice(0,3)); } await b.browser.close();
+    { const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)); L.say(bad.length===0,'TC-R557qa47 zero app errors ('+k+')',bad.slice(0,3)); } await b.browser.close();});
   }
+  await ST.all();
 },'397-gallery-five-one-press-items-and-hands-on-list');
