@@ -49,7 +49,7 @@ story US-R385, gate 570.
 
 ## What was not seen
 
-The service itself. (This said that Google's emulator may not be fetched here. It can: #551 ran it on this machine, `gates/pairs/checks/pro-grant.sh`. It is not part of the full test.) `gates/drive/rules.js` reads `firestore.rules` and runs the 29 cases of `rules-test/firestore.rules.test.js`,
+The service itself. (This said that Google's emulator may not be fetched here. It can. On Thu 24 Dec 2026, 10:29pm ET, the 41 cases of that day ran on it: 40 green, and one red by its own fault, mended since; and it gave the same answer as our reader to all 599 questions of gates 570, 622 and 634. It is not part of the full test.) `gates/drive/rules.js` reads `firestore.rules` and runs the 29 cases of `rules-test/firestore.rules.test.js`,
 which had never run; when an emulator is at hand, `npm test` in `rules-test/` runs the same file. Two real phones.
 
 ## For the gallery set (QA47)

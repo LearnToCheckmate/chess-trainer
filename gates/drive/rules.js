@@ -2,8 +2,10 @@
 // gates/drive/rules.js - FIRESTORE.RULES ITSELF, READ AND RUN IN NODE. [ON8, batch 18 #557, seat B2]
 //
 // WHY: the rules are the only thing that stops a changed client, and nothing of the full test ran them. Gates 428 and 598 wrote the part they needed out as a function and checked the file's text beside it.
-// GOOGLE'S OWN EMULATOR CAN BE FETCHED ON THE BUILD MACHINE, and #551 ran it there (gates/pairs/checks/pro-grant.sh, its head, 18 Nov 2026: 15 cases in 4 seconds, by the rules of that day). It is not part of the
-// full test, which has no network and no Java to count on. [This stood here as "may not be fetched" until 25 Dec 2026, and was not so.]
+// GOOGLE'S OWN EMULATOR CAN BE FETCHED ON THE BUILD MACHINE and runs there without a network once it is there. LAST RUN: Thu 24 Dec 2026, 10:29pm ET (v1.19.8), on the rules of that day with their one wrong name
+// changed: 40 of the 41 cases of rules-test/ green, and the red one by its own fault (a list inside a list, which the SDK refuses before it is sent; it asks for another wrong form since). And 599 different questions
+// that gates 570, 622 and 634 ask this reader were put to it as well: the same answer 599 times. It is not part of the full test, which has no network and no Java to count on. [This stood here as "may not be
+// fetched" until 25 Dec 2026, and was not so.]
 // This reads the file - every match block, function and allow line - and answers a request the way the rules say, on documents kept in memory.
 //
 //   const R=require('../drive/rules');const X=R.load(fs.readFileSync('firestore.rules','utf8'));
@@ -141,7 +143,10 @@ async function emulatorTests(file,text){const fs=require('fs'),path=require('pat
   const check=(d,op,p,cur,next)=>{if(!d.off&&!ask(op,p,cur,next,d.uid,S.docs))throw Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});},cur=(p)=>S.docs.has(p)?S.docs.get(p):null;
   const clean=(o)=>{const x={};for(const k of Object.keys(o))if(!(o[k]&&o[k].__op==='delete'))x[k]=o[k];return x;},drop=(o,d)=>{for(const k of Object.keys(d))if(d[k]&&d[k].__op==='delete')delete o[k];return o;};
   const plan=(w)=>{const c=cur(w.p);if(w.k==='delete')return {op:'delete',p:w.p,c,n:null};if(w.k==='update'&&!c)throw Object.assign(new Error('not found'),{code:'not-found'});const n=drop(S.merged(c,clean(w.d),w.k==='update'||(w.o&&w.o.mergeFields)?'update':!!(w.o&&w.o.merge)),w.d);return {op:c?'update':'create',p:w.p,c,n};};
-  const commit=async(d,ws)=>{T=Date.now();S.at(T);const ps=ws.map(plan);for(const x of ps)check(d,x.op,x.p,x.c,x.n);for(const x of ps){if(x.op==='delete')S.docs.delete(x.p);else S.docs.set(x.p,JSON.parse(JSON.stringify(x.n)));}};
+  // the SDK refuses a list directly inside a list before anything is sent, with a code of its own, and assertFails (below, as the real one) takes no other refusal than the rules' [B64, 25 Dec 2026: a case of the test
+  // file asked for one, and was green here and red on Google's emulator]
+  const nested=(v,inList)=>Array.isArray(v)?!!inList||v.some(x=>nested(x,true)):isMap(v)&&Object.keys(v).some(k=>nested(v[k]));
+  const commit=async(d,ws)=>{const w=ws.find(w=>w.d&&nested(w.d));if(w)throw Object.assign(new Error('Function called with invalid data. Nested arrays are not supported (found in document '+w.p+')'),{code:'invalid-argument'});T=Date.now();S.at(T);const ps=ws.map(plan);for(const x of ps)check(d,x.op,x.p,x.c,x.n);for(const x of ps){if(x.op==='delete')S.docs.delete(x.p);else S.docs.set(x.p,JSON.parse(JSON.stringify(x.n)));}};
   const snap=(p,d)=>({id:idOf(p),ref:{path:p,db:d},exists:()=>S.docs.has(p),data:()=>S.docs.has(p)?JSON.parse(JSON.stringify(S.docs.get(p))):undefined}),get=async(r)=>{check(r.db,'get',r.path,cur(r.path),null);return snap(r.path,r.db);};
   const sdk={doc:(d,...p)=>{const c=d&&d.path?d:null,x=(c?[c.path]:[]).concat(p).join('/');return {path:x,id:idOf(x),db:c?c.db:d};},collection:(d,...p)=>({path:p.join('/'),coll:true,wh:[],db:d}),where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({...c,wh:c.wh.concat(w)}),
     arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),deleteField:()=>DEL,serverTimestamp:()=>({__op:'now'}),Timestamp:{fromMillis:(ms)=>({__ts:ms})},getDoc:get,
@@ -149,7 +154,7 @@ async function emulatorTests(file,text){const fs=require('fs'),path=require('pat
     setDoc:(r,d,o)=>commit(r.db,[{k:'set',p:r.path,d,o}]),updateDoc:(r,d)=>commit(r.db,[{k:'update',p:r.path,d}]),deleteDoc:(r)=>commit(r.db,[{k:'delete',p:r.path}]),addDoc:async(c,d)=>{const p=c.path+'/'+S.newId();await commit(c.db,[{k:'set',p,d}]);return {path:p,id:idOf(p),db:c.db};},
     runTransaction:async(d,fn)=>{const ws=[],tx={get,set:(r,x,o)=>{ws.push({k:'set',p:r.path,d:x,o});return tx;},update:(r,x)=>{ws.push({k:'update',p:r.path,d:x});return tx;},delete:(r)=>{ws.push({k:'delete',p:r.path});return tx;}};const out=await fn(tx);await commit(d,ws);return out;}};
   const env={authenticatedContext:(uid)=>({firestore:()=>db(uid)}),unauthenticatedContext:()=>({firestore:()=>db(null)}),withSecurityRulesDisabled:async(f)=>f({firestore:()=>db(null,true)}),clearFirestore:async()=>{S=B.store({});},cleanup:async()=>{}};
-  const unit={initializeTestEnvironment:async()=>{S=B.store({});return env;},assertSucceeds:async(p)=>{try{return await p;}catch(e){throw new Error('refused, and should go through: '+(e&&e.message));}},assertFails:async(p)=>{let v;try{v=await p;}catch(e){if(e&&e.code)return e;throw e;}throw new Error('went through, and should be refused');}};
+  const unit={initializeTestEnvironment:async()=>{S=B.store({});return env;},assertSucceeds:async(p)=>{try{return await p;}catch(e){throw new Error('refused, and should go through: '+(e&&e.message));}},assertFails:async(p)=>{let v;try{v=await p;}catch(e){if(e&&e.code==='permission-denied')return e;throw new Error('refused, but not by the rules: '+(e&&e.message));}throw new Error('went through, and should be refused');}};
   const runner={test:(n,f)=>tests.push([n,f]),before:(f)=>hooks.before.push(f),after:(f)=>hooks.after.push(f),beforeEach:(f)=>hooks.beforeEach.push(f)},src=fs.readFileSync(file,'utf8');
   new Function('require','__dirname',src)((n)=>n==='node:test'?runner:n==='firebase/firestore'?sdk:n==='@firebase/rules-unit-testing'?unit:require(n),path.dirname(path.resolve(file)));
   const out=[];for(const f of hooks.before)await f();for(const [name,f] of tests){try{for(const h of hooks.beforeEach)await h();await f();out.push({name,ok:true,why:''});}catch(e){out.push({name,ok:false,why:String(e&&e.message||e).split('\n')[0].slice(0,200)+((/firestore\.rules\.test\.js:\d+|<anonymous>:(\d+)/.exec(e&&e.stack||'')||[])[0]?' at '+(/<anonymous>:(\d+)/.exec(e.stack||'')||['',''])[1]:'')});}}
