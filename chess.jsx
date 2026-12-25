@@ -22906,7 +22906,7 @@ function AppMain(){
   const weekModel=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had),K=spotKept(),games=new Map(),D=daysNow();for(const g of weekAll())if(g&&g.date>=(W.was||W.mon)&&g.date<W.end)games.set(gkey(g),g.pgn);
     return weekPage({now,had,any:weekAll().some(g=>!!g&&!!myRow(g)),ask:acctAsk?acctAsk.slice(acctAsk.indexOf(':')+1):'',rows:weekMine(W.was||W.mon,W.end),cut:weekCut(),days:D.from?D:{...D,from:dstr(new Date())},back:weekComes(),wait:!spotS,
       R:{w:K.w,t:K.t,l:K.l,may:(r)=>clkMay(games.get(r.k)),spots:((spotS&&spotS.spots)||[]).map(s=>({id:s.id,name:s.name,keys:new Set(s.rows.map(r=>r.k))}))}});};
-  const openWeek=()=>{const D=daysNow(),W=weekOf(Date.now(),weekHad());if(!D.from)D.from=dstr(new Date());if(W.whole)D.seen=weekKey(new Date(W.mon));daysKeep(D);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(false);setWeekOpen(true);};
+  const openWeek=()=>{const D=daysNow(),W=weekOf(Date.now(),weekHad());if(!D.from)D.from=dstr(new Date());if(W.whole)D.seen=weekKey(new Date(W.mon));daysKeep(D);setGmap(null);setGFil(f=>f.at?{...f,at:null}:f);/* out of the list of one position's games, as openSpots does: that list lies over the page, so the tap did nothing */setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(false);setWeekOpen(true);};
   const weekIs=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had);return weekReady({now,had,days:daysNow(),some:W.whole&&weekAll().some(g=>!!g&&g.date>=W.mon&&g.date<W.end&&!!myRow(g))});};   // is the last whole week ready, and not opened yet
   const weekWay=weekOpen&&!spotsOpen;
   useEffect(()=>{if(harnessDev)window.__ctWeek=openWeek;});   // the page without its door, for the gates
@@ -22955,7 +22955,7 @@ function AppMain(){
   const [wholeSee,setWholeSee]=useState(null);   // the list that is open: {kind, pick}
   /* RV88: the page's model, its reading, its doors (rivals, above) */
   const rivalModel=()=>{const asks=rivalAsks(rival.id),playing=asks||rivalPlays(rival.id),K=playing?null:spotKept(),P=rivalPage({name:rivalMet(rival.id).name,rows:rivalRows(rival.id),now:Date.now(),...(playing?{playing}:{a:(k)=>gmapIo.current.seen(k),w:K.w,l:K.l})});return asks?{...P,turn:null}:P;};
-  const rivalShow=(id,from)=>{setMenuOpen(false);setRevMore(false);setRevAuto(false);/* the page covers the review it is opened from: the game does not play on behind it */setDots(null);if(from==='game')setOnTalkOpen(false);setRival({id,from});};
+  const rivalShow=(id,from)=>{setMenuOpen(false);setRevMore(false);setRevAuto(false);/* the page covers the review it is opened from: the game does not play on behind it */setDots(null);if(from==='game')setOnTalkOpen(false);setGmap(g=>g&&g.gone==='list'?null:g);/* out of the list of one position's games: the page did not come */setRival({id,from});};
   useEffect(()=>{if(harnessDev)window.__ctRival=(id,from)=>rivalShow(id,from||'rev');});   // the page without its doors, for the gates
   const rivalLeave=()=>{if(rival.from==='rev')return false;setFriendsOpen(false);setHomeScreen(false);setMode('analyze');setRival({...rival,from:'rev'});return true;};
   const rivalDoor=(T)=>{if(T.k==='let')return {t:LET_DOOR,say:lookWait?'Reading your games\u2026':'',go:()=>{const f=()=>startLook('spots');if(rivalLeave())setTimeout(f,60);/* a round opens only on the screen it was asked for on */else f();}};

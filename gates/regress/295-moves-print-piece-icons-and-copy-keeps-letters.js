@@ -66,7 +66,7 @@ L.run(async()=>{
         await b.tapText(/^More$/,{wait:600});await b.page.locator('[data-ct="moves-copy"]').click();await b.settle(500);
         copied=await b.page.evaluate(()=>(window.__g295clip||[]).slice(-1)[0]||null);}catch(e){L.note(T+'copy: '+String(e).slice(0,140));}
       L.say(!!copied&&/\bNf3\b/.test(copied)&&/\b1\.\s*e4\b/.test(copied)&&!/data:image|<img|<span/.test(copied),T+'TC-R536f Copy moves writes the moves with their letters and no picture: '+JSON.stringify((copied||'').slice(-80)),copied);
-      if(copied){try{await b.page.mouse.click(4,4);await b.settle(300);await b.home();await b.tile('Review');await b.settle(600);if(!(await b.page.locator('textarea').first().isVisible().catch(()=>false)))await b.tapText(/^Paste a game$/i,{wait:500});await b.page.locator('textarea').first().fill(copied);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:1200});
+      if(copied){try{await b.page.mouse.click(4,4);await b.settle(300);await b.home();await b.tile('Review');await b.settle(600);await R.openAdd(b);await b.settle(300);await b.page.locator('textarea').first().fill(copied);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:1200});
         await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});parsed=await b.page.evaluate(()=>{const r=window.__ctReview;return r&&r.plies?r.plies.map(p=>p.san).join(' '):null;});}catch(e){L.note(T+'paste: '+String(e).slice(0,140));}}
       L.say(!!parsed&&/^e4 \S+ Nf3 \S+$/.test(parsed),T+'TC-R536f the copied text pasted into Review is read as the same four moves ('+parsed+')',parsed);
     }
