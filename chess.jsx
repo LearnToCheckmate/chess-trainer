@@ -2604,7 +2604,7 @@ function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)|
    side can take on board g beyond that, counted to the end on that square, and with deep less what the other side can newly take after it; _checkWin: the most he is sure of after a check, whatever they reply;
    _drawByChecks: he can give check for ever (every reply leads back to a board he has checked from). _backFor puts them together for one capture c of theirs, and says it only where the app's own search, three
    moves on, finds him that much better too: 'drops the rook (Rxc7)' stands where Nxc2 would take their queen and Rxc8+ comes first. v: what he is sure to win back; off: elsewhere than on that square, or as a draw
-   by checks without end; t: the one man it is, taken for nothing. */
+   by checks without end; t: the one man it is, taken for nothing; dear: that man is worth as much as the one he lost. */
 function _had(p0,side,r,c,t){const y=p0.board[r]&&p0.board[r][c];if(!y||y.c===side||y.t!==t)return 0;let b=0;
   for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=p0.board[i][j];if(!q||q.c!==side||!moveHits(p0.board,i,j,r,c))continue;const nb=applyMove(p0.board,{fr:i,fc:j,tr:r,tc:c});if(q.t==='k'&&isAttacked(nb,r,c,opp(side)))continue;
     b=Math.max(b,(SEEVAL[t]||0)-seeSq({...p0,board:nb,turn:opp(side),ep:null},r,c,opp(side)));}
@@ -2624,10 +2624,10 @@ function _drawByChecks(g3){const key=(g)=>g.board.map(r=>r.map(q=>q?q.c+q.t:'-')
       if(rs.every(r=>{const n=makeMove(n1,r);return at.includes(key(n))||(d>0&&go(n,at,d-1));}))return true;}return false;};
   return go(g3,[],3);}
 function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
-    if(_drawByChecks(g3))return {v:99,t:null,off:true};
-    if(el<=back||!(real<1||real<=V0-2.5))return {v:back,t:null};
+    if(_drawByChecks(g3))return {v:99,t:null,off:true,draw:true};
+    if(el<=back||!(real<1||(el>back+1&&real<=V0-2.5)))return {v:back,t:null};
     const w=me==='w'?1:-1,D=(minimax(g3,2,-Infinity,Infinity,me==='w')-evaluate(g3.board))*w/100;if(D<el-1.2)return {v:back,t:null};
-    return {v:el,t:!back&&W.free&&W.v===el?W.t:null,off:true};}catch(e){return {v:0,t:null};}}
+    return {v:el,t:!back&&W.free&&W.v===el?W.t:null,off:true,dear:W.v===el&&(SEEVAL[W.t]||0)>=V0};}catch(e){return {v:0,t:null};}}
 function wrongWhy(pos,mv,A){
   try{
     const g2=makeMove(pos,mv);if(getStatus(g2)!=='playing'&&getStatus(g2)!=='check')return null;
@@ -2645,7 +2645,8 @@ function wrongWhy(pos,mv,A){
         if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
-        const B=_backFor(pos,g2,c,was0,took);if(B.off){if(B.t&&was0-took-B.v>=1&&!part)part={kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:'gives up the '+PNAME[L.t]+' for '+_matWords((cap0?[cap0.t]:[]).concat(B.t))+how};continue;}
+        const B=_backFor(pos,g2,c,was0,took);if(B.off&&!(B.draw&&took+back>=3)){   /* what is given up for as much as this is told as it is, also where the checks then draw */
+          if(B.t&&was0-took-B.v>=1&&!part)part={kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:'gives up the '+PNAME[L.t]+' for '+_matWords((cap0?[cap0.t]:[]).concat(B.t))+how};continue;}
         const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
         const got=(cap0?[cap0.t]:[]).concat(free&&back?[by0]:[]);   // all that comes back for it: what the move took, and the man that takes when it can be taken for nothing in its turn
         return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):was0===1?'loses the pawn':((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}
@@ -2779,10 +2780,10 @@ function replyWhy(g2,r,sc,base,pv,was,took,p0){
        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
     const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
-    const _new=!!p0&&!!cap&&/=/.test(String(was||''))&&!(p0.board[r.tr][r.tc]&&p0.board[r.tr][r.tc].c===cap.c),_off=!!p0&&!!cap&&(_new||((SEEVAL[cap.t]||0)>=3&&!!_backFor(p0,g2,r,SEEVAL[cap.t],_tb).off));
+    const _new=!!p0&&!!cap&&/=/.test(String(was||''))&&!(p0.board[r.tr][r.tc]&&p0.board[r.tr][r.tc].c===cap.c),_B=!!p0&&!!cap&&!_new&&(SEEVAL[cap.t]||0)>=3?_backFor(p0,g2,r,SEEVAL[cap.t],_tb):null,_off=_new||!!(_B&&_B.off),_all=_new||(_off&&(_B.dear||SEEVAL[cap.t]-_tb-_B.v<1));   /* _off: it is not 'won', a part of it comes back at once; _all: he takes as dear a man himself, or nothing is lost in the end: it is not told as taken either */
     let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading their '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
-      else if(cv>=3&&!_off)capW='taking your '+PNAME[cap.t];
+      else if(cv>=3&&!_all)capW='taking your '+PNAME[cap.t];
       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):by?'':'taking back';}
     else if(r.promo)capW='a new '+(PNAME[String(r.promo).toLowerCase()]||'queen');   /* PZ22: 'g1=Q, which hits the rook on a7' named what the new queen looks at and not the queen */
     /* PZ22, the second reader: 'a forking check' names nothing he can look at. The check comes first and the dearest of his pieces it also hits is named with its square; with a capture before it there is no room for that, and it is 'a check and a fork' */
@@ -7783,7 +7784,7 @@ function pzWon(p){
    puzzles the hint spoke of something else ('Your pawn on a2 is attacked by the bishop on e6. Look after it.' over d5, which hits the knight and the bishop). Here the quiet move that hits two of their men,
    one of them newly, is told so when his next move takes one of the two, where it stood or where it went, or when one of them is worth more than the piece that hits it. '' otherwise. */
 function _pzFork(g,d,p,k){try{if(d.cap||d.st==='check'||d.m.promo||d.pc.t==='k')return '';const me=g.turn,T=[];let fresh=false;
-  for(const m of getLegal({...d.g2,turn:me,ep:null})){if(m.fr!==d.m.tr||m.fc!==d.m.tc)continue;const t=d.g2.board[m.tr][m.tc];if(!t||t.c===me||t.t==='k'||(SEEVAL[t.t]||0)<3)continue;T.push({t:t.t,r:m.tr,c:m.tc});if(!moveHits(g.board,d.m.fr,d.m.fc,m.tr,m.tc))fresh=true;}
+  for(const m of getLegal({...d.g2,turn:me,ep:null})){if(m.fr!==d.m.tr||m.fc!==d.m.tc)continue;const t=d.g2.board[m.tr][m.tc];if(!t||t.c===me||t.t==='k'||(SEEVAL[t.t]||0)<3||T.some(q=>q.r===m.tr&&q.c===m.tc)/* a pawn's four new pieces on one square are one */)continue;T.push({t:t.t,r:m.tr,c:m.tc});if(!moveHits(g.board,d.m.fr,d.m.fc,m.tr,m.tc))fresh=true;}
   if(T.length<2||!fresh)return '';T.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0));const two=T.slice(0,2),r=p.reply&&p.reply[k]&&_sanDesc(d.g2,p.reply[k]),x=r&&p.sol[k+1]&&_sanDesc(r.g2,p.sol[k+1]);
   const falls=!!(x&&x.cap)&&two.some(q=>{const went=r.m.fr===q.r&&r.m.fc===q.c;return x.m.tr===(went?r.m.tr:q.r)&&x.m.tc===(went?r.m.tc:q.c);});
   return falls||(SEEVAL[two[0].t]||0)>(SEEVAL[d.pc.t]||0)?'Your '+(PNAME[d.pc.t]||'piece')+' can attack '+two.map(q=>'the '+(PNAME[q.t]||'piece')+' on '+rc2sq(q.r,q.c)).join(' and ')+' at once.':'';}catch(e){return '';}}

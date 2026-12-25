@@ -172,6 +172,9 @@ L.run(async()=>{
   // o: what he wins back at once elsewhere. [id, his move (0 the first), the wrong move, what the board alone says of it or '' for nothing, the whole first try where the record has it]
   {const EX=[['g33',0,'Qxe6','','lets the win go: after Qxh2+ you are losing'],['g236',0,'Bxa6','','lets the win go: after bxa6 you are losing'],['g458',0,'Nxc3','','lets the lead go: after Nxf4 you are losing'],['g653',0,'Rxe6','','lets the win go: after Qf7 you are slightly worse'],
       ['g476',0,'Be2','','lets the win go: after Rxe2 the game is level'],['g545',0,'Re1+','','lets the win go: after Rxe1 the game is level'],['g708',0,'Rxg7+','','lets the win go: after Kxg7 the game is level'],
+      ['g1',0,'Rc5','','lets the mate go: after Rxd3 the game is level'],['g763',0,'Bg4','','lets the lead go: after Nxe5 you are losing'],   // the engine's reply takes a man, and he takes one as dear: it is not 'winning the knight', nor 'taking your queen'
+      ['g441',0,'Rxc3','','allows Nxc3, taking your rook, and then you are completely losing'],['g486',0,'Qf6','','allows gxf6, taking your queen, and then you are losing'],   // a part of it comes back: it is taken, and not won
+      ['g421',0,'Qxe7+','gives up the queen for a bishop and a knight (Nxe7)'],   // true as it is, though the checks then draw
       ['g236',1,'Bxa6',''],['g427',1,'Rxa6',''],['g823',1,'Re8+',''],['g446',1,'Bxb7','gives up the queen for a rook and a pawn (Qxe2)'],
       ['g504',2,'f8=Q+','loses the pawn (Rxf8)'],['g587',1,'g1=Q+','loses the pawn (Rxg1)'],['g836',1,'d8=Q+','loses the pawn (Rxd8)'],
       // and what is really lost is still said to be: he has a take of his own after it, but theirs comes first, or it was his before
@@ -179,7 +182,7 @@ L.run(async()=>{
     const off=[];for(const [id,k,mv,want,whole] of EX){const p=PZ.find(y=>y.id===id);if(!p){off.push(id+' is not in the pack');continue;}let g=E.fromFEN(p.fen);for(let i=0;i<k;i++){g=E.makeMove(g,E.findMoveBySAN(g,p.sol[i]));g=E.makeMove(g,E.findMoveBySAN(g,p.reply[i]));}
       const m=E.findMoveBySAN(g,mv);if(!m){off.push(id+' '+mv+' is no move there');continue;}const t=(E.wrongWhy(g,m,{sol:p.sol.slice(k),reply:(p.reply||[]).slice(k)})||{}).text||'';if(t!==want)off.push(id+' move '+(k+1)+' '+mv+': "'+t+'", wanted "'+want+'"');
       if(whole){const x=rows.find(y=>y.p.id===id&&bare(y.san)===bare(mv));if(x&&x.t!==whole)off.push(id+' '+mv+' on the first try: "'+x.t+'", wanted "'+whole+'"');if(!x&&!PART)off.push(id+' '+mv+' is not in the record');}}
-    L.say(EX.length===18&&off.length===0,'TC-PZ22o the reader\'s finds and what must stay, '+EX.length+' wrong moves by position: no man is lost that is won back at once, a new queen is the pawn it was, and what is really lost is said ('+off.length+' wrong)',off.slice(0,8));
+    L.say(EX.length===23&&off.length===0,'TC-PZ22o the reader\'s finds and what must stay, '+EX.length+' wrong moves by position: no man is lost that is won back at once, a new queen is the pawn it was, and what is really lost is said ('+off.length+' wrong)',off.slice(0,8));
     claim('TC-PZ22o','no man is called lost that he wins back at once elsewhere, by the count and the engine\'s score after the capture',n('won-elsewhere'),'won-back','a-pawn-called-a-queen');}
 
   // p: the later moves the count is in doubt about, each with the engine's score after the capture
