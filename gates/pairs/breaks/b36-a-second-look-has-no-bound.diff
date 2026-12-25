@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index ac3ed739..d70d946d 100644
+index e408e579..0c84a37d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6224,3 +6224,3 @@ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash
+@@ -6530,3 +6530,3 @@ const REV_UCI_SETUP=['uci','setoption name MultiPV value 2','setoption name Hash
  const REV_TWO_LINES='setoption name MultiPV value 2';
 -function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))+(nodes>0?' nodes '+nodes:'')];}
 +function revGoCmds(fen,fresh,dx,nodes){return ['setoption name UCI_LimitStrength value false',...(nodes>0?['setoption name MultiPV value 1']:[]),...(fresh?['ucinewgame']:[]),'position fen '+fen,'go depth '+(REV_DCAP+(dx>0?dx:0))];}

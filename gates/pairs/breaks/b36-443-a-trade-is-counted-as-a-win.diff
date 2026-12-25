@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index ac3ed739..88e86e96 100644
+index e408e579..f5a4aa7b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4611,4 +4611,3 @@ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try
+@@ -4868,4 +4868,3 @@ function fxSure(g,ucis,lead){const a=fxLine(g,ucis,16,lead||0);let us=a.ucis;try
  function fxNames(L,side,whose,gave0){const got=[],gave=(gave0||[]).slice(),n0=gave.reduce((s,t)=>s+(SEEVAL[t]||0),0);for(const x of L.caps)(x.side===side?got:gave).push(x.t);if(!(L.net-n0>=1))return '';const both=got.includes('n')&&got.includes('b');
 -  for(const same of [(a,b)=>a===b,(a,b)=>/^[bn]$/.test(a)&&/^[bn]$/.test(b)])for(let i=got.length-1;i>=0;i--){const j=gave.findIndex(t=>same(t,got[i]));if(j>=0){gave.splice(j,1);got.splice(i,1);}}
 -  const w=(ts)=>ts.reduce((s,t)=>s+(SEEVAL[t]||0),0);if(!got.length||w(got)-w(gave)!==L.net-n0)return 'material';
