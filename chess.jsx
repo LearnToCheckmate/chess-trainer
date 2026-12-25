@@ -11065,7 +11065,7 @@ function voxThen(f){let t=0;const go=()=>{if(!voiceLive()||voiceMode()!=='always
 /* THE WORDS OF A BUBBLE as they stand on the screen, each box a line of its own. Its buttons, its drawings and what is hidden are left out; data-aloud says something else in a thing's place, or, empty, nothing */
 function bubbleWords(box){let s='';const end=()=>{if(s&&!/\n$/.test(s))s+='\n';};
   const go=(e)=>{for(const c of e.childNodes){if(c.nodeType===3){s+=c.data;continue;}if(c.nodeType!==1)continue;const a=c.getAttribute('data-aloud');if(a!==null){s+=a;continue;}
-      if(/^(?:BUTTON|STYLE|SVG)$/i.test(c.tagName)||c.getAttribute('aria-hidden')==='true'||(c.style&&(c.style.visibility==='hidden'||c.style.display==='none')))continue;const own=/^(?:DIV|P|LI|OL|UL)$/.test(c.tagName)&&c.style.display!=='inline';if(own)end();go(c);if(own)end();}};
+      if(/^(?:BUTTON|STYLE|SVG)$/i.test(c.tagName)||c.getAttribute('aria-hidden')==='true'||(c.style&&(c.style.visibility==='hidden'||c.style.display==='none')))continue;const own=(/^(?:DIV|P|LI|OL|UL)$/.test(c.tagName)&&c.style.display!=='inline')||/-head$/.test(c.getAttribute('data-ct')||'')/* where there is no room for a row of its own the header runs into the text */;if(own)end();go(c);if(own)end();}};
   go(box);return s.replace(/[ \t\u00a0]+/g,' ').replace(/ *\n */g,'\n').trim();}
 /* and as they are said. A header that its text begins with again ('8.Re1+' over '8.Re1+. The rook ...') is said once */
 const voiceWords=(t)=>spoken(t).replace(/^((?:(?:king|queen|rook|bishop|knight|pawn) [^.:]+?|castles(?: queenside)?))(?:, check(?:mate)?)?[.:] (?=\1(?![\w'-]))/,'');
