@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9c95ea2..b387a7e 100644
+index 447e19e..46847f9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19900,3 +19900,3 @@ function AppMain(){
+@@ -25565,3 +25565,3 @@ function AppMain(){
          const _controls=(<>
--      {revStream&&!revFit.head&&_stripEl()}{/* #555 B2 one board height: on a tall phone the strip is drawn above the top player bar (in _board) */}
-+      {revStream&&_stripEl()}{/* #555 B2 one board height: on a tall phone the strip is drawn above the top player bar (in _board) */}
+-      {revStream&&!revFit.head&&!revFit.bare&&_stripEl()}{/* #555 B2 one board height: on a tall phone the strip is drawn above the top player bar (in _board) */}
++      {revStream&&!revFit.bare&&_stripEl()}{/* #555 B2 one board height: on a tall phone the strip is drawn above the top player bar (in _board) */}
        {/* ── Review controls, one-screen preview (#333) ── */}
-@@ -21573,3 +21573,3 @@ function AppMain(){
+@@ -27305,3 +27305,3 @@ function AppMain(){
          </div>)}
 -        {revStream&&revFit.head&&reviewView!=='summary'&&_stripEl(true)}{/* under the tall fit (no top row: back and more ride in the top player bar) the strip keeps its place under the bottom bar, so it never becomes the screen's first row */}
 +        {false&&_stripEl(true)}{/* under the tall fit (no top row: back and more ride in the top player bar) the strip keeps its place under the bottom bar, so it never becomes the screen's first row */}

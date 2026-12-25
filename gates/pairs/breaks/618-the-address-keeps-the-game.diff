@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 447e19ec..a2b18099 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9244,5 +9244,5 @@ const linkPgn=(G)=>{const nm=(s,d)=>'"'+(linkClean(s)||d)+'"',m=pgnMovesFrom(G.p
+    broke the page could not break it twice. */
+ let _linkIn=null;
+-const linkGrab=()=>{try{const m=/^#g=([\w-]*)/.exec(window.location.hash);if(!m)return false;_linkIn=m[1];try{window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);}catch(e){}return true;}catch(e){return false;}};
++const linkGrab=()=>{try{const m=/^#g=([\w-]*)/.exec(window.location.hash);if(!m)return false;if(_linkIn===m[1])return false;_linkIn=m[1];return true;}catch(e){return false;}};
+ const linkTake=()=>{const t=_linkIn;_linkIn=null;return t;};
+ const LINK_TAB='ct_linktab';
