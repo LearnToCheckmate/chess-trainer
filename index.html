@@ -184,7 +184,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       link:function(kind){ return this._link ? this._link(kind) : this._late('_link',[kind]); },   /* WB8: the other way to sign in ('apple' or 'google') is added to the account that is signed in */
       signOut:function(){ return this._signOut ? this._signOut() : Promise.resolve(); },
       load:function(){ return this._load ? this._load() : Promise.resolve(null); },
-      save:function(d){ return this._save ? this._save(d) : Promise.resolve(); },
+      save:function(d,was){ return this._save ? this._save(d,was) : Promise.resolve(); },   /* was: the account as load() gave it, which what goes up was put together with (AC17, AO-5) */
       gameCreate:function(c,tc,meta){ return this._gameCreate ? this._gameCreate(c,tc,meta) : this._late('_gameCreate',[c,tc,meta]); },
       gameJoin:function(c,meta){ return this._gameJoin ? this._gameJoin(c,meta) : this._late('_gameJoin',[c,meta]); },
       gameWatch:function(id,cb){ return this._gameWatch ? this._gameWatch(id,cb) : this._lateWatch('_gameWatch',[id,cb]); },
@@ -198,6 +198,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       gameChat:function(id,m){ return this._gameChat ? this._gameChat(id,m) : Promise.resolve(); },
       gameLeave:function(){ return this._gameLeave ? this._gameLeave() : undefined; },
       gameList:function(){ return this._gameList ? this._gameList() : Promise.resolve([]); },
+      gameLast:function(){ return this._gameLast ? this._gameLast() : Promise.resolve([]); },
       mmFind:function(tc,cb,skip){ return this._mmFind ? this._mmFind(tc,cb,skip) : this._late('_mmFind',[tc,cb,skip]); },   /* ON8: skip - the accounts he has blocked, never paired with */
       mmCancel:function(){ return this._mmCancel ? this._mmCancel() : undefined; },
       proWatch:function(cb){ return this._proWatch ? this._proWatch(cb) : (typeof cb==='function' && cb(false,null), this._lateWatch('_proWatch',[cb])); },
@@ -400,16 +401,51 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(!(r&&r.data&&r.data.ok===true)) throw bad('unavailable'); return {ok:true,out:r.data.out===true}; };
       C._feedbackOn = async function(){ const r=await httpsCallable(getFunctions(app),'sendNote',{timeout:20000})({ask:'on'}); return !!(r&&r.data&&r.data.on===true); };
       /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): A DELETED ACCOUNT STAYS DELETED. A write with merge makes the document when it is not there, so a second device,
-         still open and signed in after Delete account, wrote all his progress back. Once this page has seen the account's document a write may only change it: an update, which the server refuses for a
-         document that is not there ('not-found'). ctProgress and hintprefs go name by name, so the other names stay, as they do with merge. The solved puzzles are too many for that: they go
-         with merge as before, in one batch behind a small update, and are refused with it. */
+         still open and signed in after Delete account, wrote all his progress back. Once this page has seen the account's document, or this phone has (ct_docseen, the app's own mark, for a page that was
+         loaded again since), a write may only change it: for a document that is not there it is refused ('not-found'), and the app is told (_goneCb). */
       let seenDoc='';
+      const seen = function(uid){ if(seenDoc===uid) return true; try{ return localStorage.getItem('ct_docseen')===uid; }catch(e){ return false; } };
+      const coded = function(c,w){ const e=new Error(w); e.code=c; return e; };
+      const told = function(e){ if(e&&e.code==='not-found'&&C._goneCb){ try{ C._goneCb(); }catch(e2){} } };
+      /* AO-7 of the final read: is his account still there? Asked of the server before this page writes anything under his ID that other players see (the doors are named below, after the last of them). A second
+         device that is open when he deletes the account on the first goes on being signed in for up to an hour, and what it wrote then stayed for good: with the sign-in account gone nobody can remove
+         it. No answer, or an account this phone has never seen, changes nothing. */
+      const there = async function(){ const u=auth.currentUser; if(!u||!seen(u.uid)) return; let s=null; const ref=doc(db,'users',u.uid);
+        try{ s=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref)); }catch(e){ return; }
+        if(!s.exists()&&!(s.metadata&&s.metadata.fromCache)){ const e=coded('not-found','The account is gone.'); told(e); throw e; } };
+      /* the list of his games. This write only ever adds a code, so it may wait in the page until its line is back */
       const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);
-        if(seenDoc!==u.uid||typeof FieldPath!=='function'){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
-        try{ if(v.pz){ const b=writeBatch(db); b.update(ref, {updatedAt:v.updatedAt}); b.set(ref, v, {merge:true}); await b.commit(); return; }
-          const a=[]; Object.keys(v).forEach(function(k){ const x=v[k]; if(k==='ctProgress'||k==='hintprefs') Object.keys(x||{}).forEach(function(j){ a.push(new FieldPath(k,j), x[j]); }); else a.push(new FieldPath(k), x); });
-          await updateDoc.apply(null, [ref].concat(a));
-        }catch(e){ if(e&&e.code==='not-found'&&C._goneCb){ try{ C._goneCb(); }catch(e2){} } throw e; } };
+        if(!seen(u.uid)){ await setDoc(ref, v, {merge:true}); seenDoc=u.uid; return; }
+        try{ await updateDoc(ref, v); }catch(e){ told(e); throw e; } };
+      /* batch 18 AC17, AO-5 of the final read: WHAT GOES UP NEVER WAITS IN THE PAGE, AND NEVER GOES OVER WHAT THIS PHONE HAS NOT READ. The SDK keeps a lone write that has no line for as long as the page
+         lives and sends it when the line is back: a phone locked while its backup was on its way sent it the next morning, over what his iPad had put into the account in the evening, value by value, the
+         change times among them; and what the iPad had, Sign out with 'Remove my data' may have cleared in between. So everything of his that can replace something goes in a transaction. It asks the
+         server, and is refused where there is no line ('unavailable') instead of waiting; the app sends again with what is true by then (chess.jsx, syncSave).
+           his progress (ctProgress) goes name by name, and only the names that differ. was is the account as the app read it before it put the two copies together: a name that has changed there since
+             refuses all of it ('ct/stale'), and the app reads again. The values themselves are compared, not the change times alone: an older app changes a value without a time.
+           his puzzles (pz) are put together here, so a phone that has not read the account for a while takes nothing away: what either has solved, the larger XP, best run and count, the run counted last.
+           the count of free Coach looks only grows; the rest (colours, style, hint choices, his answer about Ask why) is what he chose last.
+         A document that is not there is made, unless it has been seen (above). One transaction's calls have 15 seconds each in the SDK (10.12.2), which is why only what differs is sent. Gate 573. */
+      const news = function(cur,d,was){ const a=[], put=function(p,v){ if(v!==undefined) a.push([p,v]); }, obj=function(x){ return x&&typeof x==='object'?x:{}; };
+        Object.keys(d).forEach(function(k){ const x=d[k], c=cur[k];
+          if(k==='ctProgress'){ const now=obj(c), then=obj(was&&was.ctProgress); Object.keys(obj(x)).forEach(function(j){ if(x[j]===now[j]) return;
+              if(now[j]!==then[j]) throw coded('ct/stale','The account has changed since it was read.'); put([k,j],x[j]); }); return; }
+          if(k==='pz'){ const p=obj(c), more=function(j){ return (+x[j]||0)>(+p[j]||0); };
+            ['solved','onlineIds'].forEach(function(j){ const have=obj(p[j]); Object.keys(obj(x[j])).forEach(function(id){ if(id&&x[j][id]&&!have[id]) put([k,j,id],x[j][id]); }); });
+            ['best','xp','online'].forEach(function(j){ if(more(j)) put([k,j],x[j]); });
+            if(more('streakAt')||(!+x.streakAt&&!+p.streakAt&&more('streak'))){ put([k,'streak'],x.streak); if(+x.streakAt) put([k,'streakAt'],x.streakAt); } return; }
+          if(k==='hintprefs'){ Object.keys(obj(x)).forEach(function(j){ if(j&&x[j]!==obj(c)[j]) put([k,j],x[j]); }); return; }
+          if(k==='coachfree' ? !(c>=x) : c!==x) put([k],x); });
+        return a; };
+      const SAME={};   // the account has all of it already: the transaction ends without a write
+      const send = async function(u,d,was){ const ref=doc(db,'users',u.uid);
+        try{ await runTransaction(db, async function(tx){ const s=await tx.get(ref); if(C._holding) throw coded('ct/holding','The account is being deleted.');
+            if(!s.exists()){ if(seen(u.uid)) throw coded('not-found','The account is gone.'); tx.set(ref, Object.assign({}, d, {updatedAt:Date.now()})); return; }
+            const a=news(s.data()||{},d,was); if(!a.length) throw SAME; a.push([['updatedAt'],Date.now()]);
+            if(typeof FieldPath==='function') tx.update.apply(tx, a.reduce(function(l,x){ l.push(new FieldPath(...x[0]),x[1]); return l; },[ref]));
+            else { const o={}; a.forEach(function(x){ let m=o; x[0].slice(0,-1).forEach(function(n){ m=m[n]=m[n]||{}; }); m[x[0][x[0].length-1]]=x[1]; }); tx.set(ref,o,{merge:true}); } });
+        }catch(e){ if(e!==SAME){ told(e); throw e; } }
+        seenDoc=u.uid; };
       /* batch 18 AC17 (jobs/an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23; the final read's ACCOUNT2-1): THE ACCOUNT IS READ FROM
          THE SERVER, NEVER FROM THIS DEVICE'S OWN CACHE. getDoc on a line that carries nothing refuses only while nothing waits to go up. With one small save
          waiting (the board colours, a solved puzzle) it ANSWERS, from the cache, with that save's fields and no others. The app took that for the whole account:
@@ -419,8 +455,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._load    = async function(){ if(C._holding) throw new Error('deleting'); const u=auth.currentUser; if(!u) return null; const ref=doc(db,'users',u.uid);
         const snap=await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref));
         if(snap.metadata && snap.metadata.fromCache){ const e=new Error('The account was not read: the answer came from this device, not from the server.'); e.code='unavailable'; throw e; }
-        if(!snap.exists()) return null; seenDoc=u.uid; return snap.data(); };   /* AC15: seen, and by the server's own word (AC17), so a write may only change it from here on */
-      C._save    = async function(d){ const u=auth.currentUser; if(!u) return; await mine(u, Object.assign({}, d, {updatedAt:Date.now()})); };
+        if(!snap.exists()) return null; if(!(snap.metadata&&snap.metadata.hasPendingWrites)) seenDoc=u.uid; return snap.data(); };   /* AC15: seen, and by the server's own word (AC17), so a write may only change it from here on. A new account's first game code, still waiting here, is laid over an account that is not there yet: that is no word of the server's */
+      C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return; await send(u,d||{},was); };
       let _gu=null;
       /* #550 SEC-04: game codes come from crypto.getRandomValues, not Math.random, and creating a game can never overwrite one -
          firestore.rules treats a write to an existing code as an UPDATE, which only that game's players may make - so a clash is
@@ -470,10 +506,31 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const upd={status:'active',updatedAt:Date.now(),moveAt:Date.now()}; if(_jlive)upd.clk={w:_jtc.init*1000,b:_jtc.init*1000};
         upd[free]=me; try{ await updateDoc(ref,upd); }catch(e){ if(e&&e.code==='permission-denied') throw new Error('refused'); throw e; }
         await remember(); return {id:code,color:free}; };
-      C._gameList = async function(){ const u=auth.currentUser; if(!u) return [];
-        let codes=[]; try{ const snap=await getDoc(doc(db,'users',u.uid)); const d=snap.exists()?snap.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice(-40):[]; }catch(e){ return []; }
-        const out=[]; for(let i=0;i<codes.length;i++){ try{ const s=await getDoc(doc(db,'games',codes[i])); if(s.exists()){ const g=s.data(); g.id=codes[i]; out.push(g); } }catch(e){} }
+      /* AO-15 (the final read of batch 18; gate 622 TC-PL18ae): A GAME AS THE APP TAKES IT, whatever the other player's app has written into it: a text for every name, a list for every list, a number for
+         every time. A record in the place of a name, a move or the clock's label stopped this app each time it drew the game or the list of games. A move that is no text stays in its place as an empty
+         one, so the moves still count as the server has them. firestore.rules (kindsOk) refuses such a write from the day it is published; what is there already is read here. */
+      const _isMap=function(v){ return !!v&&typeof v==='object'&&!Array.isArray(v); }, _text=function(v,n){ return typeof v==='string' ? v.slice(0,n) : ''; };
+      const _kinds=function(o,ks,kind){ ks.forEach(function(k){ if(k in o&&o[k]!=null&&typeof o[k]!==kind) delete o[k]; }); return o; };
+      const _seatOf=function(p){ return _isMap(p) ? _kinds(Object.assign({}, p, {uid:_text(p.uid,128), name:_text(p.name,200), photo:_text(p.photo,2000)}), ['rating','rgames'], 'number') : null; };
+      const _gameOf=function(g){ const o=_kinds(_kinds(Object.assign({}, g), ['code','status','result','endBy','resignedBy','drawBy','rematchBy','invite'], 'string'), ['createdAt','updatedAt','moveAt','rematches'], 'number');
+        o.w=_seatOf(g.w); o.b=_seatOf(g.b); o.moves=(Array.isArray(g.moves)?g.moves:[]).map(function(m){ return _text(m,12); });
+        o.chat=(Array.isArray(g.chat)?g.chat:[]).filter(_isMap).map(function(m){ return Object.assign({}, m, {uid:_text(m.uid,128), name:_text(m.name,80), text:_text(m.text,240), t:typeof m.t==='number'?m.t:0}); });
+        o.tc=_isMap(g.tc) ? _kinds(_kinds(Object.assign({}, g.tc), ['label','kind'], 'string'), ['init','inc','days'], 'number') : null;
+        o.clk=_isMap(g.clk)&&typeof g.clk.w==='number'&&typeof g.clk.b==='number' ? g.clk : null;
+        if('notice' in o&&!(_isMap(o.notice)&&typeof o.notice.msg==='string')) o.notice=null; return o; };
+      /* AO-10 (the final read of batch 18; gate 622): A LIST THAT COULD NOT BE READ IS NOT AN EMPTY ONE. It answered [] when the line was gone, and the app then drew nothing, not even the button that asks
+         again. A failed reading is refused now, and it is the server that is asked (AC17). The games are read side by side; one that is not his any more is left out.
+         _gameLast: the last two games that have come into his list: is there one he was in when the app was closed? The list is the one the app's own reading of the account has just brought, so it costs two
+         readings an opening, and none for a player who has no games. */
+      const _gamesOf = async function(codes){ const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        const got=await Promise.all(codes.map(function(c){ return ask(doc(db,'games',c)).then(function(s){ if(!s.exists()) return null; const g=_gameOf(s.data()); g.id=c; return g; }, function(e){ if(e&&e.code==='permission-denied') return null; throw e; }); }));
+        return got.filter(Boolean); };
+      const _codesOf = function(d){ return d&&Array.isArray(d.games) ? d.games.filter(function(c){ return typeof c==='string'&&!!c; }) : []; };
+      C._gameList = async function(){ const u=auth.currentUser; if(!u) return []; const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
+        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesOf(snap.exists()?snap.data():null).slice(-40));
         out.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); }); return out; };
+      let _last=null; const _loadIt=C._load; C._load = async function(){ const d=await _loadIt(), u=auth.currentUser; _last=u&&d ? {uid:u.uid, codes:_codesOf(d).slice(-2)} : null; return d; };
+      C._gameLast = async function(){ const u=auth.currentUser; return u&&_last&&_last.uid===u.uid ? (await _gamesOf(_last.codes)).reverse() : []; };
       /* #550 SEC-05: VIDEO CALL SIGNALLING IS NOT IN THE GAME DOCUMENT ANY MORE. The offer, the answer and both sides' ICE candidates carry
          the players' IP addresses; they now live in games/{code}/call/signal, which firestore.rules lets only the two seated players read
          or write. The app is unchanged: gamePush routes rtc / rtcC_w / rtcC_b there, and gameWatch merges that document back into the
@@ -508,7 +565,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(!cur||cur.result!=null||cur.moveAt!==was) return false;
           const p={moveAt:Date.now()}; if(cur.clk&&typeof left==='number'){ p.clk=Object.assign({}, cur.clk); p.clk[side]=left; } tx.update(ref, _stamp(p)); return true; }); };
       C._gameWatch = function(id,cb){ if(_gu)_gu(); let g=null,c=null,seen=false;
-        const emit=function(){ if(!seen) return; if(!g){ cb(null); return; } const out=Object.assign({}, g), had=_hadAt(g); delete out.srv; if(had!==null) out.hadAt=had; if(c){ _RTCK.forEach(function(k){ if(k in c) out[k]=c[k]; }); } cb(out); };
+        const emit=function(){ if(!seen) return; if(!g){ cb(null); return; } const out=_gameOf(g), had=_hadAt(g); delete out.srv; if(had!==null) out.hadAt=had; if(c){ _RTCK.forEach(function(k){ if(k in c) out[k]=k==='rtc' ? (_isMap(c[k])?c[k]:null) : (Array.isArray(c[k])?c[k]:[]); }); } cb(out); };
         const u1=onSnapshot(doc(db,'games',id), function(s){ seen=true; g=s.exists()?s.data():null; emit(); }, function(){ cb(null); });
         const u2=onSnapshot(doc(db,'games',id,'call','signal'), function(s){ c=s.exists()?s.data():null; emit(); }, function(){ c=null; });
         _gu=function(){ try{u1();}catch(e){} try{u2();}catch(e){} }; return _gu; };
@@ -538,8 +595,12 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         if(id){ await setDoc(doc(db,'tournaments',id), data); return id; }
         const ref=await addDoc(collection(db,'tournaments'), data); return ref.id; };
       C._tourDrop = function(id){ return deleteDoc(doc(db,'tournaments',id)); };
-      C._tourList = function(cb){ if(C._tu){try{C._tu();}catch(e){}} C._tu=onSnapshot(collection(db,'tournaments'), function(s){ const arr=[]; s.forEach(function(d){ const v=d.data(); v.id=d.id; arr.push(v); }); arr.sort(function(a,b){ return (a.startAt||0)-(b.startAt||0); }); cb(arr); }, function(){ cb([]); }); return C._tu; };
-      C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ if(!s.exists()){ cb(null); return; } var v=s.data(); v.id=id; cb(v); }, function(){ cb(null); }); };
+      /* AO-15: one that is not of the form the app writes is left out: with a number as its status, or a record as its name, it stopped the page for every player */
+      const _tourOf=function(v){ if(!_isMap(v)||typeof v.name!=='string'||typeof v.format!=='string'||typeof v.status!=='string') return null;
+        const o=_kinds(_kinds(Object.assign({}, v), ['host','rounds'], 'string'), ['startAt','startedAt','createdAt','updatedAt'], 'number'); o.players=(Array.isArray(v.players)?v.players:[]).map(_seatOf).filter(Boolean);
+        o.tc=_isMap(v.tc) ? _kinds(Object.assign({}, v.tc), ['init','inc'], 'number') : null; return o; };
+      C._tourList = function(cb){ if(C._tu){try{C._tu();}catch(e){}} C._tu=onSnapshot(collection(db,'tournaments'), function(s){ const arr=[]; s.forEach(function(d){ const v=_tourOf(d.data()); if(v){ v.id=d.id; arr.push(v); } }); arr.sort(function(a,b){ return (a.startAt||0)-(b.startAt||0); }); cb(arr); }, function(){ cb([]); }); return C._tu; };
+      C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ var v=s.exists() ? _tourOf(s.data()) : null; if(v) v.id=id; cb(v); }, function(){ cb(null); }); };
       C._tourJoin = function(id,p){ return updateDoc(doc(db,'tournaments',id), {players:arrayUnion(p), updatedAt:Date.now()}); };
       C._tourUpdate = function(id,patch){ return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
       // ---- Quick match (matchmaking queue in collection "mm") ----
@@ -600,6 +661,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const u=auth.currentUser; if(!u) throw new Error('signin'); if(_mm) C._mmCancel(); const off={waiting:false};
         const s=_mm={u:u, me:{uid:u.uid,name:u.displayName||'Player',photo:u.photoURL||''}, tc:tc||null, skip:Array.isArray(skip)?skip:[], cb:cb, at:0, turn:null, again:false};
         await _mmWas; if(_mm!==s) return off;
+        try{ await there(); }catch(e){ if(_mm===s) _mm=null; throw e; } if(_mm!==s) return off;   /* AO-7, asked here and not at the door: a Cancel in the meantime counts */
         let r; try{ r=await _mmTurn(s); }catch(e){ if(_mm===s) C._mmCancel(); throw e; } if(r) return r; if(_mm!==s) return off;
         const go=function(){ if(_mm===s) _mmTurn(s).catch(function(){ setTimeout(go,3000); }); };
         _mmu=onSnapshot(doc(db,'mm',u.uid), function(q){ const e=q.exists()?q.data():null; if(_mm===s&&e&&e.status==='matched'){ if(s.turn) s.turn.then(go,go); else go(); } }, function(){});
@@ -621,15 +683,19 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const emit=function(){ if(typeof cb==='function') cb(subActive===true||granted===true, sub); };
         /* batch 18 AC14: sub says whether he will be charged again, for Delete account. A subscription he has cancelled stays 'active' until the time he paid for is over, with
            cancel_at_period_end or a cancel_at date (Stripe's own fields); one whose last payment failed ('past_due', 'unpaid') is no Pro any more, but Stripe goes on trying. */
-        const s1=onSnapshot(collection(db,'customers',u.uid,'subscriptions'), function(snap){
-          let active=false, runs=false, ends=false; snap.forEach(function(d){ const s=d.data()||{}; const on=s.status==='active'||s.status==='trialing'; if(on) active=true;
-            if(on||s.status==='past_due'||s.status==='unpaid'){ if(s.cancel_at_period_end===true||s.cancel_at) ends=true; else runs=true; } });
-          subActive=active; sub={runs:runs, ends:ends&&!runs}; emit();
-        }, function(){ subActive=false; sub={runs:false, ends:false}; emit(); });
-        const s2=onSnapshot(doc(db,'ownerGrants',u.uid), function(g){
-          const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=(d.pro===true); emit();
-        }, function(){ granted=false; emit(); });
-        _psub=function(){ try{s1();}catch(e){} try{s2();}catch(e){} };
+        /* AO-13 of the final read: AN ANSWER FROM THE SDK'S OWN MEMORY SAYS NOTHING ABOUT HIS SUBSCRIPTION. With no line that memory is empty, and the app was told "no subscription": Delete my account was on for a
+           player who would be charged again, and his Pro was off. Only the server's word is passed on; until it comes the app goes on with what it knew, or "Checking your subscription". A listener is not told
+           when the server says the same nothing as memory did (see _friendsWatch), so while only memory has answered it is asked once more every few seconds. */
+        const colS=collection(db,'customers',u.uid,'subscriptions'), refG=doc(db,'ownerGrants',u.uid); let saidS=false, saidG=false, gone=false, timer=0;
+        const mem=function(sn){ return !!(sn&&sn.metadata&&sn.metadata.fromCache===true); };
+        const readS=function(sn){ saidS=true; const o=_subsOf(sn); subActive=o.active; sub={runs:o.runs, ends:o.ends}; emit(); };
+        const readG=function(g){ saidG=true; const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=(d.pro===true); emit(); };
+        const ask=function(){ if(gone||timer||(saidS&&saidG)) return; timer=setTimeout(async function(){ timer=0;
+            try{ if(!gone&&!saidS){ const sn=await getDocs(colS); if(!gone&&!saidS&&!mem(sn)) readS(sn); } }catch(e){}
+            try{ if(!gone&&!saidG){ const g=await getDoc(refG); if(!gone&&!saidG&&!mem(g)) readG(g); } }catch(e){} ask(); }, 3000); };
+        const s1=onSnapshot(colS, function(sn){ if(mem(sn)){ ask(); return; } readS(sn); }, function(){ saidS=true; subActive=false; sub={runs:false, ends:false}; emit(); });
+        const s2=onSnapshot(refG, function(g){ if(mem(g)){ ask(); return; } readG(g); }, function(){ saidG=true; granted=false; emit(); });
+        _psub=function(){ gone=true; if(timer){ clearTimeout(timer); timer=0; } try{s1();}catch(e){} try{s2();}catch(e){} };
         return _psub;
       };
       C._proCheckout = async function(priceId){
@@ -772,6 +838,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          on a closed port: size 0, fromCache true, in 0.1 s). Read as "this account has no username" that answer made the app claim its suggestion, and the claim - a transaction, sent
          as soon as the line is back - freed the username he had chosen. _fromMem refuses such an answer ('offline'): the app keeps the names it knows and claims nothing. */
       function _fromMem(sn){ if(sn&&sn.metadata&&sn.metadata.fromCache===true){ const e=new Error('offline'); e.code='unavailable'; throw e; } return sn; }
+      /* his subscriptions, as the payments wrote them: active, Pro is on; runs, he will be charged again; ends, cancelled and paid for until it ends (_proWatch, and once more in the deletion) */
+      function _subsOf(sn){ let active=false, runs=false, ends=false; sn.forEach(function(d){ const s=d.data()||{}, on=s.status==='active'||s.status==='trialing'; if(on) active=true; if(on||s.status==='past_due'||s.status==='unpaid'){ if(s.cancel_at_period_end===true||s.cancel_at) ends=true; else runs=true; } }); return {active:active, runs:runs, ends:ends&&!runs}; }
       /* the account's username: the DIRECTORY's own answer - the usernames document that carries this uid, found by one small query. The
          account document is not read for it: that document holds the player's whole progress (up to about a megabyte) and this runs
          every time Friends opens. An account whose deletion stopped part-way has no directory entry, reads as none, and the app claims
@@ -787,6 +855,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         return runTransaction(db, async function(tx){
           const uref=doc(db,'users',uid), href=doc(db,'usernames',h);
           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+          if(!us.exists()&&seen(uid)) throw coded('not-found','The account is gone.');   /* AO-7: the claim made the document again, and the username with it, on an iPad that was open when he deleted the account on his phone: Friends asks which username is his, hears none and claims one */
           if(auto&&_hOk(old)&&old!==h){ const ks=await tx.get(doc(db,'usernames',old)); if(ks.exists()&&(ks.data()||{}).uid===uid) return old; }
           const hs=await tx.get(href); const mine=hs.exists()&&(hs.data()||{}).uid===uid;
           if(hs.exists()&&!mine) throw new Error('taken');
@@ -794,7 +863,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           if(!mine) tx.set(href,{uid:uid,at:Date.now()});
           if(oref) tx.delete(oref);                                   /* the rename frees the old username in the same transaction */
           if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});
-          return h; }); };
+          return h; }).catch(function(e){ told(e); throw e; }); };
       C._handleResolve=async function(want){ const u=auth.currentUser; if(!u) throw new Error('signin'); const h=_hNorm(want); if(!h) throw new Error('invalid');
         const s=await getDoc(doc(db,'usernames',h)); const d=s.exists()?(s.data()||{}):null; return (d&&typeof d.uid==='string'&&d.uid)?{uid:d.uid,handle:h}:null; };
       C._handlesOf=async function(uids){ const u=auth.currentUser; if(!u) throw new Error('signin'); const ids=[]; (Array.isArray(uids)?uids:[]).forEach(function(x){ if(typeof x==='string'&&x&&ids.indexOf(x)<0) ids.push(x); });
@@ -856,6 +925,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
       function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
+        if(!sn.exists()&&!L.tokens.length) return L;   /* AO-7: nothing to take out: a second phone that signs out after the account was deleted must not make this document again */
         const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
           if(typeof was.here==='number') o.here=was.here; }   /* the open app's word stays when a clock or another switch is written: it was said for tonight. Both go with the last phone that has the streak on */
         tx.set(ref,o); return L; }); }
@@ -885,6 +955,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
           me=Object.assign({},me,{on:Object.assign(A_OFF(),me.on||{}),due:1}); me.on[kind]=false; _aKeep(me); if(!_aAny(me.on)) await _aOwner('off'); return _aTell(u.uid,me); }
         if(!CT_VAPID_KEY) throw new Error('nokey');
         if(!_aPerm()) throw new Error('perm');
+        await there();   /* AO-7 */
         const own=await _aOwnerNow(); const tok=await _aToken(own!==null&&own!==u.uid);   /* a phone another account had alerts on (or signed out of): that address is given up first, so no two accounts ever hold one */
         const old=(me&&me.tok&&me.tok!==tok)?me.tok:null;
         const gone=(me&&me.due)?A_KINDS.filter(function(k){ return k!==kind&&!(me.on&&me.on[k]); }):[];   /* AC22: a kind turned off here that the account has not heard of goes with this write */
@@ -916,6 +987,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._nearbyMine=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); const s=await (typeof getDocFromServer==='function' ? getDocFromServer : getDoc)(doc(db,'nearby',u.uid)); const d=s.exists()?s.data():null; return d?{geo:d.geo, at:d.at}:null; };
       C._nearbyLeave=async function(){ const u=auth.currentUser; if(!u) throw new Error('signin'); await deleteDoc(doc(db,'nearby',u.uid)); };
       C._nearbyList=function(geo,cb){ try{ const qy=query(collection(db,'nearby'), where('geo','==',geo)); return onSnapshot(qy, function(snap){ const out=[]; snap.forEach(function(d){ out.push(d.data()); }); cb(out); }, function(e){ cb([]); }); }catch(e){ cb([]); return function(){}; } };
+      /* AO-7: the doors that leave something of his where other players see it, and the one where he pays */
+      ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
       /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
          keyed to the uid is removed or scrubbed, and only when all of that succeeded is the Firebase Auth account deleted (a partial
          failure throws, the account stays, and tapping again finishes the job - every step is safe to repeat). What the browser may not
@@ -932,29 +1005,39 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         catch(e){ const c=e&&e.code; if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-mismatch') throw e;
           let fresh=false; try{ const r=(typeof u.getIdTokenResult==='function')?await u.getIdTokenResult():null; const t=r?Date.parse(r.authTime):NaN, age=Date.now()-t; fresh=isFinite(t)&&age>-60000&&age<4*60*1000; }catch(e2){}
           if(!fresh){ const e3=new Error('unconfirmed'); e3.code='ct/unconfirmed'; e3.why=String(c||(e&&e.message)||e); throw e3; } }
-        /* SS7 (batch 18, the final read; US-R326, gate 596 TC-WB12o): IT HAS AN END ON A LINE THAT HANGS. A removal there is neither done nor refused, and "Deleting your account…" stood for as long
-           as he looked. A step that nobody answers in twenty seconds, or that finds no line, is the last one tried, and he is told that the account is not deleted yet (late). AND A LIST IS BELIEVED ONLY
-           WHEN THE SERVER GAVE IT (sure): without a line the files answer out of this device's memory, where his friendships, his username and his tournaments are not; the step then passed as done with
-           nothing removed, and where the line was back for the next one the account went and they stayed. */
+        /* AO-6 and SS7 of the final read: WHAT THE DELETION READS IS THE SERVER'S. On a line that drops for a moment a query is answered from the SDK's own memory, which is empty: his requests, his friendships,
+           his username and his blocks looked like none, the last steps went through when the line was back a second later, and he read that all is deleted while those stayed for good. An answer from memory
+           fails its step now (_fromMem), so nothing of the last steps is done and the app says that it could not finish. */
+        const one=async function(ref){ return _fromMem(await (typeof getDocFromServer==='function' ? getDocFromServer(ref) : getDoc(ref))); }, all=async function(qy){ return _fromMem(await getDocs(qy)); };
+        const denied=function(e){ return !!e&&e.code==='permission-denied'; }, stop=function(c){ const e=new Error(c); e.code=c; throw e; };
+        /* SS7 (US-R326, gate 596 TC-WB12o): IT HAS AN END ON A LINE THAT HANGS. A removal there is neither done nor refused, and "Deleting your account…" stood for as long as he looked. What nobody answers in
+           twenty seconds, or what finds no line, is the last step tried, and he is told that the account is not deleted yet (late). */
+        const inTime=function(p){ let t=0; const r=Promise.race([p, new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, (typeof window!=='undefined'&&window.__ctNetLateMs)||20000); })]), end=function(){ clearTimeout(t); }; r.then(end,end); return r; };
+        /* AC14, and AO-13 of the final read: NOBODY IS CHARGED FOR A DELETED ACCOUNT. The app keeps the button off while a subscription runs, by an answer that can be minutes old; it is asked once more now
+           that he has confirmed, before anything is removed. No answer: nothing is deleted, and the app says so. */
+        let subs=null; try{ subs=_subsOf(await inTime(all(collection(db,'customers',uid,'subscriptions')))); }catch(e){ if(!denied(e)) stop('ct/no-answer'); }
+        if(subs&&subs.runs) stop('ct/subscribed');
+        /* AO-14 of the final read: A GAME AND A TOURNAMENT ARE SOMEBODY ELSE'S TOO, and a changed client could write one so that every write of his is refused (his entry in a tournament twice; a chat that is no
+           list). The deletion then never finished, however often he tapped. A refusal there does not stop it now: left counts them, our own function takes him out with its own rights (functions/leftovers.js),
+           and where that is not done the app says what is left. */
+        let left=0;
         const fails=[]; let late=false, sent=false;
-        const sure=function(s){ if(s&&s.metadata&&s.metadata.fromCache){ const e=new Error('offline'); e.code='unavailable'; throw e; } return s; };
-        const step=async function(label,fn){ if(late){ fails.push(label+': not tried'); return; } let t=0;
-          try{ await Promise.race([fn(), new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, (typeof window!=='undefined'&&window.__ctNetLateMs)||20000); })]); }
-          catch(e){ const c=(e&&e.code)||(e&&e.message)||e; if(c==='ct/late'||c==='unavailable') late=true; fails.push(label+': '+c); } clearTimeout(t); };
-        let codes=[]; await step('users read', async function(){ const s=sure(await getDoc(doc(db,'users',uid))); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
+        const step=async function(label,fn){ if(late){ fails.push(label+': not tried'); return; }
+          try{ await inTime(fn()); }catch(e){ const c=(e&&e.code)||(e&&e.message)||e; if(c==='ct/late'||c==='unavailable') late=true; fails.push(label+': '+c); } };
+        let codes=[]; await step('users read', async function(){ const s=await one(doc(db,'users',uid)); const d=s.exists()?s.data():null; codes=(d&&Array.isArray(d.games))?d.games.slice():[]; });
         for(let i=0;i<codes.length;i++){ const code=String(codes[i]); await step('game '+code, async function(){
-          const ref=doc(db,'games',code); let s; try{ s=sure(await getDoc(ref)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
+          const ref=doc(db,'games',code); let s; try{ s=await one(ref); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } if(!s.exists()) return;
           const g=s.data()||{}; const seat=(g.w&&g.w.uid===uid)?'w':((g.b&&g.b.uid===uid)?'b':null); if(!seat) return;
           try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}
           try{ await deleteDoc(doc(db,'games',code,'call','here_'+uid)); }catch(e){}   /* ON6: his own word that this game's screen was open */
           if(g.status==='waiting'){ await deleteDoc(ref); return; }
           const upd={updatedAt:Date.now()}; upd[seat]={uid:'',name:'Deleted player',photo:''};
-          upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });
+          const his=function(m){ return !!(m&&m.uid===uid); }; if(Array.isArray(g.chat)&&g.chat.some(his)) upd.chat=g.chat.filter(function(m){ return !his(m); });
           /* batch 18 AC14: the seat loses his user ID too. The rules let a player do that once he has published the new ones (firestore.rules, keepsSeat); until then the ID stays beside "Deleted player", as before */
-          try{ await updateDoc(ref, upd); }catch(e){ if(!(e&&e.code==='permission-denied')) throw e; upd[seat].uid=uid; await updateDoc(ref, upd); } }); }
+          try{ await updateDoc(ref, upd); }catch(e){ if(!denied(e)) throw e; upd[seat].uid=uid; try{ await updateDoc(ref, upd); }catch(e2){ if(!denied(e2)) throw e2; left++; } } }); }
         await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });
         await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });
-        const delAll=async function(qy){ const sn=sure(await getDocs(qy)); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };
+        const delAll=async function(qy){ const sn=await all(qy); const ps=[]; sn.forEach(function(d){ ps.push(deleteDoc(d.ref)); }); await Promise.all(ps); };
         await step('friendReqs from', function(){ return delAll(query(collection(db,'friendReqs'),where('from','==',uid))); });
         await step('friendReqs to', function(){ return delAll(query(collection(db,'friendReqs'),where('to','==',uid))); });
         await step('friends', function(){ return delAll(query(collection(db,'friends'),where('users','array-contains',uid))); });
@@ -967,10 +1050,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
            published is not a failure: then the document cannot exist either. This phone's own record goes with it. */
         await step('pushTokens', async function(){ try{ await deleteDoc(doc(db,'pushTokens',uid)); }catch(e){ if(e&&e.code==='permission-denied') return; throw e; } });
         try{ if(!late&&typeof _alertsForget==='function') _alertsForget(); }catch(e){}
-        await step('tournaments', async function(){ const sn=sure(await getDocs(collection(db,'tournaments'))); const ps=[];
+        await step('tournaments', async function(){ const sn=await all(collection(db,'tournaments')); const ps=[];
           sn.forEach(function(d){ const t=d.data()||{}; if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }
-            const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; });
-            mine.forEach(function(p){ ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})); }); });
+            const mine=(Array.isArray(t.players)?t.players:[]).filter(function(p){ return p&&p.uid===uid; }), said=mine.map(function(p){ return JSON.stringify(p); }); let no=0;   /* two entries that are the same go at once */
+            const one=mine.filter(function(p,i){ return said.indexOf(said[i])===i; }).map(function(p){ return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}).catch(function(e){ if(!denied(e)) throw e; no=1; }); });
+            if(one.length) ps.push(Promise.all(one).then(function(){ left+=no; })); });
           await Promise.all(ps); });
         await step('checkout_sessions', function(){ return delAll(collection(db,'customers',uid,'checkout_sessions')); });
         if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid)).then(function(){ C._docGone=true; if(C._docGoneCb){ try{ C._docGoneCb(uid); }catch(e){} } }); });   /* AC19: from here on his progress is gone, and the page writes nothing of it back */
@@ -982,7 +1066,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         /* WB8: Apple's token is taken back before the account goes. Where that fails nothing is held up: the account is deleted and the app says where he removes it himself. */
         let appleLeft=false; if(byApple){ try{ await A.takeBack(confirmed); }catch(e){ appleLeft=true; } }
         try{ await deleteUser(u); }catch(e){ if(e&&e.code==='auth/requires-recent-login'){ const e2=new Error('reauth'); e2.code='auth/requires-recent-login'; throw e2; } throw e; }
-        return {ok:true, appleLeft:appleLeft, serverLeft:!swept};
+        return {ok:true, appleLeft:appleLeft, serverLeft:!swept, left:swept?0:left};
       };
       onAuthStateChanged(auth, function(u){ C._emit(who(u)); });
     } catch(e) {

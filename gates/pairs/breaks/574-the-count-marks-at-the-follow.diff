@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 2b3251e3..0c770a74 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1378,3 +1378,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+     let out=[...byId.entries()].filter(([id])=>syncAlive(S,id));
+-    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={}),now=Date.now();go.forEach(id=>{const p=M[id]||[0,0],a=Math.max(now,+p[0]||0,+p[1]||0);M[id]=[a,a+1];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut. The mark says followed now and put out one later (AC18, AO-11) */
++    if(k==='ct_accts'){const go=acctsCut(out.map(e=>e[0]),S,who);if(go.length){const M=mm.s[k]||(mm.s[k]={}),now=Date.now();go.forEach(id=>{const p=M[id]||[0,0],a=+p[0]||0;M[id]=[a,Math.max(a+1,+p[1]||0)];});out=out.filter(e=>go.indexOf(e[0])<0);}}   /* AC12, rule 3: never more than the app keeps, see acctsCut. The mark says followed now and put out one later (AC18, AO-11) */
+     if(SYNC_SETS[k]){const at=(id)=>(S[id]&&+S[id][0])||0;out=out.map((e,i)=>[e,i]).sort((x,y)=>(at(y[0][0])-at(x[0][0]))||(x[1]-y[1])).map(z=>z[0]);}

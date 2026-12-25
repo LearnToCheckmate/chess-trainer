@@ -1,0 +1,9 @@
+diff --git a/functions/leftovers.js b/functions/leftovers.js
+index 2b650542..973f063d 100644
+--- a/functions/leftovers.js
++++ b/functions/leftovers.js
+@@ -66,3 +66,3 @@ async function clear(store, auth) {
+   ]);
+-  let out; try { out = await takeOut(store, uid); } catch (e) { out = [{status: "rejected", reason: e}]; }
++  const out = [];
+   done.push(...out);
