@@ -25,11 +25,13 @@
 //  TC-WB10f an iPad's puzzle: 2064 by 2752.
 //  TC-WB10g the icons: 512 by 512 with four numbers a point (Google's 32-bit) and under 1,024 KB; 1024 by 1024 with three (Apple takes no see-through); each the same
 //           picture, point by point, as the icon the store app itself has (android/store_icon.png, ios/.../AppIcon-512@2x.png), so a store page and its app show one icon.
-//  TC-WB10h the banner: 1024 by 500, JPEG, and its line is today's name and the front page's headline.
+//  TC-WB10h the banner: 1024 by 500, JPEG, and its line is today's name and the front page's headline; since WB17 (batch 18, B58) it is his own picture of question 335 and these are the only
+//           words on it (gate 636 holds that nothing of it is cut and that the words read).
 //  TC-WB10i no real person's name stood on any screen that was drawn (an opening's name is a word of chess, not a person: showcase.js, realIn), the example players stand
-//           on the banner's, and where the line over the review picture says a move was brilliant, that move is marked Brilliant on the screen.
+//           on the review picture, and where the line over it says a move was brilliant, that move is marked Brilliant on the screen. (Until WB17 the banner showed that screen and was read
+//           for it; an Android phone's review picture is drawn for it now, which is the picture the line stands over.)
 //  TC-WB10j every picture this run made is the file its list names, as large as its set says, of the right kind and made for today's name.
-// THE ENGINE BRANCH: the banner shows a reviewed game, so its run reviews the example game once (the review driver's kept analysis is used when there is one).
+// THE ENGINE BRANCH: the review picture shows a reviewed game, so its run reviews the example game once (the review driver's kept analysis is used when there is one).
 // KNOW ITS LIMIT: it reads sizes, kinds and the words the command saw on each screen; whether a picture LOOKS right is his to say (the examples under claude/agents/shots/).
 // The five sets not made here (the large iPhone, the two tablets, the folding phones) are made by the same lines of the same command with other numbers. What a store
 // decides when it looks at a picture is the store's.
@@ -109,10 +111,11 @@ L.run(async()=>{
   const twin=[['icon-512.png','android/store_icon.png'],['icon-1024.png','ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png']].filter(([a,b])=>{try{const p=I.readPng(fs.readFileSync(path.join(out,a))),q=I.readPng(fs.readFileSync(path.join(ROOT,b)));return !(p.w===q.w&&p.h===q.h&&p.n===q.n&&p.px.equals(q.px));}catch(e){return true;}}).map(x=>x[1]);
   L.say(r.rc===0&&!!i5&&!!i10&&i5.k==='png'&&i5.w===512&&i5.h===512&&i5.ct===6&&w5>0&&w5<=1048576&&i10.k==='png'&&i10.w===1024&&i10.h===1024&&i10.ct===2&&!twin.length,'TC-WB10g the icons: '+(i5?i5.w+' by '+i5.h+', colour type '+i5.ct+', '+Math.round(w5/1024)+' KB':'no 512')+' (Google: 32-bit, under 1,024 KB) and '+(i10?i10.w+' by '+i10.h+', colour type '+i10.ct:'no 1024')+' (Apple: no see-through), each the icon the store app itself has'+(twin.length?' - BUT NOT '+twin.join(', '):'')+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,i5,i10,w5,twin});
   r=run(out,['--set','banner']);l=list();const bn=get('banner.jpg'),eb=l['banner.jpg']||{};
-  L.say(r.rc===0&&!!bn&&bn.k==='jpg'&&bn.w===1024&&bn.h===500&&eb.line===NAME+' / '+F.head,'TC-WB10h the banner: '+(bn?bn.w+' by '+bn.h+' '+bn.k:'nothing')+', and its line is "'+(eb.line||'')+'" (today\'s name and the front page\'s headline)'+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,bn,line:eb.line,tail:tail(r)});
-  const made=Object.keys(l).filter(f=>!/^icon-/.test(f)),real=made.filter(f=>W.realIn(l[f].words)),players=/\bRobin\b/.test(eb.words||'')&&/\bSam\b/.test(eb.words||'');
-  // the line over the review picture says a move was brilliant (WB11): the banner shows that same screen, so the word must have stood on it
-  const says=/brilliant/i.test(LN.review||''),shows=/\bBrilliant\b/.test(eb.words||'');
-  L.say(made.length>=(F.lines?4:1)&&!real.length&&players&&(!says||shows),'TC-WB10i no real person\'s name stood on any of the '+made.length+' screens that were drawn'+(real.length?' - BUT on: '+real.join(', '):'')+', and the example players stand on the banner\'s'+(players?'':' - NOT')+(says?'; the line over the review picture says "'+LN.review+'", and the reviewed move '+(shows?'is':'IS NOT')+' marked Brilliant on that screen':''),{made,real,says,shows});
+  L.say(r.rc===0&&!!bn&&bn.k==='jpg'&&bn.w===1024&&bn.h===500&&eb.line===NAME+' / '+F.head&&eb.words===NAME+' '+F.head,'TC-WB10h the banner: '+(bn?bn.w+' by '+bn.h+' '+bn.k:'nothing')+', and its line is "'+(eb.line||'')+'" (today\'s name and the front page\'s headline), the only words on it'+(eb.words===NAME+' '+F.head?'':' - BUT it says "'+(eb.words||'')+'"')+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,bn,line:eb.line,tail:tail(r)});
+  r=run(out,['--set','android','--screen','review']);l=list();const er=l['android/1-review.jpg']||{};
+  const made=Object.keys(l).filter(f=>!/^icon-/.test(f)),real=made.filter(f=>W.realIn(l[f].words)),players=!F.lines||(/\bRobin\b/.test(er.words||'')&&/\bSam\b/.test(er.words||''));
+  // the line over the review picture says a move was brilliant (WB11), so the word must have stood on that screen
+  const says=/brilliant/i.test(LN.review||''),shows=/\bBrilliant\b/.test(er.words||'');
+  L.say(made.length>=(F.lines?5:1)&&!real.length&&players&&(!says||shows),'TC-WB10i no real person\'s name stood on any of the '+made.length+' screens that were drawn'+(real.length?' - BUT on: '+real.join(', '):'')+', and the example players stand on the review picture'+(players?'':' - NOT'+(r.rc?' ('+tail(r)+')':''))+(says?'; the line over the review picture says "'+LN.review+'", and the reviewed move '+(shows?'is':'IS NOT')+' marked Brilliant on that screen':''),{made,real,says,shows});
   L.say(...checkList(out,l,F.Z,NAME,'TC-WB10j the '+Object.keys(l).length+' pictures this run made'));
 });

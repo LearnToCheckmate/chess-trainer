@@ -9,9 +9,10 @@
 //  TC-WB1a app-settings.json holds its six values, each of the right form, and a copy with any of nine mistakes is refused.
 //  TC-WB1b DENOMINATOR the marks are there: index.html 10 or more, each page of the app its title, wordmark and foot, the manifest, the app, the functions, the share picture's page.
 //  TC-WB1c every marked file says what app-settings.json says (they are committed filled in, because the site is served as plain files).
-//  TC-WB1d og-card.png, the picture a shared link shows: 1200 by 630, drawn from site/share-picture.html as it is now, and that page says the name and the address. A test
-//          cannot read a picture, so the page it is drawn from is read instead; the picture carries the md5 of that page and of the app's screen the page shows (WB10). The
-//          first one had an address that belonged to somebody else.
+//  TC-WB1d og-card.jpg, the picture a shared link shows: 1200 by 630, drawn from site/share-picture.html as it is now, and that page says the name. A test cannot read a picture,
+//          so the page it is drawn from is read instead; the picture carries the md5 of that page and of the picture on it. RE-KEYED by WB17 (batch 18, B58; the-front-page-gets-his-
+//          elephant-at-the-top-2026-12-24): it is his own picture with the name and one line now, a JPEG because it is a photo, and it says NO address (the first one had an
+//          address that belonged to somebody else; a message app writes the right one under the picture by itself).
 //  TC-WB1e the bundle under test was built with the values of app-settings.json.
 //  TC-WB1f the name and the address are typed nowhere else in what the site, the app and the functions are made of (and, once filled in, seller, email and package): the marks are
 //          filled with six other values, the settings line of the bundle is taken out, and what then still says the first name, today's name or the address was typed. Names that only
@@ -27,7 +28,7 @@
 //  TC-WB1l the Account sheet offers the other name's Pro;
 //  TC-WB1m each legal page: title, wordmark, text and foot with the other name, the seller where the operator stands, the email a link that can be tapped, and no gap left for them;
 //  TC-WB1n what a browser and a shared link read: the page's title, its canonical address, the share title, address and picture, the Home Screen name, the manifest's two names;
-//  TC-WB1o the share picture's page shows the other name and address, whole;
+//  TC-WB1o the share picture's page shows the other name, whole and left of the elephant, and neither address (WB17);
 //  TC-WB1p zero app errors.
 // THE ENGINE BRANCH: nothing here asks an engine for anything.
 // KNOW ITS LIMIT: shortName ("Chess") is an ordinary word and cannot be searched for, so only its one place (the manifest) is read; a name that is an ordinary chess word (a "Zugzwang")
@@ -36,7 +37,7 @@
 // The look with TODAY's values against the tree before the job is not a line of this gate: it was compared once, claude/agents/shots/557-wb1-same-before-and-after.txt.
 // CONTROL-RECORD: ec3d60d5 2026-12-24 total=7 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds (a new address in app-settings.json and nothing else) on this tree, with the bundle built before it (05ab46e9f4c7): TC-WB1c, TC-WB1d and TC-WB1e red (four files, the picture's page and the bundle still say the old address), the other four lines green. The lines that need a browser and the two other breaks are the pairs run's.
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
-const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const A=require('../app-settings');
+const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const A=require('../app-settings'),HIS=require('../drive/his-picture');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
 const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk',formerAddress:'none'};   // none: WB4's word for an address that changes with nothing carried over (a write refuses one that says nothing)
@@ -81,13 +82,13 @@ function theFiles(){
   L.say(!!S&&!taken.length&&ok,'TC-WB1a app-settings.json holds its six values, each of the right form'+(why?' - '+why:'')+'; a copy with a mistake is refused ('+(Object.keys(wrong).length-taken.length)+' of '+Object.keys(wrong).length+' mistakes) and a good one is not',{taken,ok});
   if(!S)return null;
   let rows=[],err='';try{rows=A.compute(ROOT,S);}catch(e){err=e.message;}
-  const n=(f)=>(rows.find(r=>r.file===f)||{marks:0}).marks;const want=[['index.html',10],['manifest.webmanifest',2],['chess.jsx',1],['functions/index.js',1],['site/share-picture.html',3],...PAGES.map(p=>[p,4])];const few=want.filter(([f,k])=>n(f)<k);
+  const n=(f)=>(rows.find(r=>r.file===f)||{marks:0}).marks;const want=[['index.html',10],['manifest.webmanifest',2],['chess.jsx',1],['functions/index.js',1],['site/share-picture.html',2/* WB17: the title and the name; its address is gone */],...PAGES.map(p=>[p,4])];const few=want.filter(([f,k])=>n(f)<k);
   L.say(!err&&!few.length,'TC-WB1b DENOMINATOR the marks are there: '+want.map(([f])=>f+' '+n(f)).join(', ')+' ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)'+(err?' - '+err:''),{few,err});
   const old=rows.filter(r=>!r.ok).map(r=>r.file);
   L.say(rows.length>0&&!old.length,'TC-WB1c every marked file says what app-settings.json says'+(old.length?'; out of date: '+old.join(', ')+' (run node gates/app-settings.js write, commit what it writes)':' ('+rows.length+' files)'),old);
-  let pic='it cannot be read',wh='?';try{const b=fs.readFileSync(path.join(ROOT,A.PICTURE.file));wh=b.readUInt32BE(16)+' by '+b.readUInt32BE(20);pic=A.pictureOld(ROOT);}catch(e){}
+  let pic='it cannot be read',wh='?';try{const b=fs.readFileSync(path.join(ROOT,A.PICTURE.file));const z=A.jpegSize(b);wh=z?z.w+' by '+z.h:'no JPEG';pic=A.pictureOld(ROOT);}catch(e){}
   const pg=(()=>{try{return fs.readFileSync(path.join(ROOT,A.PICTURE.page),'utf8').replace(/<!--[\s\S]*?-->|<(style|script|title)\b[\s\S]*?<\/\1>/g,'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ');}catch(e){return '';}})();
-  L.say(pic===null&&wh==='1200 by 630'&&pg.includes(S.name)&&pg.includes(A.values(S).host),'TC-WB1d og-card.png is '+wh+' and was drawn from the page as it is now, which says "'+S.name+'" and '+A.values(S).host+(pic?' - '+pic:''),{pic,wh,name:pg.includes(S.name),host:pg.includes(A.values(S).host)});
+  L.say(pic===null&&wh==='1200 by 630'&&pg.includes(S.name)&&!pg.includes(A.values(S).domain),'TC-WB1d '+A.PICTURE.file+' is '+wh+' and was drawn from the page as it is now, which says "'+S.name+'" and no address'+(pic?' - '+pic:''),{pic,wh,name:pg.includes(S.name),address:pg.includes(A.values(S).domain)});
   const js=fs.readFileSync(APP,'utf8'),own=settingsIn(js);
   L.say(!!own&&same(own.S,S),'TC-WB1e the bundle under test was built with the values of app-settings.json'+(own?same(own.S,S)?'':': it says "'+own.S.name+'", '+own.S.address+' - build again':': it has no settings line of its own'),own&&own.S);
   const {w,notes}=wordsFor(S);notes.forEach(x=>L.note(x));
@@ -99,7 +100,7 @@ function theFiles(){
 // ── THE TRIAL ──────────────────────────────────────────────────────────────────────────────────────────────────
 function trialTree(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ct516-'));tmp.push(dir);const put=(f)=>{const s=path.join(ROOT,f);if(!fs.existsSync(s))return;fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.cpSync(s,path.join(dir,f),{recursive:true,dereference:true});};
-  for(const f of [...shipped(ROOT).filter(f=>!/^(functions|site|store|android|ios)\//.test(f)),'chess.jsx','og-card.png','icon-192.png','icon-512.png','apple-touch-icon.png','functions',...A.FOLDERS])put(f);
+  for(const f of [...shipped(ROOT).filter(f=>!/^(functions|site|store|android|ios)\//.test(f)),'chess.jsx',A.PICTURE.file,'icon-192.png','icon-512.png','apple-touch-icon.png','functions',...A.FOLDERS])put(f);
   for(const f of ['build.sh','app-settings.js','buildnum.sh','entry.jsx','build-numbers.tsv'])put('gates/'+f);fs.symlinkSync(fs.realpathSync(path.join(ROOT,'gates','node_modules')),path.join(dir,'gates','node_modules'));
   fs.writeFileSync(path.join(dir,'app-settings.json'),JSON.stringify(OTHER,null,2)+'\n');   // the one thing changed
   const no=(/#\d{3,4}(?= - 20\d\d-)/.exec(fs.readFileSync(APP,'utf8'))||['#999'])[0];const env=Object.assign({},process.env,{CT_RENUM:'1',CT_RUNID:'gate-516-trial',CT_SKIP_SWEEP:'1'});for(const k of ['CT_OUT','CT_APP','CT_SETTINGS','CT_STAMP_TIME'])delete env[k];
@@ -146,7 +147,7 @@ L.run(async()=>{
     const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await standIn(c.ctx,CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
     const head=await c.page.evaluate(async()=>{const g=(s,a)=>{const e=document.querySelector(s);return e?e.getAttribute(a):null;};let m={};try{m=await(await fetch(g('link[rel=manifest]','href'))).json();}catch(e){}
       return {title:document.title,canonical:g('link[rel=canonical]','href'),site:g('meta[property="og:site_name"]','content'),og:g('meta[property="og:title"]','content'),url:g('meta[property="og:url"]','content'),img:g('meta[property="og:image"]','content'),tw:g('meta[name="twitter:title"]','content'),twi:g('meta[name="twitter:image"]','content'),apple:g('meta[name="apple-mobile-web-app-title"]','content'),name:m.name,short:m.short_name};});
-    const O=OTHER,exp={title:O.name,canonical:O.address,site:O.name,og:O.name+': learn, solve, review, play',url:O.address,img:O.address+'og-card.png',tw:O.name+': learn, solve, review, play',twi:O.address+'og-card.png',apple:O.name,name:O.name,short:O.shortName};
+    const O=OTHER,exp={title:O.name,canonical:O.address,site:O.name,og:O.name+': learn, solve, review, play',url:O.address,img:O.address+A.PICTURE.file,tw:O.name+': learn, solve, review, play',twi:O.address+A.PICTURE.file,apple:O.name,name:O.name,short:O.shortName};
     const off=Object.keys(exp).filter(k=>head[k]!==exp[k]);L.say(!off.length,'TC-WB1n the page\'s title, its address, what a shared link shows, the Home Screen name and the manifest\'s two names are the other ones ('+(Object.keys(exp).length-off.length)+' of '+Object.keys(exp).length+')'+(off.length?': not '+off.map(k=>k+' "'+head[k]+'"').join(', '):''),head);
     let sh=null,label=null;try{await c.tapCt('home-menu',700);label=await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-share"]');return e?e.getAttribute('aria-label'):null;});await c.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-share"]');if(e)e.scrollIntoView({block:'center'});});await c.tapCt('menu-share',400);sh=await c.page.evaluate(()=>window.__shared);}catch(e){L.note('share: '+String(e).slice(0,140));}
     L.say(!!sh&&sh.title===O.name&&sh.url===O.address&&label==='Share the app' /* RE-KEYED batch 18 B8: the row says Share the app, so no name stands in it; what is shared carries the name */,'TC-WB1k the menu\'s Share gives the other name and address ("'+label+'"; '+(sh?'"'+sh.title+'", '+sh.url:'nothing shared')+')',sh);
@@ -156,11 +157,11 @@ L.run(async()=>{
     for(const p of PAGES){await c.page.goto(srv.url+p,{waitUntil:'domcontentloaded'});const m=await c.page.evaluate(LEGAL);const word=O.name.split(' ');const waits=m.gaps.filter(g=>g.ph),mails=m.gaps.filter(g=>/mailto/.test(g.key)),sell=m.gaps.filter(g=>/seller/.test(g.key));
       const fine={title:m.title.endsWith(' · '+O.name),logo:m.logo[0]===word[0]&&m.logo[1]===word.slice(1).join(''),foot:m.foot.includes(O.name),text:m.body.replace(m.foot,'').includes(O.name),gap:!waits.length,mail:mails.length>0&&mails.every(g=>g.href==='mailto:'+O.email&&g.txt===O.email),seller:sell.every(g=>g.txt===O.seller),old:!nameRe(FIRST.name).test(m.body+m.title)};const no=Object.keys(fine).filter(k=>!fine[k]);
       L.say(!no.length,'TC-WB1m '+p+' carries the other name in its title, wordmark, text and foot, the email as a link'+(sell.length?', the seller as the operator':'')+(no.length?'; wrong: '+no.join(', '):''),{no,title:m.title,logo:m.logo,foot:m.foot,gaps:m.gaps});}
-    // WB10 (batch 18) gave the share picture the front page's look, with the app in front: the name and the address stand at the left and must end left of the phone. The limits
-    // this line held before (the name's end 860, the address's 1140, the name's foot 412) were the first picture's, where the name was the large text.
-    {await c.page.setViewportSize({width:1200,height:630});await c.page.goto(srv.url+A.PICTURE.page,{waitUntil:'load'});const m=await c.page.evaluate(()=>{const n=document.querySelector('.name'),a=document.querySelector('.at'),ph=document.querySelector('.phone'),h=document.querySelector('h1');const g=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect();};
-       return {name:n.innerText.replace(/\s+/g,' ').trim(),at:a.textContent.trim(),nl:g(n).left,nr:g(n).right,ar:g(a).right,nb:g(n).bottom,ab:g(a).bottom,edge:ph?ph.getBoundingClientRect().left-12:-1,ht:h?g(h).top:-1};});
-     L.say(m.name===O.name&&m.at===A.values(O).host&&m.edge>0&&m.nl>=0&&m.nr<=m.edge&&m.ar<=m.edge&&m.nb<=m.ht&&m.ab<=630,'TC-WB1o the share picture\'s page shows "'+m.name+'" and '+m.at+', whole, left of the phone (the name ends at '+Math.round(m.nr)+', the address at '+Math.round(m.ar)+', the phone starts at '+Math.round(m.edge+12)+')',m);}
+    // WB17 (batch 18, B58) put his own picture there in place of the app in its phone: the name stands at the left and must end left of the elephant, over the headline, and no address
+    // stands on it. (Until then: left of the phone, and the address under it, WB10.)
+    {await c.page.setViewportSize({width:1200,height:630});await c.page.goto(srv.url+A.PICTURE.page,{waitUntil:'load'});const el=await c.page.evaluate(HIS.AT,['.art',HIS.ELEPHANT]),m=await c.page.evaluate(()=>{const n=document.querySelector('.name'),h=document.querySelector('h1');const g=(e)=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect();};
+       return {name:n.innerText.replace(/\s+/g,' ').trim(),all:document.getElementById('card').innerText.replace(/\s+/g,' '),nl:g(n).left,nr:g(n).right,nt:g(n).top,nb:g(n).bottom,ht:h?g(h).top:-1};});m.edge=el&&el.whole?Math.round(el.at.l)-18:-1;
+     const said=[O,S].map(x=>A.values(x).domain).filter(x=>m.all.includes(x));L.say(m.name===O.name&&!said.length&&m.edge>0&&m.nl>=0&&m.nt>=0&&m.nr<=m.edge&&m.nb<=m.ht,'TC-WB1o the share picture\'s page shows "'+m.name+'" whole, left of the elephant (the name ends at '+Math.round(m.nr)+', the elephant starts at '+(m.edge+18)+'), and no address'+(said.length?' - BUT '+said.join(', '):''),m);}
     await c.page.setViewportSize({width:375,height:761});await c.page.goto(srv.url+'index.html?g=ABCDE',{waitUntil:'domcontentloaded'});await up(c);let inv=null;try{await c.page.locator('button',{hasText:/Copy invite link/}).first().waitFor({state:'visible',timeout:15000});await c.tapText(/Copy invite link/,{wait:300});inv=await c.page.evaluate(()=>window.__copied);}catch(e){L.note('invite: '+String(e).slice(0,140));}
     L.say(inv===O.address+'?g=ABCDE','TC-WB1k the invite link of an online game starts with the other address ('+inv+')',{inv});
     L.say(errsOf(c).length===0,'TC-WB1p kunal761 no app errors',errsOf(c).slice(0,3));await c.close();
