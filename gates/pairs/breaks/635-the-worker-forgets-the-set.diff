@@ -1,0 +1,9 @@
+diff --git a/sw.js b/sw.js
+index d65ce0f0..8a7828fb 100644
+--- a/sw.js
++++ b/sw.js
+@@ -141,3 +141,3 @@ self.addEventListener('install', (e) => {
+ });
+-self.addEventListener('message', (e) => { if (e.data && e.data.kind === 'keep') e.waitUntil(Promise.all([keepRest(), keepSets(e.data.sets)])); });
++self.addEventListener('message', (e) => { if (e.data && e.data.kind === 'keep') e.waitUntil(keepRest()); });
+ 

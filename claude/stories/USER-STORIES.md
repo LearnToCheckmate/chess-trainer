@@ -4521,7 +4521,7 @@ As a player who leaves a lesson half way, I find the list and the lesson as I le
 ### US-R291 Sideways, Look and feel shows the board and the choices together
 *Added in batch 18 (#557, builder seat B5), jobs/look-and-feel-sideways-in-two-columns-2026-12-23 (LY32): one of the 47 audit fixes Kunal picked on question 267, 23 Dec 2026 (A1-04). Until then the sideways sheet was the upright one: no colour showed when it opened, and with the last colours in view less than half of the board did.*
 As a player holding the phone sideways, I pick a colour or a piece set and see it on the whole board at once.
-- The board stands at the left, as high as the sheet; the twelve colours, the five piece sets and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
+- The board stands at the left, as high as the sheet; the twelve colours, the four piece sets, the four carved sets (US-R451) and the two rows are at its right, all on the screen, and nothing scrolls. (TC-LY32b, TC-LY32c)
 - Each choice is 44 points or more both ways, and nothing of the sheet is in a side strip or under the home bar. (TC-LY32d)
 - A tap on a colour or a piece set changes the board at once, and the line over the choices names it. (TC-LY32e, TC-LY32f)
 - On the smallest phone the board stays whole while the choices scroll beside it. (TC-LY32h)
@@ -5227,6 +5227,20 @@ As a player who practices to get better, I want one page a week that tells me ho
 - What I practiced: the seven days, how many puzzles, lessons and drills, and what comes back this week. (TC-HM25k, TC-HM25l, TC-HM25u)
 - My totals and my badges, which that line opened before, stand under the week. (TC-HM25p, TC-HM25v)
 - From Monday on the line says that my week is ready, until I have opened it. No alert, no mail, and nothing of it leaves the phone. (TC-HM25m, TC-HM25t, TC-HM25u)
+
+### US-R451 Four carved sets, pieces and board together, are extra choices
+*Added in batch 18 (#557, builder seat B57), jobs/four-carved-sets-in-look-and-feel-2026-12-24 (HM29), question 336 with its picture, his answer A at 7:17pm ET on 24 Dec 2026: The Fort is free, the other three come with Pro. And at 7:16pm: he likes the look the app has now, and it stays what everybody sees until they pick something else. He made the pictures himself.*
+As a player I can put on a carved set, its pieces and its board together, and as long as I pick none nothing about my app is different.
+- Whoever picks nothing sees what he saw, to the pixel, and his phone fetches no picture of a set. (TC-HM29c)
+- Look and feel has a row Carved sets right under the small board: The Fort, Royal Court, Wood and Marble, each with its white knight on its own squares and its name. The sheet still stands on one screen: its last row holds Raised squares and Style side by side. (TC-HM29d)
+- A tap puts on the pieces and the board, and the small board shows them. A tap in Board colors or in Pieces changes that half alone, so I can have a carved board under the pieces of today, or the other way round. Only a whole set is marked as a set. (TC-HM29e, TC-HM29f)
+- Every board of the app has them: play, puzzles, lessons, Review, the drills, Tactics, Strategy, First steps, Read chess notation, In your head, Your openings, a scanned board, the board while a game is analyzed, the choice of a promotion, the pieces taken and the picture I share. (TC-HM29g, TC-HM29p)
+- The board is one picture: no seam between two squares, no blur, and a light square at my right hand, also when it is turned. (TC-HM29g, TC-HM29h)
+- Every piece stands out from both squares, and I see the last move, the square I tapped, the dots, an arrow, a check and a grade's mark as well as on the boards of today. (TC-HM29i, TC-HM29j)
+- Until all the pictures are there I play with the pieces of today on the set's two colors, never with an empty square; then the board changes over at once. If one does not come it stays like that until the connection is back. (TC-HM29k)
+- Without a connection the set I had on is there. (TC-HM29b, TC-HM29l)
+- The Fort is free. Royal Court, Wood and Marble have a gold PRO on their chip. Without Pro a tap shows one on the small board alone, with one line that it comes with Pro and that Pro is coming; nothing is kept, and no other board ever shows it, whatever my phone, my account or another tab have stored. When Pro ends, the look of today is back. (TC-HM29m, TC-HM29n)
+- Dragging a piece and playing out a line are as smooth as with the pieces of today. (TC-HM29q)
 
 ### US-R452 The website opens with my own picture
 *Added in batch 18 (#557, builder seat B58), jobs/the-front-page-gets-his-elephant-at-the-top-2026-12-24 (WB17): his question 335, answered at 7:13pm ET on 24 Dec 2026: "Your fort and the elephant on a chessboard". He made the picture himself. The page is the one of US-R330, with its words; only its top and its colors changed.*
