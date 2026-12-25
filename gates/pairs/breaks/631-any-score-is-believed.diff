@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b9e1d973..93727ba0 100644
+index f450b3e5..ec598fdf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9578,5 +9578,5 @@ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.lis
+@@ -9633,5 +9633,5 @@ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.lis
  /* the letters -> {list: the puzzles by their ids, vs: {n, left, over}}; null for a link that linkOpen refuses, that holds something else or that no run of the app's can have made */
  function runRead(s){const o=linkOpen(s);if(!o||o.kind!==LINK_RUN)return null;const t=o.t,two=(i)=>LINK_ABC.indexOf(t[i])*64+LINK_ABC.indexOf(t[i+1]),P=t.slice(4,-1).match(/.../g)||[],n=two(0),left=two(2),over=RUN_ENDS[LINK_ABC.indexOf(t[t.length-1])];
 -  if(t.length!==5+3*P.length||!n||n>P.length||left>RUN_MS/1000||!over||new Set(P.map(x=>x.slice(0,2))).size<P.length)return null;

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b9e1d973..4e192eeb 100644
+index f450b3e5..2c4f4481 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17400,5 +17400,5 @@ function AppMain(){
+@@ -17632,5 +17632,5 @@ function AppMain(){
    /* his move (doMove hands it over). The clock starts with it; one that lands after 0:00 is too late, and what was in his hand is put down */
    const runMove=(g,mv)=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};const now=Date.now(),r=runRef.current,p=curPuzRef.current,k=puzStepRef.current;if(!r||runHeld(r)||!p||!p.run||k>=p.sol.length){repaint();return;}
 -    const r1=runDo(r,'move',now),own=!r.demo&&!welcomeOn/* PZ27 */;if(r1.over){runEnd(r1);return;}
