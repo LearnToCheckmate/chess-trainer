@@ -62,7 +62,7 @@ async function clear(store, auth, data) {
     store.remove("ownerGrants", uid),
     ...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),
     store.removePast(countOf("ask", personOf(auth))),
-    forget(store.notes, uid, data && typeof data === "object" ? data.notes : null),   // "feedback"
+    forget(store.notes, uid, data && typeof data === "object" ? data.notes : null),   // the notes he sent: ./notes.js
   ]);
   const bad = done.filter((x) => x.status === "rejected");
   if (bad.length) throw {code: "internal", message: bad.length + " of " + done.length + " could not be removed.", why: bad.map((x) => String((x.reason && x.reason.code) || "no code"))};   // for our log: the codes alone, so that no ID stands in it

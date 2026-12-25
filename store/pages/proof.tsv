@@ -31,7 +31,7 @@ dev-what	code	chess.jsx	const KEPT_KEY='ct_keptgame'	the game in progress
 dev-why	code	chess.jsx	function keptLoad(){	read back when the app opens; every record above has its own such reader
 dev-where	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	no save without an account
 dev-where	code	chess.jsx	const LOG_ENDPOINT = "";	no report is sent to us
-dev-where	code	chess.jsx	const how=await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	but for a note he sends himself
+dev-where	code	chess.jsx	await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	but for a note he sends himself
 dev-long	none	chess.jsx index.html sw.js	storage.persist	the app never asks the browser to keep it for good, so the browser may clear it
 dev-remove	code	chess.jsx	function ctDeviceWipeKeys(){	what a sign-out with the tick removes
 dev-remove	code	chess.jsx	tx.objectStore(ACCT_IDB_OS).clear()	and the fetched games
@@ -244,7 +244,7 @@ call-remove	code	chess.jsx	declined:fr?'noring':'friends'	declined without ringi
 note-when	code	chess.jsx	const notesOpen=()=>{	a player sees the button only once the server has said that notes can be sent
 note-when	code	functions/index.js	if (NT.isAsk(req.data)) return {on: true};	which it does from the day it is deployed
 note-when	code	chess.jsx	data-ct="problem-goes"	the line above Send that says what goes along
-note-when	code	chess.jsx	const how=await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	a note goes from the button Send and from nowhere else in the sheet
+note-when	code	chess.jsx	await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	a note goes from the button Send and from nowhere else in the sheet
 note-what	code	functions/note-shape.json	"keys": ["v", "id", "uid", "kind", "note", "ctx", "fen", "ts", "build", "picture", "reply", "status"],	all that a note holds; v, id and status are the shape's own number, the note's own number and open or done
 note-what	code	chess.jsx	return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',placeName(at)	the line that goes along: version, screen, size, lesson, puzzle, move, grade, sentence, moves
 note-what	code	chess.jsx	['error',noteCut((er&&er.message&&txt.indexOf(er.message)<0	the error, from the page the app shows when it has stopped
@@ -385,6 +385,7 @@ sec-rules	code	firestore.rules	function isPlayerOf(d) { return signedIn()	games 
 out-all	code	chess.jsx	checked={outWipe}	the tick, on when the question opens
 out-all	code	chess.jsx	data-ct="acct-signout-gone"	the app names what is lost (AC13)
 out-all	code	chess.jsx	if(own&&(own!==u.uid||docSeen('gone'))){	another account on the same device
+out-all	code	chess.jsx	data-ct="acct-signout-unsent"	a note that still waits, named before he signs out (HM26)
 del-how	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home
 del-how	code	chess.jsx	data-ct="acct-delete"	Delete account
 del-ask	his	-	the address	from app-settings.json

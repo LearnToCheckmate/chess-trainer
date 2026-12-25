@@ -812,8 +812,8 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._reviewQueue=async function(d){ const r=await httpsCallable(getFunctions(app),'reviewQueue',{timeout:40000})(d); return (r&&r.data)||null; };
       C._reviewStop=async function(id){ const r=await httpsCallable(getFunctions(app),'reviewStop',{timeout:40000})({jobId:id}); return (r&&r.data)||null; };
       /* batch 18 AC23 (functions/leftovers.js): our server removes what only it may, his own and nobody else's. Asked by C._deleteAccount alone; true: all of it is gone */
-      C._leftovers=async function(){ let ids=null; try{ ids=JSON.parse(localStorage.getItem('ct_notes_out')||'null'); }catch(e){}   /* HM27: the numbers of the notes this phone sent with nobody signed in: only the phone knows that they were his */
-        const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})(Array.isArray(ids)&&ids.length?{notes:ids}:{}); return !!(r&&r.data&&r.data.ok===true); };
+      /* HM27: with the numbers of the notes this phone sent with nobody signed in (ct_notes_out): only the phone knows that they were his */
+      C._leftovers=async function(){ let ids=null; try{ ids=JSON.parse(localStorage.getItem('ct_notes_out')||'null'); }catch(e){} const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})(Array.isArray(ids)&&ids.length?{notes:ids}:{}); return !!(r&&r.data&&r.data.ok===true); };
       /* HM27 (batch 18, B48; jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327; gate 628): THE NOTES PLAYERS SEND, AS HIS LIST READS THEM. The database answers his account alone.
          _notesNew: the ones that are open, in no order and a hundred at most. _notesPage: every note, the newest first, NOTES_PAGE at a time; more: the next ones after the last answer. Both ask the server and
          never take the SDK's memory for its answer; where the database refuses (another account, or its rules are not published yet) they end in 'permission-denied'.
