@@ -1,11 +1,9 @@
+diff --git a/index.html b/index.html
+index df0dc1b5..412d3c91 100644
 --- a/index.html
 +++ b/index.html
-@@ -314,7 +314,7 @@
-         const s2=onSnapshot(doc(db,'ownerGrants',u.uid), function(g){
-           const d=(g&&g.exists&&g.exists())?(g.data()||{}):{}; granted=(d.pro===true); emit();
-         }, function(){ granted=false; emit(); });
--        _psub=function(){ try{s1();}catch(e){} try{s2();}catch(e){} };
-+        _psub=s1;
+@@ -666,3 +666,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         const s2=onSnapshot(refG, function(g){ if(mem(g)){ ask(); return; } readG(g); }, function(){ saidG=true; granted=false; emit(); });
+-        _psub=function(){ gone=true; if(timer){ clearTimeout(timer); timer=0; } try{s1();}catch(e){} try{s2();}catch(e){} };
++        _psub=function(){ gone=true; if(timer){ clearTimeout(timer); timer=0; } try{s1();}catch(e){} };
          return _psub;
-       };
-       C._proCheckout = async function(priceId){

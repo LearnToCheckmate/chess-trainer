@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index df0dc1b5..eea7acbf 100644
+--- a/index.html
++++ b/index.html
+@@ -826,3 +826,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           const us=await tx.get(uref); const old=us.exists()?(us.data()||{}).handle:null;
+-          if(!us.exists()&&seen(uid)) throw coded('not-found','The account is gone.');   /* AO-7: the claim made the document again, and the username with it, on an iPad that was open when he deleted the account on his phone: Friends asks which username is his, hears none and claims one */
++          /* AO-7: the claim made the document again, and the username with it, on an iPad that was open when he deleted the account on his phone: Friends asks which username is his, hears none and claims one */
+           if(auto&&_hOk(old)&&old!==h){ const ks=await tx.get(doc(db,'usernames',old)); if(ks.exists()&&(ks.data()||{}).uid===uid) return old; }

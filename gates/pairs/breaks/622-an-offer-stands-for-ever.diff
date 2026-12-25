@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 200da23..b4abe61 100644
+index cdd26b8..33f7c4e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -179,5 +179,5 @@ const onlineAt=(og)=>({n:(og.moves||[]).length,g:og.rematches||0});   // the pos
@@ -8,4 +8,4 @@ index 200da23..b4abe61 100644
 -const onlineAsks=(og,now)=>og.rematchBy&&now-(og.updatedAt||now)<REMATCH_MS?og.rematchBy:null;   // the color that asks for another game, or null
 +const onlineAsks=(og,now)=>og.rematchBy||null;   // the color that asks for another game, or null
  const onlineCounts=(og)=>(og.moves||[]).length>1;
- function onlineTakeBack(C,og,me,there,again){if(!C||!C.gameBack||!og||!(og.status==='waiting'||og.result!=null&&og.rematchBy===me))return;let n=0;
+ /* AO-10 (the final read): THE WAY BACK INTO A GAME THE APP WAS CLOSED IN. The online game lived in the page alone: opened again, Home had not a word of it while its clock ran, and one that had ended meanwhile was

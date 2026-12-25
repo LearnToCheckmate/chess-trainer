@@ -43,6 +43,9 @@
 //          the line under Add games (RV70, ct_acctout), its games do not come and the ones here go; a name that waited at either address is kept unless it is on the list again; and
 //          an account he took off himself is not named.
 //  TC-WB4t [node] the made-up store is in the form the app keeps (its own storeFit and syncForm, and no card without the type it gives now), so a start of the app changes nothing in it.
+//  TC-WB4u [node] (batch 18 B44, the final read's AO-22) the coach plan with more tiers cleared stands with its own openings, whichever address changed last, as in the account (AC15): the join did not
+//           ask which plan stands, and the openings of the one came with the tiers of the other.
+//  TC-WB4v [node] (batch 18 B44, with AO-19) a hint choice the account does not have yet is known as such at the new address, and never without the choice itself.
 // THE FIRST RUN IN A BROWSER [24 Dec 2026, on 1f646492: 23 green, 10 red] found the test behind the app in four places, and the app wrong in none. (1) The cards were made with a version of the type
 // rule no app ever had, so the app read all 300 anew while the stores were compared: seven of the ten. (2) The addresses answer 404 for the worker, and the browser writes that down as an error: every block's
 // last line. (3) The made-up streak had ended, and since HM20 Home does not show one that has. (4) The step for another account took the owner's mark out of the store of an open page, which since AC15 means
@@ -129,7 +132,14 @@ function join(M){const T='node J: ',P=JSON.parse,D=M.day,own=(o)=>Object.fromEnt
     L.say(out.includes('cc:left-here')&&out.includes('cc:left-there')&&!out.includes('cc:there2')&&acc.includes('cc:there2'),T+'TC-WB4s a name that waited at either address is kept, and one that is on the list again is not named ('+out.join(', ')+')',out);
     // an account he took off himself at the new address stays off, and is not named
     const off='cc:here4',h2=side(hereL.filter(x=>x!==off),M.T,{}),m2=P(h2.keys.ct_syncmeta);m2.s.ct_accts[off]=[t0+4*D,M.T];h2.keys.ct_syncmeta=J(m2);const t2=side([me,off],M.T-D,{}),j2=E.moveJoin(h2,t2,false),r2=after(h2,j2),a2=(()=>{try{return P(r2.keys.ct_accts);}catch(e){return [];}})(),o2=(()=>{try{return P(r2.keys.ct_acctout||'[]');}catch(e){return ['unreadable'];}})();
-    L.say(!a2.includes(off)&&!o2.includes(off)&&!r2.games[off]&&a2.includes(me),T+'TC-WB4s (must not) an account he took off himself stays off, without its games, and is not named as one the count took ('+(o2.join(', ')||'nobody named')+')',{a2,o2});}}
+    L.say(!a2.includes(off)&&!o2.includes(off)&&!r2.games[off]&&a2.includes(me),T+'TC-WB4s (must not) an account he took off himself stays off, without its games, and is not named as one the count took ('+(o2.join(', ')||'nobody named')+')',{a2,o2});}
+  // the coach plan and its openings (batch 18 B44, the final read's AO-22), and the hint choices the account lacks (AO-19)
+  {const A=['Italian Game'],B=['Ruy Lopez: Closed','Scotch Game'],side=(c,l,t)=>({keys:{ct_coachtier:J({cleared:c,swapsLeft:2,swapAt:M.T-9*D}),ct_coachtargets:J(l),ct_syncmeta:J({t:{ct_coachtier:t,ct_coachtargets:t},s:{}})},games:{}}),
+      R=[['one tier here, changed later; three there',side(1,A,M.T),side(3,B,M.T-D),3,B],['three here; one there, changed later',side(3,A,M.T-D),side(1,B,M.T),3,A],['two on both, changed later there',side(2,A,M.T-D),side(2,B,M.T),2,B],['two on both, changed later here',side(2,A,M.T),side(2,B,M.T-D),2,A]]
+      .map(([n,h,t,c,l])=>{const r=after(h,E.moveJoin(h,t,false)).keys,got=[(P(r.ct_coachtier)||{}).cleared,P(r.ct_coachtargets)];return {n,got,ok:got[0]===c&&J(got[1])===J(l)};});
+    L.say(R.length===4&&R.every(x=>x.ok),T+'TC-WB4u the coach plan with more tiers cleared stands with its own openings, whichever address changed last; with the same number the later one does ('+R.map(x=>x.n+': '+x.got[0]+' with '+x.got[1].join(' and ')+(x.ok?'':' WRONG')).join('; ')+')',R.filter(x=>!x.ok));}
+  {const old={ct_hintprefs:J({'Scotch Game':false,'Vienna Game':true}),ct_hintdue:J({'Scotch Game':1})},a=after({keys:{},games:{}},E.moveJoin({keys:{},games:{}},{keys:own(old),games:{}},true)).keys,h={ct_hintprefs:J({'Scotch Game':true})},b=after({keys:h,games:{}},E.moveJoin({keys:h,games:{}},{keys:own(old),games:{}},false)).keys;
+    L.say(a.ct_hintprefs===old.ct_hintprefs&&a.ct_hintdue===old.ct_hintdue&&b.ct_hintprefs===h.ct_hintprefs&&b.ct_hintdue===undefined,T+'TC-WB4v a hint choice that the account does not have yet is known as such at the new address too, and never without the choice itself ('+(a.ct_hintdue||'not there')+'; where the choices here stay: '+(b.ct_hintdue||'nothing')+')',{a,b});}}
 
 // ── [node] THE SETTINGS ────────────────────────────────────────────────────────────────────────────────────────
 function settings(){const d=fs.mkdtempSync(path.join(os.tmpdir(),'ct514-'));process.on('exit',()=>{try{fs.rmSync(d,{recursive:true,force:true});}catch(e){}});
