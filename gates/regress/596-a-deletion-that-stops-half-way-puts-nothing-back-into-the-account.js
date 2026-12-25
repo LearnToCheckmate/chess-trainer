@@ -69,6 +69,7 @@
 // CONTROL-RECORD: b1730bd4 2026-12-25 total=16 red=2 scope=env:CT_G596_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 596-an-empty-memory-is-the-accounts-answer: a list out of the phone's memory is taken for the account's - red: TC-AC19aa, TC-WB12o; the tree itself 16 of 16
 // CONTROL-RECORD: b1730bd4 2026-12-25 total=16 red=1 scope=env:CT_G596_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 596-a-stranger-holds-him: a refusal of one game or tournament ends the deletion - red: TC-AC19ab; the tree itself 16 of 16
 // CONTROL-RECORD: b1730bd4 2026-12-25 total=16 red=1 scope=env:CT_G596_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 596-a-game-whose-chat-is-no-list: the rules let a game be made whose chat is no list - red: TC-AC19ac; the tree itself 16 of 16
+// CONTROL-RECORD: 41c181a0 2026-12-25 total=6 red=3 scope=env:CT_G596_ONLY=late,trial:36849347691c how=#557 batch 18, B43, in a browser: the break a-deletion-on-a-dead-line-never-ends: TC-WB12o red
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G596_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html'),PAGE=fs.readFileSync(IDX,'utf8');

@@ -96,7 +96,7 @@ L.run(async()=>{
     const before=await leaf(b,NOTE);const h=ok?await tapWords(b,COACH,1500):{found:false};
     const sheet=await leaf(b,'Your coach');
     L.say(ok&&h.found&&h.onTop&&sheet&&!before,'TC-FT-NOTATION PRECONDITION Home\'s coach line opens the Coach\'s plan, and the notation trainer is not on screen yet',{h,sheet,before});
-    const r=await tapWords(b,'^\\u{1F524} Read chess notation\\b',1500);
+    const r=await tapWords(b,'^(\\u{1F524} )?Read chess notation\\b' /* batch 18 HM28: the picture of the scroll stands where the sign stood */,1500);
     L.say(r.found&&r.onTop,'TC-FT-NOTATION PRECONDITION the plan shows the row \'Read chess notation\' and the tap point is that row',r);
     const a=await b.page.evaluate(()=>{const vis=(e)=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&r.bottom>0&&r.top<innerHeight;};const lf=(s)=>[...document.querySelectorAll('div,span')].find(e=>e.children.length===0&&(e.textContent||'').trim()===s&&vis(e));
       const head=lf('Read chess notation'),sub=lf('Every square has a name, and every move is written down.');let onTop=false;if(sub){const q=sub.getBoundingClientRect();const at=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);onTop=!!at&&(at===sub||sub.contains(at)||at.contains(sub));}

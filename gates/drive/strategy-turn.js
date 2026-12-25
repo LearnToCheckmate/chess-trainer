@@ -204,7 +204,7 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g'+O.gate+'-'+G
   const goIdea=async(n)=>{if((await count())===n)return;await tap('^Idea \\d+ of 18, ',500);await row(n);await tap('^'+n+'\\. ',600);};
   const lesson=(n)=>rd({says:'^(\u{1F440} .*)?'+esc(STR[n-1].text.slice(0,24)),task:'^\u{1F440} '+esc(STR[n-1].look)+'$',dialog:true});
   /* a reading while he plays, that knows the card under the bubble by its first line: the goal, or the goal with its tick */
-  const rt=(T,a)=>rd(Object.assign({task:'^(\u{1F3AF}|\u2713) '+esc(T.goal)+'$'},a||{}));
+  const rt=(T,a)=>rd(Object.assign({task:'^(\u2713 )?'+esc(T.goal)+'$'},a||{}));
   /* his move on the screen: the piece, then the square; ms until the board shows the position after the moves `after` (with the reply, where one comes) */
   const play=async(T,u,after)=>{await b.tapSq(u.slice(0,2));const c=await b.sqCenter(u.slice(2,4));const want=E.toFEN(E.turnAt(T,after));const t=Date.now();await b.page.mouse.click(c.x,c.y);
     for(;;){const ms=Date.now()-t;if(fits(await pics(),want)==='')return Date.now()-t;if(ms>3000)return null;await wait(40);}};
@@ -217,15 +217,15 @@ const screen=async(G)=>{const P=G.k+': ';const b=await launch(G,'g'+O.gate+'-'+G
   const ids=IDEAS.slice();
   try{await b.open();await D.states['tactics'](b);await b.settle(900);t0=await rd({});if(G.card)R.pair=[['Tactics',await b.page.evaluate(PAIR)]];await tap('^Strategy$',500);await b.settle(400);
     /* THE TABLET, EVERY IDEA [24 Dec 2026, the lead, after gate 586's TC-TS13t on idea 2]: it read the first idea of each gate alone, three of the eighteen */
-    if(G.card)for(const n of ids){const T=turn(n),r=R[n]={};if(!T)continue;await goIdea(n);await b.settle(300);r.dialog=(await lesson(n)).bub;r.les=await b.page.evaluate(LINE,norm(STR[n-1].text));r.pill=await b.page.evaluate(PILL,'Your turn');r.m0=await rd({});R.pair.push(['idea '+n+', the lesson',await b.page.evaluate(PAIR)]);await tap('^Your turn$',500);R.pair.push(['idea '+n+', his turn',await b.page.evaluate(PAIR)]);r.m1=await rd({});r.goal=await b.page.evaluate(LINE,'\u{1F3AF} '+T.goal);r.task=await b.page.evaluate(LINE,T.say);r.fit=fits(await pics(),T.fen);
+    if(G.card)for(const n of ids){const T=turn(n),r=R[n]={};if(!T)continue;await goIdea(n);await b.settle(300);r.dialog=(await lesson(n)).bub;r.les=await b.page.evaluate(LINE,norm(STR[n-1].text));r.pill=await b.page.evaluate(PILL,'Your turn');r.m0=await rd({});R.pair.push(['idea '+n+', the lesson',await b.page.evaluate(PAIR)]);await tap('^Your turn$',500);R.pair.push(['idea '+n+', his turn',await b.page.evaluate(PAIR)]);r.m1=await rd({});r.goal=await b.page.evaluate(LINE,T.goal);r.task=await b.page.evaluate(LINE,T.say);r.fit=fits(await pics(),T.fen);
       const u=E.turnShow(T,tb(T),[]),j=judgeAll(T,[]).acc.find(x=>x.u===u);r.ms=await play(T,u,[u,...(j.reply?[j.reply]:[])]);await wait(460);if(j.done){await wait(200);await shut(await rt(T,{says:'Goal reached',dialog:true}));}/* a turn of one move: its goal is said in a bubble over the card */r.back=await b.page.evaluate(PILL,'The idea');await tap('^The idea$',500);r.m2=await rd({});r.eyes=await b.page.evaluate(LINE,'\u{1F440} '+STR[n-1].look);}
     else for(let i=0;i<ids.length;i++){const n=ids[i],T=turn(n),r=R[n]={};if(!T)continue;await goIdea(n);await b.settle(300);r.at=await count();
       /* reading */
       r.m0=await lesson(n);await b.page.evaluate(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getAttribute('aria-label')==='The lesson');const sc=d&&[d,...d.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));if(sc)sc.scrollTop=sc.scrollHeight;});await wait(120);   /* on a short phone the lesson scrolls in its bubble and the tap ends its words: read it at their end */
       r.pill=await b.page.evaluate(PILL,'Your turn');r.p0=await pics();await shot(b,G.k+'-'+n+'-1-reading');
       /* the turn starts: by the x on one idea, by Your turn on the next */
-      r.byX=i%2===0;await openTurn(n,r.byX);r.m1=await rt(T,{says:'^Your turn: ',dialog:true});r.p1=await pics();r.fs1=await b.page.evaluate(MINFS,'\u{1F3AF} '+T.goal);r.tail1=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-2-your-turn');
-      await shut(r.m1);r.goal=await b.page.evaluate(LINE,'\u{1F3AF} '+T.goal);r.more=await more();r.m1x=(await rt(T,{says:'^Your turn: ',dialog:true})).bub;await shot(b,G.k+'-'+n+'-2-the-card-under-it');
+      r.byX=i%2===0;await openTurn(n,r.byX);r.m1=await rt(T,{says:'^Your turn: ',dialog:true});r.p1=await pics();r.fs1=await b.page.evaluate(MINFS,T.goal);r.tail1=await sqOf(b,G.side?'a6':'d8');await shot(b,G.k+'-'+n+'-2-your-turn');
+      await shut(r.m1);r.goal=await b.page.evaluate(LINE,T.goal);r.more=await more();r.m1x=(await rt(T,{says:'^Your turn: ',dialog:true})).bub;await shot(b,G.k+'-'+n+'-2-the-card-under-it');
       if(i===1){   /* Hint, twice; then Show me */
         await tap('^Hint$',450);r.h1=await rt(T,{says:'^\u{1F4A1}',dialog:true});await tap('^Hint$',450);r.h2=await rt(T,{says:'^\u{1F4A1}',dialog:true});
         await tap('^Show me$',450);r.s1=await rt(T,{says:'^The move is ',dialog:true});r.sp=await pics();r.su=E.turnShow(T,tb(T),[]);r.sat=await sqOf(b,r.su.slice(2,4));await shot(b,G.k+'-'+n+'-3-show-me');

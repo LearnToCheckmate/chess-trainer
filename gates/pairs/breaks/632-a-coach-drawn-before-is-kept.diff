@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index d13629cd..1eabd15e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13852,3 +13852,3 @@ function AppMain(){
+   const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
+-  const [coachStyle,setCoachStyle]=useState(()=>{try{return coachOf(localStorage.getItem('ct_coachstyle'));}catch{return 'elephant';}});   // which of COACHES he is
++  const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'elephant';}catch{return 'elephant';}});   // which of COACHES he is
+   const [cloudSeen,setCloudUser]=useState(null);const cloudUser=ageShut?null:cloudSeen;   /* WB13: with the account closed by the store's word nobody is signed in, for every screen at once; the sign-out itself follows (cloudSignOut) */
