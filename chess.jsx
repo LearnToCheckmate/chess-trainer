@@ -14395,7 +14395,7 @@ const GAL_CARDS=[
     {l:'The Coach\u2019s page in one style, with the elephant as his face',fn:(A)=>{A.coach();},on:()=>[galCt('coach-top'),...galCv('coach-elephant')]},
     {l:'Coach look, in the menu: five carved coaches to choose from',fn:async(A)=>{A.menu();await galSleep(400);if(!galCt('menu-coach-pick'))await galTap('menu-coach');},on:()=>[galCt('menu-coach-pick'),...galCv('coach-elephant','coach-professor','coach-teacher','coach-trainer','coach-owl')]}]},
   {id:'STY',g:'up',w:'all',jobs:'HM30,HM31,HM29',c:'Your elephant at the start, your small signs, and your four carved sets',steps:[
-    {l:'Home opens with your elephant: it knocks the pawns over and stays. A touch on its empty stage plays it again',fn:(A)=>{A.home();},on:()=>[galCt('home-elephant'),galCt('home-today')],t:6500},
+    {l:'Home opens with your elephant: it knocks the pawns over and stays. A touch on its empty stage plays it again',fn:(A)=>{A.home();},on:()=>[galAll('[data-ct="home-elephant"] > div')[0],galCt('home-today')],t:6500},
     {l:'Your small signs stand wherever an emoji was: here the bulb of a hint',fn:async(A)=>{A.puz('g9');await galSleep(600);await galTap('pz-hint');},on:()=>[galCt('pz-msg',/^\u{1F4A1}/u),galCt('pz-card'),galBoard()],max:20000},
     {l:'Look and feel has a new row under the small board: four carved sets, pieces and board together. The Fort is free',fn:(A)=>{A.look();},on:()=>[galCt('look-board'),galCt('look-sets'),galCt('look-set-fort')]}]},
   {id:'TRB',g:'up',w:'spots',jobs:'DR12,DR13,DR14,LS40,DR17',c:'Trouble spots, and your own games on a lesson\u2019s card',steps:[

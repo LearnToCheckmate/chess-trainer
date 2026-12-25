@@ -44,7 +44,7 @@ const WANT={
   'LNK-1':[board,ct('link-bubble',/^A friend sent you this move\. ?White gives up the queen on b8\./),ct('link-review',/^Review the whole game$/)],'LNK-2':[board,ct('link-bubble',/^A friend sent you this game\. ?White won by checkmate\. Philidor Defense/),ct('link-review',/^Review the whole game$/)],
   'LNK-3':[{leaf:/^This link is cut or damaged\.$/},ct('home-today')],
   'ICO-1':[{cv:['discover','puzzles','review','play','streak']}],'ICO-2':[{cv:['openings','gambits','endgames','tactics','first','notation','great']}],'ICO-3':[{cv:['twice']},ct('pz-medal')],'ICO-4':[{cv:['bot-pip','bot-rosa','bot-milo','bot-astrid','bot-viktor']}],
-  'ICO-5':[ct('coach-top'),{cv:['coach-elephant']}],'STY-1':[ct('home-elephant'),ct('home-today')],'STY-2':[ct('pz-msg',/^\u{1F4A1}/u),ct('pz-card'),board],'STY-3':[ct('look-board'),ct('look-sets'),ct('look-set-fort')],
+  'ICO-5':[ct('coach-top'),{cv:['coach-elephant']}],'STY-1':[{s:'[data-ct="home-elephant"] > div'},ct('home-today')],'STY-2':[ct('pz-msg',/^\u{1F4A1}/u),{...ct('pz-card'),tall:1},board],'STY-3':[ct('look-board'),ct('look-sets'),ct('look-set-fort')],
   'ICO-6':[ct('menu-coach-pick'),{cv:['coach-elephant','coach-professor','coach-teacher','coach-trainer','coach-owl']}],
   'LET-1':[ct('let-name',/^What you let through$/),ct('let-n',/^\d+ games: \d+ won, \d+ drawn, \d+ lost$/),ct('let-look',/^Look twice: ten quick looks$/)],'LET-2':[ct('whole-title',/^What you let through$/),{s:'[data-ct="whole-game"]',n:2}],
   'LET-3':[ct('pz-msg',/^You want to play .*\. ?Is it safe\?$/),ct('twice-slip',/^Not safe$/),ct('twice-fine',/^Safe$/),board],'LET-4':[ct('pz-msg',/^Not safe\. Right\. ?\S/),ct('twice-next',/^Next$/),board],
