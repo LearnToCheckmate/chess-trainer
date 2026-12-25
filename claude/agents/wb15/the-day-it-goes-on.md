@@ -13,16 +13,19 @@ Batch 18, #557, builder seat B29, 24 Dec 2026. HIS steps are the page `host/step
 | the files of the small public repository | sent, never kept here | `node host/build.js old` |
 | his page, accepted 24 Dec: the orchestrator read it line by line against the live pages of Cloudflare, GitHub and Firebase | `host/steps.html` from `steps.html.tpl` | `node gates/app-settings.js write` |
 
-ONE SWITCH: `app-settings.json`, `address` and `formerAddress` (WB4's pair). Today nothing in the app or on a page names another host, and `old` refuses to run.
+ONE SWITCH: `app-settings.json`, `address` and `formerAddress` (WB4's pair). `nextAddress` holds the address he bought on 24 Dec 2026; the forms and the Android project for the stores and his own page of steps
+name it already, the app and its pages do not. Today nothing in the app or on a page a player opens names another host, and `old` refuses to run.
 
 ## On the day, in this order
 
 "Step 7" and "step 8" are always the steps of HIS page.
 
 1. He does steps 1 to 5 of his page. At the end his address answers with the app, as a copy that starts empty, and he has signed in there once.
-2. `app-settings.json`: `address` = his address with a slash at its end, `formerAddress` = `https://learntocheckmate.github.io/chess-trainer/`. The seller, the email and the package name too, if they exist.
+2. `app-settings.json`: `address` = what `nextAddress` says, `formerAddress` = `https://learntocheckmate.github.io/chess-trainer/`; `nextAddress` stays as it is. The seller too, if the company exists. A file
+   that mixes the three up is refused by the build and by gate 516 (TC-WB1r).
 3. Build. It writes the pages, `app.js` and `host/files.tsv`. Commit all of it.
-4. `node gates/draw-share-picture.js`: the picture a shared link shows has the address drawn on it, and the build says that it is old. Then `node host/build.js list`: the picture has another size.
+4. Nothing to draw: the picture a shared link shows (`og-card.jpg`) carries the name and no address since WB17. If the build says that it is old all the same, `node gates/draw-share-picture.js`, then
+   `node host/build.js list`: the picture has another size.
 5. The suite, then the landing. Both places are served from that one landing: Cloudflare builds the folder, GitHub's page of this repository serves the root as it does today.
 6. He opens today's address: "We have a new home", one tap. That is step 6 of his page. THE CODE IS STILL OPEN then, and so is the new address in it; from here on that is no secret.
 7. BEFORE STEP 7, best on a day before: THE TRIAL. Kunal or the orchestrator does it, NOT this machine, which has no account there and changes nothing at GitHub. GitHub does not say who answers at a folder

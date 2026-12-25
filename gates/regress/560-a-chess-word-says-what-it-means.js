@@ -17,7 +17,8 @@
 //  TC-LS43b EACH USE IS FOUND: wherever a word's stem stands in the 3,130 texts (3,186 until LS42, #557, took fourteen lessons out that were another one's line, and wrote seven anew: 733 marks) it is
 //           marked as that word, once - but for the uses that are something else.
 //  TC-LS43c ONLY AS THAT WORD: every mark stands on a stem of its own word, whole, from its first letter to its last; nothing else is marked. No text has more than six.
-//  TC-LS43d the words Strategy explains lead to the idea with that name; what the list says of the board is true of it (the four squares of a fianchetto lie on the two long diagonals).
+//  TC-LS43d the words Strategy explains lead to the idea with that name; what the list says of the board is true of it (the four squares of a fianchetto lie on the two long diagonals), and a text that
+//            speaks of two bishops on the long diagonals has two there.
 //  TC-LS43e Coach's take: 'stronger opposition' is about players and has no dots; the kings' opposition has.
 //  on the screen, at his phone in the Home Screen app, 320 by 568, his phone held sideways and an iPad upright:
 //  TC-LS43f a lesson's note: the word is drawn with dots, in another colour than the words round it, in type of 12 or more, and nothing else in that note is.
@@ -82,6 +83,11 @@ function node(){
   const lead=LIST.filter(x=>x.card),off=lead.filter(x=>!(LEADS[x.w]&&E.STRAT[x.card-1]&&LEADS[x.w].test(E.STRAT[x.card-1].title))).map(x=>x.w+' leads to '+x.card+' '+((E.STRAT[x.card-1]||{}).title||'nothing')),un=Object.keys(LEADS).filter(n=>!lead.some(x=>x.w===n));
   const sq=(s)=>[s.charCodeAt(0)-97,+s[1]-1],long=(s)=>{const [f,r]=sq(s);return f===r||f+r===7;},fi=((LIST[at('Fianchetto')]||{}).t||'').match(/[a-h][1-8]/g)||[],ld=((LIST[at('Long diagonal')]||{}).t||'').match(/[a-h][1-8]/g)||[];
   L.say(lead.length===Object.keys(LEADS).length&&off.length===0&&un.length===0&&fi.length===4&&fi.every(long)&&ld.join(' ')==='a1 h8 h1 a8','files '+TC+'d the '+lead.length+' words Strategy explains lead to the idea of that name'+(off.length||un.length?': '+off.concat(un.map(n=>n+' LEADS NOWHERE')).join('; '):'')+'; the squares of a fianchetto ('+fi.join(', ')+') lie on the long diagonals, which are '+ld.join(', '),{off,un,fi,ld});
+  // and the word is used of bishops that stand on one (the last read's lessons-9, 24 Dec 2026, B42: the Danish Gambit spoke of two bishops on the long diagonals, and one of them stood on a2 to g8)
+  {const G=require('./526-lesson-notes-say-what-the-board-shows.js'),on=(b)=>{let n=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.t==='b'&&(r===c||r+c===7))n++;}return n;},LD=/long[- ](?:light |dark )?diagonals?\b/i,uses=[],few=[];
+    const read=(at,t,b)=>{for(const q of G.sentences(t||''))if(LD.test(q)){const many=/\bbishops\b[^.]*long[- ]/i.test(q);uses.push(many);if(many&&(!b||on(b)<2))few.push(at+': "'+q.slice(0,110)+'", with '+(b?on(b):'no')+' there');}};
+    for(const n of G.NOTES)read(n.at,n.s,n.z.board);for(const c of G.CARDS){const P=(c.l&&c.l.r&&c.l.r.positions)||[];read(c.name+', '+c.f,c.s,P.length?P[P.length-1].board:null);}
+    L.say(uses.length>=40&&uses.some(Boolean)&&!few.length,'files '+TC+'d of the '+uses.length+' times a lesson says long diagonal, '+uses.filter(Boolean).length+' speak of bishops, two or more, and as many stand on one there'+(few.length?' - NOT: '+few.join('; '):''),few);}
   const src=require('fs').readFileSync(E.SRC_PATH,'utf8'),S='Try a stronger opponent next.',n0=marksOf(S).length,n1=marksOf('Keep testing yourself against stronger opposition.').length,n2=marksOf('White holds the opposition.').length;   /* RE-KEYED RV85 (batch 18): the take's words for a clean win; the old ones ('... against stronger opposition.') are read still, in case they come back */
   L.say(src.includes(S)&&n0===0&&n1===0&&n2===1,'files '+TC+'e Coach\'s take: "'+S+'" '+(src.includes(S)?'is one of its sentences':'IS NO LONGER ONE OF ITS SENTENCES')+' and has '+n0+' marks, as "stronger opposition" has '+n1+' (none: it is about players); "White holds the opposition." has '+n2,{n0,n1,n2});
 }

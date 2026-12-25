@@ -1,6 +1,6 @@
 {
   "packageId": "{{package|com.example.app}}",
-  "host": "{{domain}}",
+  "host": "{{nextDomain}}",
   "name": "{{name}}",
   "launcherName": "{{shortName}}",
   "display": "standalone",
@@ -12,9 +12,9 @@
   "navigationDividerColorDark": "#0E1626",
   "backgroundColor": "#0E1626",
   "enableNotifications": false,
-  "startUrl": "{{path}}",
-  "iconUrl": "{{address}}icon-512.png",
-  "maskableIconUrl": "{{address}}icon-512.png",
+  "startUrl": "{{nextPath}}",
+  "iconUrl": "{{nextAddress}}icon-512.png",
+  "maskableIconUrl": "{{nextAddress}}icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./android.keystore",
@@ -26,30 +26,30 @@
     {
       "name": "Play a game",
       "shortName": "Play",
-      "url": "{{address}}?open=play",
-      "chosenMonochromeIconUrl": "{{address}}android/shortcut-icons/play.png"
+      "url": "{{nextAddress}}?open=play",
+      "chosenMonochromeIconUrl": "{{nextAddress}}android/shortcut-icons/play.png"
     },
     {
       "name": "Solve puzzles",
       "shortName": "Puzzles",
-      "url": "{{address}}?open=puzzles",
-      "chosenMonochromeIconUrl": "{{address}}android/shortcut-icons/puzzles.png"
+      "url": "{{nextAddress}}?open=puzzles",
+      "chosenMonochromeIconUrl": "{{nextAddress}}android/shortcut-icons/puzzles.png"
     },
     {
       "name": "Review a game",
       "shortName": "Review",
-      "url": "{{address}}?open=review",
-      "chosenMonochromeIconUrl": "{{address}}android/shortcut-icons/review.png"
+      "url": "{{nextAddress}}?open=review",
+      "chosenMonochromeIconUrl": "{{nextAddress}}android/shortcut-icons/review.png"
     },
     {
       "name": "Openings and endgames",
       "shortName": "Discover",
-      "url": "{{address}}?open=discover",
-      "chosenMonochromeIconUrl": "{{address}}android/shortcut-icons/discover.png"
+      "url": "{{nextAddress}}?open=discover",
+      "chosenMonochromeIconUrl": "{{nextAddress}}android/shortcut-icons/discover.png"
     }
   ],
   "generatorApp": "unknown",
-  "webManifestUrl": "{{address}}manifest.webmanifest",
+  "webManifestUrl": "{{nextAddress}}manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -58,7 +58,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "{{address}}",
+  "fullScopeUrl": "{{nextAddress}}",
   "minSdkVersion": 24,
   "orientation": "any",
   "fingerprints": [],

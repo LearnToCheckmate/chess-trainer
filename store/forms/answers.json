@@ -1,5 +1,5 @@
 {
- "about": "What to answer in the forms of Google Play and the App Store, with the code that makes each answer true. WB9, batch 18 #557, B15. {address}, {email} and {seller} come from app-settings.json. An answer takes its proof from the sentences of the privacy page it names (store/pages/proof.tsv), or brings its own.",
+ "about": "What to answer in the forms of Google Play and the App Store, with the code that makes each answer true. WB9, batch 18 #557, B15. {nextAddress}, {email} and {seller} come from app-settings.json. An answer takes its proof from the sentences of the privacy page it names (store/pages/proof.tsv), or brings its own.",
  "typesFrom": {
   "google": "https://developer.android.com/privacy-and-security/declare-data-use",
   "apple": "https://developer.apple.com/app-store/app-privacy-details/"
@@ -7,9 +7,9 @@
  "his": [
   {
    "id": "email",
-   "ask": "The support email and the legal name of the company that sells the app. Both stores show them.",
+   "ask": "The legal name of the company that sells the app. Both stores show it. The support email is there.",
    "pick": "",
-   "where": "app-settings.json, \"email\" and \"seller\". Both stay empty until the address is yours and the company exists; the orchestrator writes them then",
+   "where": "app-settings.json, \"seller\". It stays empty until the company exists; the orchestrator writes it then",
    "covers": [
     "who-we-are",
     "del-ask",
@@ -187,7 +187,7 @@
     {
      "id": "g-delurl",
      "q": "Delete account URL",
-     "a": "{address}delete-account.html",
+     "a": "{nextAddress}delete-account.html",
      "why": "The page has the steps, what is deleted, and what is kept and for how long.",
      "privacy": [
       "del-how"
@@ -679,7 +679,7 @@
     {
      "id": "gc-privacy",
      "q": "Privacy policy URL",
-     "a": "{address}privacy.html",
+     "a": "{nextAddress}privacy.html",
      "why": "A public page, open to everyone.",
      "privacy": [
       "intro"
@@ -1454,7 +1454,39 @@
      "id": "r-ugc",
      "q": "Capabilities: User-Generated Content",
      "a": "Yes",
-     "why": "Every signed-in player can see usernames and the names of tournaments, which players write. Beside a name are Report and Block.",
+     "why": "Every signed-in player can see the names of tournaments, which players write, and who has joined them. In the app a username is seen by who types it and by a player's friends. A name with a word from our list of insults is not taken. Report and Block are beside a player's name in the chat of a game, in Friends and on a friend request. Beside a tournament there is neither yet.",
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "if(!nm||rudeWord(nm)){",
+       "a tournament's name goes by the list"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "if(!h||rudeWord(h)){",
+       "and a username"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn ct=\"talk-dots\" name={oppName}",
+       "the three dots in the chat"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn name={f.name}",
+       "in Friends"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn name={r.fromName}",
+       "on a friend request"
+      ]
+     ],
      "privacy": [
       "fr-seen",
       "to-where",
@@ -1622,7 +1654,7 @@
     {
      "id": "i-privacy",
      "q": "Privacy Policy URL",
-     "a": "{address}privacy.html",
+     "a": "{nextAddress}privacy.html",
      "why": "The same page as for Google.",
      "privacy": [
       "intro"
@@ -1640,7 +1672,7 @@
     {
      "id": "i-choices",
      "q": "User Privacy Choices URL (may stay empty)",
-     "a": "{address}delete-account.html",
+     "a": "{nextAddress}delete-account.html",
      "why": "What a player can remove, and how.",
      "privacy": [
       "del-how"
@@ -1650,7 +1682,7 @@
     {
      "id": "i-support",
      "q": "Support URL",
-     "a": "{address}support.html",
+     "a": "{nextAddress}support.html",
      "why": "How to reach us, and common questions. It counts only when your email is on it.",
      "privacy": [
       "s-reach"
@@ -1690,7 +1722,7 @@
      "q": "Content Rights: does the app contain third-party content?",
      "a": "Yes, and I have the rights to it",
      "why": "Puzzles from the Lichess database, which is free for everyone (CC0), and YouTube's own player for lesson videos.",
-     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and three drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {address}licenses.html has each license word for word.",
+     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and three drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {nextAddress}licenses.html has each license word for word.",
      "proof": [
       [
        "code",
@@ -1859,7 +1891,7 @@
     {
      "id": "n-notes",
      "q": "Notes for the reviewers (both stores)",
-     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n5. Play, Upload a photo: a screenshot of any chess board, or a photo of a diagram in a book, is read on the device and set up. Scan with camera does the same with a new photo. The photo is not sent anywhere.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Continue, As White. It shows a code. On the second: Play, Online, Continue, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {address}terms.html\n- The camera is used only for a photo of a board that a player takes, and in a video call that a player starts or answers; the microphone only in a call. The rough position is used only for Play nearby, when a player turns it on.\n- Ask why, in a review, is switched on for the developer's own account only. You will not see it, with an account or without, and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
+     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {nextAddress}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n5. Play, Upload a photo: a screenshot of any chess board, or a photo of a diagram in a book, is read on the device and set up. Scan with camera does the same with a new photo. The photo is not sent anywhere.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {nextAddress}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Continue, As White. It shows a code. On the second: Play, Online, Continue, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {nextAddress}terms.html\n- The camera is used only for a photo of a board that a player takes, and in a video call that a player starts or answers; the microphone only in a call. The rough position is used only for Play nearby, when a player turns it on.\n- Ask why, in a review, is switched on for the developer's own account only. You will not see it, with an account or without, and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {nextAddress}delete-account.html\n- Contact: {email}",
      "why": "Fill in the test account where you paste it, not here. Apple allows 4,000 bytes.",
      "privacy": [
       "short-free",

@@ -1,6 +1,6 @@
 {
  "job": "coachs-take-leads-with-the-move-that-mattered-2026-12-23",
- "about": "RV85 (batch 18, B12; his pick A on question 294, 23 Dec 2026, from the second app audit's finding B1-12): Coach's take is three parts in this order - the move that mattered and what it cost, whole in the closed box's two lines (his best moment in a game he won); what his slips had in common, counted, two times or more; one thing to do that goes with it. Closed, the box shows the first part alone; \"more\" shows each part on a line of its own; a move is never parted over two lines. Gate 565's TC-RV85 lines. In node, his 40 recorded games in the order he played them and the audit's six in three voices (58 takes), and what the take would say of every other Miss, Mistake and Blunder in them: every claim is read out of the sentence's own words and held against the recorded engine lines and scores by the gate's own reading of the board, every count against what those moves' own screens say, and nine kinds of games to the letter. On screen, a pasted game and one of his own, opened from recorded numbers, at 375x761, 320x568 and his phone sideways. NOT COVERED, said rather than implied: a review graded by the built-in engine, the 31 of his games the second audit read, which are not in the repository (gates/drive/takes.js reads them where they are), and whether the advice is good coaching, which a second reader says.",
+ "about": "RV85 (batch 18, B12; his pick A on question 294, 23 Dec 2026, from the second app audit's finding B1-12): Coach's take is three parts in this order - the move that mattered and what it cost, whole in the closed box's two lines (his best moment in a game he won); what his slips had in common, counted, two times or more; one thing to do that goes with it. Closed, the box shows the first part alone; \"more\" shows each part on a line of its own; a move is never parted over two lines. Gate 565's TC-RV85 lines. In node, his 40 recorded games in the order he played them and the audit's six in three voices (58 takes), and what the take would say of every other Miss, Mistake and Blunder in them: every claim is read out of the sentence's own words and held against the recorded engine lines and scores by the gate's own reading of the board, every count against what those moves' own screens say, and nine kinds of games to the letter. On screen, a pasted game and one of his own, opened from recorded numbers, at 375x761, 320x568 and his phone sideways. Since 24 Dec 2026 (the final read's review-words-1, 2 and 4) three more kinds of lines: what a take says the game did is what the game did (o), a game that ended another way than the board says is told so (p), and a game of an account he only follows sends him to no practice cards (q). NOT COVERED, said rather than implied: a review graded by the built-in engine, the 31 of his games the second audit read, which are not in the repository (gates/drive/takes.js reads them where they are), and whether the advice is good coaching, which a second reader says.",
  "gate": "gates/regress/565-coachs-take-leads-with-the-move-that-mattered.js",
  "env": {},
  "checks": [
@@ -11,6 +11,18 @@
   {
    "name": "in node",
    "match": "^TC-RV85[a-i] "
+  },
+  {
+   "name": "what the game did",
+   "match": "^TC-RV85o "
+  },
+  {
+   "name": "how the game ended",
+   "match": "^TC-RV85p "
+  },
+  {
+   "name": "a followed player's game",
+   "match": "^TC-RV85q "
   },
   {
    "name": "his phone 375x761",
@@ -74,6 +86,30 @@
    "why": "the tree before 24 Dec 2026: after 1.e4 Nc6 2.Nf3 Nf6 the take says 'the game never left the opening book' over a table that gives Black 71 percent and an Inaccuracy",
    "mustFailIn": [
     "in node"
+   ]
+  },
+  {
+   "name": "the-engines-line-told-as-the-games-deed",
+   "patch": "breaks/565-the-engines-line-told-as-the-games-deed.diff",
+   "why": "what the engine's line takes is told as what the game did, as before 24 Dec 2026: '30...Nxc4 won their queen and the game', where that move took back the piece that had just taken his queen, and '7...Ng4 lost your knight to 8.Qxg4' of a knight nobody took (the final read's review-words-1)",
+   "mustFailIn": [
+    "what the game did"
+   ]
+  },
+  {
+   "name": "how-it-ended-is-not-read",
+   "patch": "breaks/565-how-it-ended-is-not-read.diff",
+   "why": "the take does not ask how the game ended: a won game drawn by the same position three times is 'A clean game ... Try a stronger opponent next.' and one lost on the clock while winning says nothing of the clock (review-words-2)",
+   "mustFailIn": [
+    "how the game ended"
+   ]
+  },
+  {
+   "name": "a-followed-players-slips-go-into-his-practice",
+   "patch": "breaks/565-a-followed-players-slips-go-into-his-practice.diff",
+   "why": "of a game of an account he only follows the take says 'Try the 3 positions from this game in Practice mistakes', where nothing of it is put (review-words-4)",
+   "mustFailIn": [
+    "a followed player's game"
    ]
   }
  ],

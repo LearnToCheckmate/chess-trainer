@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4507,3 +4507,3 @@
+ function reviewText(a,ctx){let r=reviewText0(a,ctx);const w=(ctx&&ctx.maxw)||150;
+-  if(r&&ctx&&!ctx.engRep&&!ctx.next&&!ctx.nextPly&&sayBare(r.line)){const c2={...ctx,engRep:true},q=reviewText0(a,c2);if(q&&!sayBare(q.line)){r=q;ctx=c2;}}   /* the last move there is (rtRep) */
++  if(r&&ctx&&!ctx.engRep&&!ctx.next&&!ctx.nextPly&&false){const c2={...ctx,engRep:true},q=reviewText0(a,c2);if(q&&!sayBare(q.line)){r=q;ctx=c2;}}   /* the last move there is (rtRep) */
+   if(r&&!(ctx&&ctx.bare)&&r.more&&r.line&&r.line.length>w-14){const r2=reviewText0(a,{...ctx,maxw:w-14});if(r2)return {...r2,more:r2.more||r.more};}return r;}

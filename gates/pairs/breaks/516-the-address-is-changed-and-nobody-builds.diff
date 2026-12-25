@@ -3,7 +3,7 @@ index 06d608d..3003233 100644
 --- a/app-settings.json
 +++ b/app-settings.json
 @@ -3,3 +3,3 @@
-   "shortName": "Chess",
+   "shortName": "Sidekick",
 -  "address": "https://learntocheckmate.github.io/chess-trainer/",
 +  "address": "https://new.example.test/",
    "formerAddress": "",

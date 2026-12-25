@@ -26,11 +26,13 @@ jobs:
           sparse-checkout: |
             /android/
             /store/icon.js
+            /store/icon-source.png
             /gates/app-settings.js
             /.github/workflows/
             /app-settings.json
             /manifest.webmanifest
             /icon-512.png
+            /icon-maskable-512.png
             /.nojekyll
 
       - name: Check the project against Bubblewrap's rules
