@@ -3206,6 +3206,7 @@ As a player waiting for my game's review, I watch the board step through my game
 - Stop asks once, Stop review or Keep going; Keep going leaves it running; Stop review goes straight back to my games list and no review arrives after it. (TC-R389)
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
+- When I have gone Home meanwhile, Home stays where it is under that card, and Later leaves me on Home. (TC-R557rr10)
 
 ### US-R437 While a review runs the board is as wide as my screen
 *Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
