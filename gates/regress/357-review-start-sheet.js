@@ -167,7 +167,11 @@ L.run(async()=>{
 },'357-review-start-sheet');
 /* the Stop control sits in the waiting screen's scroller (below the fold on a short phone): scrolled to as a finger would, as gate 230 does */
 async function stopTap(b){await b.page.locator('[data-ct="ana-stop"]').last().click();await b.page.waitForTimeout(250);await b.page.locator('[data-ct="ana-stop-yes"]').last().click();await b.settle(700);}
+/* The account's document is kept, over the relaunch of ss10 too: since batch 18 AC15 an account this phone has saved to and whose document is gone is a deleted one, the app signs him out and what this
+   phone kept of him goes aside, the kept server review with it (red in RV87's round, 24 Dec 2026). gates/drive/stand-in-account.js does the same for a stand-in that is there before the page. */
 async function stubs(b){await b.page.evaluate(()=>{const C=window.CTCloud;window.__srv={q:[],stop:[],push:0,order:[]};
+  const DOC='g357-account',map=(v)=>!!v&&typeof v==='object'&&!Array.isArray(v),lay=(a,x)=>{const o={...a};for(const k of Object.keys(x))o[k]=map(o[k])&&map(x[k])?lay(o[k],x[k]):x[k];return o;},doc=()=>{try{return JSON.parse(sessionStorage.getItem(DOC)||'null');}catch(e){return null;}};
+  C._load=async()=>doc();C._save=async(d)=>{sessionStorage.setItem(DOC,JSON.stringify(lay(doc()||{},JSON.parse(JSON.stringify(d||{})))));};
   C._proWatch=(cb)=>{window.__proCb=cb;cb(window.__pro===true);return ()=>{};};
   C._pushEnable=()=>{window.__srv.push++;window.__srv.order.push('push');return Promise.resolve(true);};
   C._reviewQueue=(d)=>{window.__srv.q.push(JSON.parse(JSON.stringify(d)));window.__srv.order.push('queue');return Promise.resolve({jobId:'job-'+window.__srv.q.length});};

@@ -2745,6 +2745,35 @@ function theyTake(g2,c,A,m0,look){try{const g3=makeMove(g2,c);if(_mateInOne(g3)|
   const rk=look(),x=rk.find(z=>z.m.fr===c.fr&&z.m.fc===c.fc&&z.m.tr===c.tr&&z.m.tc===c.tc&&(z.m.promo||'')===(c.promo||''));if(!x||Math.abs(rk[0].v-x.v)>50)return false;if(rk[0]===x)return true;
   const mx=g2.turn==='w',deep=(m)=>minimax(makeFast(g2,m),2,-Infinity,Infinity,!mx);return (deep(rk[0].m)-deep(c))*(mx?1:-1)<=50;   // another move looks better: the two are read a move deeper ('hangs the knight (Qxd7)' where g5+ wins the queen)
   }catch(e){return true;}}
+/* batch 18, the final read (puzzles-tactics-2): WHAT HE WINS BACK AT ONCE IS OFF THE LOSS, ON WHATEVER SQUARE IT STANDS. The loss was counted on one square: 'Bxa6 hangs the bishop (bxa6)' stood over a pawn that
+   had guarded their knight, which Rxc6 then takes; 'Nxc3 drops the queen (Nxf4)' over a knight that takes theirs. _had: what a side could already win of a man on r,c on the board before (p0); _newWin: the most a
+   side can take on board g beyond that, counted to the end on that square, and with deep less what the other side can newly take after it; _checkWin: the most he is sure of after a check, whatever they reply;
+   _drawByChecks: he can give check for ever (every reply leads back to a board he has checked from). _backFor puts them together for one capture c of theirs, and says it only where the app's own search, three
+   moves on, finds him that much better too: 'drops the rook (Rxc7)' stands where Nxc2 would take their queen and Rxc8+ comes first. v: what he is sure to win back; off: elsewhere than on that square, or as a draw
+   by checks without end; t: the one man it is, taken for nothing; dear: that man is worth as much as the one he lost. */
+function _had(p0,side,r,c,t){const y=p0.board[r]&&p0.board[r][c];if(!y||y.c===side||y.t!==t)return 0;let b=0;
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const q=p0.board[i][j];if(!q||q.c!==side||!moveHits(p0.board,i,j,r,c))continue;const nb=applyMove(p0.board,{fr:i,fc:j,tr:r,tc:c});if(q.t==='k'&&isAttacked(nb,r,c,opp(side)))continue;
+    b=Math.max(b,(SEEVAL[t]||0)-seeSq({...p0,board:nb,turn:opp(side),ep:null},r,c,opp(side)));}
+  return b;}
+function _newWin(g,side,p0,deep){const G=g.turn===side?g:{...g,turn:side,ep:null},m0=_pzMat(G,side),out={v:0,t:null,free:false};
+  for(const m of getLegal(G)){const x=(G.board[m.tr]&&G.board[m.tr][m.tc])||(m.epCap?{t:'p'}:null),pr=m.promo&&/q/i.test(m.promo);if((!x&&!pr)||(m.promo&&!pr))continue;
+    const n=makeMove(G,m),got=_pzMat(n,side)-m0,on=Math.max(0,seeSq(n,m.tr,m.tc,n.turn));if(got-on<=out.v)continue;
+    const p=p0.board[m.fr]&&p0.board[m.fr][m.fc],had=x?_had(p0,side,m.epCap?m.fr:m.tr,m.tc,x.t):(p&&p.t==='p'&&p.c===side&&!p0.board[m.tr][m.tc]?got-on:0);
+    const v=got-(deep?Math.max(on,_newWin(n,n.turn,p0,0).v,_checkWin(n,p0)):on)-had;if(v>out.v){out.v=v;out.t=x?x.t:null;out.free=!!x&&!pr&&v===(SEEVAL[x.t]||0);}}
+  return out;}
+function _checkWin(g3,p0){let b=0;const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>12)continue;
+    const x=g3.board[m.tr]&&g3.board[m.tr][m.tc],m3=_pzMat(g3,me)+(x?_had(p0,me,m.tr,m.tc,x.t):0);let lo=99;
+    for(const r of rs){const g=makeMove(n1,r);lo=Math.min(lo,_mateInOne(g)?99:_pzMat(g,me)-m3+_newWin(g,me,p0,0).v);if(lo<=b)break;}
+    if(lo>b)b=lo;}return b;}
+function _drawByChecks(g3){const key=(g)=>g.board.map(r=>r.map(q=>q?q.c+q.t:'-').join('')).join('/');let work=0;
+  const go=(g,seen,d)=>{for(const m of getLegal(g)){if(++work>900)return false;const n1=makeMove(g,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>3)continue;const at=seen.concat(key(g));
+      if(rs.every(r=>{const n=makeMove(n1,r);return at.includes(key(n))||(d>0&&go(n,at,d-1));}))return true;}return false;};
+  return go(g3,[],3);}
+function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
+    if(_drawByChecks(g3))return {v:99,t:null,off:true,draw:true};
+    if(el<=back||!(real<1||(el>back+1&&real<=V0-2.5)))return {v:back,t:null};
+    const w=me==='w'?1:-1,D=(minimax(g3,2,-Infinity,Infinity,me==='w')-evaluate(g3.board))*w/100;if(D<el-1.2)return {v:back,t:null};
+    return {v:el,t:!back&&W.free&&W.v===el?W.t:null,off:true,dear:W.v===el&&(SEEVAL[W.t]||0)>=V0};}catch(e){return {v:0,t:null};}}
 function wrongWhy(pos,mv,A){
   try{
     const g2=makeMove(pos,mv);if(getStatus(g2)!=='playing'&&getStatus(g2)!=='check')return null;
@@ -2756,14 +2785,19 @@ function wrongWhy(pos,mv,A){
     const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
     for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
       const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
-      for(const c of caps){const back=seeSq(makeMove(g2,c),tr,tc,me),lose=(SEEVAL[L.t]||0)-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
+      const was0=L.moved&&mv.promo?1:(SEEVAL[L.t]||0);let part=null;   /* a new queen is the pawn it was; part: what is given up for something won elsewhere, said where no other capture costs him more */
+      for(const c of caps){const g3=makeMove(g2,c),back=seeSq(g3,tr,tc,me),lose=was0-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
         if(lose===0&&!(cap0&&!back&&L.moved))continue;   // even only after more is taken there, or in another place: no word for it here, the engine's reply is asked
         if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
+        const B=_backFor(pos,g2,c,was0,took),told=took+back>=3&&(B.draw||!(B.dear||was0-took-B.v<=lose/2));   /* a price that is named already ('gives up the queen for a knight') stays, also where checks then draw, unless he takes as dear a man or half of the rest comes back too */
+        if(B.off&&!told){
+          if(B.t&&was0-took-B.v>=1&&!part)part={kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:'gives up the '+PNAME[L.t]+' for '+_matWords((cap0?[cap0.t]:[]).concat(B.t))+how};continue;}
         const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
         const got=(cap0?[cap0.t]:[]).concat(free&&back?[by0]:[]);   // all that comes back for it: what the move took, and the man that takes when it can be taken for nothing in its turn
-        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}}
+        return {kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:(took+back>=3?('gives up the '+PNAME[L.t]+' for '+_matWords(got)):was0===1?'loses the pawn':((L.moved?'hangs the ':'drops the ')+PNAME[L.t]))+how};}
+      if(part)return part;}
     return trade;
   }catch(e){return null;}
 }
@@ -2880,8 +2914,9 @@ function missWhy(pos,mv,bestMv){
    mover's side (the caller's second search; null when it has none), so a drop of 1.5 pawns or more that crosses a band reads
    "... : you go from winning to level" even when the band after is not below -1.5. Where both hold they are joined. */
 /* was (PZ19): the wrong move as it is written on the line; a reply spelt the same is said by its piece (sameReply). Without it nothing changes.
-   took (PZ22): what the wrong move had just taken, {t, tr, tc}. A reply that takes back there has won only what is over: 'Qxd5 allows Nxd5, winning the queen' was a queen for a queen. */
-function replyWhy(g2,r,sc,base,pv,was,took){
+   took (PZ22): what the wrong move had just taken, {t, tr, tc}. A reply that takes back there has won only what is over: 'Qxd5 allows Nxd5, winning the queen' was a queen for a queen.
+   p0 (the final read, puzzles-tactics-2): the board before the wrong move. A man he wins back at once on another square (_backFor), and a new queen that was a pawn, are not said to be won: the standing says it. */
+function replyWhy(g2,r,sc,base,pv,was,took,p0){
   try{const s0=toSAN(g2,r,applyMove(g2.board,r)),by=sameReply(was,g2,r,s0),s=by?(by+' to take back'):s0,sq=by?(': '+by+' takes back'):(' ('+s0+')'),g3=makeMove(g2,r);if(getStatus(g3)==='checkmate')return 'allows mate'+sq;
     if(sc&&sc.mate!=null&&sc.mate>0)return 'allows mate in '+sc.mate+sq;
     /* #550 helper B, jobs/drill-reply-capture-with-check-described-by-its-side-effect-2026-11-13: a reply that gives check is described by
@@ -2892,15 +2927,16 @@ function replyWhy(g2,r,sc,base,pv,was,took){
        capture was looked at, so Qxg5 taking a knight read "allows Qxg5, a fork". A reply that takes a minor piece or more, or trades even,
        names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
     const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
+    const _new=!!p0&&!!cap&&/=/.test(String(was||''))&&!(p0.board[r.tr][r.tc]&&p0.board[r.tr][r.tc].c===cap.c),_B=!!p0&&!!cap&&!_new&&(SEEVAL[cap.t]||0)>=3?_backFor(p0,g2,r,SEEVAL[cap.t],_tb):null,_off=_new||!!(_B&&_B.off),_all=_new||(_off&&(_B.dear||SEEVAL[cap.t]-_tb-_B.v<1));   /* _off: it is not 'won', a part of it comes back at once; _all: he takes as dear a man himself, or nothing is lost in the end: it is not told as taken either */
     let capW='';if(cap){const mp=g2.board[r.fr][r.fc];const cv=SEEVAL[cap.t]||0,mv=mp?(SEEVAL[mp.t]||0):0;const back=seeSq(g3,r.tr,r.tc,g3.turn)>0;   /* PZ22: a trade is one where taking back pays; 'cxd5, trading pawns' stood where the pawn could be taken back only at a loss */
       if(mp&&back&&cv===mv&&cv>=1)capW=cap.t===mp.t?('trading '+PNAME[cap.t]+'s'):('trading their '+PNAME[mp.t]+' for your '+PNAME[cap.t]);
-      else if(cv>=3)capW='taking your '+PNAME[cap.t];
+      else if(cv>=3&&!_all)capW='taking your '+PNAME[cap.t];
       if(_tb&&_net<1)capW=(_net===0&&cap.t===took.t)?('trading '+PNAME[cap.t]+'s'):by?'':'taking back';}
     else if(r.promo)capW='a new '+(PNAME[String(r.promo).toLowerCase()]||'queen');   /* PZ22: 'g1=Q, which hits the rook on a7' named what the new queen looks at and not the queen */
     /* PZ22, the second reader: 'a forking check' names nothing he can look at. The check comes first and the dearest of his pieces it also hits is named with its square; with a capture before it there is no room for that, and it is 'a check and a fork' */
     const alsoHits=()=>{const kg=findKing(g3.board,g3.turn);if(!kg||!moveHits(g3.board,r.tr,r.tc,kg[0],kg[1]))return null;let b=null;for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g3.board[y][x];if(q&&q.c===g3.turn&&q.t!=='k'&&moveHits(g3.board,r.tr,r.tc,y,x)&&(!b||(SEEVAL[q.t]||0)>b.v))b={v:SEEVAL[q.t]||0,t:q.t,sq:rc2sq(y,x)};}return b;};
     const sh=whyShape(g2,r,null);if(sh===' forks two pieces'){const h=chk&&!capW?alsoHits():null;if(!(/^t(rad|aking back)/.test(capW)&&sc&&sc.mate==null&&sc.cp>=150))return 'allows '+s+', '+(capW?capW+', ':'')+(h?('a check that also hits your '+PNAME[h.t]+' on '+h.sq):chk?'a check and a fork':'a fork');}   /* after an even trade that leaves him losing, that is what is said (below) and not the fork */if(sh===' is a discovered check')return 'allows '+s+', '+(capW?capW+', ':'')+'a discovered check';
-    if(sh===' wins material'&&cap&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
+    if(sh===' wins material'&&cap&&!_off&&(SEEVAL[cap.t]||0)>=3&&_net>=1)return 'allows '+s+', winning the '+PNAME[cap.t]+(_tb>=3?(' for a '+PNAME[took.t]):'')+(chk?' with check':'');
     let gist='';try{const gi=moveGist(g2,r);gist=((gi&&gi.did)||[]).find(x=>/^(hits|chases|pins) /.test(x))||'';}catch(e){gist='';}
     /* #550 jobs/drill-reply-description-leads-with-a-side-effect-not-the-capture-2026-11-13: on r4rk1/np6/3pNq1Q/p2p4/2bP4/2P5/3B1PPP/R3R1K1 w
        after 1.h3 the line read "allows Qxh6, which hits the bishop on d2" - Qxh6 TAKES WHITE'S QUEEN and Bxh6 takes back, so the side effect was
@@ -3237,7 +3273,7 @@ function explainLine(fen,pv,k,no0){
          concreteRead's stops-a-mate, moves-out-of-attack and mate-threat readings - and a move that is the only legal one says so. */
       try{const inChk=isInCheck(g.board,me);
         if(!why&&inChk&&pc)why=pc.t==='k'?'steps out of check':'blocks the check';
-        if(!why&&!inChk&&pc){const cr=concreteRead(g,m);if(cr&&cr.say&&(cr.k==='threat'||cr.k==='save'||cr.k==='matethreat'))why=String(cr.say).replace(/^\S+ /,'').replace(/\.$/,'');}
+        if(!why&&!inChk&&pc){const cr=concreteRead(g,m);if(cr&&cr.say&&(cr.k==='threat'||cr.k==='save'||cr.k==='fork'/* it came after 'save' until the final read of batch 18 */||cr.k==='matethreat'))why=String(cr.say).replace(/^\S+ /,'').replace(/\.$/,'');}
         if(mo.indexOf('mate')<0&&getLegal(g).length===1)why=(why?(why+', '):'')+'the only legal move';}catch(e){}
       out.push({san:(g.turn==='w'?(no+'.'):(i===0?(no+'\u2026'):''))+san,why});
       if(g.turn==='b')no++;/* batch 13, HEX-R-08: `chain` says the capture just made was ITSELF a take-back, so the next capture on the square wins what it takes
@@ -3754,7 +3790,9 @@ function concreteRead(pos,mv){
     /* PZ21: who gives the check. by.own: the man that moves; else the one behind it, and a castle's is the rook's */
     const _by=st2==='check'?_checkBy(g2.board,me,mv.tr,mv.tc):null,_off=!!_by&&!_by.own,_cast=!!mv.castle;
     if(inChk){const net=_mvCapNet(pos,g2,mv);if(net>0){const o=_crOut(pos,mv,san),x=pos.board[mv.tr][mv.tc]||{t:'p'},back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);return {k:'take',hint:o.hint,say:san+' wins the '+nm(x.t)+(back>0?' for the '+nm(pc.t):'')+'.'};}return _crOut(pos,mv,san);}
-    if(_ft){const on=nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'');return _off&&!_cast?{k:'forkcheck',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check, and the '+nm(pc.t)+' hits the '+on+'.',say:san+' uncovers a check from the '+nm(_by.t)+' and attacks the '+on+'.'}
+    /* the final read of batch 18 (puzzles-tactics-3): THE POINT FIRST. A check that takes as much as the man it also hits, or more, is told as the capture (below): 'Your queen has a check that also hits the
+       rook on h8' stood over Qxf6+, a queen that nothing guards, and on 24 hints like it. */
+    if(_ft&&_mvCapNet(pos,g2,mv)<(SEEVAL[_ft.t]||0)){const on=nm(_ft.t)+(_ft.sq?' on '+_ft.sq:'');return _off&&!_cast?{k:'forkcheck',hint:'Move your '+nm(pc.t)+': the '+nm(_by.t)+' behind it gives check, and the '+nm(pc.t)+' hits the '+on+'.',say:san+' uncovers a check from the '+nm(_by.t)+' and attacks the '+on+'.'}
       :{k:'forkcheck',hint:'Your '+nm(pc.t)+' has a check that also hits the '+on+'.',say:san+' checks the king and attacks the '+on+'.'};}
     if(st2!=='check'){   /* PZ21: his own check comes before their threat */
       const gN={...pos,turn:them,ep:null};const thr=_mateInOne(gN);
@@ -3766,7 +3804,15 @@ function concreteRead(pos,mv){
       const back=seeSq({...g2,turn:them},mv.tr,mv.tc,them);const net=(SEEVAL[cap.t]||0)-Math.max(0,back);
       if(net>0)return {k:'take',hint:'Their '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc))+' can be taken. Take it with the '+nm(pc.t)+'.',say:san+' wins the '+nm(cap.t)+(back>0?' for the '+nm(pc.t):'')+'.'};
     }
-    if(st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
+    const _safeL=seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0;
+    /* the final read of batch 18 (puzzles-tactics-3): and a fork is told before the attack on the piece that makes it ('Your knight on e6 is under attack ... Move it away' over Ng5, which hits the rook and
+       the bishop); fk is read for (2) below */
+    const _fk=(()=>{if(st2==='check'||!_safeL||pc.t==='k')return null;const fk=[];let fresh=false;
+      for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g2.board[r][c];if(!t||t.c!==them||t.t==='k'||t.t==='p')continue;
+        if(!moveHits(g2.board,mv.tr,mv.tc,r,c))continue;
+        if((SEEVAL[t.t]||0)>(SEEVAL[pc.t]||0)||seeSq({...g2,turn:me,ep:null},r,c,me)>0){fk.push({t:t.t,sq:rc2sq(r,c)});if(!moveHits(pos.board,mv.fr,mv.fc,r,c))fresh=true;}}
+      return fk.length>=2&&fresh?fk.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0)).slice(0,2).map(x=>'the '+nm(x.t)+' on '+x.sq).join(' and '):null;})();
+    if(!_fk&&st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
       const a=_cheapAttacker(pos.board,mv.fr,mv.fc,them);
       if(a&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0)return {k:'save',hint:'Your '+nm(pc.t)+' on '+rc2sq(mv.fr,mv.fc)+' is under attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'. Move it away.',say:san+' moves the '+nm(pc.t)+' out of the attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'.'};
     }
@@ -3778,19 +3824,11 @@ function concreteRead(pos,mv){
            (Nc6 on Qd8 and Rb8 used to name only the rook, through the attack reading below).
        (3) A PIN: a bishop, rook or queen lands in line with one of their pieces (a knight or bigger) with the king, or a piece worth more
            than both, behind it on the same line. */
-    const _safeL=seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0;
     if(st2!=='check'&&_safeL){
       const gT={...g2,turn:me,ep:null};const mt=(isInCheck(pos.board,me)||!_mateInOne(pos))?_mateInOne(gT):null;   /* a mate the mover already had is not a threat this move sets up */
       if(mt){const ms=toSAN(gT,mt,applyMove(gT.board,mt)).replace(/[+#]$/,'');return {k:'matethreat',hint:'One move sets up a mate threat on '+rc2sq(mt.tr,mt.tc)+'.',say:san+' threatens '+ms+' mate.'};}
     }
-    if(st2!=='check'&&_safeL&&pc.t!=='k'){
-      const fk=[];let fresh=false;
-      for(let r=0;r<8;r++)for(let c=0;c<8;c++){const t=g2.board[r][c];if(!t||t.c!==them||t.t==='k'||t.t==='p')continue;
-        if(!moveHits(g2.board,mv.tr,mv.tc,r,c))continue;
-        if((SEEVAL[t.t]||0)>(SEEVAL[pc.t]||0)||seeSq({...g2,turn:me,ep:null},r,c,me)>0){fk.push({t:t.t,sq:rc2sq(r,c)});if(!moveHits(pos.board,mv.fr,mv.fc,r,c))fresh=true;}}
-      if(fk.length>=2&&fresh){fk.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0));const two=fk.slice(0,2).map(x=>'the '+nm(x.t)+' on '+x.sq).join(' and ');
-        return {k:'fork',hint:'Your '+nm(pc.t)+' can attack '+two+' at once.',say:san+' forks '+two+'.'};}
-    }
+    if(_fk)return {k:'fork',hint:'Your '+nm(pc.t)+' can attack '+_fk+' at once.',say:san+' forks '+_fk+'.'};
     if(_safeL&&(pc.t==='b'||pc.t==='r'||pc.t==='q')){
       const rays=pc.t==='b'?[[-1,-1],[-1,1],[1,-1],[1,1]]:pc.t==='r'?[[-1,0],[1,0],[0,-1],[0,1]]:[[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
       for(const [dr,dc] of rays){let r=mv.tr+dr,c=mv.tc+dc,first=null;
@@ -7643,7 +7681,7 @@ function tryWhy(g,mv,at,out){try{const post=makeMove(g,mv),side=g.turn;if(getSta
     const F=at&&out?factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:out.pv,cpW:out.w}}):null,lost=F?F.lost>=1||!!(F.after.mate&&F.after.mate.side!==side):null;
     const ww=wrongWhy(g,mv,{sol:bm?[spotSan(g,bm)]:[],reply:[]});if(ww&&(ww.kind==='mate'||lost===null||(ww.kind==='trades'?!lost:lost)))return ww.text;
     const mw=bm?missWhy(g,mv,bm):null;if(mw&&(!rep||!mw.reply||cleanSAN(mw.reply)===spotSan(post,rep)))return mw.text+tryFalls(mw,F);
-    if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null)||'';}catch(e){return '';}}
+    if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null,g)||'';}catch(e){return '';}}
 function tryIdea(g,mv,at,no){try{const post=makeMove(g,mv);if(getStatus(post)==='checkmate')return 'is mate';if(!at||fxU(mv)!==at.best)return '';const rest=at.pv.slice(1),rep=rest[0]?uciToMove(post,rest[0]):null,a=sfGradePly(g,mv,at.w,at.w,null,at.best,null,null,undefined,true,{}),F=factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:rest,cpW:at.w},rep:rest[0]||null,thr:null});if(F)a.fx=F;
     const r=reviewText(a,{pos:g,ply:{move:mv,san:toSAN(g,mv,post.board)},prev:null,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:no||1,label:effLabel(a.cls,0,0),userColor:g.turn,maxw:150});
     const m=/(?:^|\. )It (.+?)\.(?= |$)/.exec(((r&&r.line)||'').replace(/\b\d+\.+(?=[A-Za-z])|\.\.\.(?=[A-Za-z])/g,''));return m?m[1]:'';}catch(e){return '';}}   // the sentence ends at a dot that ends one; before a move the number goes, and the three dots of a move of Black's
@@ -7959,7 +7997,7 @@ const PUZZLES=[
     sol:["Qxh7#"], reply:[],
     hint:"The bishop on d3 is aiming straight at h7. What if the queen joined it there?",
     explain:"Qxh7#: queen and bishop, the deadliest attacking duo. The bishop guards h7, so the queen is immune, and the king is smothered by its own pieces. This is the engine behind the famous 'Greek gift' sacrifice." },
-  { fen:"q3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", goal:"White to move: win the queen", motif:"Knight fork", level:"Medium",
+  { fen:"q3k3/8/8/1N6/8/8/7P/4K3 w - - 0 1" /* the pawn on h2 since the final read of batch 18 (puzzles-tactics-5): without it the queen was won into king and knight against a bare king, a dead draw */, goal:"White to move: win the queen", motif:"Knight fork", level:"Medium",
     sol:["Nc7+"], reply:[],
     hint:"Look for a knight move that attacks the king and something valuable at the same time.",
     explain:"Nc7+: a royal fork. The knight checks the king and attacks the queen on a8 at once; the king must move, and then Nxa8 scoops the queen. Knights are the masters of the fork." },
@@ -8093,7 +8131,7 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g24:'takes the pawn, and Black\'s h-pawn is free to run',g43:'takes the rook back with check, and the rook on d2 falls next',g56:'takes a pawn with check, and the rook joins in on f1',
   g98:'takes a rook back with check, and the d-pawn will cost them the bishop',g100:'gets to the last pawns first',g142:'goes for the pawn on g3, which nothing can guard',
   g150:'goes for the pawn on h4, which nothing can guard',g157:'leaves only kings and pawns, and the f-pawn gets home first',g185:'pins the rook on f2 to the king, and it cannot be saved',
-  g215:'uncovers a check from the queen and attacks their queen, which falls next',g257:'joins the pawn on f2, and their king cannot hold both',g258:'attacks the king and the rook on a8 at once',
+  g215:'uncovers a check from the queen and attacks their queen, which falls next',g216:'takes the second rook, but their Kf2 wins one back',g257:'joins the pawn on f2, and their king cannot hold both',g258:'attacks the king and the rook on a8 at once',
   g269:'checks the open king, and the bishop on f7 falls soon',g274:'takes the queen, but their Bd8 wins a rook back',g280:'goes for the pawn on a3, which nothing can guard',g287:'takes the queen, but their e5 wins one back for a rook',g290:'takes a second pawn, and the b-pawn is free to run',
   g299:'takes a second pawn with check, and the c-pawn is soon a queen',g301:'can only be stopped by giving up the rook',g320:'takes the rook and opens the queen\'s line to the knight on h5',
   g353:'takes the knight, and when they take back the queen breaks in on g6',g358:'is in time to stop the e-pawn, and then their pawns fall',
@@ -8107,7 +8145,7 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g546:'takes the pawn that f4 was guarding, and the d-pawn is free to run',g557:'checks the king, and the rook behind it on g8 falls next',
   g565:'blocks the check, and only giving up the queen stops mate',g567:'drives the king into the open, and the bishop and rook join in',
   g575:'takes a third pawn with check, and their king cannot get away from the checks',g578:'opens the bishop\'s line to the knight on f3, pinned to the king',g589:'traps the queen',
-  g591:'checks the open king, and the knight takes on f6 next',g595:'attacks the king and the rook on a8 at once',g609:'checks, and the rook on c6 falls next',g612:'takes the rook, and the d-pawn is soon a queen',
+  g591:'checks the open king, and the knight takes on f6 next',g595:'attacks the king and the rook on a8 at once',g599:'takes the queen, but their Bc3 wins a rook back for a bishop',g609:'checks, and the rook on c6 falls next',g612:'takes the rook, and the d-pawn is soon a queen',
   g620:'takes the bishop, and if the queen takes back, the knight on e5 falls',g621:'attacks the queen on d2 and the bishop on b2 at once',
   g623:'helps the h-pawn home, and the rook alone cannot stop it',g625:'checks the king, and the queen behind it on h8 cannot be saved',g628:'takes the rook, but their Rb7 wins a bishop back',g630:'attacks the king and the rook on b5 at once',
   g636:'attacks the king and the rook on h7 at once',g637:'blocks the check, and only giving up the queen stops mate',g638:'takes a pawn with check, and the knight on g3 is lost',
@@ -8141,7 +8179,7 @@ const PZ_END={};'g31 g82 g85 g97 g102 g106 g212 g340 g371 g413 g444 g480 g594 g6
   g868:'attacks the rook on c8 and clears the way for the f-pawn',g873:'attacks the knight on e5 again, with their king in the open',
   g875:'takes the bishop: both have a queen, and Black has the h-pawn as well'});
 /* the second reader's find (batch 18 B8): on 23 last boards another piece of his hangs than the one that moved last, so 'wins the rook' was said where his knight is taken next. PZ_THEN: the captures that come
-   next there, by the engine's line for that board; the sum counts them (gate 551 TC-PZ23n holds it to that line). Six more have their end in PZ_END: the d-pawn and two rooks (g612, g791), and four where a move of theirs forks or traps next. */
+   next there, by the engine's line for that board; the sum counts them (gate 551 TC-PZ23n holds it to that line). Six more have their end in PZ_END: the d-pawn and two rooks (g612, g791), and four where a move of theirs forks or traps next (six since the final read, puzzles-tactics-4: 'That wins a rook' stood over g216, where Kf2 hits that rook and a knight his queen; and g599). */
 const PZ_THEN={g42:'hxg4 fxg4',g139:'Bxd7',g190:'cxd3',g246:'fxg5 Qxc5',g250:'Qxg4 Bxc1 Qc4+ Ke8 Raxc1',g311:'Kxf8 Kxf2',g328:'gxf3 gxf6',g364:'Raxd1',g458:'Rxe6',g548:'exd5 Qxd5',g597:'Nxc3',g615:'gxf3 Qxf3',g667:'bxc6',
   g677:'Bxd1 Nxc6',g688:'Rxe5',g691:'Bxf6',g705:'Bxe4+ dxe4 Rxd1 Raxd1',g747:'cxb5 Rxb5',g752:'dxe3 Qxe3',g757:'Rxd5',g766:'Nxc4 gxf3 Nxd6+ Kc6 Nxf5',g800:'Kxh7',g809:'Qxg6 Bxf2+'};
 function pzWon(p){
@@ -8179,6 +8217,15 @@ function pzWon(p){
   const lc=mv.filter(e=>e.k>0&&e.cap).pop();if(!lc)return s+'.'+sum;const pv=ev[ev.indexOf(lc)-1];   // the gain came first, or more is taken after the line: its last capture ends it
   return s+at(lc.k)+lc.san+' takes the '+thing(lc)+(pv.cap&&pv.to===lc.to&&(!then.length||V(pv.cap)===V(lc.cap))?' back':'')+'.'+sum;
 }
+/* the final read of batch 18 (puzzles-tactics-3): A FORK IS THE HINT WHERE THE PUZZLE'S OWN MOVES PROVE IT. concreteRead names a fork only where both men are his to take and the forking piece is safe; on ten
+   puzzles the hint spoke of something else ('Your pawn on a2 is attacked by the bishop on e6. Look after it.' over d5, which hits the knight and the bishop). Here the quiet move that hits two of their men,
+   one of them newly, is told so when his next move takes one of the two, where it stood or where it went, or when one of them is worth more than the piece that hits it. '' otherwise. */
+function _pzFork(g,d,p,k){try{if(d.cap||d.st==='check'||d.m.promo||d.pc.t==='k')return '';const me=g.turn,T=[];let fresh=false;
+  for(const m of getLegal({...d.g2,turn:me,ep:null})){if(m.fr!==d.m.tr||m.fc!==d.m.tc)continue;const t=d.g2.board[m.tr][m.tc];if(!t||t.c===me||t.t==='k'||(SEEVAL[t.t]||0)<3||T.some(q=>q.r===m.tr&&q.c===m.tc)/* a pawn's four new pieces on one square are one */)continue;T.push({t:t.t,r:m.tr,c:m.tc});if(!moveHits(g.board,d.m.fr,d.m.fc,m.tr,m.tc))fresh=true;}
+  if(T.length<2||!fresh)return '';T.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0));const two=T.slice(0,2),r=p.reply&&p.reply[k]&&_sanDesc(d.g2,p.reply[k]),x=r&&p.sol[k+1]&&_sanDesc(r.g2,p.sol[k+1]);
+  const falls=!!(x&&x.cap)&&two.some(q=>{const went=r.m.fr===q.r&&r.m.fc===q.c;return x.m.tr===(went?r.m.tr:q.r)&&x.m.tc===(went?r.m.tc:q.c);});
+  return falls||(SEEVAL[two[0].t]||0)>(SEEVAL[d.pc.t]||0)?'Your '+(PNAME[d.pc.t]||'piece')+' can attack '+two.map(q=>'the '+(PNAME[q.t]||'piece')+' on '+rc2sq(q.r,q.c)).join(' and ')+' at once.':'';}catch(e){return '';}}
+const _pzForkOver=(cr)=>!cr||/^(save|defend|attack)$/.test(cr.k);   // the readings a fork's words stand before
 function pzText(p){
   if(!p)return {hint:'',explain:''};
   const ext=!!p.ext&&!p.mine/* a drill card has its own (cardHint, brilHint) */&&/^lichess:/.test(p.id);   /* PZ21: the Daily puzzle and the online packs came with one line for every puzzle, 'Find the strongest forcing line: checks, captures and threats.', quiet answers too; their first hint is read from the position now, as their later ones are (PZ15) */
@@ -8190,7 +8237,9 @@ function pzText(p){
     if(d0){
       const nm=(t)=>PNAME[t]||'piece';
       const mn=_pzMateIn(p),in0=isInCheck(g0.board,g0.turn),cr0=concreteRead(g0,d0.m),cr=mn&&!in0&&cr0&&cr0.k==='mate2'&&d0.st!=='check'?null:cr0;   /* PZ21: 'There is mate in two.' alone is the task read back */
+      const fk=!mn&&!in0&&_pzForkOver(cr0)?_pzFork(g0,d0,p,0):'';
       if(mn&&!in0&&cr&&cr.k==='mate1')hint=_pzMate(g0,d0);
+      else if(fk)hint=fk;
       else if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
       else if(d0.st==='check')hint=(mn?('It is mate in '+mn+'. '):'')+(d0.sac?('A check works here, even though it gives up your '+nm(d0.pc.t)+'.'):'Start with a check.');
       else if(d0.cap)hint='Start by taking the '+nm(d0.cap.t)+'.';
@@ -8215,10 +8264,10 @@ function pzHintAt(p,k){
     let g=p.fen?fromFEN(p.fen):p.pos;for(let i=0;i<k;i++){g=_sanDesc(g,p.sol[i]).g2;const r=p.reply&&p.reply[i];if(r)g=_sanDesc(g,r).g2;}
     const d=_sanDesc(g,p.sol[k]),m=d.m,nm=(t)=>PNAME[t]||'piece',cr=concreteRead(g,m),inChk=isInCheck(g.board,g.turn),mn=_pzMateIn(p)&&!inChk;
     const other=!!cr&&((m.promo&&!/^(mate1|mate2|forkcheck|take|incheck)$/.test(cr.k))||(mn&&cr.k==='mate2'&&d.st!=='check'));   /* a reading about something else than the move, or the count of moves alone (PZ21) */
-    const own=m.promo?_pzPromo(d):d.st==='check'?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
+    const own=m.promo?_pzPromo(d):d.st==='check'&&!(cr&&cr.k==='take')/* a man won with a check, a second time on one square: 'Now take the rook.' */?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
     const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
-    const last=pzHintAt(p,k-1);
-    const t=[mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
+    const last=pzHintAt(p,k-1),fk=!_pzMateIn(p)&&!inChk&&_pzForkOver(cr)?_pzFork(g,d,p,k):'';
+    const t=[fk,mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
   }catch(e){return PZ_FINISH;}
 }
 
@@ -11604,7 +11653,8 @@ function EndRound({btn,children}){const r=useRef(null);useLayoutEffect(()=>{cons
   return(<div ref={r} style={{position:'relative',display:'flow-root'}}><span data-end="keep" aria-hidden="true" style={{float:'right',width:104+END_GAP,height:44}}/>{children}{btn}</div>);}
 /* fix (LS45, as drawn on question 311): the page's own box, not a pop-up: as tall as its place whatever it says, with no close and no tail. 'low': the smallest phone's, where 13 on 17 makes four lines of three;
    on any other phone a text that is longer than the box is written so by itself (sm: the text, fixKey, and the room it was too long for), so its last line does not hide under the fade. tall (DR18): no taller than so many points where the place has more. */
-function MvBubble({ct,txtCt,label,head,solo,small,fix,fixKey,tall,full,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,foot,end,words,children}){
+/* pin (LS31, 24 Dec 2026): a row under the words that never scrolls away with them, whatever room there is. */
+function MvBubble({ct,txtCt,label,head,solo,small,fix,fixKey,tall,full,ink,onClose,closeLabel,side,sqAt,topAt,botAt,cover,sq,z,foot,pin,end,words,children}){
   const [wd,setWd]=useState(null);const W=words&&wd?CHESS_WORDS[wd.i]:null,keep=W?wd.h:0,wBack=()=>setWd(null);if(W){head=W.w;ink='info';solo=false;foot=null;end=null;closeLabel='Back to the words';children=<WordLine i={wd.i} go={words.go} here={words.here}/>;}
   const ref=useRef(null),txtRef=useRef(null),inRef=useRef(null);const [fit,setFit]=useState({room:0,min:44,top:0,th:null,tx:null,ty:null});const [more,setMore]=useState(false);const [,setTick]=useState(0);const [sm,setSm]=useState(null),low=fix==='low'||(!!fix&&sm===fixKey+'|'+fit.room);
   useEffect(()=>{const f=()=>setTick(t=>t+1);window.addEventListener('resize',f);let ro=null;if(typeof ResizeObserver!=='undefined'&&inRef.current){ro=new ResizeObserver(f);ro.observe(inRef.current);}/* a text size changed after layout re-sizes the words without a render: measure again from them */return()=>{window.removeEventListener('resize',f);if(ro)ro.disconnect();};},[!!W]);   /* LS43: a word's line is another text box */
@@ -11641,6 +11691,7 @@ function MvBubble({ct,txtCt,label,head,solo,small,fix,fixKey,tall,full,ink,onClo
       {more&&<div data-ct={ct+'-fade'} aria-hidden="true" style={{position:'absolute',left:0,right:row?10:40,bottom:0,height:20,background:'linear-gradient(rgba(245,243,238,0),'+MVB_BG+')',pointerEvents:'none'}}/>}
     </div>
     {foot&&room>=MVB_FOOT&&<div style={{flex:'0 0 auto',padding:'6px 8px 2px 0'}}>{foot}</div>}
+    {pin&&<div style={{flex:'0 0 auto',padding:'0 10px 0 0',fontSize:small?14:14.5,lineHeight:(small?MVB_LN2:MVB_LN)+'px'}}>{pin}</div>}
     {!side&&fit.tx!=null&&<div data-ct={ct+'-tail'} aria-hidden="true" style={{position:'absolute',bottom:-T,left:fit.tx-T,width:0,height:0,borderLeft:T+'px solid transparent',borderRight:T+'px solid transparent',borderTop:T+'px solid '+MVB_BG}}/>}
     {side&&fit.ty!=null&&<div data-ct={ct+'-tail'} data-side="left" aria-hidden="true" style={{position:'absolute',left:-T,top:fit.ty,width:0,height:0,borderTop:T+'px solid transparent',borderBottom:T+'px solid transparent',borderRight:T+'px solid '+MVB_BG}}/>}
   </div>);
@@ -11806,8 +11857,9 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
   const tuSay=(msg)=>setTu(p=>p?{...p,msg}:p);
   const tuTap=(r,c)=>{if(!tu||tu.done||tu.wait)return;const g=turnAt(T,tu.mv);if(!g)return;const p=g.board[r][c],mine=!!p&&p.c===g.turn;
     if(!tu.sel){if(mine)setTu({...tu,sel:[r,c],msg:(tu.msg&&tu.msg.k==='slip')?null:tu.msg});return;}
-    if(mine){setTu({...tu,sel:(tu.sel[0]===r&&tu.sel[1]===c)?null:[r,c]});return;}
-    const ms=getLegal(g).filter(m=>m.fr===tu.sel[0]&&m.fc===tu.sel[1]&&m.tr===r&&m.tc===c),m=ms.find(x=>x.promo==='q')||ms[0];   /* a pawn on its last step is a queen: the goal says so */
+    const own=getLegal(g).filter(m=>m.fr===tu.sel[0]&&m.fc===tu.sel[1]),cas=mine?matchTarget(own.filter(m=>m.castle),r,c):null;   /* the final read of batch 18 (puzzles-tactics-8): the king tapped on his own rook castles, as on the main board; it only picked the rook up */
+    if(mine&&!cas){setTu({...tu,sel:(tu.sel[0]===r&&tu.sel[1]===c)?null:[r,c]});return;}
+    const ms=cas?[cas]:own.filter(m=>m.tr===r&&m.tc===c),m=ms.find(x=>x.promo==='q')||ms[0];   /* a pawn on its last step is a queen: the goal says so */
     if(!m){setTu({...tu,sel:null});return;}
     const j=turnJudge(T,T.kpk?kpkNow():null,tu.mv,m);
     if(!j.ok){setTu({...tu,sel:null,show:null,msg:{k:'slip',head:j.head,body:j.body,to:j.to}});return;}
@@ -12470,11 +12522,13 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
      the bulb and the eye, which have nothing to say then - so the words above keep their room, and on the smallest phone it is never under the fold of the bubble (seen at 320x568) */
   const act=!st?(li+1<N?['Next lesson',()=>go(li+1,0)]:onItalian?['Italian Game',onItalian]:null):S.wait?['Go on',next]:null;
   const tight=!land&&pb.up+2<MVB_SHORT;   /* three lines of room over the board (320x568): the title runs into the words, and the count's row takes no space above it, so three lines and the count are whole */
-  /* LS31: somebody who knows the rules skips the course from its first lesson: one small line under the words, for a brand new player only (onSkip). It shares the count's line where both fit */
+  /* LS31: somebody who knows the rules skips the course from its first lesson: one small line under the words, for a brand new player only (onSkip). It shares the count's line where both fit.
+     On the smallest phone (tight) the bubble shows four lines, and the words of three steps take four of them in wide letters: the way out lay under the fold (gate 545 at 320x568, 24 Dec 2026).
+     There the row stands under the words and does not scroll with them (pinned); in letters as narrow as the phone's own it looks as it did. */
   const skip=(onSkip&&li===0&&st&&!S.ok)?(<button type="button" data-ct="fs-skip" className="fs-hit" onClick={(e)=>{e.stopPropagation();kRef.current=true;keep();onSkip();}} style={{flexShrink:0,margin:'0 0 0 auto',padding:0,border:'none',background:'none',color:MVB_INK.info,fontFamily:'inherit',fontSize:13,fontWeight:700,lineHeight:'18px',textDecoration:'underline',textUnderlineOffset:2,cursor:'pointer',whiteSpace:'nowrap'}}>I know how the pieces move</button>):null;
-  const under=(count||day||skip)?(<div data-ct="fs-under" style={{display:'flex',flexWrap:'wrap',alignItems:'center',columnGap:8,minHeight:18,marginTop:tight?0:2}}>{skip&&<style>{'.fs-hit{position:relative}.fs-hit::after{content:"";position:absolute;left:0;right:0;bottom:0;top:calc(100% - 44px)}'}</style>/* 44 to a finger, upward: an area that reached under the line would make the bubble's words scroll */}<span data-ct="fs-count" role="status" style={{flex:'1 1 auto',minWidth:0,fontWeight:800,color:MVB_INK.ok}}>{!st?(day?'That is today\'s lesson done.':''):(S.ok||S.say?'\u2713 ':'')+count}</span>{skip}</div>):null;
-  const bubble=(side)=>bub?(<MvBubble key={li+'-'+si} ct="fs-bubble" label="First steps" closeLabel="Fold the words to one line" small head={head} onClose={()=>setBub(false)} side={side} z={6} sq={mark||undefined} sqAt={mark?sqAt(mark):undefined} topAt={topAt} botAt={botAt}>
-      <div data-ct="fs-txt" data-ink={ink||undefined} style={{...(tight?{display:'inline'}:null) /* three lines of room (320x568): the words run on after the title, which the bubble then draws in their first line */,...(ink?{color:MVB_INK.bad,fontWeight:600}:null)}}>{text}</div>{under}</MvBubble>)
+  const under=(count||day||skip)?(<div data-ct="fs-under" style={{display:'flex',flexWrap:'wrap',alignItems:'center',columnGap:8,minHeight:18,marginTop:tight?0:2}}>{skip&&<style>{'.fs-hit{position:relative}.fs-hit::after{content:"";position:absolute;left:0;right:0;bottom:0;top:calc(100% - 44px)}'}</style>/* 44 to a finger, upward: an area that reached under the line would make the bubble's words scroll */}<span data-ct="fs-count" role="status" style={{flex:'1 1 auto',minWidth:0,fontWeight:800,color:MVB_INK.ok}}>{!st?(day?'That is today\'s lesson done.':''):(S.ok||S.say?'\u2713 ':'')+count}</span>{skip}</div>):null,pinned=!!skip&&tight;
+  const bubble=(side)=>bub?(<MvBubble key={li+'-'+si} ct="fs-bubble" label="First steps" closeLabel="Fold the words to one line" small head={head} onClose={()=>setBub(false)} side={side} z={6} sq={mark||undefined} sqAt={mark?sqAt(mark):undefined} topAt={topAt} botAt={botAt} pin={pinned?under:null}>
+      <div data-ct="fs-txt" data-ink={ink||undefined} style={{...(tight?{display:'inline'}:null) /* three lines of room (320x568): the words run on after the title, which the bubble then draws in their first line */,...(ink?{color:MVB_INK.bad,fontWeight:600}:null)}}>{text}</div>{pinned?null:under}</MvBubble>)
     :(<button type="button" data-ct="fs-line" aria-label="Show the whole text" onClick={()=>setBub(true)} style={{position:'absolute',left:0,right:0,...(side?{top:0}:{bottom:4}),height:44,display:'flex',alignItems:'center',gap:8,padding:'0 6px 0 11px',boxSizing:'border-box',background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,color:'rgba(255,255,255,.88)',fontFamily:'inherit',fontSize:14.5,cursor:'pointer',textAlign:'left'}}>
       <span style={{flex:'1 1 auto',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><b style={{color:'#f0b429'}}>{head}</b>{count?': '+count:''}</span><span style={{flex:'0 0 auto',fontSize:12,fontWeight:800,color:'var(--ac2)',background:'rgba(20,24,32,.92)',border:'1px solid rgba(255,255,255,.18)',borderRadius:7,padding:'2px 7px'}}>{'more \u25be'}</span></button>);
   const cells=Array.from({length:64},(_,k)=>{const r=k>>3,c=k&7;return tflip?cell(7-r,7-c):cell(r,c);});
@@ -15464,14 +15518,15 @@ function AppMain(){
   const mmSaidRef=useRef(false);useEffect(()=>{if(!mmSearching)mmSaidRef.current=false;else if(!_onFront&&!mmSaidRef.current){mmSaidRef.current=true;toast('Still looking for an opponent. A card tells you when one is found.');}},[mmSearching,_onFront]);
   /* RV72 (seen by B7, 23 Dec): A SHEET STANDS ABOVE THE CARD (the sheets' layers are 9990 and up, the card's is 520), so a review that ended while Go to a puzzle was open put its card under the
      sheet's dark veil. The card waits (rrHold) until nothing stands over its place, and comes then: never under a veil, and never over the sheet he is tapping in. The online game's call, which
-     has a clock behind it, is drawn as before. */
-  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
+     has a clock behind it, is drawn as before.
+     The final read of batch 18 (puzzles-tactics-1): IT WAITS FOR HIS CLOCK TOO (rrBusy, below at gameResult): it lay over 32 of the 64 squares while his three minutes ran on. */
+  const rrCardRef=useRef(null);const [rrAt,setRrAt]=useState(null);const [rrHold,setRrHold]=useState(false),rrBusyRef=useRef(false);const _rrOn=!_onCall&&!!revReady&&(!!revReady.over||!(mode==='analyze'&&!homeScreen));
   useLayoutEffect(()=>{if(!_rrOn&&!_onCall){setRrAt(null);setRrHold(false);return;}let t=0;const find=()=>{try{const card=rrCardRef.current;const W=window.innerWidth,H=window.innerHeight;
       const cands=[boardRef.current,...document.querySelectorAll('[data-ct="tactics-board"],[data-ct="ana-board"]')].filter(Boolean);let best=null;
       for(const g of cands){const r=g.getBoundingClientRect();if(r.width<120||r.height<120)continue;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cx>W||cy<0||cy>H)continue;
         const top=document.elementsFromPoint(cx,cy).find(e=>!(card&&card.contains(e)));if(!top||!g.contains(top))continue;
         if(!best||r.width*r.height>best.w*best.h)best={x:Math.round(cx*10)/10,y:Math.round(cy*10)/10,w:Math.round(r.width*10)/10,h:Math.round(r.height*10)/10};}
-      let e=document.elementsFromPoint(best?best.x:W/2,best?best.y:H/2).find(n=>!(card&&card.contains(n))),over=false;for(;e&&!over;e=e.parentElement){const cs=getComputedStyle(e);over=cs.position==='fixed'&&(+cs.zIndex||0)>520;}setRrHold(over);
+      let e=document.elementsFromPoint(best?best.x:W/2,best?best.y:H/2).find(n=>!(card&&card.contains(n))),over=rrBusyRef.current;for(;e&&!over;e=e.parentElement){const cs=getComputedStyle(e);over=cs.position==='fixed'&&(+cs.zIndex||0)>520;}setRrHold(over);
       setRrAt(p=>(p&&best&&p.x===best.x&&p.y===best.y&&p.w===best.w&&p.h===best.h)||(!p&&!best)?p:best);}catch(e){}t=setTimeout(find,300);};
     find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
   useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */
@@ -17629,11 +17684,14 @@ function AppMain(){
 
   // ── Puzzles ──
   const loadPuzzle=(idx)=>{const n=PZ.length;const i=((idx%n)+n)%n;setPuzIdx(i);pzPut(PZ[i]);};
+  /* the final read of batch 18 (puzzles-tactics-7): THE MOVE BEFORE A CAPTURE IN PASSING IS SHOWN. Puzzle 494's answer takes a pawn that has just gone two squares, and nothing on the screen said so; in 3 minutes,
+     where there is no hint, it cost a miss. Where the answer is such a capture the pawn's move is lit on the board, as the last move is everywhere else; an online puzzle and a drill card too. */
+  const pzCame=(p)=>{try{const g=p.pos||fromFEN(p.fen),m=findMoveBySAN(g,p.sol[0]),d=g.turn==='w'?-1:1;return m&&m.epCap?{fr:m.tr+d,fc:m.tc,tr:m.tr-d,tc:m.tc}:null;}catch(e){return null;}};
   const pzPut=(p)=>{   /* TS11: a puzzle of the library by its number, or one of a practice set */
     const g=fromFEN(p.fen);
     pzFresh();
     setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);pzKeyOn('pz:'+p.id);/* TS11: by the puzzle's own id, so the same puzzle is the same one from Puzzles and from a practice set (PZ20 keyed it by its place in the pack) *//* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
-    setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
+    setGame(g);setLastMv(pzCame(p));setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
   };
 
   /* batch 18 TS11 (jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23, US-R357): A TACTIC'S PRACTICE SET IS THE PUZZLES SCREEN WITH TEN PUZZLES. The puzzle on it carries its set (curPuz.set: t the
@@ -17700,7 +17758,7 @@ function AppMain(){
   /* the ones he missed, in the mistakes drill's own screen (drillKindRef 'run'): the puzzle whole, with its hint, its answer and its reasons, and no clock. As on every card of the drill nothing is counted there */
   const runPractice=()=>{const q=(runRef.current?runRef.current.miss:[]).map(id=>PZ[pzIx(id)]).filter(Boolean).map(p=>({run:p.id,fen:p.fen}));if(!q.length)return;
     drillKindRef.current='run';drillSolvedRef.current={};mistakeQueueRef.current=q;drillPlayRef.current=q.map((_,i)=>i);setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(0);};
-  const puzzleFromRun=(m)=>{const p=PZ[pzIx(m.run)];return p?{...p,...pzText(p),ext:true,mine:true,brill:false,url:null,motif:null,level:null,cardNo:null,last:null,pos:fromFEN(p.fen),goal:runTask(p),runCard:1}:null;};
+  const puzzleFromRun=(m)=>{const p=PZ[pzIx(m.run)];return p?{...p,...pzText(p),ext:true,mine:true,brill:false,url:null,motif:null,level:null,cardNo:null,last:pzCame(p),pos:fromFEN(p.fen),goal:runTask(p),runCard:1}:null;};
   useEffect(()=>{const p=curPuz;if(!puzSolved||!p||!p.runCard||p.sol.length<2)return;const k=drillSolvedRef.current[mistakeIdxRef.current],m=findMoveBySAN(p.pos,p.sol[0]);if(k&&m&&!uciToMove(p.pos,k.uci))k.uci=_mvUci(m);},[puzSolved,curPuz]);   // looked back at, a solved one of several moves shows the board after its first, as a trouble spot's card does
 
   // ── Import + analyze ──
@@ -19792,7 +19850,7 @@ function AppMain(){
              flags/amber-460-drill-solves-stop-earning-puzzle-xp-and-the-daily-bump. Stores written before
              #460 keep their polluted onlineIds rows and their inflated count; deleting a player's recorded
              numbers is not a build default, so there is deliberately no migration here. */
-          if(p.ext){const _prac=pzPractice(p);const _ex=(p.mine?p.explain:pzText(p).explain)||'';/* PZ23 */const _mb=p.spot?spotWon(p,played,step,matchesAlso,isMate):_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+_ex.replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":_ex));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?(((p.mine&&pzShownRef.current)?'👁 ':'🎉 ')+_mb):'';   /* HM21 (the orchestrator's word): a card finished after Show move is no win of his, so its line opens with the eye, as Puzzles' does, and not with the party popper */   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
+          if(p.ext){const _prac=pzPractice(p);const _ex=(p.mine?p.explain:pzText(p).explain)||'';/* PZ23 */const _mb=p.spot?spotWon(p,played,step,matchesAlso,isMate):_prac?((alt?'Checkmate! That works too! ':'')+PZ_PRACTICE+_ex.replace(/^Solved!\s*/,'')).trim():matchesAlt2?drillAcceptMsg(played,grade2,g,mv,p.sol[0],true):((alt?'Checkmate! That works too! ':'')+((alt&&p.mine)?"That's the move you missed. Well spotted.":!p.mine&&pzShownRef.current?'You saw the answer, so this one does not count. '+_ex.replace(/^Solved!\s*/,'')/* the final read of batch 18 (puzzles-tactics-6): an online puzzle finished after Show move counts for nothing, and its line said Solved! */:_ex));   /* #549 item (97): a graded accept names its band and why, and reveals the stored move at Excellent */const _m=_mb?((pzShownRef.current?'👁 ':'🎉 ')+_mb):'';   /* HM21 (the orchestrator's word): a card finished after Show move is no win of his, so its line opens with the eye, as Puzzles' does, and not with the party popper */   // #547 item (110): a brilliancy with no explanation says nothing rather than a bare 🎉
             /* #475 KEYED ON THE QUEUE INDEX, NOT ON THE CARD ID. The id is 'lichess:mine:<fen>', so two queue
                rows in the SAME position shared one key: antagonist B solved row A and row B then arrived
                already solved, with row A's move on the board and row A's sentence under it. A review batch does
@@ -19837,11 +19895,11 @@ function AppMain(){
           /* #550 HEX-T-03: in the drill, a second 300ms search on the card's own position (before the wrong move) gives replyWhy the mover's
              baseline, so a slide from winning to level is named; its score is from the mover's side (the side to move there). */
           let _base=null;if(p.mine){try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))_sb=x;});}catch(e){_sb=null;}if(_sb)_base=(_sb.mate!=null)?(_sb.mate>0?99:-99):(typeof _sb.cp==='number'?_sb.cp/100:null);}
-          let t=replyWhy(ng,r,_sc,_base,pv,played,_took);
+          let t=replyWhy(ng,r,_sc,_base,pv,played,_took,g);
           /* #557 DR4, his Desk 204 pick B: a small slip (half a pawn or more under the baseline) whose quick line showed nothing concrete gets ONE
              longer look (1.2s) at the engine's line, read by the same rule (replyWhy's lineWinWhy, the quick search's score); still nothing, and the
              plain line stays. Written only if the line on screen is still the one this move put there. */
-          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took);}
+          if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took,g);}
           /* PZ22 (B3-10): nothing of theirs to name, so in Puzzles the line says what the move let go; the puzzle's own score is asked first, but a mate puzzle's is known */
           if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}const rs=toSAN(ng,r,applyMove(ng.board,r));t=pzLetsGo(_A,g,mv,_sc,b,t,sameReply(played,ng,r,rs)?'':rs);}
           _put(t);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
@@ -20721,6 +20779,10 @@ function AppMain(){
   // 'Draw' here, since `playEnd.winner` is undefined for a draw and `_winSide==null` is a loose comparison.
   const _flagWho=playEnd&&playEnd.side?(opponent==='computer'?(playEnd.side===pColor?'you':((botById(selBot)&&botById(selBot).name)||'the computer')):(playEnd.side==='w'?'White':'Black')):'';   /* PL11: who had too little left when the other's time ran out */
   const gameResult=_gameOver?{head:(playEnd?(playEnd.reason==='off'?'Game called off' /* PL14 */:playEnd.reason==='draw'?'Draw':playEnd.reason==='time'?'Time!':'Resigned'):(_gameTermStatus==='checkmate'?'Checkmate!':'Stalemate')),sub:(playEnd&&playEnd.reason==='off')?(playEnd.by==='time'?'Time ran out before your first move':''):(playEnd&&playEnd.reason==='draw')?(playEnd.by==='fifty'?'50 moves with no capture or pawn move':playEnd.by==='agreed'?'Draw agreed':playEnd.by==='material'?'Too few pieces left to checkmate':playEnd.by==='dead'?'Nobody can checkmate any more':playEnd.by==='time'?flagDrawTxt(_flagWho,playEnd.left) /* PL11 */:'Same position three times'):_winTxt,line:(playEnd&&playEnd.reason==='draw'&&playEnd.by==='time')?flagDrawLine(_flagWho):null}:null;
+  /* the final read of batch 18 (puzzles-tactics-1): WHILE A CLOCK OF HIS RUNS IN FRONT OF HIM, OR THE RESULT OF WHAT HE HAS JUST PLAYED STANDS ON THE BOARD, the review-ready card waits: 3 minutes from its
+     first board to the end he reads, a game with a clock against the computer, in Pass and Play or online, and the result card after any game. It comes when that is over, or when he goes elsewhere. Where no
+     clock runs (a puzzle, In your head, Look twice, a game without a clock) it comes at once, as he approved it. */
+  const rrBusy=!!pzRun||(_boardFront&&(opponent==='online'?!!onlineGame&&(!!onlineGame.result||(onlineGame.status==='active'&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr')):gameResult?!resultCardGone:!!timeCtrl&&timeCtrl.kind!=='corr'&&!!clock.run));rrBusyRef.current=rrBusy;
   const evalFallback=inReview?(anaMode?((engLine&&engLine.cp!=null)?Math.max(-99,Math.min(99,engLine.cp)):evalPawns(boardGame)):(ply>0?review.analysis[ply-1].evalAfter:0)):((mode==='play'&&opponent==='computer')?evalPawns(game):0);
   const dispFen=toFEN(boardGame);
   useEffect(()=>{if(sfEval&&sfEval.fen&&mode==='play'&&opponent==='computer'){playEvRef.current[sfEval.fen]=sfEval.mate!=null?(sfEval.mate>0?10:-10):Math.max(-99,Math.min(99,sfEval.cp/100));}},[sfEval,mode,opponent]);   /* #550 a36 */
@@ -22126,7 +22188,7 @@ function AppMain(){
   const anaPartDrop=(k)=>{try{const all=anaPartAll();if(!all[k])return;delete all[k];localStorage.setItem('ct_anapart',JSON.stringify(all));}catch(e){}};
   /* what the cards of the three lists say (Your games, the games in progress, Saved coach games): by card and level, read when a list comes up */
   const partMarks=useMemo(()=>{const o={};if(!(_glistOn||coachListOpen))return o;const all=anaPartAll();for(const k of Object.keys(all)){const p=all[k],a=p&&p.g?partAt(p):null;if(a)o[p.g+'|'+a.lv]=a;}return o;},[_glistOn,coachListOpen,gsVer]);
-  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||null);if(obj.great){/* LS45: the board stays the way round he has it, and what the last card left is put away */setGreatEnd(false);setPzLine(null);setPzPlay(false);setAnim(null);greatRef.current.asked=obj.great.k;}else setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');if(obj.away)awayBegin(obj);/* DR16 */repaint();return true;};
+  const loadExternal=(obj)=>{if(!obj){setPzOErr('That puzzle could not be read.');return false;}pzFresh();setGame(obj.pos);setLastMv(obj.last||pzCame(obj));if(obj.great){/* LS45: the board stays the way round he has it, and what the last card left is put away */setGreatEnd(false);setPzLine(null);setPzPlay(false);setAnim(null);greatRef.current.asked=obj.great.k;}else setFlip(obj.pos.turn==='b');setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);setDrillAfter(null);pzKeyOn('ext:'+toFEN(obj.pos));setPuzSide(obj.pos.turn);setCurPuz(obj);if(obj.ask){setPuzMsg(obj.ask.text);setPzSaySq(obj.ask.at);}/* DR13: his own position asks its question in the bubble */UI.current={sel:null,tgts:[],drag:null,dragging:false};setPzView('online');if(obj.away)awayBegin(obj);/* DR16 */repaint();return true;};
   /* #475 US-R27 clause two: a card the player already solved this session comes back SOLVED instead of
      asking again. Without it a Prev that re-asks satisfies the first half of the clause and still throws
      away the work he went back to look at, which is the thing he actually asked for twice.
@@ -26282,7 +26344,7 @@ function AppMain(){
         const _f1=Math.min(1,progress/REV_FIRST_SHARE);   /* RV52: how far the first pass is; the rest of the bar is the second look */
         const _k=Math.min(N,Math.max(1,Math.round(_f1*(N+1))));
         anaTgtRef.current=Math.min(N,Math.round(_f1*(N+1)));const _ci=av?Math.max(0,Math.min(N,anaShow)):0;   /* #554: the board walks the game in order (anaShow), not the group finished last (anaCur) */const _pos=av?av.positions[_ci]:null;const _lm=(av&&_ci>0&&av.plies[_ci-1])?av.plies[_ci-1].move:null;const _fl=!!(av&&av.flip);
-        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=revSide?(anaBs||Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,vp.w-96-RS_GAP-RS_COL)/8)*8)):anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=(vp.h<700||anaLeft)?6:9;   /* RV87: the line about another review takes two lines of its box, and what stands closer then is what the second line needs, so the board keeps its width with it (358 of 375 in the installed app on his phone); under 700 tall it is so always (it was under 640), and the board at 375x667 has 312 */
+        const _bsMax=Math.min(boardPx,vp.w-16);const _bs=revSide?(anaBs||Math.max(112,Math.floor(Math.min(vp.h-safeTop-safeBot-16,vp.w-96-RS_GAP-RS_COL)/8)*8)):anaBs?Math.min(_bsMax,anaBs):_bsMax;   /* #554 item 1 (the review waiting board's 240 cap, decisions/the-screen-fit-and-board-size-job-goes-first-in-batch-15-2026-11-27): before its pre-paint fit it started at 240 whatever the screen; it starts at the full width now and the fit (anaBs, before paint) only takes off what the screen cannot hold */const _sq=_bs/8;const _gp=(vp.h<700||anaLeft)?6:9;   /* RV87: the line about another review takes two lines of its box, and what stands closer then is what the second line needs, so the board keeps its width with it (357 of 375 in the installed app on his phone); under 700 tall it is so always (it was under 640), and the board at 375x667 has 312, 295 with that line */
         const _rank=pzRank(pzSolvedMap);const _act=Math.min(_rank,PZ_TIERS.length-1);const _pzi=pzNextInTier(pzSolvedMap,_act);const _pz=PZ[_pzi];const _d3=today3();
         const _tryPz=()=>{setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMistakeMode(false);setOpenIdx(null);setMode('puzzle');pzEnterBrowse(_pzi,_act);};
         const _xI=(<svg viewBox="0 0 24 24" width={16} height={16} aria-hidden="true" style={{display:'block'}}><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" fill="none"/></svg>);
@@ -28371,7 +28433,7 @@ function AppMain(){
       {srvSheet&&(()=>{const _L=REV_DEPTHS[revLevel(srvSheet.lv)];const _ab=String(_L.about).replace(/(\d+) s$/,'$1 seconds').replace(/^about 1 min$/,'about 1 minute').replace(/(\d+) min$/,'$1 minutes');
         return <SrvStartSheet lvName={_L.name} about={_ab} pro={isPro} busy={srvSheet.busy} msg={srvErr} onClose={()=>{setSrvSheet(null);setSrvErr('');}}
           onHere={()=>{const S=srvSheet;setSrvSheet(null);setSrvErr('');importGame(S.pgn,S.meta);}} onServer={()=>{if(srvSheet.busy)return;setSrvSheet({...srvSheet,busy:true});srvStart().finally(()=>setSrvSheet(x=>x?{...x,busy:false}:x));}}/>;})()}{/* #555 B2 (job 51): the review start sheet (SRV_REVIEW) */}
-      {((_rrOn&&!rrHold)||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
+      {((_rrOn&&!rrHold&&!rrBusy)||_onCall)&&(()=>{/* #557 LY22 (batch 18, B6): THE CARD OVER THE MIDDLE OF THE BOARD, his picture 1b. It was a banner at safeTop+56 over the top row of
           every screen (74 s on his #556 recording); now it is centred on the board he is looking at (rrAt), or on the screen when there is no board,
           and it never reaches up into the top row. Open the review goes to the finished review; Later puts it away; it stays until one of the two
           (or until he opens Review himself). Over the screen, never in its flow, so nothing under it moves when it comes or goes. */

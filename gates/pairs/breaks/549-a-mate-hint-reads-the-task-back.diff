@@ -1,15 +1,22 @@
 diff --git a/chess.jsx b/chess.jsx
-index f62d21c..31f80d2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6964,4 +6964,3 @@ function pzText(p){
+@@ -7800,8 +7800,7 @@
+       const nm=(t)=>PNAME[t]||'piece';
        const mn=_pzMateIn(p),in0=isInCheck(g0.board,g0.turn),cr0=concreteRead(g0,d0.m),cr=mn&&!in0&&cr0&&cr0.k==='mate2'&&d0.st!=='check'?null:cr0;   /* PZ21: 'There is mate in two.' alone is the task read back */
+       const fk=!mn&&!in0&&_pzForkOver(cr0)?_pzFork(g0,d0,p,0):'';
 -      if(mn&&!in0&&cr&&cr.k==='mate1')hint=_pzMate(g0,d0);
--      else if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
-+      if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
+-      else if(fk)hint=fk;
++      if(fk)hint=fk;
+       else if(cr&&cr.hint)hint=(mn>=3&&!/mate/i.test(cr.hint))?('It is mate in '+mn+'. '+cr.hint):cr.hint;
        else if(d0.st==='check')hint=(mn?('It is mate in '+mn+'. '):'')+(d0.sac?('A check works here, even though it gives up your '+nm(d0.pc.t)+'.'):'Start with a check.');
-@@ -6992,3 +6991,3 @@ function pzHintAt(p,k){
-     const last=pzHintAt(p,k-1);
--    const t=[mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
-+    const t=[other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
+       else if(d0.cap)hint='Start by taking the '+nm(d0.cap.t)+'.';
+@@ -7829,7 +7828,7 @@
+     const own=m.promo?_pzPromo(d):d.st==='check'&&!(cr&&cr.k==='take')/* a man won with a check, a second time on one square: 'Now take the rook.' */?('A check works here'+(d.sac?(', even though it gives up your '+nm(d.pc.t)):'')+'.'):d.cap?('Now take the '+nm(d.cap.t)+'.'):inChk&&cr?cr.hint:('Now a '+_pzQuiet(d)+'.');
+     const again=(m.promo||d.cap||d.st==='check')?'':inChk?own.replace('in check.','in check again.'):own.replace(/^Now a /,'Another ');   /* PZ20: two of a kind in a row are told apart */
+     const last=pzHintAt(p,k-1),fk=!_pzMateIn(p)&&!inChk&&_pzForkOver(cr)?_pzFork(g,d,p,k):'';
+-    const t=[fk,mn&&cr&&cr.k==='mate1'?_pzMate(g,d):other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
++    const t=[fk,other?'':((cr&&cr.hint)||''),own,again].find(x=>x&&x!==last)||PZ_FINISH;if(id)_pzHintC[id]=t;return t;
    }catch(e){return PZ_FINISH;}
+ }
+ 

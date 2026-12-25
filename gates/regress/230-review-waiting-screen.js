@@ -114,7 +114,9 @@ L.run(async()=>{
     try{await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:50});const tr=Date.now();
       while(Date.now()-tr<30000){const x=await st(b);const p=pctOf(x.prog);if(x.on&&p!=null&&p>0){first=p;break;}if(x.summary)break;await b.page.waitForTimeout(100);}
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});done2=true;}catch(e){L.note(P+'resume drive: '+String(e).slice(0,160));}
-    L.say(first!=null&&partN>=8&&first>=Math.floor(partFrac*100)-1,P+'TC-R390 started again it picks up there: first reading '+first+'% against '+Math.round(partFrac*100)+'% kept',{first,partFrac});
+    /* KEYED to batch 18 RV52 (found red once in RV87's round, 24 Dec 2026: 32 against 35): the first pass has nine tenths of the bar (REV_FIRST_SHARE), so 12 of 34 positions kept start it at 32 per
+       cent, not at 35. The line passed only when one more position was done before the first reading. */
+    L.say(first!=null&&partN>=8&&first>=Math.floor(partFrac*0.9*100)-1,P+'TC-R390 started again it picks up there: first reading '+first+'%, where the '+partN+' kept positions stand at '+Math.round(partFrac*0.9*100)+'% of the bar',{first,partFrac});
     L.say(done2,P+'TC-R390 and the resumed review finishes (its summary is reached)');
     // ── review 2: leave for Puzzles; the banner says it is ready there ──
     let away=false,ready=false,opened=false,rtxt='';

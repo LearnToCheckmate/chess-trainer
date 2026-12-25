@@ -6,7 +6,7 @@
   "CT_G549_BLOCKS": "words"
  },
  "checks": [
-  "^TC-PZ21[a-n] "
+  "^TC-PZ21[a-nq] "
  ],
  "build": "never",
  "situations": [
@@ -25,6 +25,10 @@
   {
    "name": "the audit's own examples",
    "match": "^TC-PZ21m "
+  },
+  {
+   "name": "the point comes first",
+   "match": "^TC-PZ21q "
   }
  ],
  "breaks": [
@@ -95,6 +99,22 @@
    "why": "the hint of a mate in one names the piece also where that piece has one check only, which is the whole answer",
    "mustFailIn": [
     "the hints of the puzzles and of the drill"
+   ]
+  },
+  {
+   "name": "a-check-tells-the-lesser-thing",
+   "patch": "breaks/549-a-check-tells-the-lesser-thing.diff",
+   "why": "a check that takes the queen is told by what it also hits: 'Your queen has a check that also hits the rook on h8' over Qxf6+ (the final read, puzzles-tactics-3)",
+   "mustFailIn": [
+    "the point comes first"
+   ]
+  },
+  {
+   "name": "a-fork-is-told-after-look-after-it",
+   "patch": "breaks/549-a-fork-is-told-after-look-after-it.diff",
+   "why": "a quiet move that hits two men is told by something else: 'Your pawn on a2 is attacked by the bishop on e6. Look after it.' over d5",
+   "mustFailIn": [
+    "the point comes first"
    ]
   }
  ],
