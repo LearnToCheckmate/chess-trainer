@@ -37,9 +37,9 @@
 // KNOW ITS LIMIT: that Chrome names the Android app as the page before is Chrome's to say and is tried on a phone with the store app; whether an iPhone brings him back into the app's own window or into the
 // sheet of Safari over it is iOS's. That the sheet looks like the picture of question 342 is read by eye.
 // NO CONTROL HAS RUN YET.
-const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const L=require('../lib');const A=require('../app-settings');
+const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const L=require('../lib');const A=require('../app-settings'),known=require('../drive/switch-names');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),J=JSON.stringify;const read=(f)=>fs.readFileSync(path.isAbsolute(f)?f:path.join(ROOT,f),'utf8');
-const ONLY=(process.env.CT_G638_ONLY||'node,menu,pay,stores').split(',').filter(Boolean),ALL=['kunal761','se','w667h375','w820h1180','w1440h900'],GEOS=(process.env.CT_G638_GEOS||ALL.join(',')).split(',').filter(Boolean);
+const PARTS=['node','menu','pay','stores'],ONLY=(process.env.CT_G638_ONLY||PARTS.join(',')).split(',').filter(Boolean),ALL=['kunal761','se','w667h375','w820h1180','w1440h900'],GEOS=(process.env.CT_G638_GEOS||ALL.join(',')).split(',').filter(Boolean);
 const S=A.read(path.join(ROOT,'app-settings.json')),NAME=S.name;
 const LINKS={support5:'https://buy.stripe.com/example5',support10:'https://buy.stripe.com/example10',support25:'https://buy.stripe.com/example25',supportAnother:'https://buy.stripe.com/exampleAnother'};
 const ON=Object.assign({},S,LINKS),OFF=A.noSupport(S);
@@ -237,7 +237,8 @@ async function stores(){const T='kunal761 ',b=await open('on','kunal761');await 
   await shut(b,'stores');}
 
 L.run(async()=>{
-  if(ONLY.length<4||GEOS.length<ALL.length)L.note('638 NARROWED ('+ONLY.join(',')+(ONLY.includes('menu')?'; '+GEOS.join(','):'')+'): a part of this gate ran');
+  if(!known(L,'CT_G638_ONLY',PARTS)||!known(L,'CT_G638_GEOS',ALL))return;
+  if(ONLY.length<PARTS.length||GEOS.length<ALL.length)L.note('638 NARROWED ('+ONLY.join(',')+(ONLY.includes('menu')?'; '+GEOS.join(','):'')+'): a part of this gate ran');
   if(ONLY.includes('node'))node();
   if(ONLY.some(k=>k!=='node')){const a=bundle('on'),z=bundle('off');if(!a.ok||!z.ok){L.say(false,'TC-AC25a the two apps could not be built from this tree',{on:a.log,off:z.log});return;}
     if(ONLY.includes('menu'))for(const g of GEOS)await size(g);
