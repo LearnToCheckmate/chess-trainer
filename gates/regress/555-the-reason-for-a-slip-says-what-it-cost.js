@@ -24,6 +24,15 @@
 //   j  what the reply's line is said to win is what its quoted moves win, by name, counted here
 //   k  every clause is read: the judge knows each form these sentences are built from, and a wording it cannot read is red
 //   l  the audit's own 28 positions, from games that are not in the repository, with their recorded engine lines: the same judge, no stock line, no bare verdict, and the worst ones word for word
+//   m, o to t  what the second reader of the merged batch found (24 Dec 2026, review-words-6 to 10, 12 and 13; the letter n is gate 318's):
+//   m  a Miss gives no weaker reason than the sentence on the slip before had given for the same move: where a threat was named there, it names that threat, or a gain, a fork, a mate, a man attacked, pinned, saved
+//      or taken; never 'it puts a rook on the open d-file', 'which kept you winning' or nothing (a threat to win a pawn may give way to the larger loss of the move itself). A threat of mate is named as one; what a threat is said to win it wins along the line recorded for it
+//   o  the last move there is, where a game still going on opens: a slip there names the reply in the engine's line, as it does one move later
+//   p  a Miss that took a man on the square the better move takes on is not told that the better move 'wins' that man; it is told of the other way to take it ('taking their rook with the pawn')
+//   q  castling is never 'the king move ...O-O'
+//   r  a small slip whose best reply takes a man for good says what it takes, never 'Nothing is lost at once'; a trade, or a man taken back, is nothing lost and keeps the old words
+//   s  the rows of the wide summary (LY40), 82 letters with no room kept for a chip and two lines of 110 where that leaves the verdict alone: none is a bare verdict
+//   t  a taker that is taken back for as much is a trade, not a queen lost (5.Qxd4 of the audit's long endgame, word for word; the claim 'two-captures' holds it over all of them)
 // THE JUDGE IS NOT THE APP: gates/explain-truth.js slipClaims, its own count of an exchange, its own replay of the recorded engine lines, its own reading of an attack, a pin and a fork; the
 // engine's answer to a reply is the recorded fact of the position after that reply, not the app's fact sheet. CLAUDE.md: 'the check and the thing being checked were the same object'.
 // NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60 of them); the rest of the audit's 31 games, which are not in the repository.
@@ -31,7 +40,7 @@
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=54 red=7 scope=env:CT_G555_GAMES=0-3 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23.json, break a-miss-opens-with-its-verdict: a Miss opens 'You let a good chance go.' again and the move that was missed is named only where a rung or the better clause happens to name it - red: TC-RV81e, TC-RV81l; the code as it stands 54 of 54 in the same scope
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
-const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');
+const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');const AG=require('../drive/audit-games');
 const FX=path.join(__dirname,'..','fixtures','kunal');
 const PART=process.env.CT_G555_GAMES||'';   // '0-3': a narrowed run (the first three games); it says so and cannot stand for the gate
 const say=(s)=>String(s||'').replace(/[!?]+$/,'').replace(/\+$/,' with check').replace(/#$/,'');
@@ -104,7 +113,7 @@ L.run(async()=>{
   {const miss=rows.filter(r=>r.label==='Miss'&&r.best);const un=[],notFirst=[];let opens=0,why=0;
     for(const r of miss){const BN=say(E.toSAN(r.pre,r.best,E.applyMove(r.pre.board,r.best)));
       for(const [v,t] of [['mine',r.mine],['theirs',r.theirs]]){if(t.line.indexOf(BN)<0){un.push(r.nm+' ['+v+'] '+t.line);continue;}
-        const o=new RegExp('^(You|Your opponent) missed (\\d+\\.+)?'+BN.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t.line);if(o){opens++;if(/ missed .*?(, (an?|which) |: it )/.test(t.line))why++;}
+        const o=new RegExp('^(You|Your opponent) missed (\\d+\\.+)?'+BN.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(t.line);if(o){opens++;if(/ missed .*?(, (an?|which|threatening) |: it )/.test(t.line))why++;}
         else if(!/^(You|Your opponent) missed (checkmate|a mate|a forced mate)/.test(t.line))notFirst.push(r.nm+' ['+v+'] '+t.line);}}
     L.say(miss.length>0&&un.length===0,'TC-RV81e every Miss names the move that was missed, as his own and as his opponent\'s ('+miss.length+' Misses; '+un.length+' sentences do not)',un.slice(0,5));
     L.say(notFirst.length===0,'TC-RV81e and opens with it, or with the mate it was ('+opens+' open with it, '+why+' of them with what it wins or does; '+notFirst.length+' do neither)',notFirst.slice(0,5));}
@@ -139,6 +148,34 @@ L.run(async()=>{
   // i: every sentence fits
   {const over=w.rows.filter(r=>!r.line||r.line.length>150).map(r=>r.mv+' ['+(r.voice||'nobody')+'] '+r.line.length+': '+r.line);
     L.say(over.length===0,'TC-RV81i no sentence is empty or longer than the 150 letters it was asked for ('+w.rows.length+' sentences; '+over.length+' are)',over.slice(0,4));}
+
+  // m, o to t: the second reader's findings of 24 Dec 2026
+  const esc=(x)=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),bareV=(t)=>!t.replace(/^[^.]*\.\s*/,'')&&!/ missed /.test(t),sanAt=(g,m)=>say(E.toSAN(g,m,E.applyMove(g.board,m))).replace(/ with check$/,'');
+  {let named=0;const weak=[];for(const r of rows.filter(x=>x.label==='Miss'&&x.best)){const p=by0.get(r.gi+':'+(r.i-1));if(!p)continue;const BN=sanAt(r.pre,r.best);
+      for(const [t,b] of [[r.mine,p.theirs],[r.theirs,p.mine]]){if(!new RegExp('(?:\\d+\\.|\\.\\.\\.)'+esc(BN)+'(?: with check)?(?:, taking [^,]+? and|,) threatening ').test(b.line))continue;named++;
+        const cl=(/ missed (?:[^.]|\.(?=\S))*\./.exec(t.line)||[t.line])[0],after=t.line.slice(t.line.indexOf(cl)+cl.length),mate=/ threatening (?:mate\b|a forced mate)/,more=/, which wins (?:your|their|White.s|Black.s) (?:queen|rook|bishop|knight)/;   // cl: the sentence of the missed move alone
+        if(mate.test(b.line)?!mate.test(cl)&&!/ missed (?:checkmate|a mate|a forced mate)|, which wins /.test(cl) /* a man won by it is no less than the mate that wins him */:(!/ threatening |, which wins | fork of | missed (?:checkmate|a mate|a forced mate)|: it (?:attacks|pins|saves|takes) |, taking /.test(cl)&&!(/ threatening [^.]*(?:\.\S[^.]*)*, which wins a pawn/.test(b.line)&&/ (?:could|plays?) .*, which wins /.test(after)))/* a pawn's threat gives way to what the move itself lost */||(more.test(b.line)&&/: it takes \S+ pawn/.test(cl)))weak.push(r.nm+': "'+t.line+'" after "'+b.line+'"');}}
+    L.say((PART||named>=40)&&weak.length===0,'TC-RV81m a Miss gives no weaker reason than the sentence before it had given for the same move: '+named+' readings of a move that had been said to threaten something, '+weak.length+' of them say less',weak.slice(0,4));}
+  claim('TC-RV81m','what a missed move is said to have threatened is the threat recorded after the slip before it, and it wins what is said',['missed-threat'],'missed-threat');
+  {const rv=AG.review(E,'g5-long-endgame'),i=AG.ply(E,rv,'5.Qxd4'),t=i<0?'':AG.line(E,rv,i,'w'),want='A small slip. Taking the other pawn was better: 5.Bxc4.';L.say(t===want,'TC-RV81t 5.Qxd4 of the audit\'s long endgame, a queen White takes back on the next move: "'+t+'"'+(t===want?'':' - expected "'+want+'"'));}
+  {let nn=0,small9=0;const bare=[],none=[];for(const id of AG.ids()){const rv=AG.review(E,id);rv.analysis.forEach((a,i)=>{const lb=AG.label(E,rv,i);if(!SLIP.test(lb)||i>=rv.plies.length-1||!(a.fx&&a.fx.after.line.ucis[0]))return;const cut={...rv,analysis:rv.analysis.slice(0,i+1),plies:rv.plies.slice(0,i+1),positions:rv.positions.slice(0,i+2)};
+        for(const uc of ['w','b']){const t=AG.text(E,cut,i,uc);nn++;if(lb==='Inaccuracy')small9++;if(bareV(t.line))bare.push(id+' '+AG.name(E,rv,i)+' ['+lb+', '+uc+'] '+t.line);const rep=sanAt(rv.positions[i+1],E.uciToMove(rv.positions[i+1],a.fx.after.line.ucis[0]));if(/best reply is |could (?:play|win|mate) /.test(t.line)&&t.line.indexOf(rep)<0&&t.more.indexOf(rep)<0)none.push(id+' '+AG.name(E,rv,i)+' names no '+rep+': '+t.line);}});}
+    L.say(nn>=80&&small9>=20&&bare.length===0&&none.length===0,'TC-RV81o the audit\'s six games cut right after each slip, the last move there is: '+nn+' sentences ('+small9+' of small slips), '+bare.length+' a bare verdict, '+none.length+' speak of another reply than the engine\'s line',bare.slice(0,5).concat(none.slice(0,3)));}
+  {let on=0;const twice=[];for(const r of rows.filter(x=>x.label==='Miss'&&x.best)){const b=r.pre.board[r.mv.tr][r.mv.tc];if(!b||r.best.tr!==r.mv.tr||r.best.tc!==r.mv.tc)continue;on++;for(const [v,t] of voices(r))if(new RegExp(' missed [^.]*(?:\\.\\S[^.]*)*(?:which wins|it takes) (?:a|your|their|White.s|Black.s) '+{p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen'}[b.t]+'\\.').test(t.line)) /* 'which wins a rook and a pawn for a bishop' of a capture that wins more is no such thing */ twice.push(r.nm+' ['+v+'] '+t.line);}
+    L.say((PART||on>=2)&&twice.length===0,'TC-RV81p a Miss that took a man on the very square the better move takes on is not said to have missed that man ('+on+' such Misses; '+twice.length+' sentences say so)',twice.slice(0,4));
+    claim('TC-RV81p','and where it is told of the other way to take that man, the better move takes him, with the piece that is said',['missed-other-hand'],'missed-other-hand');}
+  {let cas=0;const kg=[];for(const r of w.rows){const x=r.line+' '+r.more;if(/(?:\d+\.|\.\.\.)O-O/.test(x))cas++;if(/king move (?:\d+\.|\.\.\.)O-O/.test(x))kg.push(r.mv+': '+r.line);}
+    L.say((PART||cas>=20)&&kg.length===0,'TC-RV81q castling is named as castling: '+cas+' sentences name it, '+kg.length+' as a king move',kg.slice(0,4));}
+  {let took=0,back=0;const still=[],odd=[];for(const r of small){if(!r.rep)continue;const e=r.rep.epCap,y=e?{c:r.pre.turn,t:'p'}:r.post.board[r.rep.tr][r.rep.tc];if(!y||y.c!==r.pre.turn)continue;
+      const g=E.makeMove(r.post,r.rep),mine0=T.takes(r.pre,r.mv),again=!!mine0&&r.rep.tr===r.mv.tr&&r.rep.tc===r.mv.tc,free=!E.getLegal(g).some(m=>m.tr===r.rep.tr&&m.tc===r.rep.tc),pv=((((r.mine||{}).eng||{}).raw||{}).post||{}).pv||[],away=pv[0]===T.uciOf(E,r.rep)&&!!pv[1]&&pv[1].slice(2,4)!==pv[0].slice(2,4);   // free: nothing can take back there; again: the reply itself takes back what the slip took; away: the engine's answer leaves it standing
+      for(const [v,t] of voices(r)){if(t.rung!=='W8')continue;const says=/ best reply is [^:]*: it takes \S+ \w+(?: in return)?\./.test(t.line);
+        if(free&&!again){took++;if(!says&&!/ It attacks /.test(t.line))still.push(r.nm+' ['+v+'] '+t.line);}
+        else if(again||(!away&&T.V[y.t]-T.swap(E,g,r.rep.tr,r.rep.tc)<=0)){back++;if(says)odd.push(r.nm+' ['+v+'] '+t.line);}}}
+    L.say((PART||(took>=6&&back>=20))&&still.length===0&&odd.length===0,'TC-RV81r a small slip whose best reply takes a man for good says what it takes ('+took+' sentences; '+still.length+' do not), and (must not) none calls a trade or a man taken back a loss ('+back+' sentences; '+odd.length+' do)',still.slice(0,4).concat(odd.slice(0,4)));}
+  {const say2=(ask)=>{const a=ask({maxw:82,bare:true}).line;return typeof E.sayBare==='function'&&E.sayBare(a)?(ask({maxw:110,bare:true}).line||a):a;};let all=0,over=0;const bare=[];
+    for(const r of rows)for(const [v,t] of voices(r)){const s=say2(t.ask);all++;if(s.length>110)over++;if(bareV(s)&&BIG.test(r.label))bare.push(r.nm+' ['+r.label+', '+v+'] '+s);}
+    for(const id of AG.ids()){const rv=AG.review(E,id);rv.analysis.forEach((a,i)=>{const lb=AG.label(E,rv,i);if(!SLIP.test(lb))return;for(const uc of ['w','b']){const s=say2((x)=>{const pos=rv.positions[i];return E.reviewText(a,{mover:pos.turn==='w'?'White':'Black',label:lb,moveNo:E.revNo(rv,i),opening:null,userColor:uc,pos,ply:rv.plies[i],prev:AG.prevOf(E,rv,i),next:rv.analysis[i+1],nextPly:rv.plies[i+1],nextPos:rv.positions[i+1],refute:null,refuteDue:false,...x})||{line:''};});all++;if(s.length>110)over++;if(bareV(s))bare.push(id+' '+AG.name(E,rv,i)+' ['+lb+', '+uc+'] '+s);}});}
+    L.say(all>=(PART?180:1400)&&over===0&&bare.length===0,'TC-RV81s in the room of a row of the wide summary no slip is its verdict alone ('+all+' sentences, '+over+' longer than two lines hold; '+bare.length+' bare)',bare.slice(0,6));}
 
   // l: the audit's own positions, with the engine lines recorded for them (gates/fixtures/audit-2026-12-23/review-positions.json, written by gates/record-audit2-positions.js)
   {const A=T.auditRows(E,{f:['B1-01','B1-02','B1-05','B1-09','B1-13']}),m2={},b=[];for(const r of A.rows)for(const x of T.slipClaims(E,r,m2))b.push(x.k+': '+r.id+' '+r.mv+' ['+(r.voice||'nobody')+'] '+x.q+' :: '+r.line+' || '+r.more);

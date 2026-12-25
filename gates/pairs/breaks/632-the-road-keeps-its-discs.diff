@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0f17f39..0dae50c 100644
+index 6a83619..356bd26 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -45,3 +45,3 @@ function CarvedTile({k,s,now,style,hook,sign,sf,old,children}){const on=useCarve
  // a place whose own look changes with its picture: draw(true) with it, draw(false) as it was before
 -const CarvedOr=({k,draw})=>draw(useCarved(k));
 +const CarvedOr=({k,draw})=>draw(useCarved(k)&&false);
- /* #550 wording check TXT-01..04 (Kunal "Batch 10"; run-answers a43): two of the legal pages still carry a marked placeholder, because the fact is not given yet: the terms the state and
+ // Telemetry relay URL (a Cloud Function that forwards reports to a GitHub repo Claude can read). Empty = autonomous send off; the in-app copy-to-clipboard still works.

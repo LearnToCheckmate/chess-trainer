@@ -12,7 +12,8 @@
   { "name": "nothing-typed", "match": "^TC-WB1f the name" },
   { "name": "nothing-typed-in-the-app", "match": "^TC-WB1f nor" },
   { "name": "not-made-by-itself", "match": "^TC-WB1q " },
-  { "name": "the-three-addresses", "match": "^TC-WB1r " },
+  { "name": "the-three-addresses", "match": "^TC-WB1u " },
+  { "name": "no-draft", "match": "^TC-WB1t " },
   { "name": "the-doors", "match": "^TC-WB1s " },
   { "name": "the-gaps-today", "match": "^TC-WB1g " },
   { "name": "the-trial-is-built", "match": "^TC-WB1[hi] " },
@@ -55,6 +56,12 @@
    "patch": "breaks/516-the-invite-names-the-next-address.diff",
    "why": "the invite to an online game is made with the next address, typed: whoever gets it today finds no page there",
    "mustFailIn": ["nothing-typed-in-the-app", "the-doors"]
+  },
+  {
+   "name": "a-page-is-a-draft-again",
+   "patch": "breaks/516-a-page-is-a-draft-again.diff",
+   "why": "the refunds page calls itself a draft and has its gap for the number of days again, as before his answer of 24 Dec 2026",
+   "mustFailIn": ["no-draft"]
   }
  ],
  "timeoutSec": 900

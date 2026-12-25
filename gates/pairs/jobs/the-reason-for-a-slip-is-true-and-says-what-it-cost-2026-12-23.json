@@ -1,9 +1,9 @@
 {
  "job": "the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23",
- "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move and as his opponent's (the three larger grades as nobody's too), each clause judged by gates/explain-truth.js slipClaims, its own reading of the board and of the recorded engine lines. Its 28 named positions of the audit are read too, with the engine lines recorded for them. NOT COVERED: the sentences on a screen, whether the reason given is the best one (a second reader read 60 on 24 Dec 2026; what he faulted is a rule in the app now, and the last three breaks take one of those rules out each), the rest of the audit's 31 games (not in the repository).",
+ "about": "RV81 (#557, batch 18 B4; the second app audit's B1-01, B1-02, B1-05, B1-09, B1-13). Gate 555, node only: the sentence of every Inaccuracy, Mistake, Miss and Blunder of his 40 recorded games, read as his own move and as his opponent's (the three larger grades as nobody's too), each clause judged by gates/explain-truth.js slipClaims, its own reading of the board and of the recorded engine lines. Its 28 named positions of the audit are read too, with the engine lines recorded for them. Since 24 Dec 2026 the lines m and o to t hold what the final read found (review-words-6 to 10, 12 and 13), over the same games and the audit's six. NOT COVERED: the sentences on a screen, whether the reason given is the best one (a second reader read 60 on 24 Dec 2026; what he faulted is a rule in the app now, and the last three breaks take one of those rules out each), the rest of the audit's 31 games (not in the repository).",
  "gate": "gates/regress/555-the-reason-for-a-slip-says-what-it-cost.js",
  "checks": [
-  "TC-RV81[a-l] "
+  "TC-RV81[a-mo-t] "
  ],
  "build": "auto",
  "situations": [
@@ -50,6 +50,30 @@
   {
    "name": "the-audits-own-positions",
    "match": "^TC-RV81l "
+  },
+  {
+   "name": "a-miss-remembers-the-threat",
+   "match": "^TC-RV81m "
+  },
+  {
+   "name": "the-last-move",
+   "match": "^TC-RV81o "
+  },
+  {
+   "name": "castling",
+   "match": "^TC-RV81q "
+  },
+  {
+   "name": "a-small-slip-that-costs-a-man",
+   "match": "^TC-RV81r "
+  },
+  {
+   "name": "the-rows-of-the-summary",
+   "match": "^TC-RV81s "
+  },
+  {
+   "name": "a-queen-swap",
+   "match": "^TC-RV81t "
   }
  ],
  "breaks": [
@@ -132,6 +156,54 @@
    "why": "the reply attacks a queen and the sentence names another threat ('27.Rfd1, threatening 28.Qe6 with check', the second reader's 16)",
    "mustFailIn": [
     "threats"
+   ]
+  },
+  {
+   "name": "a-miss-forgets-the-threat",
+   "patch": "breaks/g555-a-miss-forgets-the-threat.diff",
+   "why": "a Miss does not look at what the sentence on the slip before had said of the same move: '...Rad8, threatening 30...Rd2 with check, which wins a queen for a rook', passed up, is '...Rad8: it puts a rook on the open d-file' again (review-words-7)",
+   "mustFailIn": [
+    "a-miss-remembers-the-threat"
+   ]
+  },
+  {
+   "name": "a-queen-swap-told-as-a-queen-lost",
+   "patch": "breaks/g555-a-queen-swap-told-as-a-queen-lost.diff",
+   "why": "what the reply takes is said without what is taken back for it: 'You took their pawn, but ...Qxd4 takes your queen' of a queen White takes back on the next move (review-words-8)",
+   "mustFailIn": [
+    "a-queen-swap"
+   ]
+  },
+  {
+   "name": "a-row-keeps-room-for-a-chip",
+   "patch": "breaks/g555-a-row-keeps-room-for-a-chip.diff",
+   "why": "a row of the wide summary keeps the room of the 'more' chip it does not have, so its sentence is cut to the verdict alone ('A blunder.', review-words-6)",
+   "mustFailIn": [
+    "the-rows-of-the-summary"
+   ]
+  },
+  {
+   "name": "a-small-slip-says-nothing-is-lost",
+   "patch": "breaks/g555-a-small-slip-says-nothing-is-lost.diff",
+   "why": "a small slip whose best reply takes a man says 'Nothing is lost at once, but your opponent's best reply is the queen move ...Qxd3' again (review-words-13)",
+   "mustFailIn": [
+    "a-small-slip-that-costs-a-man"
+   ]
+  },
+  {
+   "name": "the-last-move-names-no-reply",
+   "patch": "breaks/g555-the-last-move-names-no-reply.diff",
+   "why": "a small slip on the last move there is does not read the engine's line after it: 'A small slip.' and no more (review-words-9)",
+   "mustFailIn": [
+    "the-last-move"
+   ]
+  },
+  {
+   "name": "castling-is-a-king-move",
+   "patch": "breaks/g555-castling-is-a-king-move.diff",
+   "why": "castling is 'the king move ...O-O' again (review-words-12)",
+   "mustFailIn": [
+    "castling"
    ]
   }
  ],
