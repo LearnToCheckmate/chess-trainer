@@ -47,7 +47,8 @@
 //   (ios/build-web.js), and the Android app, which is this website, is known by its window (chess.jsx, STORE_APP). There it comes with the stores' own way of paying, together with Pro.
 //   IN STRIPE, for each link: paid once and not again each month; 5, 10 and 25 dollars, and for the fourth the customer chooses what to pay; the button says Pay and not Donate (a link of
 //   donate.stripe.com is refused here: it is no gift to a charity); and after the payment Stripe sends the customer to the app's address with ?open=thanks behind it, which opens Home with one line
-//   of thanks. No key of Stripe's is asked for anywhere, and our server has no part in it: functions/index.js does not even get the links.
+//   of thanks (that address is typed at Stripe, once for each link, so it is changed there too on the day the app moves, below). No key of Stripe's is asked for anywhere, and our server has no
+//   part in it: functions/index.js does not even get the links.
 //   ON THAT DAY also set the day at the top of privacy.html and refund.html, for their words change with the links. A link of Stripe's test page (test_) works in a trial only (CT_SETTINGS).
 //
 // AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-app-else words when it has some, else its data-gap words, or

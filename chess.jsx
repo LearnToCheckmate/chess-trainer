@@ -6725,8 +6725,9 @@ const ASK_LIVE=(()=>{try{const v=typeof localStorage!=='undefined'?localStorage.
    Some US states make the app stores send an app the age group of its user, and make the app read it (claude/agents/wb13/NOTES.md: each rule with its source and its date). Only the two store
    apps send one, and only where such a rule holds, both through one door, a message of this page's own that brings the end of a channel: the Android app (android/.../Age.java) by the browser, the
    iPhone app by its shell (ios/shell/shell.js). On the website none ever comes, and nothing changes. Both parts are switched off until the apps are made for the stores.
-   It becomes ONE WORD, held in this variable while the page lives: it is in no storage, in no request and in no log (gate 572). Two things read it and nothing else: under 13, a parent's yes that is
-   missing, and an age that has to be known and is not (AGE_SHUT) close the account and all that needs one - online games, chat, calls, friends, tournaments; anything under 18 closes Ask why. */
+   It becomes ONE WORD, held in this variable while the page lives: it is in no storage, in no request and in no log (gate 572). Three things read it and nothing else: under 13, a parent's yes that is
+   missing, and an age that has to be known and is not (AGE_SHUT) close the account and all that needs one - online games, chat, calls, friends, tournaments; anything under 18 closes Ask why; any
+   word at all, 18 and over too, keeps Support the app away (AC25). */
 const AGE_SHUT=['under13','wait','no','hidden','unknown'];
 const AGE=(()=>{let w='',at='',hear=null;const num=v=>typeof v==='number'&&v>=0;
   /* {lower, upper} is the age group, an end that is not there is null; change is a parent's answer to a change of the app ('pending', 'declined'); say is 'hidden' (not shared) or 'unknown'
