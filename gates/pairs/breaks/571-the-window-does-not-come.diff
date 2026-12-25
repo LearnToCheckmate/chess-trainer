@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d06dff4d..3619546f 100644
+index a4ee3bb..5769857 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10997,5 +10997,5 @@ function AppMain(){
-      changes here before the account has it. askSw: what stands under the switch - nothing, 'busy', or a sentence. */
+@@ -14434,3 +14434,3 @@ function AppMain(){
    const [askAge,setAskAge]=useState(null);const askAgeRef=useRef(null);askAgeRef.current=askAge;const [askSw,setAskSw]=useState('');const ASK_NOT_KEPT='That did not reach your account. Check your connection and try again.';
--  const askTap=()=>{setAskMsg('');const no=askYesRef.current===false;if(!cloudUserRef.current||no){if(needNet('ask',askTap))return;if(no&&cloudUserRef.current)setAskAge({from:'why'});else setSignAsk(SIGN_ASK.ask);return;}setAskOpen(true);};
-+  const askTap=()=>{setAskMsg('');const no=false;if(!cloudUserRef.current||no){if(needNet('ask',askTap))return;if(no&&cloudUserRef.current)setAskAge({from:'why'});else setSignAsk(SIGN_ASK.ask);return;}setAskOpen(true);};
+-  const askTap=()=>{setAskMsg('');setRevAuto(false);/* the question is about the move on the board, so the game stands still while he asks */const no=askYesRef.current===false;if(!cloudUserRef.current||no){if(needNet('ask',askTap))return;if(no&&cloudUserRef.current)setAskAge({from:'why'});else setSignAsk(SIGN_ASK.ask);return;}setAskOpen(true);};
++  const askTap=()=>{setAskMsg('');setRevAuto(false);/* the question is about the move on the board, so the game stands still while he asks */const no=false;if(!cloudUserRef.current||no){if(needNet('ask',askTap))return;if(no&&cloudUserRef.current)setAskAge({from:'why'});else setSignAsk(SIGN_ASK.ask);return;}setAskOpen(true);};
    const askSay=async(yes)=>{const C=window.CTCloud;if(!C||!C.save||!cloudUserRef.current||acctHoldRef.current||!syncPulledRef.current)throw new Error('no answer');
-     askSaidRef.current++;try{await netWait(C.save({ask18:yes}));setAskYes(yes);}finally{askSaidRef.current++;}};
