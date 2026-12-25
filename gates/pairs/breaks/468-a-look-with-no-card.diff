@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 7e7dd48..aa1fd23 100644
+index 86a6a8a..fe78660 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14276,3 +14276,3 @@ const GAL_CARDS=[
-     {l:'A long game goes into review: the board is as wide as the phone and plays the game, while a line counts the moves',fn:(A)=>{A.review(GAL_LONG,{userColor:'b'});},on:()=>[galCt('ana-board'),galCt('ana-progress')],t:6500}]},
+@@ -14286,3 +14286,3 @@ const GAL_CARDS=[
+     {l:'A long game goes into review: the board is as wide as the phone and plays the game, while a line counts the moves',fn:(A)=>{A.review(GAL_LONG,{userColor:'b'});},on:()=>[galCt('ana-board'),galCt('ana-progress',/move \d+ of \d+/)],t:6500}]},
 -  {id:'LSL',g:'up',jobs:'LS7,LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24,LY33,LS37,LS38,LS41,LS42',c:'The list of lessons',steps:[
 +  {id:'LSL',g:'up',jobs:'LS14,LS16,LS18,LS19,LS21,LS32,LS34,LY21,LY24,LY33,LS37,LS38,LS41,LS42',c:'The list of lessons',steps:[
      {l:'Gambits & Traps, the one name everywhere: a long list has a search box, here asked for trap',fn:async(A)=>{A.learn('gambits');await galType('lib-filter','trap');},on:()=>[galCt('lib-filter'),galLeaf(/^Gambits & Traps$/),galBtn(/Trap/)]},

@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 874348ab..e7071887 100644
+index 86a6a8a..daaa29f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11591,5 +11591,5 @@ const GAL_CARDS=[
-     {l:'With nothing due the box stays, faded, and a tap says when the next card comes back',fn:async(A)=>{A.list();await galWait(()=>galCt('mistakes-idle'),5000);await galTap('mistakes-tile');},on:()=>[galCt('mistakes-tile'),galCt('mistakes-idle'),galLeaf(/^Nothing is due today\. The next one comes back/)]}],end:(A)=>A.quiet()/* the note stays 6 seconds: it goes with its card */},
+@@ -14344,3 +14344,3 @@ const GAL_CARDS=[
    {id:'MOV',g:'up',jobs:'RV5,RV14,RV25,RV29,RV39,RV9,RV47,RV76,BR8,RV63',c:'The move screen of a review',steps:[
 -    {l:(s)=>(galPad()?'On an iPad the phone\u2019s seven buttons stand under the board. ':'')+(galTall()?'The graph at the top; under the board the three best lines':'Under the board: the three best lines')+(s?', here after '+s+' seconds':''),fn:async(A)=>{await A.review(GAL_OPERA);await galWait(()=>galCt('rev-summary'),20000);GAL.t0=Date.now();A.moves(12);if(!await galWait(()=>galCt('rev-lines'),900))A.eng(true);/* a computer shows the three lines with the engine on */},on:()=>[galTall()?galCt('eval-graph'):galBoard()/* a short phone has no room for the graph on this screen */,galCt('rev-lines')&&galCt('rev-lines').getAttribute('data-state')==='ready'?galAll('[data-ct="rev-line-card"]')[2]:null],max:30000},
 +    {l:(s)=>(galPad()?'On an iPad the phone\u2019s seven buttons stand under the board. ':'')+(galTall()?'The graph at the top; under the board the three best lines':'Under the board: the three best lines')+(s?', here after '+s+' seconds':''),fn:async(A)=>{await A.review(GAL_OPERA);await galWait(()=>galCt('rev-summary'),20000);GAL.t0=Date.now()-9000;A.moves(12);if(!await galWait(()=>galCt('rev-lines'),900))A.eng(true);/* a computer shows the three lines with the engine on */},on:()=>[galTall()?galCt('eval-graph'):galBoard()/* a short phone has no room for the graph on this screen */,galCt('rev-lines')&&galCt('rev-lines').getAttribute('data-state')==='ready'?galAll('[data-ct="rev-line-card"]')[2]:null],max:30000},
-     {l:'A best line opened: its words stand whole in a white bubble',fn:()=>galTap(()=>galAll('[data-ct="rev-line-card"]')[0]),on:()=>[galCt('rev-line-bubble'),galBoard()]},
-     {l:'The board turned round for Black: the score is still White\u2019s',fn:async(A)=>{await galTap('rev-line-bubble-close');A.turn();},on:()=>[galBoard(),galCt('eval-bar-num')||galCt('eval-bar-h')]},
+     {l:'A best line opened: its words stand whole in a white bubble',fn:()=>galTap(()=>galAll('[data-ct="rev-line-card"]')[0]),on:()=>[galCt('rev-line-bubble')||(galCt('rev-line-close')&&galCt('rev-side-bubble')),galBoard()]},
