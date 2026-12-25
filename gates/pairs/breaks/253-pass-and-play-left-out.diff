@@ -1,11 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 81a86718..20ae6989 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11745,5 +11745,5 @@ function AppMain(){
-      and a new screen size starts again from the first. Nothing in a game changes the board's size, so a game never moves a step: 320x568 in
-      Safari, where the board was already 320, stays as it was. Amber: flags/amber-554-pass-and-play-board-full-width. */
--  const playUpPP=mode==='play'&&(opponent==='human'||_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
-+  const playUpPP=mode==='play'&&(_onUp /* batch 17 ON1: the online game takes the same measured steps, but not the last (its move list has no Moves button to open a sheet from) */)&&!wide&&!_psLay&&vp.w<600;
-   /* batch 18 WB6: the last step, slim - only where the board would still be under nine tenths of the width (360 by 512, what Chrome leaves of a 360x640 phone: 304 of 360): the two player
-      bars are one line, 24 tall - the name, the rating, the pieces taken and the clock side by side, without the small picture - and the button row is its buttons' 44 */
+@@ -15881,7 +15881,7 @@
+   /* #554 batch 15 item 2 (jobs/short-upright-boards-sized-to-height-2026-11-12, reopened; decisions/the-board-is-as-big-as-the-screen-allows-on-every-
+      screen-2026-11-11): PASS & PLAY TAKES THE SAME ORDER, and (batch 17 ON1) an online game, but for the last of the four (its move list has no Moves button to open a sheet from). They measured
+      their way through the steps, one a pass, and what was shaved off the board on the way stayed: 256 of 360 at 360x512 (WB6). Now every step is counted, as the computer's. */
+-  const playUpPP=mode==='play'&&(opponent==='human'||_onUp)&&!wide&&!_psLay&&(vp.w<600||padSmall);
++  const playUpPP=mode==='play'&&(_onUp)&&!wide&&!_psLay&&(vp.w<600||padSmall);
+   /* THE STEPS, the first that leaves the board the full width. The order is his (q29): the bars, the gap under the buttons, the move list. After them (batch 18 WB6) what the page still lacks is taken
+      from the gaps, all of it from one before the next is touched and no more than is lacking:
+        (Pass & Play from 700 tall has a line of its own under the board, 'Pass & Play \u00b7 no clock', 14 and 7 over the buttons: before any of the four it goes up into the top row, head, where a shorter

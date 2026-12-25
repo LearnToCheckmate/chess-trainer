@@ -1,21 +1,20 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 294 files, 12361 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	68774	page	the app's page
-app.js	2452445	ask	the app
-sw.js	11277	ask	the worker: no connection, and a new build whole or not at all
-manifest.webmanifest	789	ask	the name and icon on a Home Screen
-icon-192.png	4270	ask	the icon
-icon-512.png	8556	ask	the icon
-apple-touch-icon.png	3976	ask	the icon
+# 301 files, 12852 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	85296	page	the app's page
+app.js	2586432	ask	the app
+sw.js	11610	ask	the worker: no connection, and a new build whole or not at all
+manifest.webmanifest	980	ask	the name and icon on a Home Screen
+icon-192.png	26160	ask	the icon
+badge-96.png	1543	ask	the icon
 lessons.js	292088	ask	the lessons
-support.html	6811	page	a page of text
-privacy.html	31142	page	a page of text
-terms.html	7294	page	a page of text
-refund.html	4469	page	a page of text
-delete-account.html	9244	page	a page of text
-licenses.html	51438	page	a page of text
-great-games.js	29797	ask	the great games, when their page is opened
+support.html	7120	page	a page of text
+privacy.html	34151	page	a page of text
+terms.html	7364	page	a page of text
+refund.html	4602	page	a page of text
+delete-account.html	9796	page	a page of text
+licenses.html	51508	page	a page of text
+great-games.js	29611	ask	the great games, when their page is opened
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
@@ -278,14 +277,22 @@ flags/zw.png	1317	ask	a flag beside a player's name
 flags/gb-eng.png	196	ask	a flag beside a player's name
 flags/gb-sct.png	984	ask	a flag beside a player's name
 flags/gb-wls.png	3416	ask	a flag beside a player's name
-og-card.png	268692	ask	the picture a shared link shows
-site/index.html	10416	page	the front page
+icon-32.png	1765	ask	the icon
+icon-48.png	2755	ask	the icon
+apple-touch-icon.png	23249	ask	the icon
+apple-touch-icon-167.png	20211	ask	the icon
+apple-touch-icon-152.png	16854	ask	the icon
+icon-512.png	179380	ask	the icon
+icon-maskable-192.png	14054	ask	the icon
+icon-maskable-512.png	77005	ask	the icon
+og-card.png	269942	ask	the picture a shared link shows
+site/index.html	10419	page	the front page
 site/pics/review.webp	44176	year	a picture of the front page
 site/pics/summary.webp	32274	year	a picture of the front page
 site/pics/puzzle.webp	19466	year	a picture of the front page
 site/pics/lesson.webp	34914	year	a picture of the front page
 site/pics/play.webp	28444	year	a picture of the front page
-store/forms/reviewers.html	4680	page	a page for the stores' reviewers, who have its address
+store/forms/reviewers.html	4682	page	a page for the stores' reviewers, who have its address
 store/forms/pics/online-start.jpg	127078	ask	a picture on it
 store/forms/pics/online-game.jpg	118816	ask	a picture on it
 store/forms/pics/chat.jpg	104685	ask	a picture on it
@@ -293,5 +300,5 @@ store/forms/pics/friends.jpg	80399	ask	a picture on it
 store/forms/pics/nearby.jpg	50111	ask	a picture on it
 store/forms/pics/tournaments.jpg	50483	ask	a picture on it
 store/forms/pics/account.jpg	105525	ask	a picture on it
-404.html	1063	page	for an address that is not there
+404.html	1064	page	for an address that is not there
 _headers	1753	-	for the host: how long each file may be kept

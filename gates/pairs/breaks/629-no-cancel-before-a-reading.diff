@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11822,7 +11822,7 @@ function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!wo
+@@ -11847,7 +11847,7 @@ function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!wo
    const over=()=>{if(!mine())return;VOX.n++;clearTimeout(VOX.w);clearTimeout(VOX.b);VOX.by=VOX.of=VOX.u=null;voxTell();},drop=()=>{try{S.cancel();}catch(e){}},busy=()=>{try{return !!(S.speaking||S.pending);}catch(e){return false;}};
    const on=(e)=>{if(!mine())return;if(!begun){begun=VOX.ok=true;clearTimeout(VOX.w);if(VOX.dead){VOX.dead=false;VOX.by=by;voxTell();}}
      clearTimeout(VOX.b);VOX.b=setTimeout(()=>{if(mine()){drop();over();}},e&&e.type==='boundary'&&e.name!=='sentence'?6000:Math.max(6000,words.length*150));};

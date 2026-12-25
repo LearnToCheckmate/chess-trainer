@@ -1,0 +1,49 @@
+diff --git a/android/app/src/main/res/drawable/ic_launcher_background.xml b/android/app/src/main/res/drawable/ic_launcher_background.xml
+index 83efcc9..ac23a35 100644
+--- a/android/app/src/main/res/drawable/ic_launcher_background.xml
++++ b/android/app/src/main/res/drawable/ic_launcher_background.xml
+@@ -16,33 +16,33 @@
+                 <item
+-                    android:color="#B30101"
++                    android:color="#6FB5FF"
+                     android:offset="0" />
+                 <item
+-                    android:color="#A80101"
++                    android:color="#68AEFC"
+                     android:offset="0.1" />
+                 <item
+-                    android:color="#9D0101"
++                    android:color="#61A7FA"
+                     android:offset="0.2" />
+                 <item
+-                    android:color="#910101"
++                    android:color="#5BA0F8"
+                     android:offset="0.3" />
+                 <item
+-                    android:color="#7F0101"
++                    android:color="#5499F5"
+                     android:offset="0.4" />
+                 <item
+-                    android:color="#6F0101"
++                    android:color="#4D92F2"
+                     android:offset="0.5" />
+                 <item
+-                    android:color="#620101"
++                    android:color="#468BF0"
+                     android:offset="0.6" />
+                 <item
+-                    android:color="#5A0101"
++                    android:color="#3F84EE"
+                     android:offset="0.7" />
+                 <item
+-                    android:color="#550101"
++                    android:color="#397DEB"
+                     android:offset="0.8" />
+                 <item
+-                    android:color="#4D0101"
++                    android:color="#3276E8"
+                     android:offset="0.9" />
+                 <item
+-                    android:color="#420101"
++                    android:color="#2B6FE6"
+                     android:offset="1" />
