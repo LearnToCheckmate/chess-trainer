@@ -113,15 +113,18 @@ const open=async(g,name,o)=>{const b=await L.launch(L.geoOpts(Object.assign({nam
 const errs=(b,tag,what)=>L.say(b.errs.length===0,'TC-LY31 '+tag+' '+what+': zero app errors',b.errs.slice(0,3));
 
 // ── home ──
-// TC-LY31n: from the tiles to the foot row, in the column's own points, on the tree before the line was drawn 44 (b18-int 4f1de103): the line's 39, and 18 under it on an iPad held upright, 12 in the low column of an iPad held sideways and of a computer
-const ROOM={w820h1180:57,w1180h820:51,w1280h800:51};
+// TC-LY31n: from the words under the lower tiles to the foot row, in the column's own points, on the tree before the line was drawn 44 (b18-int 4f1de103): the tile's empty foot of 10, the line's 39, and 18 under it on an iPad held
+// upright, 12 in the low column of an iPad held sideways and of a computer
+// RE-KEYED [batch 18 B60, for WB6's 06a4edc6]: it was read from the lower edge of the tiles' tap boxes, 57 and 51. There the line lay 2.5 over those boxes, and since then the two tiles end 2.5 higher and it lies on nothing: that
+// is room in their empty foot, and nothing that is drawn moved. So it is read from what is drawn, the tiles' own words, and the line may not lie over a tile's tap box again.
+const ROOM={w820h1180:67,w1180h820:61,w1280h800:61};
 async function home(g){const b=await open(g,'home');await guard('a',g,async()=>{await H.states['home'](b);await b.settle(500);
     /* RE-KEYED batch 18 B8: since WB6 the line gives its place where Home has no room for it - a new player's Home at 320x568 - and the foot row carries the coach's door, by the same tap; so there the door is read, and nowhere else may the line be gone */
     const door=await b.page.evaluate(()=>!!document.querySelector('[data-ct="home-coach-door"]')),line={k:'the coach line',q:'button',re:'^\\u{1F393} .* (open|PRO)$'};
     reach('a',g,await b.page.evaluate(READ,[(door&&g==='se')?{k:'the coach\'s door, where the line has no place',q:'[data-ct="home-coach-door"]',re:'Coach'}:line,{k:'Look and feel',q:'button',re:'^Look and feel$'}]));await census(b,g+' Home');
     if(ROOM[g]){const c=await b.page.evaluate(()=>{const B=[...document.querySelectorAll('[data-ct="home-col"] button')].filter(e=>{const q=e.getBoundingClientRect();return q.width>2&&q.height>2;}),l=B.find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())),t=B.filter(e=>/^(Review|Play)$/m.test(e.innerText||'')),f=document.querySelector('[data-ct="home-footrow"]');if(!l||t.length<2||!f)return null;
-        const z=__ctDrawn.scale(l),q=l.getBoundingClientRect(),up=Math.max(...t.map(e=>e.getBoundingClientRect().bottom)),r1=v=>Math.round(v*10)/10;return {h:r1(q.height),z:Math.round(z*1000)/1000,room:r1((f.getBoundingClientRect().top-up)/z),above:r1((q.top-up)/z),below:r1((f.getBoundingClientRect().top-q.bottom)/z)};});
-      L.say(!!c&&c.h>=43.9&&Math.abs(c.room-ROOM[g])<=0.7,'TC-LY31n '+g+' the coach line is drawn '+(c&&c.h)+' tall (44 or more; Home is drawn at '+(c&&c.z)+'), and the room from the tiles to the foot row is '+(c&&c.room)+', the '+ROOM[g]+' it was ('+(c&&c.above)+' over the line, '+(c&&c.below)+' under it)',c);}
+        const z=__ctDrawn.scale(l),q=l.getBoundingClientRect(),low=(L)=>Math.max(...L.map(e=>e.getBoundingClientRect().bottom)),up=low(t.map(e=>e.lastElementChild)),box=low(t),r1=v=>Math.round(v*10)/10;return {h:r1(q.height),z:Math.round(z*1000)/1000,room:r1((f.getBoundingClientRect().top-up)/z),above:r1((q.top-up)/z),below:r1((f.getBoundingClientRect().top-q.bottom)/z),over:r1((box-q.top)/z),words:t.map(e=>(e.lastElementChild.textContent||'').trim())};});
+      L.say(!!c&&c.words.every(Boolean)&&c.h>=43.9&&Math.abs(c.room-ROOM[g])<=0.7&&c.over<=0.1,'TC-LY31n '+g+' the coach line is drawn '+(c&&c.h)+' tall (44 or more; Home is drawn at '+(c&&c.z)+'), and the room from the words under the tiles to the foot row is '+(c&&c.room)+', the '+ROOM[g]+' it was ('+(c&&c.above)+' over the line, '+(c&&c.below)+' under it); over the tiles\' tap boxes it lies '+(c&&c.over)+' (0 or less)',c);}
     if(g==='w820h1180'||g==='w812h375')await b.shot('557-ly31-home-'+g);});errs(b,g,'Home');await b.close();}
 
 // ── new game and choose your opponent ──

@@ -23,8 +23,10 @@
 //  TC-R557ag1 DENOMINATOR the list is up: 50 game cards, the practice cards, the Your games line (the name box or the count).
 //  TC-R557ag2 folded on arrival: none of the folded controls is painted - the PGN box, its '?' and Analyze, the site picker, the username
 //             box, the inner Fetch, the three account chips, the note; and the Add games row is: one row at most 50 tall naming "Add games",
-//             its line whole and saying "From Chess.com or Lichess, 3 accounts" - at 320x568, where that has no room, "From Chess.com or
-//             Lichess", with the accounts in the row's name for a screen reader (HM21, row 62) -, its fetch icon 44x44 painting no letters.
+//             its line whole and saying "From Chess.com or Lichess, 3 accounts" where that has room, and "From Chess.com or Lichess" where it
+//             has not (HM21, row 62: measured, not guessed - a wide window has the room, 320x568 has not, and on his phone it goes by the
+//             letters: this browser's need 265 of 257), the accounts always in the row's name for a screen reader; its fetch icon 44x44
+//             painting no letters.
 //  TC-R557ag3 the order down the page: YOUR PROGRESS, the practice cards (one row), the Add games row, the Your games line, the first card.
 //  TC-R557ag4 the first screen: at 375x761 and 1280x800 at least four game cards start above the tab bar (the fourth card's top is above
 //             it); at 320x568 the first card is whole above the tab bar and the second starts above it.
@@ -65,6 +67,7 @@ async function sites(b){const asked=[];await b.ctx.route(/api\.chess\.com|liches
   return {asked,over:async()=>{for(let i=0;i<80&&new Set(asked).size<3;i++)await b.settle(250);await b.page.waitForFunction(()=>{const t=document.querySelector('button[aria-label^="Add games"]');return !!t&&!/Checking/.test(t.getAttribute('aria-label'));},null,{timeout:20000}).catch(()=>{});await b.settle(300);return [...new Set(asked.splice(0))].sort().join(' ')||'nobody';}};}
 
 function read(){
+  const FULL='From Chess.com or Lichess, 3 accounts';
   const sr=(e)=>{for(;e&&e!==document.body;e=e.parentElement){const c=getComputedStyle(e);if(/inset\(50%\)/.test(c.clipPath||'')||c.display==='none'||c.visibility==='hidden')return true;}return false;};
   const R0=(e)=>{if(!e||sr(e))return null;const q=e.getBoundingClientRect();if(q.width<1||q.height<1)return null;return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height,cy:q.top+q.height/2};};
   const painted=(root)=>{const out=[];if(!root)return out;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const t=(n.nodeValue||'').trim();if(!t||sr(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const q=rg.getBoundingClientRect();if(q.width<1||q.height<1)continue;out.push(t);}return out;};
@@ -98,10 +101,12 @@ function read(){
     ctl:{paste:R0(paste),help:R0(help),ana:R0(ana),site:R0(site),user:R0(user),fetch:R0(fetch),chips:chipsR.length>=3?chipsR:null,note:R0(noteEl)},
     nChips:chipsR.length,noteTxt:noteEl?(noteEl.textContent||'').trim():null,
     prog:R0(prog),mk:R0(mkC),br:R0(brC),box:R0(box),boxText,addTitle:!!agL&&!sr(agL),tog:R0(tog),expanded:tog?tog.getAttribute('aria-expanded'):null,
-    togName:tog?tog.getAttribute('aria-label'):null,line2:(()=>{const e=tog&&[...tog.querySelectorAll('div,span')].filter(x=>x.children.length===0&&!sr(x)&&(x.textContent||'').trim()&&x!==agL).pop();return e?{t:(e.textContent||'').trim(),cut:e.scrollWidth>e.clientWidth+1}:null;})(),
+    togName:tog?tog.getAttribute('aria-label'):null,line2:(()=>{const e=tog&&[...tog.querySelectorAll('div,span')].filter(x=>x.children.length===0&&!sr(x)&&(x.textContent||'').trim()&&x!==agL).pop();if(!e)return null;const c=e.cloneNode(false);c.textContent=FULL;Object.assign(c.style,{position:'absolute',visibility:'hidden',width:'auto',maxWidth:'none',overflow:'visible'});e.parentElement.appendChild(c);const need=Math.round(c.getBoundingClientRect().width*10)/10;c.remove();return {t:(e.textContent||'').trim(),cut:e.scrollWidth>e.clientWidth+1,room:e.clientWidth,need};})(),
     rowFetch:R0(rowFetch),rowFetchPainted:rowFetch?painted(rowFetch).join(''):null,line,rows,nRows:document.querySelectorAll('[data-ct="game-row"]').length,
     scrollY:(document.getElementById('root')||{}).scrollTop||0};
 }
+// the row's second line holds the longer words exactly where they fit it (within a point either way is not asked)
+const fitsAs=(l)=>l.t===SAYS+', 3 accounts'?l.need<l.room+1:l.t===SAYS&&l.need>l.room-1;
 const onScreen=(r,m)=>!!r&&r.t>=-0.5&&r.b<=m.tab+0.5&&r.l>=-0.5&&r.r<=m.vw+0.5;
 
 L.run(async()=>{
@@ -114,8 +119,8 @@ L.run(async()=>{
     const first=await net.over(),m=await b.page.evaluate(read);
     L.say(m.nRows===50&&!!m.mk&&!!m.br&&!!m.line&&first===ALL3,tag+' TC-R557ag1 DENOMINATOR the list is up: '+m.nRows+' game cards, the practice cards '+!!m.mk+'/'+!!m.br+', the Your games line '+!!m.line+'; the check of the accounts is over ('+first+' were asked)',{rows:m.nRows,first});
     const shown=FOLDED.filter(k=>m.ctl[k]);
-    const rowOk=!!m.box&&m.box.h<=50&&m.addTitle&&!!m.line2&&m.line2.t===(narrow?SAYS:SAYS+', 3 accounts')&&!m.line2.cut&&m.togName==='Add games: '+SAYS+', 3 accounts'&&!!m.rowFetch&&Math.abs(m.rowFetch.w-44)<=1&&Math.abs(m.rowFetch.h-44)<=1&&!/[A-Za-z]/.test(m.rowFetchPainted||'')&&m.expanded==='false';
-    L.say(shown.length===0&&m.nChips===0&&rowOk,tag+' TC-R557ag2 folded on arrival: painted of the folded controls ['+shown.join(',')+'] (account toggles x'+m.nChips+'), the Add games row '+(m.box?Math.round(m.box.h):'-')+' tall reading "'+m.boxText.slice(0,70)+'"'+(m.line2&&m.line2.cut?' (cut)':'')+', its name "'+m.togName+'", its fetch icon '+(m.rowFetch?Math.round(m.rowFetch.w)+'x'+Math.round(m.rowFetch.h):'-')+' painting "'+(m.rowFetchPainted||'')+'", aria-expanded '+m.expanded,{shown,box:m.box,line2:m.line2,rowFetch:m.rowFetch});
+    const rowOk=!!m.box&&m.box.h<=50&&m.addTitle&&!!m.line2&&!m.line2.cut&&fitsAs(m.line2)&&(!narrow||m.line2.t===SAYS)&&(geo!=='w1280h800'||m.line2.t!==SAYS)&&m.togName==='Add games: '+SAYS+', 3 accounts'&&!!m.rowFetch&&Math.abs(m.rowFetch.w-44)<=1&&Math.abs(m.rowFetch.h-44)<=1&&!/[A-Za-z]/.test(m.rowFetchPainted||'')&&m.expanded==='false';
+    L.say(shown.length===0&&m.nChips===0&&rowOk,tag+' TC-R557ag2 folded on arrival: painted of the folded controls ['+shown.join(',')+'] (account toggles x'+m.nChips+'), the Add games row '+(m.box?Math.round(m.box.h):'-')+' tall reading "'+m.boxText.slice(0,70)+'"'+(m.line2?(m.line2.cut?' (CUT)':'')+' (with the accounts it needs '+m.line2.need+' of '+m.line2.room+')':'')+', its name "'+m.togName+'", its fetch icon '+(m.rowFetch?Math.round(m.rowFetch.w)+'x'+Math.round(m.rowFetch.h):'-')+' painting "'+(m.rowFetchPainted||'')+'", aria-expanded '+m.expanded,{shown,box:m.box,line2:m.line2,rowFetch:m.rowFetch});
     const ord=[m.prog&&m.prog.b,m.mk&&m.mk.t,m.mk&&m.mk.b,m.box&&m.box.t,m.box&&m.box.b,m.line&&m.line.t,m.line&&m.line.b,m.rows[0]&&m.rows[0].t];
     L.say(ord.every(x=>x!=null)&&ord.every((x,i)=>i===0||x>=ord[i-1]-0.5)&&!!m.br&&Math.abs(m.mk.t-m.br.t)<=1,tag+' TC-R557ag3 the order down the page: YOUR PROGRESS, the practice cards (one row), Add games, the Your games line, the first card ('+ord.map(x=>x==null?'-':Math.round(x)).join(' <= ')+')',ord);
     const tops=m.rows.slice(0,5).map(r=>+r.t.toFixed(1));
