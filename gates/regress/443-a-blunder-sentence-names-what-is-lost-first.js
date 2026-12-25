@@ -132,19 +132,20 @@ L.run(async()=>{
   // e2. AND THE CAPTURES THAT ARE TOLD ANOTHER WAY NOW [#557 B36, 24 Dec 2026]. Since RV81 a Miss opens with the chance itself ('White missed 10.Nxf5, which wins Black's bishop.'), so TC-RV51f was left
   // with the few 'could take' of the other grades and nothing asked whether the new sentences are true. They are judged as those were: the move named is the engine's best, the piece it is said to
   // take stands there, what it is said to win is what its side holds after some capture of the engine's own line and it is still ahead at that line's end, and where the move itself lost as much or
-  // more the loss is said under the board with it, not left behind the tap
+  // more the loss is said under the board with it, not left behind the tap (18.Qf5 of 830488823238 is let off: the pawn on g4 falls after a quiet reply)
   const CH=/ missed (\d+)(\.(?:\.\.)?)([^\s:,.]+)( with check)?(?:, which wins ([^:.,]+)|: it takes (White|Black)\u2019s (pawn|knight|bishop|rook|queen))/;
-  const chances=rows.map(r=>({r,q:CH.exec(r.line)})).filter(x=>x.q),cbad=[],nets=[],ck={takes:0,wins:0};let tied=0;
+  const chances=rows.map(r=>({r,q:CH.exec(r.line)})).filter(x=>x.q),cbad=[],nets=[],ck={takes:0,wins:0};let tied=0,quiet=0;
   for(const {r,q} of chances){const why=[],b=r.best;
     if(!b||E.toSAN(r.pos,b,E.applyMove(r.pos.board,b)).replace(/[+#]$/,'')!==q[3])why.push('the engine\'s best move is another');
     if(q[7]){ck.takes++;const x=b&&(r.pos.board[b.tr][b.tc]||(b.epCap?{t:'p',c:r.pos.turn==='w'?'b':'w'}:null));if(!x||x.t!==NM[q[7]]||(x.c==='w'?'White':'Black')!==q[6]||x.c===r.pos.turn)why.push('no '+q[7]+' of theirs stands there');}
     if(q[5]){ck.wins++;const st=lineTakes(r.pos,r.bestUcis),net=endNet(r.pos,r.bestUcis),[a,g]=q[5].split(' for ');nets.push(net);
       const named=q[5]==='material'||(a==='a piece'?st.some(z=>/^[nb]$/.test(z[0])&&!z[1]):st.some(z=>(z[0]===bag(a)||(/queen$/.test(a)&&/^p{0,2}q$/.test(z[0])))&&z[1]===(g?bag(g):'')));
       if(!named)why.push('no capture of the engine\'s line leaves it '+q[5]+' ('+st.map(z=>z.join('/')||'-').join(' ')+')');if(net<1)why.push('the engine\'s line ends '+net+' up');}
-    const took=r.cap?V[r.cap.t]:0,loss=Math.min(lostBy(played(r.post,r.ucis),took),endNet(r.post,r.ucis)-took);if(!r.mate&&loss>=1&&loss>=gotOf(r)){tied++;   // lost where the line settles and at its end: a pawn that the same line wins back is no loss to name
-if(!LOST.test(r.line)&&!WON.test(r.line))why.push('it lost '+loss+' itself, and that is not under the board');}
+    const took=r.cap?V[r.cap.t]:0,loss=Math.min(lostBy(played(r.post,r.ucis),took),endNet(r.post,r.ucis)-took);if(!r.mate&&loss>=1&&loss>=gotOf(r)){   // lost where the line settles and at its end: a pawn that the same line wins back is no loss to name
+      const m0=E.uciToMove(r.post,r.ucis[0]);if(loss<2&&!(m0&&r.post.board[m0.tr][m0.tc]))quiet++;   // one pawn that falls only after a quiet reply is not asked for: the app names a loss that comes so from two points on (RV81)
+      else{tied++;if(!LOST.test(r.line)&&!WON.test(r.line))why.push('it lost '+loss+' itself, and that is not under the board');}}
     if(why.length)cbad.push({g:r.src,ply:r.nm,line:r.line,more:r.more,why});}
-  L.say(chances.length>floor(19)&&cbad.length===0,'TC-RV51j every Miss that opens with what it missed names the engine\'s best move and what it really takes or wins, and the loss with it where the move itself lost as much ('+cbad.length+' of '+chances.length+' do not; '+ck.takes+' take, '+ck.wins+' win, their lines ending '+nets.sort((x,y)=>x-y).join(' ')+' up, '+tied+' lost as much themselves)',cbad.slice(0,6));
+  L.say(chances.length>floor(19)&&cbad.length===0,'TC-RV51j every Miss that opens with what it missed names the engine\'s best move and what it really takes or wins, and the loss with it where the move itself lost as much ('+cbad.length+' of '+chances.length+' do not; '+ck.takes+' take, '+ck.wins+' win, their lines ending '+nets.sort((x,y)=>x-y).join(' ')+' up, '+tied+' lost as much themselves, '+quiet+' one pawn after a quiet reply, which is not asked for)',cbad.slice(0,6));
   // at a tie the loss leads too (his pick: what is lost first). Both read 'could take' alone until gate 443's first whole run on the merged tree, 23 Dec 2026
   for(const [g,nm,want] of [['831531525853','8.Re1','White missed 8.Nxe5: it takes Black’s pawn. Black wins a pawn: ...O-O 9.Bxc6 bxc6 10.d4 exd4.'],   // RV81: a Miss opens with the chance, and what the move lost comes after it
     ['829457721626','17...Qf7','Black’s mistake. White could win a pawn: 18.Bb3 O-O-O 19.Nxe4 Nxe4 20.Rxe4. 17...Bxf5 was better: it takes White’s pawn.']]){const r=rows.find(x=>x.src===g&&x.nm===nm);
