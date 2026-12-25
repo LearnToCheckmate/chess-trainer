@@ -57,6 +57,7 @@
 // Geometries: kunal761 (his phone) runs all of it, se (320x568) two, kept, deeper and card, w812h375r (his phone sideways, its real insets) and w1280h800 card. CT_G533_GEOS and CT_G533_ONLY=two,played,
 // kept,deeper,live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
 // CONTROLS: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json.
+// CONTROL-RECORD: 73e3fc34 2026-12-25 total=13 red=1 scope=env:CT_G533_GEOS=kunal761,CT_G533_ONLY=two,trial:35c34cff2265 how=#557 RV72 (batch 18, B46): break 533-stop-leads-to-the-review-left-open, in one bundle with B46's others: TC-RV72v red, after Stop review the summary of the other game is up
 const fs=require('fs');const L=require('../lib');const RV=require('../drive/review'),P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
 const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,kept,deeper,live,card,sheet').split(',');
 const SHOT=process.env.CT_G533_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});

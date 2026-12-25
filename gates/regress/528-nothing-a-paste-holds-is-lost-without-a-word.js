@@ -28,6 +28,7 @@
 //  TC-RV71-m the pasted card at six sizes: both names and the whole date, nothing cut or covered, 12 points or more, the bin and the depth button 44; asked, it keeps its height;
 //  TC-RV71-n zero app errors in every launch.
 // CONTROL-RECORD: 49534fff 2026-12-23 total=9 red=8 scope=env:CT_G528_ONLY=node how=RV71, the tree before it (CT_SRC, chess.jsx of 4f96f94c): long notation, the result after the moves, the opening's code, the games of a paste, the half-read game and the three refused writes red; the move that needs both its squares stays green, as it must
+// CONTROL-RECORD: 73e3fc34 2026-12-25 total=12 red=2 scope=env:CT_G528_ONLY=node,trial:35c34cff2265 how=#557 RV71 (batch 18, B46): breaks 528-two-lists-are-read-as-one-game and 528-a-move-is-kept-as-it-was-typed, their chess.jsx through CT_SRC: TC-RV71-a (the four other ways of writing) and c (plain lists) red
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract.js');
 const HD='[Event "Typo"]\n[White "Anna"]\n[Black "Boris"]\n[Result "1-0"]\n[Date "2026.11.30"]\n\n';
 const PLAYED=HD+'1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Nb8 10. d4 Nbd7 11. Nbd2 Bb7 12. Bc2 Re8 13. Nf1 Bf8 14. Ng3 g6 15. a4 c5 16. d5 c4 17. Bg5 h6 18. Be3 Nc5 19. Qd2 h5 20. Bg5 Be7 21. Ra3 Rb8 22. axb5 axb5 23. Rea1 Bc8 24. R1a2 Nfd7 25. Bh6 Bf8 1-0';
