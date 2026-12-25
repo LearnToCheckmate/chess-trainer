@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 74cd3c40..edde0f28 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -9957,5 +9957,5 @@ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.lis
+ function runRead(s){const o=linkOpen(s);if(!o||o.kind!==LINK_RUN)return null;const t=o.t,two=(i)=>LINK_ABC.indexOf(t[i])*64+LINK_ABC.indexOf(t[i+1]),P=t.slice(4,-1).match(/.../g)||[],n=two(0),left=two(2),over=RUN_ENDS[LINK_ABC.indexOf(t[t.length-1])];
+   if(t.length!==5+3*P.length||!n||n>P.length||left>RUN_MS/1000||!over||new Set(P.map(x=>x.slice(0,2))).size<P.length)return null;
+-  const by=new Map(RUN_PZ.map(p=>[runSign(p),p.id])),list=P.map(x=>by.get(x)).filter(Boolean);return list.length?{list,vs:{n,left,over}}:null;}
++  const by=new Map(RUN_PZ.map(p=>[runSign(p).slice(0,2),p.id])),list=P.map(x=>by.get(x.slice(0,2))).filter(Boolean);return list.length?{list,vs:{n,left,over}}:null;}
+ // PZ27: the end of the link of a run
+ /* THE GAME IS TAKEN OUT OF THE ADDRESS AT ONCE, before anything else of the app reads the address or writes it (as the word of ?open= is). So no request, no error report and no sign-in or

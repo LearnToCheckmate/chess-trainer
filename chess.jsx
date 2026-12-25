@@ -9100,6 +9100,7 @@ const lookReady=LOOK_READY.map((t,i)=>{const [k,ok,fen,mv,r]=t.split('|');return
    comes one he has seen this week, the one he saw longest ago. 20 runs of 25 solves fit into a week with nothing twice.
      THE RUN is a record that never changes: runDo answers a new one. {n: solved, miss: the ids he missed or skipped, ids: every puzzle shown, left: the time when the clock last stood, at: since when it
    runs (null: it stands), was: his best before this run, gone: he has left the app once, wait: the clock stands and Go on is offered, over: null, or what ended it - time, miss, stop, gone}.
+   A run a friend sent (PZ27, runRead) has three more: list, its puzzles by their ids; vs {n}, the score to beat; ask: its pop-up stands before Start, and nothing counts yet.
    The clock starts with the first thing he does on the board, a move or Skip. Whatever he does after 0:00 comes too late. Leaving the app stops the clock once; the second time ends the run.
      THE CLOCK is Date.now() and what is handed in, so a test can move it. */
 const RUN_MS=180000,RUN_MISS=3,RUN_DAYS=7,RUN_STEPS=30,RUN_REPLY=200,RUN_BEST='ct_run3',RUN_SEEN='ct_run3seen';
@@ -9108,9 +9109,11 @@ const RUN_PZ=PZ.filter(p=>!p.also&&RUN_NOT.indexOf(p.id)<0).sort((a,b)=>(a.ratin
 const runTask=(p)=>{const n=_pzMateIn(p);return _pzSide(p.fen)+' to move: '+(n?'mate in '+n:'find the best move');};   // a puzzle's task in a run: one line, also where a hand written one tells a story
 const runNew=(was)=>({n:0,miss:[],ids:[],left:RUN_MS,at:null,was:was||null,gone:false,wait:false,over:null});
 const runLeft=(r,now)=>r.at===null?r.left:Math.max(0,r.left-Math.max(0,now-r.at));
+const runHeld=(r)=>!!(r&&(r.over||r.wait||r.ask));   // a pop-up stands on the board: no move, no Skip, no Stop
 // what: put (a puzzle is shown, id), move (he played a move that does not end the puzzle), hit (solved), miss (a wrong move, or Skip), stop, tick, away (the app is no longer in front), go (Go on)
 function runDo(r,what,now,id){
   if(!r||r.over)return r;
+  if(r.ask)return what==='put'?{...r,ids:r.ids.concat(id)}:what==='go'?{...r,ask:false}:r;   // PZ27: Start is go too, and the clock still waits for his first move
   const hold=(o)=>({...r,left:runLeft(r,now),at:null,...o});
   if(r.wait)return what==='go'?{...r,wait:false,at:now}:what==='stop'?hold({wait:false,over:'stop'}):r;   // still away, or the offer stands: nothing else counts
   if(r.at!==null&&runLeft(r,now)<=0)return hold({over:'time'});
@@ -9133,10 +9136,16 @@ const runSeenTidy=(o,today)=>{const r={};for(const id in (o||{}))if(today-o[id]>
 // his best: {n, d: the day it was made}. Of two the higher stands, and of two the same the earlier day
 function runBestTidy(o){const n=o?o.n:0;return Number.isInteger(n)&&n>0&&n<1000?{n,d:/^\d{4}-\d\d-\d\d$/.test(String(o.d||''))?o.d:''}:null;}
 function runBestOf(a,b){const A=runBestTidy(a),B=runBestTidy(b);if(!A||!B)return A||B;return A.n!==B.n?(A.n>B.n?A:B):(!B.d||(A.d&&A.d<=B.d))?A:B;}
-// the end in words: task, the line in the box; head and say, the pop-up's; best, his best is this one; practice, the button for the ones he missed ('' where there is none)
-function runEndTxt(r){const b=runBestTidy(r.was),m=r.miss.length,best=r.n>(b?b.n:0);
-  return {task:{time:'Time is up',miss:'Three misses',stop:'You stopped',gone:'You left the app'}[r.over]||'',head:r.n+' solved',best,practice:!m?'':m===1?'Practice the one you missed':'Practice the '+m+' you missed',
-    say:best?'Your best so far.'+(b?' It was '+b.n+'.':''):!b?'Try again: the first ones are easy.':r.n===b.n?'As many as your best.':'Your best is '+b.n+(b.d?', from '+glDay(b.d+'T12:00:00'):'')+'.'};}
+// the end in words: task, the line in the box; head and say, the pop-up's; best, his best is this one (or he beat his friend); practice, the button for the ones he missed ('' where there is none)
+function runEndTxt(r){const b=runBestTidy(r.was),m=r.miss.length,v=r.vs,best=r.n>(v?v.n:b?b.n:0);
+  return {task:{time:'Time is up',miss:'Three misses',stop:'You stopped',gone:'You left the app'}[r.over]||'',head:r.n+' solved',best,practice:!m||v?'':m===1?'Practice the one you missed':'Practice the '+m+' you missed',
+    say:v?(best?'You beat your friend\u2019s '+v.n+'.':r.n===v.n?'A draw. You both solved '+v.n+'.':'Your friend won with '+v.n+'.'):best?'Your best so far.'+(b?' It was '+b.n+'.':''):!b?'Try again: the first ones are easy.':r.n===b.n?'As many as your best.':'Your best is '+b.n+(b.d?', from '+glDay(b.d+'T12:00:00'):'')+'.'};}
+/* PZ27: the pop-up on the board wherever it stands (runHeld): before a friend's run, while the clock stands because he left the app, and at the end. name, what a screen reader calls it; good, its line is
+   green; rows, its buttons from the top by what they do, the first one blue. A run with nothing solved is not sent, for there is nothing to beat */
+function runPopTxt(r){const E=r.over?runEndTxt(r):null,v=r.vs,send=r.n&&r.ids.length<=RUN_ROOM?[['send',v?'Send it back':'Send to a friend']]:[];
+  if(!E)return r.ask?{name:RUN_SENT,head:v.n+' to beat',say:'Your friend solved '+v.n+' in 3 minutes. You get the same puzzles in the same order.',rows:[['start','Start']]}
+    :{name:'The clock stands',head:'Paused',say:fmtClock(r.left)+' left. You can go on once.',rows:[['go','Go on'],['end','Stop']]};
+  return {name:'The end of the run',head:E.head,say:E.say,good:E.best,rows:v?send.concat([['again','Again, with new puzzles']]):[['again','Again']].concat(send,E.practice?[['practice',E.practice]]:[])};}
 /* the box over the board by the room it has (w by h): the sizes of its words, its marks and its edges, and whether the task takes one line or two. The longest task ("White to move: find the best move") is
    19.6 times its size wide in the widest face a phone may draw it in; 13.5 is the smallest it gets on one line. tall: as drawn. big: an iPad's, from 360 wide. low: 320x568, and two lines where the box is
    narrow (a small phone sideways). row: there is room for one line only (360x512), and all stands beside each other. The heights: each edge y and 1, the task's lines at 1.25, the clock, the names at 1.25.
@@ -9165,29 +9174,28 @@ function pzHeadFit(W,w,T,S){const v=(k)=>w[k]||0,g=W<300?8:12,dT=T*1.08,dS=S*1.0
 const RUN_CSS='[data-ct="pz-card"],[data-ct="pz-head-room"],[data-ct="pz-bottom"]{visibility:hidden!important}';
 function RunClock({r}){const say=()=>fmtClock(runLeft(r,Date.now()));const [,set]=useState('');useEffect(()=>{if(r.at===null)return;const t=setInterval(()=>set(say()),100);return()=>clearInterval(t);},[r.at,r.left]);return say();}
 function RunBox({r,p,h,w,big}){
-  const S=runForm(w,h,big),thin=S.k==='row',E=r.over?runEndTxt(r):null,ink=r.at===null&&(r.over||r.wait)?'#aab0b8':'#fff';
+  const S=runForm(w,h,big),thin=S.k==='row',E=r.over?runEndTxt(r):null,ink=r.at===null&&runHeld(r)?'#aab0b8':'#fff';
   const dots=<span data-ct="run-misses" style={{display:'flex',gap:S.g}}>{Array.from({length:RUN_MISS},(_,i)=>i<r.miss.length?(<span key={i} data-miss="1" style={{width:S.d,height:S.d,borderRadius:'50%',background:'#d43e54',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}><svg width={S.d*.46} height={S.d*.46} viewBox="0 0 10 10" aria-hidden="true"><path d="M1.2 1.2 8.8 8.8M8.8 1.2 1.2 8.8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"/></svg></span>)
     :(<span key={i} style={{width:S.d,height:S.d,boxSizing:'border-box',borderRadius:'50%',border:'1.6px solid rgba(255,255,255,.5)'}}/>))}</span>;
   const num=(c)=>({fontSize:c,fontWeight:800,lineHeight:1,fontVariantNumeric:'tabular-nums',letterSpacing:0}),lab={fontSize:S.l,lineHeight:1.25,color:'rgba(255,255,255,.8)',whiteSpace:'nowrap'};
   const clock=<span data-ct="run-clock" style={{...num(S.c),color:ink}}><RunClock r={r}/></span>,n=<span data-ct="run-n" style={{...num(S.n),color:'#60de96'}}>{r.n}</span>;
   return(<div data-ct="run-box" data-id={p.id} data-over={r.over||undefined} role="group" aria-label="3 minutes" style={{width:'100%',height:'100%',boxSizing:'border-box',background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:12,padding:S.y+'px '+S.x+'px',display:'flex',flexDirection:thin?'row':'column',alignItems:thin?'center':'stretch',justifyContent:'space-between',gap:thin?S.s:0}}>
-    {thin?clock:null}<div data-ct="run-task" role={E?'status':undefined} style={{fontSize:S.f,fontWeight:800,color:'#fff',lineHeight:thin?1.15:1.25,whiteSpace:S.lines===1?'nowrap':undefined,flex:thin?'1 1 auto':'0 0 auto',minWidth:0,textAlign:thin?'center':undefined}}>{E?E.task:r.wait?'Paused':p.task}</div>
+    {thin?clock:null}<div data-ct="run-task" role={E?'status':undefined} style={{fontSize:S.f,fontWeight:800,color:'#fff',lineHeight:thin?1.15:1.25,whiteSpace:S.lines===1?'nowrap':undefined,flex:thin?'1 1 auto':'0 0 auto',minWidth:0,textAlign:thin?'center':undefined}}>{E?E.task:r.wait?'Paused':r.ask?RUN_SENT:p.task}</div>
     {thin?<>{dots}{n}</>:(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto auto',columnGap:S.s,alignItems:'center'}}>{clock}<span style={{display:'flex',justifyContent:'center'}}>{dots}</span><span style={{display:'flex',justifyContent:'flex-end'}}>{n}</span><span/><span style={{...lab,textAlign:'center'}}>misses</span><span style={{...lab,textAlign:'right'}}>solved</span></div>)}
   </div>);}
 /* room() reads the screen: card, row and board are boxes {l,t,w,h} of the window, top and floor what the box over the board may use, low: it stands on the floor. on: what the buttons do; btn: the app's
    own button style */
 function RunScreen({r,p,big,room,on,btn}){const ref=useRef(null),[m,setM]=useState(null);
   useLayoutEffect(()=>{const e=ref.current,q=e&&room();if(!q)return;const o=e.getBoundingClientRect(),n={...q,ox:o.left,oy:o.top},k=JSON.stringify(n);if(!m||k!==JSON.stringify(m))setM(n);});
-  const at=(b,o)=>({position:'absolute',left:b.l-m.ox,top:b.t-m.oy,width:b.w,height:b.h,...o}),E=r.over?runEndTxt(r):null,off=!!(r.over||r.wait),H=m?Math.max(34,Math.min(big?134:108,m.floor-m.top)):0;
+  const at=(b,o)=>({position:'absolute',left:b.l-m.ox,top:b.t-m.oy,width:b.w,height:b.h,...o}),off=runHeld(r),T=off?runPopTxt(r):null,H=m?Math.max(34,Math.min(big?134:108,m.floor-m.top)):0;
   const word={fontSize:big?16:14.5,fontWeight:800,letterSpacing:.2,lineHeight:1,whiteSpace:'nowrap'},b=(go)=>({...btn(go?'var(--acf)':'#383a3e','none',go?'var(--acInk,#0b0d10)':'#fff'),width:'100%',marginTop:go?16:10,fontWeight:800,letterSpacing:0,fontSize:big?17:14.5,minHeight:big?52:44,padding:'9px 6px',...(go?null:{backgroundImage:'none'})});
   return(<div ref={ref} data-ct="run" style={{position:'absolute',left:0,top:0,width:0,height:0,zIndex:9}}><style>{RUN_CSS}</style>{m&&<>
     <div style={at({l:m.card.l,t:m.low?m.floor-H:m.top,w:m.card.w,h:H})}><RunBox r={r} p={p} h={H} w={m.card.w} big={big}/></div>
     <div data-ct="run-row" style={at(m.row,{display:'flex',gap:12,alignItems:'stretch'})}><RowBtn ct="run-skip" label="Skip. It counts as a miss" dis={off} onClick={on.skip} pzw><span style={word}>Skip</span></RowBtn><RowBtn ct="run-stop" label="Stop" dis={off} onClick={on.stop} pzw><span style={word}>Stop</span></RowBtn></div>
-    {off&&<div data-ct="run-veil" style={at(m.board,{display:'flex',alignItems:'center',justifyContent:'center'})}><div data-ct="run-pop" role="dialog" aria-label={E?'The end of the run':'The clock stands'} style={{width:Math.min(Math.round(m.board.w*.88),big?380:294),boxSizing:'border-box',background:'#181c22',border:'2px solid var(--ac2)',borderRadius:16,padding:big?22:16,textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)'}}>
-      <div data-ct="run-head" role="status" style={{fontSize:big?32:25,fontWeight:800,color:'#fff',lineHeight:1.2}}>{E?E.head:'Paused'}</div>
-      <div data-ct="run-say" style={{fontSize:big?17:14,fontWeight:500,color:E&&E.best?'#60de96':'rgba(255,255,255,.82)',marginTop:4,lineHeight:1.35}}>{E?E.say:fmtClock(r.left)+' left. You can go on once.'}</div>
-      {E?<><button data-ct="run-again" onClick={on.again} style={b(1)}>Again</button>{E.practice&&<button data-ct="run-practice" onClick={on.practice} style={b(0)}>{E.practice}</button>}</>
-        :<><button data-ct="run-go" onClick={on.go} style={b(1)}>Go on</button><button data-ct="run-end" onClick={on.stop} style={b(0)}>Stop</button></>}
+    {off&&<div data-ct="run-veil" style={at(m.board,{display:'flex',alignItems:'center',justifyContent:'center'})}><div data-ct="run-pop" role="dialog" aria-label={T.name} style={{width:Math.min(Math.round(m.board.w*.88),big?380:294),boxSizing:'border-box',background:'#181c22',border:'2px solid var(--ac2)',borderRadius:16,padding:big?22:16,textAlign:'center',boxShadow:'0 12px 48px rgba(0,0,0,.7)'}}>
+      <div data-ct="run-head" role="status" style={{fontSize:big?32:25,fontWeight:800,color:'#fff',lineHeight:1.2}}>{T.head}</div>
+      <div data-ct="run-say" style={{fontSize:big?17:14,fontWeight:500,color:T.good?'#60de96':'rgba(255,255,255,.82)',marginTop:4,lineHeight:1.35}}>{T.say}</div>
+      {T.rows.map(([k,t],i)=><button key={k} data-ct={'run-'+k} onClick={on[k]} style={b(!i)}>{t}</button>)}
     </div></div>}</>}
   </div>);}
 /* THE HEAD OF THE PUZZLES CARD, as pzHeadFit breaks it. The widths are read off the words themselves (data-w), which are never broken inside, so they are the same however the lines stand; before the first
@@ -9885,7 +9893,7 @@ function _SheetItem({icon,label,on,dis,warn,ct}){
    reader stays beside it. The letters are LINK_ABC, where A is 0 and _ is 63: 64 signs that every chat app keeps in a link.
    EVERY LINK OF THE APP HAS THE SAME HEAD of five letters, whatever it holds: linkSeal puts it on and linkOpen, the one reader, takes it off again.
      A       the version
-     1       what it holds, a letter a kind: LINK_GAME (G) a game. A new kind takes a new letter; an app that does not know it says that it cannot open the link
+     1       what it holds, a letter a kind: LINK_GAME (G) a game, LINK_RUN (R) a run of 3 minutes (PZ27, after linkPgn). A new kind takes a new letter; an app that does not know it says that it cannot open the link
      3       the check, 18 bits over all the other letters (linkSum), so a link that was cut or changed is refused and never misread
    AND BEHIND IT, FOR A GAME (linkWrite, linkRead):
      1       the result, 0 none, 1 White won, 2 Black won, 3 a draw; and 4 when Black stands at the foot of the board, 8 when a start position follows, 16 when names do
@@ -9942,6 +9950,26 @@ function linkRead(s){try{const o=linkOpen(s);if(!o||o.kind!==LINK_GAME||o.t.leng
 /* the game of a link as text, for the review he asks for and for Copy this game */
 const linkPgn=(G)=>{const nm=(s,d)=>'"'+(linkClean(s)||d)+'"',m=pgnMovesFrom(G.plies.map(p=>p.san),G.fen||null);
   return '[White '+nm(G.names&&G.names.w,'White')+']\n[Black '+nm(G.names&&G.names.b,'Black')+']\n[Result "'+G.result+'"]\n'+m.tags+'\n'+m.text+' '+G.result;};
+/* batch 18 PZ27 (jobs/three-minutes-against-a-friend-2026-12-24; his A on question 329, Thu 24 Dec 2026: "Yes, as drawn"; US-R447, gate 631): THE SECOND KIND OF LINK, A RUN OF 3 MINUTES.
+   Send to a friend, at the end of a run, hands on its puzzles in their order and the score to beat. All of it is in the link and nothing of him is. Behind the head stands, and this too MAY NEVER CHANGE:
+     2       how many he solved: one at least, and no more than there are puzzles in the link
+     2       the whole seconds left on his clock when it ended, 0 when the time was up (the app has no words for it yet)
+     3 each  the puzzles: the ones he was shown, in their order, then RUN_MORE that go on climbing, so that a better player does not run out. runSign makes the three: two are the puzzle's number, out of
+             its id and not of its place in the list, so a new puzzle moves no old one; the third is a check over its position and its answer, so one that has been changed since is no longer the same one
+     1       how it ended, its place in RUN_ENDS. It stands last so that a link never ends in - or _
+   A PUZZLE THIS APP DOES NOT HAVE, OR HAS CHANGED, IS LEFT OUT (runRead), and with it out of the link that is sent back. The whole link with its address stays under 400 letters: RUN_ROOM puzzles. */
+const LINK_RUN='R',RUN_MORE=30,RUN_ENDS=['time','miss','stop','gone'],RUN_ROOM=Math.floor((399-APP_SET.address.length-3-10)/3),RUN_SENT='A friend sent you this';
+/* a puzzle's three letters. c0 to c63 are the numbers 0 to 63, g0 and up those from 64 on; '' for an id that is none of these: such a puzzle needs numbers of its own here before it can be sent */
+const runSign=(p)=>{const m=/^([cg])(\d+)$/.exec(p.id),n=m?+m[2]+(m[1]==='g'?64:0):-1;return n<0||n>4095||(m[1]==='c'&&n>63)?'':linkTwo(n)+linkSum((p.fen.split(' ').slice(0,4).join('')+p.sol.join('')).replace(/[^\w-]/g,''))[2];};
+/* the link of a run that is over. Of a friend's run the list goes back as it came, with RUN_MORE behind the last one he was shown. seen, today and rnd (a function here): as runPick asks for them */
+function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.list||[]).slice(k)).slice(0,RUN_ROOM);if(!r.n||k>RUN_ROOM)return '';
+  while(ids.length<Math.min(k+RUN_MORE,RUN_ROOM))ids.push(runPick({n:r.n+ids.length-k+1,ids},seen,today,rnd()).id);   // as if each had been solved
+  return linkSeal(LINK_RUN,linkTwo(r.n)+linkTwo(Math.ceil(r.left/1000))+ids.map(id=>runSign(PZ[pzIx(id)])).join('')+LINK_ABC[RUN_ENDS.indexOf(r.over)]);}
+/* the letters -> {list: the puzzles by their ids, vs: {n, left, over}}; null for a link that linkOpen refuses, that holds something else or that no run of the app's can have made */
+function runRead(s){const o=linkOpen(s);if(!o||o.kind!==LINK_RUN)return null;const t=o.t,two=(i)=>LINK_ABC.indexOf(t[i])*64+LINK_ABC.indexOf(t[i+1]),P=t.slice(4,-1).match(/.../g)||[],n=two(0),left=two(2),over=RUN_ENDS[LINK_ABC.indexOf(t[t.length-1])];
+  if(t.length!==5+3*P.length||!n||n>P.length||left>RUN_MS/1000||!over||new Set(P.map(x=>x.slice(0,2))).size<P.length)return null;
+  const by=new Map(RUN_PZ.map(p=>[runSign(p),p.id])),list=P.map(x=>by.get(x)).filter(Boolean);return list.length?{list,vs:{n,left,over}}:null;}
+// PZ27: the end of the link of a run
 /* THE GAME IS TAKEN OUT OF THE ADDRESS AT ONCE, before anything else of the app reads the address or writes it (as the word of ?open= is). So no request, no error report and no sign-in or
    payment page that is told where to come back to can carry it, and Back never opens it a second time. What an app has set behind the letters (a full stop, a bracket, a mark
    of its own) is left out. linkGrab says whether the address held a game, linkTake hands its letters over once.
@@ -17612,7 +17640,7 @@ function AppMain(){
           const bm=msg.split(' ')[1];
           if(sfEvalingRef.current){sfEvalingRef.current=false;
             /* #553: a finished reading - depth 12 reached, or no move at all (a mate or a stalemate is final at depth 0) */
-            const _l=sfLastRef.current;if(_l&&_l.fen===sfEvalFenRef.current&&(_l.depth>=12||!bm||bm==='(none)')){const _r={cp:_l.cp,mate:_l.mate,fen:_l.fen};setSfDone(d=>{const o=Object.keys(d).length>=40?{}:{...d};o[_r.fen]=_r;return o;});}}
+            const _l=sfLastRef.current;if(_l&&_l.fen===sfEvalFenRef.current&&(_l.depth>=12||!bm||bm==='(none)')){const _r={cp:_l.cp,mate:_l.mate,fen:_l.fen,bm:bm&&bm!=='(none)'?bm:null/* RV86: linkArrow */};setSfDone(d=>{const o=Object.keys(d).length>=40?{}:{...d};o[_r.fen]=_r;return o;});}}
           const cb=sfCbRef.current; sfCbRef.current=null;
           if(cb)cb(bm&&bm!=='(none)'?bm:null);
         }
@@ -18085,12 +18113,15 @@ function AppMain(){
      run and nothing has to be told; what he had solved by then still counts for his best. runGive takes a new record: over, the pop-up comes; not over, the next puzzle is on the board in the same step,
      with no pause, also after a miss. A solve is an ordinary solve (recordSolve: once a day, 271), a wrong move breaks the solves in a row as on Puzzles, and a rank he reaches is said when he is back on the
      Journey, not over the clock. The clock is read ten times a second and drawn by RunClock alone, so the app is not drawn again for it.
-     demo (a preview card): nothing is written; list: the puzzles by their ids, for a card that is the same every time. */
+     demo (a preview card): nothing is written; list: the puzzles by their ids, for a card that is the same every time.
+     PZ27 (question 329, his A; US-R447): A RUN A FRIEND SENT is the same run with the link's list, its score to beat (vs) and its pop-up before Start (ask). His best is made in runs with new puzzles
+     only, so this one never counts for it. Its solves are ordinary ones too. BUT NOBODY WHO HAS NOT BEEN GREETED YET GETS POINTS IN A RUN (welcomeOn: somebody new, whom a link has brought past
+     Home): his first points would take the way in from him, the welcome of the next visit and Home's New here card (fsNew). */
   const [run,setRun]=useState(null);const runRef=useRef(null),runRankRef=useRef(null),runSeenRef=useRef(null);
   const [runBest,setRunBest]=useState(()=>{try{return runBestTidy(JSON.parse(localStorage.getItem(RUN_BEST)||'null'));}catch(e){return null;}});const runBestRef=useRef(null);runBestRef.current=runBest;
   const runHere=mode==='puzzle'&&pzView==='browse'&&!homeScreen&&!coachOpen&&!!(curPuz&&curPuz.run),pzRun=runHere?run:null;
   const runSet=(r)=>{runRef.current=r;setRun(r);return r;};
-  const runKeep=(r)=>{if(!r||r.demo||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};
+  const runKeep=(r)=>{if(!r||r.demo||r.vs||!r.n)return;const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});if(JSON.stringify(b)===JSON.stringify(runBestRef.current))return;runBestRef.current=b;setRunBest(b);try{localStorage.setItem(RUN_BEST,JSON.stringify(b));}catch(e){}};
   const runEnd=(r0)=>{const b=runBestRef.current,r=b&&b.n>r0.n&&b.n>(r0.was?r0.was.n:0)?{...r0,was:b}/* a higher one came from his other phone meanwhile */:r0;runSet(r);runKeep(r);setPromo(null);UI.current={sel:null,tgts:[],drag:null,dragging:false};if(r.over!=='stop'&&!document.hidden)playSfx('end');repaint();};
   const runGive=(r0)=>{if(r0.over){runEnd(r0);return;}const now=Date.now(),day=dayNo(now);let S=runSeenRef.current;if(!S){try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}}
     S=runSeenTidy(S,day);const p=(r0.list&&PZ[pzIx(r0.list[r0.ids.length])])||runPick(r0,S,day,Math.random());
@@ -18098,14 +18129,14 @@ function AppMain(){
     runSet(runDo(r0,'put',now,p.id));pzPut({...p,run:1,task:runTask(p),goal:'White to move',motif:'Fork',level:'Easy'});};   // the last three: what Puzzles' card holds while it is unseen, the same for every puzzle, so nothing on the screen can move
   const runOpen=(o)=>{setMistakeMode(false);setHomeScreen(false);setOpenIdx(null);setPzTrainTier(null);setPzGo(null);pzKeyOn('');setMode('puzzle');setPzView('browse');runSeenRef.current=null;runGive({...runNew(runBestRef.current),...o});};
   /* his move (doMove hands it over). The clock starts with it; one that lands after 0:00 is too late, and what was in his hand is put down */
-  const runMove=(g,mv)=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};const now=Date.now(),r=runRef.current,p=curPuzRef.current,k=puzStepRef.current;if(!r||r.over||r.wait||!p||!p.run||k>=p.sol.length){repaint();return;}
-    const r1=runDo(r,'move',now);if(r1.over){runEnd(r1);return;}
+  const runMove=(g,mv)=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};const now=Date.now(),r=runRef.current,p=curPuzRef.current,k=puzStepRef.current;if(!r||runHeld(r)||!p||!p.run||k>=p.sol.length){repaint();return;}
+    const r1=runDo(r,'move',now),own=!r.demo&&!welcomeOn/* PZ27 */;if(r1.over){runEnd(r1);return;}
     const played=cleanSAN(toSAN(g,mv,applyMove(g.board,mv))),ng=makeMove(g,mv),mate=getStatus(ng)==='checkmate';
-    if(!mate&&played!==cleanSAN(p.sol[k])){if(!r.demo)pzBreakStreak();runGive(runDo(r1,'miss',now,p.id));return;}
-    if(mate||k+1>=p.sol.length){playSfx('solved');if(!r.demo){const up=recordSolve(p,!!pzShownRef.current);if(up)runRankRef.current=up;pzShownSpend();}runGive(runDo(r1,'hit',now,p.id));return;}
+    if(!mate&&played!==cleanSAN(p.sol[k])){if(own)pzBreakStreak();runGive(runDo(r1,'miss',now,p.id));return;}
+    if(mate||k+1>=p.sol.length){playSfx('solved');if(own){const up=recordSolve(p,!!pzShownRef.current);if(up)runRankRef.current=up;pzShownSpend();}runGive(runDo(r1,'hit',now,p.id));return;}
     runSet(r1);setGame(ng);setLastMv(mv);setPuzStep(k+1);const on=boardMark(ng);
     setTimeout(()=>{const m=boardStill(on)?findMoveBySAN(ng,p.reply[k]):null;if(m){setGame(makeMove(ng,m));setLastMv(m);}},RUN_REPLY);repaint();};
-  const runSkipAt=useRef(-1e9);const runSkip=()=>{const r=runRef.current,t=performance.now();if(!r||r.over||r.wait||!curPuz||t-runSkipAt.current<300/* the second tap of a double tap is not a second skip */)return;runSkipAt.current=t;runGive(runDo(r,'miss',Date.now(),curPuz.id));};
+  const runSkipAt=useRef(-1e9);const runSkip=()=>{const r=runRef.current,t=performance.now();if(!r||runHeld(r)||!curPuz||t-runSkipAt.current<300/* the second tap of a double tap is not a second skip */)return;runSkipAt.current=t;runGive(runDo(r,'miss',Date.now(),curPuz.id));};
   const runStop=()=>{const r=runDo(runRef.current,'stop',Date.now());if(r)runEnd(r);};
   const runGo=()=>{runSet(runDo(runRef.current,'go',Date.now()));};
   const runLive=!!(run&&run.at!==null);
@@ -18119,7 +18150,19 @@ function AppMain(){
   /* what the run draws (RunScreen), once, over the screen: where its parts go is read off the screen itself */
   const runRoom=()=>{const f=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};},T=pzTopRef.current,q=T&&T.querySelector('[data-ct="pz-toprow"]'),c=T&&T.querySelector('[data-ct="pz-card"]'),B=pzBotRef.current,w=B&&((padSide&&B.querySelector('[data-ct="pz-count-row"]') /* LY39: beside the board of an iPad or a computer the last row stands on the foot, as on every screen */)||B.firstElementChild);if(!q||!c||!w||!boardRef.current)return null;
     const card=f(c),row=f(w),board=f(boardRef.current),t=f(q);return {card,row,board,top:t.t+t.h+((pzShort||pzSideLow)?4:8),floor:(wide?row.t:board.t)-8,low:!wide};};
-  const runEl=()=><RunScreen r={pzRun} p={curPuz} big={padUp||padSide} room={runRoom} btn={btn} on={{skip:runSkip,stop:runStop,go:runGo,again:()=>runOpen(),practice:runPractice}}/>;
+  const runEl=()=><RunScreen r={pzRun} p={curPuz} big={padUp||padSide} room={runRoom} btn={btn} on={{skip:runSkip,stop:runStop,end:runStop,go:runGo,start:runGo,again:()=>runOpen(),send:runSend,practice:runPractice}}/>;
+  /* PZ27: SEND TO A FRIEND, and Send it back: the phone's share list with one line and the link. The link is made at the first tap and stays the same while this end stands, so two friends get the same
+     puzzles. Where the browser has no share list, or it did not open, the line and the link are copied, and a notice says so */
+  const runSentRef=useRef(null);
+  const runSend=()=>{const r=runRef.current;if(!r||!r.over)return;let c=runSentRef.current;
+    if(!c||c.r!==r){const day=dayNo(Date.now());let S={};try{S=JSON.parse(localStorage.getItem(RUN_SEEN)||'{}');}catch(e){S={};}c=runSentRef.current={r,t:runWrite(r,runSeenTidy(S,day),day,Math.random)};}
+    const text='I solved '+r.n+' in 3 minutes. Same puzzles, your turn.',url=APP_SET.address+'#g='+c.t,no=()=>toast('This browser cannot send the link.');
+    const copy=()=>{try{navigator.clipboard.writeText(text+' '+url).then(()=>toast('Link\u00a0copied. Send\u00a0it\u00a0to\u00a0a\u00a0friend.'),no);}catch(e){no();}};
+    let pr=null;if(typeof navigator.share==='function')try{pr=navigator.share({title:APP_SET.name,text,url});}catch(e){pr=null;}
+    if(pr&&typeof pr.then==='function')pr.then(()=>{},(e)=>{if(!e||e.name!=='AbortError')copy();});else copy();};
+  /* the tab holds the letters of a friend's run until it is over, as those of his game (linkHold): a page the phone loads again has the pop-up again */
+  const runLink=pzRun&&!pzRun.over&&pzRun.link||null;
+  useEffect(()=>{if(!runLink)return;const t=setTimeout(()=>linkHold(runLink),1200);return()=>{clearTimeout(t);linkHold(null);};},[runLink]);
   /* the ones he missed, in the mistakes drill's own screen (drillKindRef 'run'): the puzzle whole, with its hint, its answer and its reasons, and no clock. As on every card of the drill nothing is counted there */
   const runPractice=()=>{const q=(runRef.current?runRef.current.miss:[]).map(id=>PZ[pzIx(id)]).filter(Boolean).map(p=>({run:p.id,fen:p.fen}));if(!q.length)return;
     drillKindRef.current='run';drillSolvedRef.current={};mistakeQueueRef.current=q;drillPlayRef.current=q.map((_,i)=>i);setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(0);};
@@ -20773,7 +20816,7 @@ function AppMain(){
 
   const humanCanMove=()=>{
     if(modeRef.current==='analyze'){if(!anaModeRef.current)return false;const st=getStatus(gameRef.current);return st!=='checkmate'&&st!=='stalemate';}
-    if(modeRef.current==='puzzle')return pzAtRef.current==null&&!drillEndRef.current&&!(runRef.current&&(runRef.current.over||runRef.current.wait))/* PZ25: not under the run's pop-up */&&((!puzSolvedRef.current&&gameRef.current.turn===puzSideRef.current)||!!(puzSolvedRef.current&&pzCanOnRef.current&&pzCanOnRef.current()));   /* #554 item 117: never on an earlier position he stepped back to */   /* #554 B3 item 120: playing on after a solved brilliant card's move */
+    if(modeRef.current==='puzzle')return pzAtRef.current==null&&!drillEndRef.current&&!runHeld(runRef.current)/* PZ25: not under the run's pop-up */&&((!puzSolvedRef.current&&gameRef.current.turn===puzSideRef.current)||!!(puzSolvedRef.current&&pzCanOnRef.current&&pzCanOnRef.current()));   /* #554 item 117: never on an earlier position he stepped back to */   /* #554 B3 item 120: playing on after a solved brilliant card's move */
     if(getStatus(gameRef.current)==='checkmate'||getStatus(gameRef.current)==='stalemate')return false;
     /* #439: and the line above is only HALF the question. getStatus reads the BOARD, so it catches checkmate and
        stalemate and misses every ending that is not on the board - resign, a clock flag, and the #414 auto-draws by
@@ -22834,9 +22877,11 @@ function AppMain(){
      It opens at the start of the app and in an app that is open already, when its tab is sent to a link (linkCame): then the browser has put a step of its own on top, which becomes the app's
      newest step (NAV_ON), or it would read as a press of Back and close what he had open. A board where his clock is running is not left for it, as for an alert (ON6). */
   const linkDrop=()=>{linkHold(null);const d=drillAnaRef.current;if(d&&d.review&&d.reviewView==='summary')d.review=null;/* a summary covers Home; Review's own row leads back to it (lastReview) */const u=dropAnaBoard();if(u&&typeof u.flip==='boolean')setFlip(u.flip);if(u&&u.mode)setMode(u.mode);if(u&&u.ready)setRevReady(u.ready);return u;};
-  const linkShow=(t)=>{const og=onlineGameRef.current;
+  const linkShow=(t)=>{const og=onlineGameRef.current,ofRun=String(t).slice(0,2)===LINK_V+LINK_RUN;
     if((runRef.current&&runRef.current.at!==null)||(mode==='play'&&!homeScreen&&opponent==='online'&&og&&og.status==='active'&&!og.result&&og.tc&&og.tc.kind!=='corr'&&og.clk)){toast('Your clock is running. Tap the link again when it has stopped.');return;}
-    const G=linkRead(t);for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
+    const G=ofRun?runRead(t):linkRead(t);for(const r of navRef.current.sheets.slice().reverse())if(!r[3])r[2]();setCoachOpen(false);if(libWait)libLeave();
+    /* PZ27: a run of 3 minutes opens on Puzzles, as a tap on its tile there; a link that began as one and is no run leaves him on Puzzles */
+    if(ofRun){if(linkUp)linkDrop();if(G){runOpen({...G,ask:true,link:t});return;}toast(LINK_BAD,'err',6000);setHomeScreen(false);setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');return;}
     if(!G){toast(LINK_BAD,'err',6000);if(linkUp)linkDrop();else if(inReview&&reviewView==='summary')(_ofKept(review.meta)?backToKept:resetReview)();setHomeScreen(true);return;}
     const u=drillAnaRef.current||{review,reviewView,ply,flip},rdy=u.ready||revReady||null;setRevReady(null);/* 'Your review is ready' waits for him on Home */anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);
     drillAnaRef.current={link:1,review:u.review,reviewView:u.reviewView,ply:u.ply,flip:typeof u.flip==='boolean'?u.flip:flip,ready:rdy,mode:linkUp?u.mode:mode};
@@ -23272,6 +23317,11 @@ function AppMain(){
   /* RV86: the sentence of the move a friend sent, whatever move is on the board; the line that answers a sacrifice joins it once the engine has found it (sacRun, as in a review) */
   const linkRoomRef=useRef(null);const [linkMax,setLinkMax]=useState(136);
   useLayoutEffect(()=>{if(!linkUp||anaMode)return;const r=linkRoomRef.current,n=linkHolds(r,r&&r.querySelector('[data-ct="link-bubble"]'));if(n!==linkMax)setLinkMax(n);});
+  /* THE ARROW OF THE ANSWER, as on the picture of question 319 (batch 18, B59: it had gone with the three best moves): on the board of the move a friend sent stands the best answer to it, in the gold of
+     Review's first arrow, with no number, for the moves 2 and 3 are not on this page. The one legal answer stands there at once. Else it is the move this phone's engine finds with the score of the bar, so
+     nothing more is searched for it; after a slip it is the answer the slip's reason speaks of (linkFacts), and comes with it. It is gone when he walks on */
+  const linkArrow=useMemo(()=>{const L=linkUp&&!anaMode&&ply?review.fromLink:null;if(!L||ply!==L.ply)return null;const bm=(sfDone[dispFen]||{}).bm,
+      m=_fw?_fw.mv[0]:LINK_SLIP.test(review.analysis[ply-1].cls.label)?L.read&&L.read.reply:bm?uciToMove(boardGame,bm):null;return m?[{from:[m.fr,m.fc],to:[m.tr,m.tc],color:'#f0b429'}]:null;},[linkUp,anaMode,review,ply,_fw,sfDone,dispFen]);
   const linkTxt=useMemo(()=>{if(!linkUp)return '';const i=review.fromLink.ply-1,R=i>=0&&sacRef.current.key===sacKeyOf(review)?sacRef.current.byPly[i]:null;return linkSay(review,(R&&!R.pending&&!R.none&&R.replySan)?R:null,linkMax);},[linkUp,review,sacTick,linkMax]);
   const _cNote=(inReview&&review&&review.coach)?coachPlyNote(review.coach,ply):null;
   /* batch 14, HEX-R-09: the analysis board's sentence on the move just tried (anaSay), computed once per move (a ref, not a hook: this body has early returns above) */
@@ -23782,6 +23832,8 @@ function AppMain(){
       again(l,k){clear();awayPlayRef.current.open(l,k);},
       /* PZ25: a run of three minutes over four puzzles the card knows; nothing of it is kept (demo) */
       three(){clear();runOpen({demo:1,list:['c0','g0','c1','g35']});},
+      /* PZ27: the same four, as a friend's link opens them: the pop-up with n to beat, and Start */
+      versus(n){clear();runOpen({demo:1,list:['c0','g0','c1','g35'],vs:{n},ask:true});},
       /* DR18: a round of Look twice as its door opens one, with the looks the card names in the place of the ones that were dealt */
       async twice(ids){clear();await startLook('puzzle');const X=lookRunRef.current,C=ids.map(k=>lookRead(lookReady.find(x=>x.id===k))).filter(Boolean);lookRunRef.current={...X,cards:C};mistakeQueueRef.current=C;drillPlayRef.current=C.map((_,i)=>i);lookAt(0);},twiceAt(i,right){const X=lookRunRef.current;X.done=i;X.right=right;lookAt(i);}/* further on in the same round */,
       /* LS45: a great game opened as a tap on its row opens it, once its file is there; f, what he has found in it so far, is written into the copy first */
@@ -27204,7 +27256,7 @@ function AppMain(){
             {!_engTop&&_engLineEls()}{/* #555 B2 q19 B: under the tall fit the analysis board draws the engine's line in the room above the board (_engTop) */}
           </div>);})()}
         </>);
-        if(padUp&&engOn&&_q19)_padCards=_q19Cards();   /* LY37: under the board there is no room for them; they take the graph's place over it (rev-graph-top) */
+        if(padUp&&engOn&&_q19&&!linkUp/* RV86 */)_padCards=_q19Cards();   /* LY37: under the board there is no room for them; they take the graph's place over it (rev-graph-top) */
         /* RV86, AS DRAWN ON QUESTION 319: under the moves the white bubble (the page's own box, with no close: MvBubble's fix), then Review the whole game, then the buttons. The bubble stands at every
            move and names the one that was sent once he has stepped to another. Where the room is short (revFit.one) the button stands between Previous and Next, on an iPad beside the whole row;
            sideways the bubble has the column under the opponent's bar, and the button the row of the three best moves. */
@@ -28708,6 +28760,7 @@ function AppMain(){
                 over the board. On a desktop there is a panel to put it in; on a phone there is not, and
                 copying the pattern onto the board is what produced this.
                 SCOPE IS REVIEW ONLY. The lesson screen's note box sits ABOVE its board, not on it. */}
+            {linkArrow&&<Arrows arrows={linkArrow} SQ={SQ} flip={flip} boardPx={boardPx}/>/* RV86 */}
             <Arrows arrows={[...((awayNow&&awayNow.arrows&&mode==='puzzle'&&puzSolved&&curPuz&&curPuz.away)?awayNow.arrows:[])/* DR19 */,...(reviewBest?[...boardArrows,{from:[reviewBest.fr,reviewBest.fc],to:[reviewBest.tr,reviewBest.tc],color:'#5bd16a'}]:boardArrows),...(demoBest?[{from:[demoBest.fr,demoBest.fc],to:[demoBest.tr,demoBest.tc],color:'#5bd16a'}]:[]),...((inReview&&(engOn||(revStream&&!padUp))&&!anaMode&&!bestLineBoard&&revLines&&revLines.rows)?revLines.rows.map((c,k)=>({from:[c.moves[0].fr,c.moves[0].fc],to:[c.moves[0].tr,c.moves[0].tc],color:k===0?'#f0b429':'rgba(200,200,208,.9)',n:k+1})).reverse():[])]} SQ={SQ} flip={flip} boardPx={boardPx}/>
             {lookArrow&&<Arrows arrows={lookArrow} SQ={SQ} flip={flip} boardPx={boardPx}/>/* DR18 */}
             {anim&&anim.piece&&(()=>{const sCol=flip?7-anim.from[1]:anim.from[1],sRow=flip?7-anim.from[0]:anim.from[0],dCol=flip?7-anim.to[1]:anim.to[1],dRow=flip?7-anim.to[0]:anim.to[0];const x=(animTo?dCol:sCol)*SQ,y=(animTo?dRow:sRow)*SQ;return(<div style={{position:'absolute',top:0,left:0,width:SQ,height:SQ,transform:`translate(${x}px,${y}px)`,transition:animTo?'transform .42s ease-in-out':'none',zIndex:5,pointerEvents:'none'}}><span style={{display:'block',transform:'scale(1.06)'}}><Piece t={anim.piece.t} color={anim.piece.c} sz={SQ} useFallback={fallback} onFail={onPieceFail}/></span></div>);})()}{((inReview&&curAnno&&curCls)||_drillBrilMark)&&boardLast&&!_blActive&&(()=>{const B=inReview?curCls:(_drillLost?LOST_MARK:BRIL_MARK);const dCol=flip?7-boardLast.tc:boardLast.tc,dRow=flip?7-boardLast.tr:boardLast.tr;const x=dCol*SQ,y=dRow*SQ;const bs=Math.round(SQ*0.46);const big=B.label==='Brilliant';const emph=big||B.label==='Blunder';const showLabel=emph;return(<div key={'rvov'+ply} style={{position:'absolute',top:0,left:0,width:boardPx,height:boardPx,zIndex:7,pointerEvents:'none'}}>{big&&<div style={{position:'absolute',left:x+SQ/2-SQ/2,top:y+SQ/2-SQ/2,width:SQ,height:SQ,borderRadius:'50%',border:'3px solid '+B.c,animation:'brilburst .6s ease-out both'}}/>}{showLabel&&<div data-ct="rev-badge-label" style={{position:'absolute',...(()=>{/* #547 item (170), jobs on the verdict chip painting over the word pill ('Blund'): the pill was centred on the square and the round badge sits on its top-right corner, so they overlapped (18x13px at 375x730). The pill now sits BESIDE the badge as one unit - right-aligned just left of it, or just right of it where the left has no room - with its width measured, not guessed. */const _fs=Math.max(12,Math.round(SQ*0.2)) /* #553 q23: the pill's own 12px minimum, so its measured width is the drawn one */;let _tw=B.label.length*_fs*0.62;try{const c=window.__ctPillMC||(window.__ctPillMC=document.createElement('canvas').getContext('2d'));c.font="900 "+_fs+"px 'Segoe UI',system-ui,sans-serif";_tw=c.measureText(B.label).width;}catch(e){}const _pw=Math.ceil(_tw)+16+2;const _bl=Math.min(boardPx-bs-1,x+SQ-bs*0.62);const _lft=_bl-3-_pw;return {left:(_lft>=1?_lft:Math.min(boardPx-_pw-1,_bl+bs+3))};})(),top:Math.max(1,y-Math.round(SQ*0.32)),whiteSpace:'nowrap'}}>{/* #374 (antagonist on #373): the pop animation's final keyframe (scale(1) rotate(0)) replaced this element's translateX(-50%), so the label sat anchored at its left edge and ran off the h-file by 16px; the animation now lives on an inner span and the centring transform stays put */}<span style={{display:'inline-block',background:B.c,color:'#fff',fontWeight:900,fontSize:Math.max(12,Math.round(SQ*0.2)) /* #553 q23: min was 9 */,padding:'2px 8px',borderRadius:20,boxShadow:'0 2px 7px rgba(0,0,0,.5)',textShadow:'0 1px 2px rgba(0,0,0,.45)',animation:'iconpop .4s cubic-bezier(.34,1.56,.64,1) both'}}>{B.label}</span></div>}<div data-ct="rev-badge" style={{position:'absolute',left:Math.min(boardPx-bs-1,x+SQ-bs*0.62),top:Math.max(1,y-bs*0.38) /* #373 (audit A-09): the grid clips at its edge (overflow hidden for the rounded corners), so on rank 8 and the h-file the badge lost ~4px; it is clamped inside the board now */,width:bs,height:bs,borderRadius:'50%',background:B.c,border:'2.5px solid #fff',display:'flex',alignItems:'center',justifyContent:'center',boxShadow:big?('0 0 10px 3px '+B.c):'0 2px 5px rgba(0,0,0,.55)',animation:emph?'iconpop .4s cubic-bezier(.34,1.56,.64,1) both':'none'}}><span style={{fontSize:Math.max(12,Math.round(bs*(B.i.length>1?0.46:0.6))) /* #553 q23: 12px minimum (was 11 at 320x568) */,fontWeight:900,color:'#fff',lineHeight:1,letterSpacing:B.i.length>1?-0.5:0}}>{B.i}</span></div></div>);})()}{inReview&&review&&!(revStream&&!anaMode&&REV_LINE_CARDS_ON&&(()=>{try{const _st=review.positions&&review.positions[review.plies.length]&&getStatus(review.positions[review.plies.length]);return _st==='checkmate'||_st==='stalemate';}catch(e){return false;}})()) /* #555 B2 (jobs/antagonist-b-554-p2-set-larger-text-landscape-insets-taps-and-the-result-badge-2026-12-08, item 5; his rule: the board is sacred, a box gives way to it): on an upright phone the line cards' box under the board already says how the game ended ('Checkmate. White wins, 1-0', his q140 A), so where the game ENDED ON THE BOARD (mate or stalemate: the box's words are read off that same position) the result card no longer sits over the final position - it hid c5-f4 at 375x761 (the e5 pawn and the d4 square), and at a larger text g4 too. A game that ended off the board (a resignation, the clock) has three lines in that box and no result there, so it keeps the card, as do sideways and a tablet, where there are no line cards. Gate 992 */&&ply===review.plies.length&&review.plies.length>0&&review.headers&&review.headers.Result&&review.headers.Result!=='*'&&(()=>{const R=review.headers.Result;const isDraw=R==='1/2-1/2';const wWon=R==='1-0';const lastSan=(review.plies[review.plies.length-1].san)||'';const isMate=/#/.test(lastSan);const head=isDraw?'Draw':(wWon?'White won':'Black won');const sub=isDraw?'½-½':(isMate?'by checkmate':'game over');const bg=wWon?'linear-gradient(160deg,#fff,#dde2e9)':isDraw?'rgba(12,14,20,.94)':'linear-gradient(160deg,#1b1f2a,#0a0c12)';const bd=wWon?'#c6ccd6':'#ffd84d';const hc=wWon?'#161922':'#fff';const sc2=wWon?'#3a4150':'rgba(255,255,255,.86)';return(<div style={{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',pointerEvents:'none',zIndex:9}}><div style={{background:bg,border:'2px solid '+bd,borderRadius:14,padding:'10px 20px',textAlign:'center',boxShadow:'0 12px 44px rgba(0,0,0,.7)'}}><div style={{fontSize:'clamp(17px,4.6vw,28px)',fontWeight:800,color:hc,lineHeight:1.05}}>{head}</div><div style={{fontSize:'clamp(14px,2.7vw,15px)',fontWeight:800,color:sc2,marginTop:3}}>{sub}</div></div></div>);})()}
