@@ -297,7 +297,7 @@ L.run(async()=>{
       // to the 1px ceiling; whether pictures count as icons is jobs/invariant-3-icon-size-target-set's call, not taken here.
       // Part (2) of the job (the Review more-sheet contributing no rows) no longer holds on this tree: rev-more-sheet is in
       // SCREENS and carries 2 rows at every geometry (ROW_PIN, a21), both under TC-INV-02a/02e already.
-      const HAIR_SIG='Elephant|Owl|Short back|Side part|Smooth top' /* RE-KEYED batch 18 HM28: Combed back is his carved elephant, a picture that fills its 40 */ /* RE-KEYED batch 18 HM21 (rows 114 and 115): Receding is Short back and Balding is Smooth top; the names sort differently, the portraits and their ink are the same */, HAIR_INK={'Side part':35,'Short back':33.75,'Smooth top':31.56,'Elephant':40,'Owl':37.5};
+      const HAIR_SIGS=widthOf(g)<360?['Elephant|Professor|Teacher','Owl|Trainer']:['Elephant|Owl|Professor|Teacher|Trainer'] /* RE-KEYED batch 18 HM28 (his answer to question 344): five carved portraits of 50 take the place of the drawn faces; under 360 wide three stand over two */, HAIR_INK={Elephant:50,Professor:50,Teacher:50,Trainer:50,Owl:50};
       // PINNED [batch 13 red repair; 1cc57a16, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18, Kunal's Q24]:
       // the menu's Share row (Share, and for a developer Send feedback) is RowBtn icons since that commit, and the two icons cannot meet both
       // 1px ceilings at once - the share arrow paints 19.5 tall in a 24.5 box, the chat bubble (a squat shape) 15.1 in 25.9; scaling the bubble
@@ -316,12 +316,12 @@ L.run(async()=>{
         for(const {state,r} of menuRows){
           const ik=r.kids.map(k=>k.ink).filter(x=>typeof x==='number'); if(ik.length<2)continue;
           if(r.sig===SHARE_SIG) continue;   // pinned above
-          if(r.sig===HAIR_SIG){ hairSeen++; for(const k of r.kids){ const want=HAIR_INK[k.lab]; if(typeof want!=='number'||typeof k.ink!=='number'||Math.abs(k.ink-want)>0.6) hairMoved.push({state,lab:k.lab,want,got:k.ink}); } continue; }
+          if(HAIR_SIGS.includes(r.sig)){ hairSeen++; for(const k of r.kids){ const want=HAIR_INK[k.lab]; if(typeof want!=='number'||typeof k.ink!=='number'||Math.abs(k.ink-want)>0.6) hairMoved.push({state,lab:k.lab,want,got:k.ink}); } continue; }
           const isp=Math.max(...ik)-Math.min(...ik);
           if(isp>1.0) inkBad.push({state,sig:r.sig,isp:+isp.toFixed(2),kids:r.kids.map(k=>k.lab+' '+k.via+' '+k.ink)});
         }
         L.say(inkBad.length===0, g+': TC-INV-02g every menu-sheet control row (the coach-hair portraits excepted, pinned on the next line) PAINTS one height - INK spread within 1px',inkBad);
-        L.say(hairSeen>=1&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x) and its painted ink still reads exactly the pinned 35 / 33.75 / 31.56 / 40 (his picture) / 37.5 within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
+        L.say(hairSeen>=1&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x) and its painted ink still reads exactly the pinned 50 each within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
       }
     }
     );
