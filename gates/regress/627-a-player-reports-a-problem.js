@@ -26,7 +26,7 @@
 // his phone and 320x568, fit at all four, switch and error at his phone).
 // WHAT IT CANNOT SAY: that Safari draws the picture as Chromium does (a page drawn into a picture is each browser's own); and nothing about the service itself: the function, the rules and his list are gate 628's.
 const L=require('../lib');const fs=require('fs'),path=require('path');
-const {standIn}=require('../drive/stand-in-account');const M=require('../drive/menu'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play');
+const R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play');
 const SHAPE=JSON.parse(fs.readFileSync(path.join(L.ROOT,'functions','note-shape.json'),'utf8'));
 const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');
 const only=(v)=>String(process.env[v]||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -46,7 +46,7 @@ const SRV=(a)=>{const K='ct-test-notes',S=()=>JSON.parse(sessionStorage.getItem(
 /* the two halves of question i: when the page is copied, and whether the menu stood in it by then */
 const WATCH=()=>{window.__copies=[];const o=Node.prototype.cloneNode;Node.prototype.cloneNode=function(d){if(d&&this.id==='root')window.__copies.push({menu:!!document.querySelector('[data-ct="menu-sheet"]'),frames:window.__menuFrames||0});return o.call(this,d);};
   const f=()=>{if(document.querySelector('[data-ct="menu-sheet"]'))window.__menuFrames=(window.__menuFrames||0)+1;else window.__menuFrames=0;requestAnimationFrame(f);};requestAnimationFrame(f);};
-const launch=async(o)=>{const b=await L.launch(L.geoOpts({geo:o.geo,name:'627-'+o.name,dev:!!o.dev,dpr:2,store:{ct_pool:'1',...(o.live===false?{}:{ct_fblive:'1'}),...(o.store||{})}}));await (o.user?standIn(b.ctx,SRV,{on:o.on!==false,user:o.user}):b.ctx.addInitScript(SRV,{on:o.on!==false,user:null}));await b.ctx.addInitScript(WATCH);await b.open();await b.settle(500);return b;};
+const launch=async(o)=>{const b=await L.launch(L.geoOpts({geo:o.geo,name:'627-'+o.name,dev:!!o.dev,dpr:2,store:{ct_pool:'1',...(o.live===false?{}:{ct_fblive:'1'}),...(o.store||{})}}));await b.ctx.addInitScript(SRV,{on:o.on!==false,user:o.user||null});await b.ctx.addInitScript(WATCH);await b.open();await b.settle(500);return b;};
 const SAM={uid:'u-sam',name:'Sam Rivers',email:MAIL,photo:'',ways:['google.com']};
 const srv=(b)=>b.page.evaluate(()=>window.__srv());const notes=async(b)=>Object.values((await srv(b)).notes);
 const waiting=(b)=>b.page.evaluate(()=>JSON.parse(localStorage.getItem('ct_notes')||'[]'));

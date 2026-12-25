@@ -4971,7 +4971,7 @@ As a player who finds something wrong while the app is new, I say so in one plac
 - When the app shows Something went wrong I can report it there with one tap; the error's text goes along. (TC-HM26h)
 - The menu opens as fast as before, and a picture I do not send is thrown away. (TC-HM26i)
 - Until the server's part is there I see no button and nothing is sent; only his own account sees it, and there the sheet shares the note. (TC-HM26g)
-- When I sign out, or delete my account, a note that still waits goes from the device; I am told before. (TC-HM26j)
+- When I sign out, a note that still waits is sent first; where that cannot be done I am told that it goes with the rest. Deleting my account takes it from the device too. (TC-HM26j)
 
 ### US-R439 My drills and the new trainings count for the day and the streak
 *Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*
