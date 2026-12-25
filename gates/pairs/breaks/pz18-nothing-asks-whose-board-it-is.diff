@@ -1,22 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..afd0cbcb 100644
+index 33ac13f..8664bc4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18091,7 +18091,7 @@ function AppMain(){
-      boardStill(mark) says whether that is still what he has: the very board, or an earlier position of the same puzzle he has stepped back to. Whatever else puts a board up puts up
-      another one, so nothing has to be told to stop. finishStop stops a lesson's finish and gives what is left of it for the board `at`, for the way back to the lesson (backToLesson). */
+@@ -21103,3 +21103,3 @@ function AppMain(){
    const boardMark=(g,m)=>({tok:finishTokRef.current,mode:m||modeRef.current,g});   /* m: the screen the board is for, where the same step changes the screen (backToLesson) - modeRef still says the one he is leaving */
 -  const boardStill=(on)=>finishTokRef.current===on.tok&&modeRef.current===on.mode&&(gameRef.current===on.g||(on.mode==='puzzle'&&pzAtRef.current!=null));
 +  const boardStill=(on)=>!!on;
    const pzFresh=()=>{finishTokRef.current++;pzHistRef.current=[];pzAtRef.current=null;setPzAt(null);setPzHistN(0);pzWinRef.current=null;setPzBurst(0);setDrillEnd(null);setPzOn(null);/* PZ20: his playing on from a brilliant move belongs to the card it was on; left standing it took the !! and its word off the next one he found */setPzSetFin(false);};   /* a puzzle or a card starts: its own history (#554 item 117) at its live end - one he had stepped back in left every later card and online puzzle without a move - nothing still on its way from the last one, no confetti of it, and no end card of a drill he has left */
-   const finishStop=(at)=>{const r=finishRestRef.current;finishRestRef.current=null;finishTokRef.current++;return r&&r.at===at&&r.list.length?r.list:null;};
-   const playFinish=(list,from,m)=>{
-@@ -19221,7 +19221,7 @@ function AppMain(){
-   /* PZ18: an online puzzle takes a second or more to come. It is put up only if it is the last one he asked for and he is still on the Online screen; one that
-      comes when he has gone on to a puzzle, a drill or a game is let go, and so is the word of one that failed. */
+@@ -22619,3 +22619,3 @@ function AppMain(){
    const pzAskRef=useRef(0),pzOnlineRef=useRef(false),pzOnlineGameRef=useRef(null);pzOnlineRef.current=mode==='puzzle'&&pzView==='online'&&!mistakeMode;if(pzOnlineRef.current)pzOnlineGameRef.current=game;
 -  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>pzAskRef.current===n&&pzOnlineRef.current;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
 +  const pzAsk=()=>{const n=++pzAskRef.current,still=()=>n>0;still.done=()=>{if(pzAskRef.current===n)setPzOLoading(false);};return still;};
-   const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?PZ_OFF:"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
-   const loadById=async(id)=>{const c=String(id||'').trim().replace(/[^A-Za-z0-9]/g,'');if(!c){setPzOErr('Enter a puzzle ID (the code from lichess.org/training/XXXXX).');return;}const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/'+c);const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('🎲 '+c+' · '+o.motif+(o.rating?(' · rating '+o.rating):''));loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?PZ_OFF:"Couldn't load puzzle '"+c+"'. Check the ID and try again.");}still.done();};
-   const _packBand=row=>{const r=row.rating||row.r||0;const d=pzDiffRef.current;if(d==='easy')return r<1300;if(d==='med')return r>=1300&&r<1700;if(d==='hard')return r>=1700;return true;};
+   const loadDaily=async()=>{const still=pzAsk();setPzOErr('');setPzOInfo('');setPzOLoading(true);try{const r=await netFetch('https://lichess.org/api/puzzle/daily');const j=await r.json();const o=lichessFromApi(j);if(!o)throw 0;if(!still())return still.done();setPzPack(null);setPzOInfo('📅 Daily · '+o.motif+(o.rating?(' · rating '+o.rating):''));pzKeyOn('');/* PZ20's way in from the Journey, here too: opened again, not reset, so one finished with its answer shown is a fresh one and his own solve after it counts; one left with the answer shown and not finished stays a shown one */loadExternal(o);}catch(e){if(still())setPzOErr(ctOffline()?PZ_OFF:"Couldn't reach Lichess. Check your connection and try again.");}still.done();};
