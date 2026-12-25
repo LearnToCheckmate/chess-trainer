@@ -399,7 +399,11 @@
     "s-reach",
     "q-rude"
    ],
-   "missing": "the filter, Report and Block are not in the app yet. You chose them on 23 Dec (your answer 289 A); job ON8 builds them, and this line goes with it."
+   "app": {
+    "file": "chess.jsx",
+    "has": "if(rudeWord(t)){setChatSay('Not sent:",
+    "say": "a message with a word from our list of insults is not sent (your answer 289 A)."
+   }
   },
   {
    "id": "a-final",

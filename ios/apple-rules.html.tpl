@@ -42,15 +42,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p class="lead">The App Review Guidelines, as Apple had them on 16 October 2026. Only the ones that matter for this app. Read on Apple's own page on 23 December 2026 and held against build #557 of the app.</p>
 
 <div class="sum">
-<b>Missing</b><span>3. They have to be done before the app is sent in.</span>
-<b>Yours</b><span>6. They need your word, or a form you fill in.</span>
-<b>Met</b><span>22.</span>
+<b>Missing</b><span>2. They have to be done before the app is sent in.</span>
+<b>Yours</b><span>5. They need your word, or a form you fill in.</span>
+<b>Met</b><span>24.</span>
 </div>
 
 <h2>Missing</h2>
-<section class="rule no"><h3><b>1.2</b> Players who can write to each other</h3>
-<p class="small">Apple asks: A filter for bad words, a way to report a player, a way to block a player, and an address to reach you.</p>
-<p>The app has a chat in online games and none of the first three. Claude builds them.</p></section>
 <section class="rule no"><h3><b>4.8</b> Another sign in beside Google's</h3>
 <p class="small">Apple asks: Where Google's sign in is offered, one more has to stand beside it that takes only name and email and lets people hide the email.</p>
 <p>Sign in with Apple does that. It is built and switched off until your account at Apple exists. Switching it on also needs Apple's own logo file, which you download in step 7 of the steps.</p></section>
@@ -59,9 +56,6 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>Two gaps in [brackets] are left on the legal pages, and the menu calls them drafts: the state and country whose laws count, and the number of days for a refund you give as a courtesy. Both are yours to say.</p></section>
 
 <h2>Yours</h2>
-<section class="rule"><h3><b>1.2</b> Video calls with strangers</h3>
-<p class="small">Apple asks: Apps that are mostly used to meet strangers by chance on video do not belong in the store.</p>
-<p>A quick match pairs you with a stranger, and either of you can start a video call. My pick: video only between friends. Yours to say.</p></section>
 <section class="rule"><h3><b>2.1</b> A way in for Apple</h3>
 <p class="small">Apple asks: A test account, or a way to see everything without one.</p>
 <p>Step 10 of the steps. The note for Apple is written. It stands in the folder store, under forms.</p></section>
@@ -79,6 +73,12 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>The app reads a player's own games from the first two, puzzles from Lichess, and leads to videos on YouTube. Read their terms once before you send the app in.</p></section>
 
 <h2>Met</h2>
+<section class="rule"><h3><b>1.2</b> Players who can write to each other</h3>
+<p class="small">Apple asks: A filter for bad words, a way to report a player, a way to block a player, and an address to reach you.</p>
+<p>The app has the first three: a message with an insult from our list is not sent, and Report and Block stand behind the three dots beside the other player's name. For the address see 1.5, below.</p></section>
+<section class="rule"><h3><b>1.2</b> Video calls with strangers</h3>
+<p class="small">Apple asks: Apps that are mostly used to meet strangers by chance on video do not belong in the store.</p>
+<p>Your answer: video only between friends. The app has it so.</p></section>
 <section class="rule"><h3><b>1.5</b> An address to reach you</h3>
 <p>The support page names {{email|an address that is still empty}}.</p></section>
 <section class="rule"><h3><b>1.6</b> Data is protected</h3>
