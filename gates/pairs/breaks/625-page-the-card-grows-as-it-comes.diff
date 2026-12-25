@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7685,7 +7685,7 @@
+@@ -7700,7 +7700,7 @@
  const LET_NAME='What you let through';
  const LET_LINE='A piece for nothing, a mate or a fork that you did not see coming.';
  const LET_DOOR='Look twice: ten quick looks';

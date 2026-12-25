@@ -3516,7 +3516,7 @@ node gates/trouble-spots.js <games>.pgn --fast. The controls are the six breaks 
 ## Registered at batch 18 from the gate's own source - WHAT YOU LET THROUGH (TC-DR21)
 
 DR21 (batch 18, B39), jobs/what-you-let-through-opens-look-twice-2026-12-24, gates/regress/625-what-you-let-through-opens-look-twice.js. (a) to (i) run in node, (p) to (w) in a browser, over the made-up player of
-gates/drive/let-games.js, whose nineteen games are counted by hand there; (a) and (g) also read the engine's own lines at the positions of the forty games of the test store. No line runs an engine. The same count over any
+gates/drive/let-games.js, whose nineteen games are counted by hand there; (a) and (g) also read the engine's own lines at the positions of the forty games of the test store. Only (u) runs an engine, the app's own. The same count over any
 file of games, for the second reader: node gates/trouble-spots.js <games>.pgn --let --reviews <file>. The controls are the breaks of gates/pairs/jobs/what-you-let-through-opens-look-twice-2026-12-24.json and of --page.json.
 
 | id | story | what it asserts |
@@ -3535,6 +3535,7 @@ file of games, for the second reader: node gates/trouble-spots.js <games>.pgn --
 | TC-DR21r | US-R441 | Gate 625, in a browser: a tap on the numbers opens the list, a button for every number, each game with its line; Drawn holds the drawn one, and it opens with its review on that move. |
 | TC-DR21s | US-R441 | Gate 625, in a browser at the five sizes: with no game the small card, whole, its button opens a round of ready looks, and Back leads to the page; with two such games of six the small card too. |
 | TC-DR21t | US-R441 | Gate 625, in a browser: the button opens ten looks, his own moves among them and more of his own than any that are not safe; such a move is asked about and answered with its sentence; Back leads to the card; the row on the Puzzles page is as it was. |
+| TC-DR21u | US-R441 | Gate 625, in a browser, with the app's own engine: five games without a review are read on the phone, and the three moves that let something through are the ones the made-up reviews name. |
 | TC-DR21w | US-R441 | Gate 625, in a browser: zero app errors in every part. |
 
 ## Registered at batch 18 from the gate's own source - LOOK TWICE, TEN QUICK LOOKS (TC-DR18)

@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7677,7 +7677,7 @@
+@@ -7692,7 +7692,7 @@
  const letSort=(k)=>k==='free'||k==='mate'?k:'shape';
  const letWaits=(r,X)=>!X||X[r.k]===undefined;
  function letTally(rows,X){const o={n:0,w:0,d:0,l:0,of:0,read:0,free:0,mate:0,shape:0};for(const r of rows||[]){if(!r)continue;o.of++;if(letWaits(r,X))continue;o.read++;const x=X[r.k];if(!x)continue;
