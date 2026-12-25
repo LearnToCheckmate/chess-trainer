@@ -101,7 +101,7 @@ const blocks={
     await go('Home',HOME,async()=>{},async()=>{await b.tile('Discover');await b.settle(400);},null);
     await go('the menu over Discover',/z 1000$/,menu,()=>shut(b),null);
     await go('Look and feel, from the menu',/^look$/,async()=>{await menu();await b.tapCt('menu-look',600);},()=>shut(b),null);
-    await go('Send feedback, from the menu',/z 1100$/,async()=>{await menu();await M.tapRow(b,/Send feedback$/,700);},()=>shut(b),null);
+    await go('Report a problem, from the menu',/z 1100$|^problem/,async()=>{await menu();await M.tapRow(b,/Report a problem$/,700);},()=>shut(b),null);   // RE-KEYED batch 18 HM26: it was Send feedback
     await go('Home again, by the tab bar',HOME,()=>b.tab('Home'),async()=>{await b.tile('Play');await b.settle(500);},GAME);
     await go('New game',GAME,async()=>{},()=>b.tapCt('setup-home',600),HOME);
     await go('Choose your opponent',GAME,async()=>{await b.tile('Play');await b.settle(500);await PL.tapBtn(b,/^Computer$/,500);await b.page.locator('[data-ct="bot-row"]').waitFor({state:'visible',timeout:6000});},()=>PL.botBack(b),GAME);

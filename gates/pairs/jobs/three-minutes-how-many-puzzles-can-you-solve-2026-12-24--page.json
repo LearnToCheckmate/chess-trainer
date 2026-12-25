@@ -5,10 +5,10 @@
  "env": {
   "CT_G612_BLOCKS": "p",
   "CT_G612_GEOS": "kunal761,se",
-  "CT_G612_PARTS": "q,r,u"
+  "CT_G612_PARTS": "q,r,u,aa,bb"
  },
  "checks": [
-  "^(kunal761|se): TC-PZ25[qruz] "
+  "^(kunal761|se): TC-PZ25([qruz]|aa|bb) "
  ],
  "build": "auto",
  "situations": [
@@ -23,6 +23,14 @@
   {
    "name": "the background",
    "match": "^(kunal761|se): TC-PZ25u "
+  },
+  {
+   "name": "a review that ends while the clock runs",
+   "match": "^(kunal761|se): TC-PZ25aa "
+  },
+  {
+   "name": "the move before a capture in passing",
+   "match": "^(kunal761|se): TC-PZ25bb "
   }
  ],
  "breaks": [
@@ -48,6 +56,22 @@
    "why": "leaving the app does not stop the clock, and nothing is offered when he is back",
    "mustFailIn": [
     "the background"
+   ]
+  },
+  {
+   "name": "a-review-that-ends-lies-over-the-run",
+   "patch": "breaks/612-a-review-that-ends-lies-over-the-run.diff",
+   "why": "the review-ready card asks for no clock of a run, so it lies over the middle of the board while the three minutes go on, and over the end he reads (puzzles-tactics-1)",
+   "mustFailIn": [
+    "a review that ends while the clock runs"
+   ]
+  },
+  {
+   "name": "nothing-shows-the-move-before",
+   "patch": "breaks/612-nothing-shows-the-move-before.diff",
+   "why": "a puzzle whose answer is a capture in passing comes with nothing that says the pawn has just gone two squares (puzzles-tactics-7)",
+   "mustFailIn": [
+    "the move before a capture in passing"
    ]
   }
  ],

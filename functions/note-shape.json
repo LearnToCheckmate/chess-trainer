@@ -1,0 +1,13 @@
+{
+  "about": "THE SHAPE OF A NOTE A PLAYER SENDS WITH Report a problem (batch 18, HM26 and HM27; question 327, his answer A of 24 Dec 2026). One place for all who handle one: chess.jsx makes it (NOTE, noteOf), index.html hands it over (_feedbackSend), the function sendNote takes it and alone writes the document, his list reads it. Gate 627 holds the app and index.html to it, gate 628 the function and the rules. The keys are those of the document, and all of them are always there. id: made on the device when he presses Send, so a second try is the same note; it is the document's name, and its picture lies at feedback/{account, or out}/{id}.png or .svg. uid: the account, taken from the sign-in and never from the note; '' when he was signed out. kind: '' when he chose none; 'error' comes from the error page. ctx: the line that says where he was. fen: the position on the board, '' where there is none. ts: when he pressed Send, in ms. picture: its path, or null; on its way to the function it is {type, data} (base64) or null. reply: the address he ticked, '' when he wants no answer. uid and status are not on their way: the function writes them.",
+  "v": 2,
+  "keys": ["v", "id", "uid", "kind", "note", "ctx", "fen", "ts", "build", "picture", "reply", "status"],
+  "kinds": ["", "broken", "chess", "hard", "idea", "error"],
+  "status": ["open", "done"],
+  "max": {"note": 4000, "ctx": 2000, "fen": 100, "build": 60, "reply": 254},
+  "id": "^[a-z0-9]{20}$",
+  "fen": "^[pnbrqkPNBRQK1-8]+(/[pnbrqkPNBRQK1-8]+){7} [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( [0-9]{1,3} [0-9]{1,3})?$",
+  "reply": "^[A-Za-z0-9._+'-]{1,64}@[A-Za-z0-9.-]{1,180}[.][A-Za-z]{2,24}$",
+  "picture": {"bytes": 2097152, "types": {"image/png": "png", "image/svg+xml": "svg"}},
+  "perDay": 5
+}
