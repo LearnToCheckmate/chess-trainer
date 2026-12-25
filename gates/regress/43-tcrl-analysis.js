@@ -169,7 +169,8 @@ L.run(async()=>{
   });
   L.say(!!one,'TC-RL-003: a one-ply game produces a summary at all');
   L.say(!!one&&/A\s*vs\s*B/.test(one),'TC-RL-003: the summary head names both players, "A vs B"',one&&one.slice(0,80));
-  L.say(!!one&&/\*/.test(one),'TC-RL-003: an unfinished game shows its result as *',one&&one.slice(0,80));
+  /* RE-KEYED batch 18 PL17 (25 Dec 2026): it asked for the '*', a game file's word for no result, which a player cannot read. The names stand alone now, and the table comes right after them. */
+  L.say(!!one&&/A\s*vs\s*B\s+White\b/.test(one),'TC-RL-003: an unfinished game has its two names and nothing after them, no result and no * (PL17): the table comes next',one&&one.slice(0,200));
   const badd=d.errs.filter(e=>!/RuntimeError: unreachable/.test(e));
   L.say(badd.length===0,'TC-RL-003: zero app errors on a one-ply review',badd.slice(0,3));
   await d.close();

@@ -37,7 +37,9 @@ function png8(asym){
   const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=2;
   return Buffer.concat([Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);
 }
-const signIn=(b)=>b.page.evaluate(()=>{const C=window.CTCloud;if(!C||!C._emit)return false;C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});return true;});
+// the account has a document, with nothing in it: since batch 18 AC15/AC19 an account this phone has seen before that has none counts as deleted on another phone, and the third scan of one run
+// (gate 174, GIUOCO) stood on Home with a new player's page instead of the New Game sheet
+const signIn=(b)=>b.page.evaluate(()=>{const C=window.CTCloud;if(!C||!C._emit)return false;if(!C._load)C._load=async()=>({ctProgress:{}});C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});return true;});
 // the double: o.fen the board (White at the bottom), o.orientation 'black-bottom' when the picture shows it turned, o.ask when the reader cannot tell the side
 const stub=(b,o)=>b.page.evaluate((o)=>{const C=' PNBRQKpnbrqk',g=[];for(const ch of String(o.fen).split(' ')[0].replace(/\//g,'')){if(/\d/.test(ch))for(let i=0;i<+ch;i++)g.push(0);else g.push(C.indexOf(ch));}
   const down=o.orientation==='black-bottom'?'b':'w';if(down==='b')g.reverse();window.__scan={calls:0,finds:0};const all=()=>new Float32Array(64).fill(1);

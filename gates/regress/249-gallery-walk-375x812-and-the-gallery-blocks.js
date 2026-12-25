@@ -531,7 +531,11 @@ async function blockHM(){
       let menuHit=null;if(m){const q=m.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);menuHit=h?((h===m||m.contains(h))?'top-menu':(h.getAttribute('data-ct')||h.tagName)):null;}
       const taken=[...document.querySelectorAll('button')].filter(x=>!(bar&&bar.contains(x))).map(x=>({x,q:x.getBoundingClientRect()}))
         .filter(o=>o.q.width>1&&o.q.height>1&&o.q.left+o.q.width/2>=0&&o.q.left+o.q.width/2<=innerWidth&&o.q.top+o.q.height/2>=0&&o.q.top+o.q.height/2<=innerHeight)
-        .filter(o=>mine(document.elementFromPoint(o.q.left+o.q.width/2,o.q.top+o.q.height/2))).map(o=>(o.x.getAttribute('data-ct')||(o.x.innerText||o.x.getAttribute('aria-label')||'').trim().slice(0,20)));
+        .filter(o=>mine(document.elementFromPoint(o.q.left+o.q.width/2,o.q.top+o.q.height/2)))
+        /* 25 Dec 2026: the review's list is what stands under the bar now, and it scrolls. A thing in it is taken only if a finger cannot bring it out from under the two rounds: its own scroller is moved, and
+           the point is asked again (below the fold is not unreachable, nor is under a small round). The header and the tab bar stand still and are asked as they are */
+        .filter(o=>{for(let a=o.x.parentElement;a&&a!==document.documentElement;a=a.parentElement){if(!/auto|scroll/.test(getComputedStyle(a).overflowY)||a.scrollHeight<=a.clientHeight+44)continue;const t0=a.scrollTop;let free=false;
+          for(const d of [60,-60,110]){a.scrollTop=t0+d;const q=o.x.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(Math.abs(q.top-o.q.top)>1&&!!h&&(h===o.x||o.x.contains(h)))free=true;}a.scrollTop=t0;if(free)return false;}return true;}).map(o=>(o.x.getAttribute('data-ct')||(o.x.innerText||o.x.getAttribute('aria-label')||'').trim().slice(0,20)));
       return {up:!!bar,done:!!d,back:!!bk,bar:bar&&R(bar),doneR:d&&R(d),backR:bk&&R(bk),menu:m&&R(m),menuHit,taken,vw:innerWidth,vh:innerHeight};});
     L.say(st.up&&st.done&&st.back,'HM '+glab+': TC-GL-012 PRECONDITION the held instruction bar is up with its ‹ and ✕ controls',st);
     L.say(!!st.menu&&st.menu.t>=0&&st.menu.r<=st.vw,'HM '+glab+': TC-GL-012 PRECONDITION the Review screen\'s header ☰ ([data-ct="top-menu"], or the side rail\'s ☰ in landscape) is on screen under the held bar',st.menu);
@@ -959,7 +963,7 @@ L.run(async()=>{
   const MODE_AUTO='it plays itself', MODE_MANUAL='YOUR HANDS';   // QA47: the words on the cards' own badges, and in the panel's sentence
   /* QA47 (batch 18, B7): no ask card is his to play any more; what needs his hands is a line of the hands-on list, held on the bar until he hides it.
      So the blocks a29 left NOT RUN (M4 to M7, M9b to M13, and M6 at the narrow and the sideways screens) run again, on that line. */
-  const EXPECTED_MANUAL=0, EXPECTED_AUTO=24, HOLD_MS=30000;   // QA47: every card plays itself
+  const EXPECTED_MANUAL=0, EXPECTED_AUTO=EXPECTED_N, HOLD_MS=30000;   // QA47: every card plays itself
   ST.play('M modes',async()=>{
     const b=await L.launch({geo:'kunal730',name:'modes-kunal730',store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);
