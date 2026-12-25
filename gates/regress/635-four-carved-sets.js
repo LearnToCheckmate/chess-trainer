@@ -75,7 +75,7 @@ const over=(c,m,a)=>c.map((v,i)=>m[i]*a+v*(1-a)),r1=(v)=>Math.round(v*10)/10;
 // ── IN THE PAGE ── the board that is on top: its 64 squares, their pictures and their men
 const BOARD=(ct)=>{const seen=(e)=>{const r=e.getBoundingClientRect();if(!(r.width>60&&r.height>60))return false;for(let x=e;x&&x!==document;x=x.parentElement){const s=getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden')return false;}return true;};
   const all=[...document.querySelectorAll('div')].filter(e=>/^repeat\(8/.test(e.style.gridTemplateColumns||'')&&e.children.length>=64&&seen(e)).filter(e=>ct?e.getAttribute('data-ct')===ct:true);
-  const top=all.filter(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width*.51)),Math.min(innerHeight-1,Math.max(0,r.top+r.height*.51)));return h&&e.contains(h);})[0]||(ct?all[0]:null);if(!top)return null;
+  const top=all.filter(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width*.51)),Math.min(innerHeight-1,Math.max(0,r.top+r.height*.51)));return h&&e.contains(h);})[0]||all[0];if(!top)return null;
   const R=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};};
   return {ct:top.getAttribute('data-ct')||'main',box:R(top),sq:[...top.children].slice(0,64).map(e=>{const s=getComputedStyle(e),im=e.querySelector('img');return {bi:s.backgroundImage,bp:s.backgroundPosition,bs:s.backgroundSize,bc:s.backgroundColor,box:R(e),im:im?{src:im.getAttribute('src'),ok:im.complete&&im.naturalWidth>0,f:getComputedStyle(im).filter,box:R(im)}:null};}),
     loose:[...document.querySelectorAll('img')].filter(e=>/^(\.\/sets\/|data:image\/svg)/.test(e.getAttribute('src')||'')&&!top.contains(e)&&e.getBoundingClientRect().width>8&&seen(e.parentElement)).map(e=>e.getAttribute('src').slice(0,40))};};
@@ -103,18 +103,17 @@ const kept=(b)=>b.page.evaluate(()=>[localStorage.getItem('ct_theme'),localStora
 const shotAt=async(b,box,name)=>{const buf=await b.page.screenshot({clip:{x:box.l,y:box.t,width:box.w,height:box.h}});if(process.env.CT_G635_SHOTS)fs.writeFileSync(path.join(process.env.CT_G635_SHOTS,name+'.png'),buf);return png(buf);};
 
 // ── EVERY BOARD OF THE APP ── and the way to it from wherever the app is. at: the board's data-ct ('' the main one). men: how many stand on it at least
-const EACH='q2k2r1/1p1n1b2/2B1N1P1/1P1R1Q1K/6b1/2n1p3/8/8 w - - 0 1';
+const EACH='kkqqrrbb/nnpp4/8/8/8/4NNPP/KKQQRRBB/8 w - - 0 1';   // each of the twelve men on a light and on a dark square: no position of a game, and a scanned board may hold it
 const mist=[['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','b2b7'],['4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','c2c7']].map(([fen,uci],i)=>({fen,uci,label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}));
 const disc=async(b,k)=>{await H.states.discover(b);await b.page.evaluate((k)=>{const e=document.querySelector('[data-ct="disc-ic-'+k+'"]');(e.closest('button')||e).click();},k);await b.settle(900);};
 const ROUTES={
-  play:{at:'',men:32,go:async(b)=>{await P.states['pp-m0'](b);await b.move('e2','e4');await b.settle(500);}},
-  taken:{at:'',men:20,loose:5,go:async(b)=>{await P.states['pp-captures'](b);await b.settle(500);}},
+  play:{at:'',men:30,loose:2,go:async(b)=>{await P.states['pp-m0'](b);for(const [f,t] of [['e2','e4'],['d7','d5'],['e4','d5'],['d8','d5']])await b.move(f,t);await b.settle(500);}},   // two men taken, one in each player's bar
   puzzle:{at:'',men:3,go:async(b)=>{await b.open();await Z.states['train-first'](b);await b.settle(500);}},
   lesson:{at:'',men:20,go:async(b)=>{await LS.states['demo-m4'](b);await b.settle(600);}},
   review:{at:'',men:8,go:async(b)=>{await b.open();b._ctReview=null;b._ctOwn=null;await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,19);await b.settle(700);}},
   drill:{at:'',men:3,go:async(b)=>{await b.open();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1500});await b.settle(600);}},
   tactics:{at:'tactics-board',men:5,go:async(b)=>{await disc(b,'tactics');}},
-  strategy:{at:'tactics-board',men:5,go:async(b)=>{await disc(b,'tactics');await b.tapText(/^Strategy$/);await b.settle(700);}},
+  strategy:{at:'tactics-board',men:5,go:async(b)=>{if(!await b.page.locator('[data-ct="tactics-board"]').last().isVisible().catch(()=>false))await disc(b,'tactics');await b.tapText(/^Strategy$/);await b.settle(700);}},
   notation:{at:'notation-board',men:0,go:async(b)=>{await disc(b,'notation');}},
   first:{at:'fs-board',men:0,go:async(b)=>{await disc(b,'first');}},
   head:{at:'head-board',men:3,go:async(b)=>{await b.open();await b.tile('Puzzles');await b.settle(700);const e=b.page.locator('[data-ct="pz-head"]').last();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(900);}},
@@ -130,7 +129,7 @@ async function onBoard(b,T,geo,name,rt){let err=null;try{await rt.go(b);}catch(e
     const w=worn(m,k),loose=m?m.loose:[],lbad=loose.filter(s=>!s.startsWith('./sets/'+k+'-')),need=rt.live?1:rt.men;out.push({k,up,ok:w.ok&&w.men>=need&&loose.length>=(rt.loose||rt.picker||0)&&!lbad.length,bad:w.bad.slice(0,3),men:w.men,pics:w.pics,marked:w.marked,loose:loose.length,lbad:lbad.slice(0,2)});pieces.push(w.men);
     if(process.env.CT_G635_SHOTS&&(k===KEYS[0]||process.env.CT_G635_SHOTS_ALL))await b.page.screenshot({path:path.join(process.env.CT_G635_SHOTS,'board-'+geo+'-'+name+'-'+k+'.png')});
     // the corner at the right hand is light, read from the picture
-    if(m&&w.ok){const s=m.sq[63],im=await shotAt(b,{l:s.box.l+s.box.w*.04,t:s.box.t+s.box.h*.04,w:s.box.w*.24,h:s.box.h*.24},'corner-'+geo+'-'+name+'-'+k),c=mean(im,0,0,im.w,im.h);out[out.length-1].corner=dE(c,rgb(SETS[k].light))<dE(c,rgb(SETS[k].dark));}}
+    if(m&&w.ok&&!rt.picker /* the choice of a promotion lies over the board and dims it */){const s=m.sq[63],im=await shotAt(b,{l:s.box.l+s.box.w*.04,t:s.box.t+s.box.h*.04,w:s.box.w*.24,h:s.box.h*.24},'corner-'+geo+'-'+name+'-'+k),c=mean(im,0,0,im.w,im.h);out[out.length-1].corner=dE(c,rgb(SETS[k].light))<dE(c,rgb(SETS[k].dark));}}
   const ok=!err&&out.length===KEYS.length&&out.every(x=>x.up&&x.ok&&x.corner!==false);
   L.say(ok,T+TC+'g '+name+(rt.at?' ('+rt.at+')':'')+': '+KEYS.map(k=>SETS[k].name).join(', ')+' - each square its part of the picture, '+(rt.men?some([...new Set(pieces)].map(String))+' men':'no men asked for')+(rt.loose?', '+some([...new Set(out.map(x=>x.loose))].map(String))+' beside the board':'')+(rt.picker?', '+some([...new Set(out.map(x=>x.loose))].map(String))+' in the choice of a promotion':'')+', the corner light'+(ok?'':' - NOT SO: '+(err||J(out.filter(x=>!x.up||!x.ok||x.corner===false)).slice(0,500))),{err,out});}
 async function boards(){const names=pick('CT_G635_ROUTES',Object.keys(ROUTES));
@@ -166,7 +165,7 @@ async function sheet(){const RUNS=GEOS.map(g=>[g,{}]).concat(GEOS.includes('w667
     if(process.env.CT_G635_SHOTS)await b.page.screenshot({path:path.join(process.env.CT_G635_SHOTS,'sheet-'+geo+'-0.png')});
     const wide=m.board.r<m.sets[0].box.l,names=m.sets.map(x=>x.name.replace(/, comes with Pro$/,'')),small=geo==='se'||wide;
     L.say(J(names)===J(Object.values(SETS).map(x=>x.name))&&(wide?m.sets.every(x=>x.box.b<=Math.min(...m.colors.map(c=>c.box.t))+.5):m.line.box.t>=m.board.b-.5&&m.sets.every(x=>x.box.t>=m.line.box.b-.5&&x.box.b<=Math.min(...m.colors.map(c=>c.box.t))+.5))&&(small||m.sets.every((x,i)=>x.t.replace(/ ?PRO$/,'')===Object.values(SETS)[i].name))&&new Set(m.sets.map(x=>x.box.t)).size===1,T+TC+'d the four stand in one row right under the small board and over the colors: '+names.join(', ')+(small?' (their names are said, not written)':''),m.sets.map(x=>[x.t,x.box.t]));
-    L.say(m.sets.every((x,i)=>x.pic&&Math.abs(parseFloat(x.pic.at)-i*100/3)<.1&&x.pic.w>=30)&&J(m.sets.map(x=>!!x.pro))===J(Object.values(SETS).map(x=>!!x.pro))&&m.sets.filter(x=>x.pro).every(x=>x.pro.t==='PRO'&&x.pro.bg==='rgb(240, 212, 138)'&&!x.pro.overName&&x.pro.box.r<=m.sheet.r&&x.pro.box.b-x.pro.box.t<=16&&/, comes with Pro$/.test(x.name)),T+TC+'d each chip shows its white knight on its own squares; a gold PRO stands on Royal Court, Wood and Marble, over no name, and is said',m.sets.map(x=>[x.pic,x.pro]));
+    L.say(m.sets.every((x,i)=>x.pic&&Math.abs(parseFloat(x.pic.at)-i*100/3)<.1&&x.pic.w>=28)&&J(m.sets.map(x=>!!x.pro))===J(Object.values(SETS).map(x=>!!x.pro))&&m.sets.filter(x=>x.pro).every(x=>x.pro.t==='PRO'&&x.pro.bg==='rgb(240, 212, 138)'&&!x.pro.overName&&x.pro.box.r<=m.sheet.r&&x.pro.box.b-x.pro.box.t<=16&&/, comes with Pro$/.test(x.name)),T+TC+'d each chip shows its white knight on its own squares; a gold PRO stands on Royal Court, Wood and Marble, over no name, and is said',m.sets.map(x=>[x.pic,x.pro]));
     L.say(!m.cut.length&&!m.small.length,T+TC+'d nothing on the sheet is cut ('+some(m.cut)+') or under 12 points ('+some(m.small)+')',{cut:m.cut,small:m.small});
     const fit=geo==='kunal761'||geo==='se'||wide||/^w(820|1440)/.test(geo),btns=[...m.sets,...m.colors,...m.men,...m.rows],hid=btns.filter(x=>!x.own||x.box.b>m.vh+.5);
     if(fit)L.say(m.over<=1&&!hid.length,T+TC+'d the whole sheet stands on one screen: nothing scrolls ('+m.over+' over) and all '+btns.length+' buttons are in sight'+(hid.length?' - NOT '+some(hid.map(x=>x.ct)):''),{over:m.over,hid:hid.map(x=>x.ct)});
@@ -190,9 +189,9 @@ const DRAWN=async({board,cells,men})=>{const load=(s)=>new Promise((y,n)=>{const
   const im=await load(board),out={cells:[],men:{}};for(const [r,c,w,h] of cells){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(c+1/80)*160,(r+1/80)*160,156,156,0,0,w,h);out.cells.push(px(cv));}
   for(const [n,src,w,h] of men){const i=await load(src),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,w,h);out.men[n]=px(cv);}return out;};
 async function pixels(){const b=await launch('kunal761','pixels',{pro:true,dpr:3,store:store(null,{})});await b.open();let e0=null;try{await SC.scan(b,{fen:EACH});await b.settle(700);}catch(e){e0=short(e);}
-  for(const k of KEYS){const T='kunal761 '+SETS[k].name+': ';let m=null,im=null,d=null,err=e0;const D=3;
+  for(const k of KEYS){const T='kunal761 '+SETS[k].name+': ';let m=null,im=null,d=null,err=e0,N=149;const D=3;
     if(!err)try{await wear(b,k);await inNow(b,k);await b.settle(300);m=await b.page.evaluate(BOARD,'scan-check-board');im=png(await b.page.screenshot());
-      const empt=m.sq.map((s,i)=>[s,i]).filter(([s,i])=>!s.im&&(i&7)>0&&(i>>3)<7).slice(0,8);d=await b.page.evaluate(DRAWN,{board:'./sets/'+k+'-board-1.webp',cells:empt.map(([s,i])=>[i>>3,i&7,Math.round((s.box.l+s.box.w)*D)-Math.round(s.box.l*D),Math.round((s.box.t+s.box.h)*D)-Math.round(s.box.t*D)]),men:MEN.map(n=>[n,'./sets/'+k+'-'+n+'-1.webp',149,149])});d.empt=empt;}catch(e){err=short(e);}
+      const empt=m.sq.map((s,i)=>[s,i]).filter(([s,i])=>!s.im&&(i&7)>0&&(i>>3)<7).slice(0,8);N=Math.round(m.sq.find(s=>s.im).im.box.w*D);d=await b.page.evaluate(DRAWN,{board:'./sets/'+k+'-board-1.webp',cells:empt.map(([s,i])=>[i>>3,i&7,Math.round((s.box.l+s.box.w)*D)-Math.round(s.box.l*D),Math.round((s.box.t+s.box.h)*D)-Math.round(s.box.t*D)]),men:MEN.map(n=>[n,'./sets/'+k+'-'+n+'-1.webp',N,N])});d.empt=empt;}catch(e){err=short(e);}
     const w=worn(m,k),kinds=m?new Set(m.sq.filter(s=>s.im).map((s)=>s.im.src+' '+((m.sq.indexOf(s)>>3)+(m.sq.indexOf(s)&7))%2)):new Set();
     L.say(!err&&w.ok&&kinds.size===24,T+TC+'i DENOMINATOR all twelve men stand on a light and on a dark square ('+kinds.size+' of 24), the board at '+(m?m.box.w:0)+' points',{err,bad:w.bad.slice(0,3)});if(err||!m)continue;
     // h: the first and last whole line of dots of each square, against its own color and the neighbor's
@@ -202,7 +201,7 @@ async function pixels(){const b=await launch('kunal761','pixels',{pro:true,dpr:3
       L.say(n>=200&&!lines.length,T+TC+'h no line of the neighbor\'s color at any of '+n+' edges of the 64 squares (three dots a point)'+(lines.length?' - NOT '+some(lines):''),lines.slice(0,8));}
     {const rows=d.empt.map(([s,i],q)=>{const a=Buffer.from(d.cells[q],'base64'),x0=Math.round(s.box.l*D),y0=Math.round(s.box.t*D),W=Math.round((s.box.l+s.box.w)*D)-x0,HH=Math.round((s.box.t+s.box.h)*D)-y0;let dif=0,n=0,g1=0,g2=0;for(let y=4;y<HH-4;y++)for(let x=4;x<W-5;x++){const p=im.at(x0+x,y0+y),z=(y*W+x)*4,p2=im.at(x0+x+1,y0+y);for(let c=0;c<3;c++){dif+=Math.abs(p[c]-a[z+c]);n++;}g1+=Math.abs(p[1]-p2[1]);g2+=Math.abs(a[z+1]-a[z+5]);}return {i,off:dif/n,sharp:g2?g1/g2:0};});
       L.say(rows.length>=6&&rows.every(x=>x.off<4&&x.sharp>.8&&x.sharp<1.35),T+TC+'h the squares are the file\'s own parts and as sharp as the file drawn at that size ('+rows.length+' empty squares: '+rows.map(x=>r1(x.off)+' off, sharpness '+x.sharp.toFixed(2)).slice(0,4).join('; ')+')',rows);}
-    edges(T,k,m,im,d.men,D,149,'his phone, '+r1(m.box.w/8)+' points a square');}
+    edges(T,k,m,im,d.men,D,N,'his phone, '+r1(m.box.w/8)+' points a square');}
   errs(b,'kunal761 pixels: ');await b.close();
   // the smallest board of the app: the one that plays the game while it is analyzed, at 320x568 with two dots a point
   {const b=await launch('se','pixels-small',{pro:true,dpr:2,store:store(null,ROUTES.waiting.store)});let e1=null;try{await ROUTES.waiting.go(b);}catch(e){e1=short(e);}

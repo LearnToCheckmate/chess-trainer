@@ -119,7 +119,7 @@ const PIECE_SETS={classic:PIECE_IMG,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIA
      THE LOCK is reckoned where the look is drawn (AppMain: thEff, pcEff), from his Pro of this moment and from nothing else: the store, the account and another tab may hold a locked set, and no board shows it. */
 const CSETS={fort:{name:'The Fort',v:1},court:{name:'Royal Court',v:1,pro:true},wood:{name:'Wood',v:1,pro:true},marble:{name:'Marble',v:1,pro:true}};
 const CSET_CHIPS='./sets/chips-1.webp';   // the four chips of the sheet, side by side in the order of CSETS: his white knight on two by two of his squares
-const csetOf=(k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(CSETS,k)?CSETS[k]:null;
+const csHas=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k),csetOf=(k)=>csHas(CSETS,k)?CSETS[k]:null,drawnMen=(k)=>csHas(PIECE_SETS,k)?PIECE_SETS[k]:PIECE_IMG;   // a stored name can be anything ('constructor'): only a name of the table counts
 const csetFile=(k,what)=>'./sets/'+k+'-'+what+'-'+CSETS[k].v+'.webp',_csMen={};
 const csetMen=(k)=>_csMen[k]||(_csMen[k]=Object.fromEntries(Object.keys(PIECE_IMG).map(m=>[m,csetFile(k,m)])));   // as PIECE_SETS has them: 'wk' to 'bp'
 const csetFiles=(men,board)=>(csetOf(men)?Object.values(csetMen(men)):[]).concat(csetOf(board)?[csetFile(board,'board')]:[]);
@@ -127,7 +127,7 @@ const _csIn={},_csIm={},_csOn=new Set();   // _csIn: the file is here and decode
 const csTell=()=>_csOn.forEach(f=>f());
 function csetAsk(f){if(_csIm[f]||typeof Image==='undefined')return;const i=_csIm[f]=new Image(),end=(ok)=>{if(_csIm[f]!==i)return;if(ok)_csIn[f]=true;else delete _csIm[f];csTell();};
   i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(()=>end(true),()=>end(i.naturalWidth>0));};i.onerror=()=>end(false);i.src=f;}
-const menName=(k)=>csetOf(k)?CSETS[k].name:({classic:'Classic',chessnut:'Chessnut',spatial:'Spatial',symbol:'Symbol'})[k]||'Classic';
+const MEN_NAMES={classic:'Classic',chessnut:'Chessnut',spatial:'Spatial',symbol:'Symbol'},menName=(k)=>csetOf(k)?CSETS[k].name:csHas(MEN_NAMES,k)?MEN_NAMES[k]:'Classic';
 const csetLost=(f)=>{if(!_csIn[f])return;delete _csIn[f];delete _csIm[f];csTell();};   // a man on the board whose file is gone after all (the browser let go of it, and there is no line)
 // are all of these files in? It asks for them, and draws the screen again once, when the last of them comes
 function useCsetFiles(need){const key=need.join(' '),all=()=>need.every(f=>_csIn[f]),on=need.length>0&&all(),[,up]=useState(0);
@@ -9836,7 +9836,7 @@ function shareSaveFile(file,name){const u=URL.createObjectURL(file),a=document.c
 /* THE PIECES AS PICTURES A CANVAS CAN DRAW, loaded once for a set and kept: the very data: pictures the board's <img>s show. A browser that gives such a picture no size
    (an SVG with no width of its own) cannot draw it on a canvas, so the kit then says glyphs and the board is drawn with the symbol set's own signs. */
 const _shareKits={},_shareLogo={im:null,p:null};
-function shareKit(setName){const cut=!!csetOf(setName)&&Object.values(csetMen(setName)).every(f=>_csIn[f]),key=cut||PIECE_SETS[setName]?setName:'classic';if(_shareKits[key])return _shareKits[key];const src=cut?csetMen(key):PIECE_SETS[key],k=_shareKits[key]={imgs:{},glyphs:true,cut,p:null};   /* cut (HM29): a carved set, once its men are here; until then the picture has Classic's, as the board has */
+function shareKit(setName){const cut=!!csetOf(setName)&&Object.values(csetMen(setName)).every(f=>_csIn[f]),key=cut||csHas(PIECE_SETS,setName)?setName:'classic';if(_shareKits[key])return _shareKits[key];const src=cut?csetMen(key):PIECE_SETS[key],k=_shareKits[key]={imgs:{},glyphs:true,cut,p:null};   /* cut (HM29): a carved set, once its men are here; until then the picture has Classic's, as the board has */
   k.p=Promise.all(Object.keys(src).map(n=>new Promise(res=>{try{const im=new Image();im.onload=()=>{k.imgs[n]=im;res();};im.onerror=()=>res();im.src=src[n];}catch(e){res();}})))
     .then(()=>{k.glyphs=!Object.keys(src).every(n=>k.imgs[n]&&k.imgs[n].naturalWidth>0);return k;});
   return k;}
@@ -13830,7 +13830,7 @@ function AppMain(){
   const tryIn=useCsetFiles(csetFiles(lookTry,lookTry));
   useEffect(()=>{if(!lookOpen||isPro)setLookTry(null);},[lookOpen,isPro]);
   useEffect(()=>{if(csIn&&!GAL.on)try{navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({kind:'keep',sets:csNow});}).catch(()=>{});}catch(e){}},[csIn,csNow.join(' ')]);   // the worker keeps them, for a start without a line (sw.js)
-  const fallback=_imgFail||pcEff==='symbol';{const _np=csetOf(pcEff)&&csIn?csetMen(pcEff):PIECE_SETS[pcEff]||PIECE_IMG;if(_np!==_ACTIVE_PIECES){_ACTIVE_PIECES=_np;_PIECE_EPOCH++;}_ACTIVE_BOARD=TH.set&&csIn?csetFile(TH.set,'board'):null;}
+  const fallback=_imgFail||pcEff==='symbol';{const _np=csetOf(pcEff)&&csIn?csetMen(pcEff):drawnMen(pcEff);if(_np!==_ACTIVE_PIECES){_ACTIVE_PIECES=_np;_PIECE_EPOCH++;}_ACTIVE_BOARD=TH.set&&csIn?csetFile(TH.set,'board'):null;}
   const onPieceFail=useCallback(()=>setImgFail(true),[]);
 
   // Play
@@ -24894,7 +24894,7 @@ function AppMain(){
             <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Raised squares</span>
             <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>
           </button>
-          <button onClick={()=>{setLookOpen(false);setSkinOpen(true);}} title="Style: fonts, icons and finish" style={{flex:'1 1 auto',minWidth:0,display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 8px':'4px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'}}>
+          <button onClick={()=>{setLookOpen(false);setSkinOpen(true);}} title="Style: fonts, icons and finish" style={{flex:'1 0 auto' /* at 320 'Raised squares' takes its second line, the name of the style keeps its room */,display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 8px':'4px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'}}>
             <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Style</span>
             <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'var(--ac2)',whiteSpace:'nowrap'}}>{SK.name} ›</span>
           </button>
