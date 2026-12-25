@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index b4d63f15..5ce813a2 100644
+index 3e6d8b5c..58828f32 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4920,3 +4920,3 @@ function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [
+@@ -5104,3 +5104,3 @@ function takeParts(rv,les){const an=(rv&&rv.analysis)||[];if(!an.length)return [
    const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale?takePick(cost):'';   // c1: the first part, where it is that slip
 -  const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best,lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ lost .* to /.test(c1)?'taken':''});
 +  const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length+1:0,les:les||'',own:!!uc,best:!!best,lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ lost .* to /.test(c1)?'taken':''});

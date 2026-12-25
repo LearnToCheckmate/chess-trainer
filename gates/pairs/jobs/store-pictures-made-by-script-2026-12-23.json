@@ -36,9 +36,9 @@
    "mustFailIn": ["the-files"]
   },
   {
-   "name": "the-package-is-filled-and-no-pictures-are-kept",
-   "patch": "breaks/b36-523-the-package-is-filled-and-no-pictures-are-kept.diff",
-   "why": "the stores have a name for the app (an invented one here) and store/pictures/ holds no picture: from that day the pictures are due",
+   "name": "the-company-is-there-and-no-pictures-are-kept",
+   "patch": "breaks/b36-523-the-company-is-there-and-no-pictures-are-kept.diff",
+   "why": "the company that sells the app is filled in (an invented one here) and store/pictures/ holds no picture: from that day the pictures are due",
    "mustFailIn": ["the-files"]
   }
  ],
