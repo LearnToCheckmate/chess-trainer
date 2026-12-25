@@ -94,7 +94,7 @@ const gallery=async(G,P)=>{const b=await launch(G,'g462-gallery-'+G.k,{ct_galx:'
       if(k&&k.v!==r.kept[r.kept.length-1])r.kept.push(k.v);if(k&&r.copy>0&&!k.copy&&k.back)r.ended=true;await b.page.waitForTimeout(150);}
     await shot(b,G.k+'-7-after-the-card');await b.open();await D.states['tactics'](b);await b.settle(700);r.s1=await b.page.evaluate(PLACE);await toTactics(b);r.p1=await b.page.evaluate(PLACE);
   }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-  L.say(!err&&r.picked===true&&r.copy>0&&r.ended&&r.seen.join(', ')==='Tactics 1, Tactics 2, Strategy 1'&&at(r.s1,'Strategy',3)&&at(r.p1,'Tactics',12),P+'TC-TS7h the gallery\'s Tactics card opened the page on '+(r.seen.join(', ')||'NOTHING')+'; his place after it: '+txt(r.s1)+', '+txt(r.p1)+(err?' ('+err+')':''),r);
+  L.say(!err&&r.picked===true&&r.copy>0&&r.ended&&r.seen.join(', ')==='Tactics 1, Tactics 2, Strategy 1, Strategy 3, Strategy 11'/* TS13 and TS14: the card also plays the open file and the doubled pawns, on the copy */&&at(r.s1,'Strategy',3)&&at(r.p1,'Tactics',12),P+'TC-TS7h the gallery\'s Tactics card opened the page on '+(r.seen.join(', ')||'NOTHING')+'; his place after it: '+txt(r.s1)+', '+txt(r.p1)+(err?' ('+err+')':''),r);
   L.say(!!r.k0&&r.kept.length===1&&r.kept[0]===r.k0,P+'TC-TS7i and nothing was written over the kept place while the card ran ('+JSON.stringify(r.kept)+')',{k0:r.k0,kept:r.kept});
   L.say(b.errs.length===0,P+'TC-TS7k zero app errors',b.errs.slice(0,3));await b.close();};
 

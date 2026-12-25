@@ -95,7 +95,7 @@ L.run(async()=>{
        return new Promise(r=>setTimeout(()=>r({answer:'Answer '+window.__askCalls.length+': '+d.question.split('').reverse().join('')}),300));};},mode);
    // batch 18 SC7: the sheet opens for somebody who is signed in. The page's own bridge says so (its _emit, as gates/drive/scan.js signs in); its account has said the yes of SC7 (18 or
    // older); gate 571 reads the window an account without it gets
-   const signIn=async()=>{await b.page.evaluate(()=>{const C=window.CTCloud;if(C){const l=C.load;C.load=async()=>Object.assign({},(l&&await l.call(C).catch(()=>null))||{},{ask18:true});}if(C&&C._emit)C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});});await b.settle(250);};
+   const signIn=async()=>{await b.page.evaluate(()=>{const C=window.CTCloud;if(C){const l=C.load;C.load=async()=>Object.assign({ctProgress:{}},(l&&await l.call(C).catch(()=>null))||{},{ask18:true});/* with progress in it: an account seen before that has none any more counts as deleted (AC15), and signs him out */}if(C&&C._emit)C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});});await b.settle(250);};
    const rd=()=>b.page.evaluate(()=>{const q=s=>document.querySelector(s);const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {top:Math.round(r.top*10)/10,bottom:Math.round(r.bottom*10)/10,h:Math.round(r.height*10)/10,w:Math.round(r.width*10)/10};};
      return {sheet:R(q('[data-ct="ask-sheet"]')),input:R(q('[data-ct="ask-input"]')),send:R(q('[data-ct="ask-send"]')),open:R(q('[data-ct="rev-ask-open"]')),
        qs:[...document.querySelectorAll('[data-ct="ask-q"]')].map(e=>e.innerText),as:[...document.querySelectorAll('[data-ct="ask-a"]')].map(e=>e.innerText),

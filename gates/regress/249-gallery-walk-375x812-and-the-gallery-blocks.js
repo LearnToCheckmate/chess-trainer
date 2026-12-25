@@ -524,7 +524,7 @@ async function blockHM(){
     L.say(found>0,'HM '+glab+': TC-GL-012 PRECONDITION the hands-on line '+HELD+' is on the gallery to tap, a review open behind it',{found});
     if(!found){await b.close();continue;}
     await card.click();await b.settle(600);
-    await b.tab('Review');await b.settle(1500);
+    await b.tile('Review');await b.settle(1500);   /* the instruction leads to Home, which has no tab bar */
     const st=await b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1)};};
       const bar=document.querySelector('[data-ct="rec-cap"]'),d=document.querySelector('[data-ct="rec-cap-done"]'),bk=document.querySelector('[data-ct="rec-cap-back"]'),m=document.querySelector('[data-ct="top-menu"]')||[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').trim()==='☰'&&!(bar&&bar.contains(x))).map(x=>({x,q:x.getBoundingClientRect()})).filter(o=>o.q.width>1&&o.q.top<innerHeight/3).sort((u,v)=>v.q.right-u.q.right).map(o=>o.x)[0]||null;   // 730x375 draws the Review ☰ in the side rail, with no data-ct: the top-most-right painted ☰
       const mine=(h)=>!!h&&((d&&d.contains(h))||(bk&&bk.contains(h)));
@@ -899,7 +899,7 @@ L.run(async()=>{
        build adds cannot see the defect that build removes, and would have reported PASS against the old bundle by
        reading null. This way it goes red on any bundle whose readout lacks the line, including #450's. */
     await (await b.galleryClose()).click().catch(()=>{});
-    await b.settle(300);await b.home();
+    await b.settle(600);await b.home();   /* HM14: the menu's button stands where the gallery's cross was, and a second tap at one spot within 350 ms is a double tap: it opens nothing */
     await b.page.locator('button[data-ct="home-menu"]').click();await b.settle(500);
     await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-sheet"] [data-ct="menu-foot"]');if(e&&e.getAttribute('aria-expanded')==='false')e.click();});await b.settle(350);   // #550 jobs/build-menu-one-screen: the Layout readout row sits behind the menu's foot line
     const tog=b.page.locator('button',{hasText:/^Layout readout/}).first();
