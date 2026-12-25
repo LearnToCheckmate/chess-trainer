@@ -64,7 +64,7 @@
   {
    "name": "the-answer-has-no-arrow",
    "patch": "breaks/618-the-answer-has-no-arrow.diff",
-   "why": "the best move is never asked for on a friend's page, so the gold arrow of the other side's answer, which the picture he chose has, is not on the board",
+   "why": "the board of the move that was sent has no arrow, so the best answer of the other side, which the picture he chose shows in gold, is nowhere on it",
    "mustFailIn": [
     "his phone 375x761"
    ]
