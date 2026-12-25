@@ -58,7 +58,15 @@
   {
    "name": "always-reads-it-again",
    "patch": "breaks/629-always-reads-it-again.diff",
-   "why": "Always does not remember what it has read, so the same bubble is read again at the next change of the page",
+   "why": "Always does not remember what it has read and looks at the bubble anew each time the page is drawn, so one bubble is read again and again",
+   "mustFailIn": [
+    "his phone, the voice"
+   ]
+  },
+  {
+   "name": "always-does-not-wait-for-the-board",
+   "patch": "breaks/629-always-does-not-wait-for-the-board.diff",
+   "why": "Always begins the moment a bubble comes up, so three quick moves begin three sentences and cut two of them",
    "mustFailIn": [
     "his phone, the voice"
    ]
