@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 927ff93..504cdc4 100644
+index 447e19e..f3486e4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12141,3 +12141,3 @@ function AppMain(){
+@@ -15315,3 +15315,3 @@ function AppMain(){
         313 -> 320. A phone with a home indicator keeps it, since there the 8 is part of the indicator's band. */
 -    if(_revRoom-thin.rows>=vw-2||safeBot>=1)return thin;
 +    return thin;
-     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot,padUp]);
+     const flush=F({bars32:true,lines:1,tight:true,thin:true,flush:true});flush.rows=thin.rows-8;return flush;},[revStream,vp.h,vw,_revRoom,safeBot,padUp,linkUp,hideEval]);
