@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..48a87238 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -329,5 +329,5 @@ const tourOfGame=(code)=>{const m=/^([0-9]{10}x[a-z0-9]{8})-[0-7][0-7]$/i.exec(S
+ /* what became of a pair: '1-0', '0-1' and '1/2-1/2' were played; '+-' and '-+' went to the one who was there; '--': nobody came. Who has left loses what had no result yet, from the round he left in on. null: not
+    over */
+-const tourRes=(t,p,r)=>{const v=(t.res||{})[tourKey(p)];if(v)return v;const o=t.out||{},gone=(i)=>typeof o[i]==='number'&&o[i]<=r,w=gone(p[0]),b=gone(p[1]);return w&&b?'--':w?'-+':b?'+-':null;};
++const tourRes=(t,p,r)=>{const v=(t.res||{})[tourKey(p)];if(v)return v;const o={},gone=(i)=>typeof o[i]==='number'&&o[i]<=r,w=gone(p[0]),b=gone(p[1]);return w&&b?'--':w?'-+':b?'+-':null;};
+ const TOUR_PTS={'1-0':[2,0],'0-1':[0,2],'1/2-1/2':[1,1],'+-':[2,0],'-+':[0,2],'--':[0,0]};   // in half points: White's, Black's
+ const tourPoints=(h)=>(h>1||h===0?String(Math.floor(h/2)):'')+(h%2?'\u00bd':'');

@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..1cc5ce2e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23022,3 +23022,3 @@
-           if(last&&last.as!==as){tourDraftRef.current=null;if(last.late)try{C.tourDrop(last.id).catch(()=>{});}catch(e){}}
--          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false,as,start:startAt}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourBusy(false);setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
-+          const dr=(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false,as,start:startAt}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourBusy(false);setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
-           try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
+@@ -1768,3 +1768,3 @@ function useTour(user,netOn,ARef){
+     const as=JSON.stringify([nm,tourTc]),last=drafts.current;if(last&&last.as!==as){drafts.current=null;if(last.late)takeBack(last);}
+-    const d=drafts.current||(drafts.current={id:c.tourId(),late:false,as}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
++    const d=(drafts.current={id:c.tourId(),late:false,as}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
+     const made=()=>{if(drafts.current!==d)return;drafts.current=null;setTourName('');go('detail',d.id);};let p=null;
