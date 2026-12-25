@@ -11121,7 +11121,7 @@ const STORE_APP=SUPPORT_ON&&(()=>{const K='ct_storeapp',own='android-app://'+APP
 function SupportSheet({vw,vh,onClose}){
   const low=vh<=430,tiny=vw<300;
   const [off,setOff]=useState(false);
-  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);});
+  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k,true);return()=>window.removeEventListener('keydown',k,true);});   // before the menu under it hears the key, which would close too
   const amount=(p,style)=>(<a key={p.k} data-ct={'support-'+p.k.toLowerCase()} href={p.to} target="_blank" rel="noopener noreferrer" aria-label={p.t+', once, on the page of Stripe'} onClick={(e)=>{const o=ctOffline();if(o)e.preventDefault();setOff(o);}}
     style={{display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',minWidth:0,padding:'4px 6px',borderRadius:14,border:'1px solid rgba(255,255,255,.16)',background:ROW_BTN_BG,color:'#fff',fontWeight:700,textDecoration:'none',textAlign:'center',...style}}>{p.t}</a>);
   return(<div data-ct="support-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.35)',display:'flex',alignItems:'flex-start',justifyContent:'center',boxSizing:'border-box',padding:'calc(max(10px,env(safe-area-inset-top,0px)) + '+(low?0:8)+'px) '+SHEET_EDGE+'px max(10px,env(safe-area-inset-bottom,0px))'}}>
