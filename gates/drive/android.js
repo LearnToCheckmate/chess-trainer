@@ -48,9 +48,10 @@ const STAY=[
 /* WHERE THE ROWS ROUND A BOARD LEAVE IT LESS THAN THE PAGE'S WIDTH: the least it may be there, measured on the tree this file was written on. A page and a screen not named here give the board all of it. */
 // {page: [{on: which screens, w: the least it may be, why}]}. The two pages are an open folding phone in Chrome, nearly as tall as wide: under a board of the whole width there would be no room for a single row.
 const SQUARE_GAME='the page is about as tall as it is wide, and the rows are at their least: 46 for the top row, 24 for each player\'s bar (one line), 44 for the buttons, the move list behind its button';
+const SQUARE_PUZZLE='the page is about as tall as it is wide, and what stands round a puzzle\'s board is its top row with the count, the one line that says what to do, and the row of buttons';
 const LIMIT={
-  '673x673':[{on:/^two players/,w:531,why:SQUARE_GAME},{on:/^a game/,w:521,why:SQUARE_GAME+', and 10 for the evaluation bar'}],
-  '690x749':[{on:/^two players/,w:607,why:SQUARE_GAME},{on:/^a game/,w:597,why:SQUARE_GAME+', and 10 for the evaluation bar'}]};
+  '673x673':[{on:/^two players/,w:531,why:SQUARE_GAME},{on:/^a game/,w:521,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:514,why:SQUARE_PUZZLE}],
+  '690x749':[{on:/^two players/,w:607,why:SQUARE_GAME},{on:/^a game/,w:597,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:590,why:SQUARE_PUZZLE}]};
 /* WHAT THE LAYOUT READER FINDS AND IS MEANT TO BE SO, by kind and words. */
 const MEANT=[];
 const CLEAR=['ct_keptgame','ct_mymistakes','ct_lastlesson','ct_daily3','ct_learnprog','ct_tacplace','ct_tacsolved','ct_firststeps','ct_lineintro'];
