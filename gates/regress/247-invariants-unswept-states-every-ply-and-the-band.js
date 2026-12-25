@@ -100,7 +100,7 @@ const ROWS = function(opt){
     return {sx:Math.hypot(M.a,M.b),sy:Math.hypot(M.c,M.d)};
   };
   const glyph=(e)=>{
-    const pic=e.querySelector('img[data-cv]');if(pic){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink */
+    const pic=e.querySelector('img[data-cv]'),inWords=!!pic&&pic.getBoundingClientRect().height<20&&/[A-Za-z0-9]/.test(e.innerText||'');if(pic&&!inWords){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink; a small one in a line of words (the count of a puzzle, with its flame or its rank) is part of the words, as the sign before it was */
     const svg=e.querySelector('svg');
     if(svg){const g0=untx(svg),k=txScale(svg),g={w:g0.w*k.sx,h:g0.h*k.sy};return {gh:+g.h.toFixed(1),gw:+g.w.toFixed(1),via:'svg',ink:inkH(e)};}
     const rg=document.createRange(); rg.selectNodeContents(e);
@@ -198,7 +198,7 @@ const ROWS = function(opt){
     // hair chips on the menu sheet are <=48 and still count; that they are pictures rather than icons is a population call
     // left to jobs/invariant-3-icon-size-target-set, not taken here.
     const svgIcon=c.g.via==='svg'&&c.g.gh<=48&&c.g.gw<=48;
-    if(svgIcon||one){ if(!iconH[String(c.g.gh)])iconH[String(c.g.gh)]=[];
+    if(svgIcon||c.g.via==='picture' /* batch 18 HM28: his carved icons, of any size: the portraits of the opponents are 88 */||one){ if(!iconH[String(c.g.gh)])iconH[String(c.g.gh)]=[];
       if(iconH[String(c.g.gh)].length<3)iconH[String(c.g.gh)].push(c.lab); }
   }
 

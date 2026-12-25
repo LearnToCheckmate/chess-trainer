@@ -73,14 +73,14 @@ const PLACES=[
   {id:'H5',sheet:'home',k:'coach',on:'home',px:35,at:'(b(/Your coach: today.s plan/)||q("[data-ct=home-coach-door]")).children[0]'},
   {id:'H10',sheet:'home',k:'streak',on:'home',px:24,at:'q("[data-ct=home-today]").querySelector("span")'},
   {id:'H7',sheet:'coach',k:'coach-elephant',on:'coach',tile:1,px:72,at:'t(/^I.ll guide your training/).parentElement.children[0]'},
-  {id:'H9',sheet:'coach',k:'coach-elephant',on:'coach',tile:1,px:50,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
+  {id:'H9',sheet:'coach',k:'coach-elephant',on:'coach',tile:1,px:50,over:4,if:'b(/Coach.s pick/)',at:'b(/Coach.s pick/).children[0]'},
   {id:'H14a',sheet:'home',k:'puzzles',on:'coach',px:30,at:'t(/^(\\d of 3 today|Today \\d of 3): .* to go/).parentElement.children[0]'},
   {id:'H14b',sheet:'home',k:'review',on:'coach',px:30,at:'t(/^(Add|Review) one of your games/).parentElement.children[0]'},
   {id:'H15',sheet:'home',k:'coach',on:'account',dy:-1,at:'t(/^Your Coach and the full mastery plan$/).parentElement.children[0]'},
   {id:'H11',sheet:'home',k:'streak',on:'puzzles',dx:-1.5,at:'t(/Today( done!)? · 3-day streak$/)'},
   {id:'H12',sheet:'home',k:'streak',on:'puzzles',dx:-1.5,at:'q("[data-w=streak]").children[0]'},
   {id:'H13',sheet:'home',k:'streak',on:'solve',dy:1,if:'/\\u{1F525}/u.test(document.body.innerText)',at:'h(/\\u{1F525}/u)'},
-  {id:'C1',sheet:'learn',k:'openings',on:'coach',tile:1,px:50,at:'b(/Continue where you left off/).children[0]'},
+  {id:'C1',sheet:'learn',k:'openings',on:'coach',tile:1,px:50,over:4,at:'b(/Continue where you left off/).children[0]'},
   {id:'C2',sheet:'ranks',k:'rank0',on:'coach',tile:1,px:38,at:'b(/Mastery plan/i).children[0]'},
   ...COACHES.map((x,i)=>({id:'H8'+i,sheet:'coach',k:'coach-'+x.toLowerCase(),on:'menu',tile:1,px:50,at:'b(/^'+x+'$/).children[0]'})),
   {id:'L1',sheet:'learn',k:'openings',on:'discover',tile:1,at:'q("[data-ct=disc-ic-openings]").parentElement'},
@@ -92,11 +92,11 @@ const PLACES=[
   {id:'L7',sheet:'learn2',k:'great',on:'discover',tile:1,at:'q("[data-ct=disc-ic-great]").parentElement'},
   {id:'L8',sheet:'learn',k:'gambits',on:'gambits',if:'all("span").some(e=>own(e)==="Gambits & Traps"&&e.previousElementSibling)',at:'all("span").find(e=>own(e)==="Gambits & Traps"&&e.previousElementSibling).previousElementSibling'},
   {id:'L9',sheet:'learn',k:'gambits',on:'gambits',at:'all("span").filter(e=>/^\\u2694/.test(own(e))&&!e.closest("button")&&!(e.nextElementSibling&&own(e.nextElementSibling)==="Gambits & Traps"))[0]'},
-  {id:'L10',sheet:'learn',k:'notation',on:'coach',tile:1,px:50,at:'b(/Read chess notation/).children[0]'},
+  {id:'L10',sheet:'learn',k:'notation',on:'coach',tile:1,px:50,over:4,at:'b(/Read chess notation/).children[0]'},
   {id:'L11',sheet:'home',k:'discover',on:'coach',px:30,at:'t(/^Learn your first opening/).parentElement.children[0]'},
   {id:'L12a',sheet:'learn',k:'gambits',on:'slate',at:'b(/^\\S+ Gambits$/)'},
   {id:'L12b',sheet:'learn',k:'openings',on:'slate',at:'b(/^\\S+ Openings$/)'},
-  {id:'L13a',sheet:'learn2',k:'yours',on:'coach',tile:1,px:50,at:'b(/Train your openings/).children[0]'},
+  {id:'L13a',sheet:'learn2',k:'yours',on:'coach',tile:1,px:50,over:4,at:'b(/Train your openings/).children[0]'},
   {id:'L13b',sheet:'learn2',k:'yours',on:'openings',tile:1,at:'q("[data-ct=lib-train]").children[0].children[0]'},
   {id:'L8b',sheet:'learn',k:'openings',on:'openings',if:'all("span").some(e=>own(e)==="Openings"&&e.previousElementSibling&&e.previousElementSibling.textContent==="\u{1F680}")',at:'all("span").find(e=>own(e)==="Openings"&&e.previousElementSibling).previousElementSibling'},
   {id:'T1',sheet:'train',k:'mistakes',on:'review',tile:1,not:'se',ink:.44,at:'q("[data-ct=mistakes-tile] [data-ct=prac-pic]").children[0]'},
@@ -159,7 +159,7 @@ const READ=(o)=>{const r2=(n)=>Math.round(n*100)/100;
   let earned=[];try{earned=JSON.parse(localStorage.getItem('ct_achv')||'[]');}catch(e){}
   return {places,old,words,earned,buttons:all('button').map(e=>[(e.getAttribute('aria-label')||own(e)).slice(0,70),...R(e)].join(' ')),names:all('button').map(e=>e.getAttribute('aria-label')||(e.textContent||'').replace(/\s+/g,' ').trim()),hooks:all('[data-ct]').filter(e=>!inTile(e)).map(e=>[e.getAttribute('data-ct'),...R(e)].join(' ')),
     boxes:all('div,span,button,svg').filter(e=>!inTile(e)&&!pic(e)&&paints(e)).map(e=>R(e).join(' ')),vw:innerWidth,vh:innerHeight};};
-const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g632-'+name},opt||{},{store:Object.assign({},STORE,(opt&&opt.store)||{})})));
+const launch=(geo,name,opt)=>L.launch(L.geoOpts(Object.assign({geo,name:'g632-'+name,dpr:dpr(geo) /* the screen's own pixels: which cut of a picture is asked for depends on them */},opt||{},{store:Object.assign({},STORE,(opt&&opt.store)||{})})));
 const wide=(geo)=>(L.GEOS[geo]||{w:0}).w>=700,dpr=(geo)=>wide(geo)?2:3;
 // the screens in the order one walk opens them, each from the one before
 const GO={home:async(b)=>{await b.settle(500);},
@@ -205,7 +205,7 @@ function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p
 function still(T,a,b){const cutUp=(z)=>{const m=/^(.*?) ?(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)$/.exec(z);return m?[z,m[1],m.slice(2).map(Number)]:[z,z,[]];};
   const diff=(x,y)=>{const rest=y.map(cutUp),is=[];for(const q of x.map(cutUp)){const i=rest.findIndex(p=>p[1]===q[1]&&p[2].every((v,j)=>Math.abs(v-q[2][j])<.35));   // a page drawn larger to fit its screen reads a twentieth of a point beside itself from one opening to the next
       if(i<0)is.push(q[0]);else rest.splice(i,1);}return [is,rest.map(p=>p[0])];};const d={};for(const k of ['words','buttons','hooks','boxes']){const [is,was]=diff(a[k],b[k]);if(is.length||was.length)d[k]={is:is.slice(0,4),was:was.slice(0,4)};}
-  const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);return !y||!y.box||PLACES.find(p=>p.id===x.id).tile&&x.box.join()!==y.box.join();}).map(x=>x.id);
+  const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);if(!y||!y.box)return true;const p=PLACES.find(p=>p.id===x.id),o=(p.over||0)*(x.z||1);return !!p.tile&&!x.box.every((v,i)=>Math.abs(v-(y.box[i]+(i<2?-o:2*o)))<(o?.15:.001));/* over: a picture of 50 reaches so far over its tile of 42 on every side */}).map(x=>x.id);
   L.say(a.words.length>8&&a.buttons.length>1&&!Object.keys(d).length&&!size.length,T+'TC-HM28e nothing stands elsewhere than with the signs of before ('+a.words.length+' words, '+a.buttons.length+' buttons, '+a.hooks.length+' named parts, '+a.boxes.length+' painted boxes, '+a.places.filter(x=>x.box).length+' places)'+(Object.keys(d).length||size.length?': '+J({d,size}).slice(0,400):''),{d,size});
   L.say(a.names.length>1&&J(a.names)===J(b.names),T+'TC-HM28h its '+a.names.length+' buttons have the names for a screen reader they had',a.names.filter((x,i)=>x!==b.names[i]).slice(0,4));}
 

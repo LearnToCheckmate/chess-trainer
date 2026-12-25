@@ -371,7 +371,7 @@ const ROWS = function(opt){
     return {sx:Math.hypot(M.a,M.b),sy:Math.hypot(M.c,M.d)};
   };
   const glyph=(e)=>{
-    const pic=e.querySelector('img[data-cv]');if(pic){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2),inkE:+Math.max(q.width,q.height).toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink */
+    const pic=e.querySelector('img[data-cv]'),inWords=!!pic&&pic.getBoundingClientRect().height<20&&/[A-Za-z0-9]/.test(e.innerText||'');if(pic&&!inWords){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2),inkE:+Math.max(q.width,q.height).toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink; a small one in a line of words (the count of a puzzle, with its flame or its rank) is part of the words, as the sign before it was */
     const svg=e.querySelector('svg');
     if(svg){const g0=untx(svg),k=txScale(svg),g={w:g0.w*k.sx,h:g0.h*k.sy};return {gh:+g.h.toFixed(1),gw:+g.w.toFixed(1),via:'svg',ink:inkH(e),inkE:inkE(e)};}
     const rg=document.createRange(); rg.selectNodeContents(e);
@@ -700,6 +700,11 @@ const PIN_ROWS=[
   {sig:'Menu and settings|👋', h:{'*':[22,25]}, spread:3,
    at:['kunal730/home','se/home','short375/home'],
    why:'Home greeting row, and this one IS user-visible and hittable - the 46x46 home-menu button, glyph 22, whose centre elementFromPoint returns itself. The waving hand paints 25 against the menu glyph 22, at font size 13.33 against 20: the same shape as #347, a bare glyph left at a size chosen for something else.'},
+  // [batch 18 HM28, jobs/his-carved-icons-in-the-app-2026-12-24, his answer to question 333] on a small phone the coach's line gives way to a button of 44 in the foot row, and his door there is his carved picture, 24,
+  // beside the two signs of 16: a picture at 16 is a smudge. The picture is 24 as soon as the row stands there, so a change of either is red. Measured at se on trial c4 (52dc2056), with the test's own store.
+  {sig:"Look and feel: Ocean, Classic|Report a problem|Your coach: today's plan", h:{320:[16,16,24]}, spread:8,
+   at:['se/home'],
+   why:"Home's foot row at 320x568: the coach's door is his carved picture (24), the other two are signs (16)."},
   // #423, FOUND BY THE ANTAGONIST ON A SCREEN THE GATE COULD NOT REACH, which makes it the single most useful
   // entry in this table: it is the proof that "six rows, zero unpinned" was a statement about twelve screens and
   // not about the app. Solve the puzzle and pz-bottom re-renders from five controls to two.
