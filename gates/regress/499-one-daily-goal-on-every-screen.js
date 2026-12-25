@@ -159,7 +159,7 @@ L.run(async()=>{
       // every screen there is, with that lesson done
       const seen=[],missed=[];const go=async(name,how,mark)=>{try{await how();await b.settle(400);const t=await at(b,()=>document.body.innerText||'');if(!mark.test(t))throw new Error('its words are not there');seen.push([name,await at(b,SAYS)]);}catch(e){missed.push(name+' ('+String(e.message||e).split('\n')[0].slice(0,90)+')');}};
       const esc=async()=>{await b.page.keyboard.press('Escape');await b.settle(400);};
-      if(d)await go('Train',async()=>{if(!(await press(b,'^\\u{1F3AF} ?Train your openings',900)))throw new Error('no row on the coach');},/What you have learned so far/i);
+      if(d)await go('Train',async()=>{if(!(await press(b,'^Train your openings' /* RE-KEYED batch 18 HM28: the bullseye before the goal is gone, the words stay */,900)))throw new Error('no row on the coach');},/What you have learned so far/i);
       await go('Discover',async()=>{await b.home();await b.tile('Discover');},/What do you want to learn\?/);
       await go('the openings list',async()=>{await b.tapText(/^Openings$/,{wait:600});},/King.s Pawn|As White/);
       await go('Puzzles',async()=>{await b.home();await b.tile('Puzzles');},/\d+ of \d+ ranks reached/);

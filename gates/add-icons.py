@@ -17,6 +17,10 @@ SHEETS={
  'ranks':[('rank%d'%i,n) for i,n in enumerate(['novice','apprentice','student','adept','skilled','expert','master','grandmaster'])],
  'badges':[('badge-'+k,n) for k,n in [('pz1','first-solve'),('pz25','sharp-eye'),('pz100','tactician'),('streak10','on-a-roll'),('day3','habit-forming'),('op1','student'),('op5','theorist'),('rv1','self-aware'),('rv10','analyst'),('br1','brilliant')]],
  'bots':[('bot-'+k,k) for k in ['pip','rosa','milo','astrid','viktor','computer']],
+ # the second cuts of 432 pixels (their key ends with -l), for the places that draw more than 288: the four doors of Home and the four large cards of Discover
+ 'home-large':[(k+'-l',k) for k in ['discover','puzzles','review','play']],
+ 'learn-large':[(k+'-l',k) for k in ['openings','gambits','endgames','tactics']],
+ 'coach':[('coach-'+k,k) for k in ['elephant','professor','teacher','trainer','owl']]+[('nophoto','no-photo')],
  'newgame':[('game-'+k,n) for k,n in [('online','online'),('computer','computer'),('human','pass-and-play'),('friends','friends'),('nearby','nearby'),('tourney','tournaments')]],
 }
 def ground(im,ring):

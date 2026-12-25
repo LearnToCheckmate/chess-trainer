@@ -3209,6 +3209,7 @@ As a player waiting for my game's review, I watch the board step through my game
 - Stop asks once, Stop review or Keep going; Keep going leaves it running; Stop review goes straight back to my games list and no review arrives after it. (TC-R389)
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
+- When I have gone Home meanwhile, Home stays where it is under that card, and Later leaves me on Home. (TC-R557rr10)
 
 ### US-R437 While a review runs the board is as wide as my screen
 *Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
@@ -3409,7 +3410,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - The first time I finish a puzzle on a day it counts, for my streak, my day and my points. (TC-PZ17a)
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
-- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." (TC-PZ17l)
+- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." If I open it again and solve it by myself, it counts. (TC-PZ17l)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
 - A puzzle I finished with the answer shown earns no rank and keeps its points and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second points or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows, and knows whether I solved it or only saw the answer. A puzzle I solved on one phone is practice on the other; one I only finished with the answer shown still counts as solved when I solve it by myself on the other. (TC-PZ17i)
@@ -4004,6 +4005,7 @@ As a player on an Android phone, a foldable or a tablet, I see every screen whol
 - Every word is 12 points or more as it is drawn, and every button takes a tap over 44 points. (TC-WB6c, TC-WB6d)
 - The board takes the full width upright and the full height sideways; where a very short screen has no room for that, the names, the gaps and the counts give way before the board does. (TC-WB6e)
 - *Batch 18, builder seat B50, from the final read of 24 Dec 2026:* a game's board has the full width on the shortest pages too - a small phone in Chrome, an iPhone SE in Safari, half the screen of an iPad - and on an open fold it is as large as the page allows. The line that names Pass and Play goes up into the top row, the moves go behind their button and the two names stand on one line each before the board gives up anything. It is drawn at that size and in that place from the first moment. (TC-WB6r, TC-WB6s, TC-WB6t)
+- *The same, his answer of 8:37pm ET on 24 Dec 2026 ("the main thing is that the board is always full size"):* there an online game puts its list of moves behind the Moves button too, and the top row says whose move it is, with the time left of a game over days. The clocks, the pieces taken and the names stay. On every page with the room the list stands where it stood. In no online game held upright does the board move or shrink, from my first move to the end and a rematch: when the turn changes, a draw is offered or refused, I am asked whether I resign, the other's time runs out or the game is over. The words stand over the board, where "Your move" does, and their buttons in the place of the row; in a game over days the line under the board says "You can close the app" while the other thinks, and how it ended when it is over. (TC-WB6u, TC-WB6v, TC-WB6w)
 - *The same:* on an open fold and a small tablet Discover shows all seven of its pictures with their words above the tab bar, Puzzles is as wide as my screen and no wider, the rows round a puzzle's board give way before the board does, and New game held sideways on a small tablet has its two halves at full size. (TC-WB6b, TC-WB6c, TC-WB6d, TC-WB6e)
 - Back closes the sheet I opened, then goes back one screen at a time to Home, and then leaves the app. (TC-WB6f, TC-WB6g, TC-WB6h)
 - When I fold or open my phone I am where I was: the same game, lesson, puzzle or review, the same words, the whole board. (TC-WB6n, TC-WB6o, TC-WB6p)
@@ -5124,6 +5126,7 @@ As a signed-in player, I make a tournament or join one, play one game against ev
 - The next round opens for everybody with the last result of the round. Nobody has to start it, and no host is needed: when he leaves before the start the next player is the host, and when his phone sleeps any of us can start it after ten minutes. (TC-PL19g)
 - A round opens while I am somewhere else in the app: a card says whom I meet and how long there is, and brings me there. While a clock of mine runs in another game it covers nothing: a line at the edge tells me, and again in the last minute. On the card with the result of my last game the next round is one line of it. With the alerts on, my phone tells me when my opponent waits in our game. (TC-PL19v, TC-PL19ab, TC-PL19x, TC-PL19aa)
 - One online game at a time: while another one runs the round's Play says so, and while my opponent is awaited in the tournament no other online game begins. (TC-PL19ac)
+- One tournament at a time: I leave the one I am in before I make or join another. One that nobody has started for a day holds nobody. (TC-PL19ad)
 - THE TABLE: points, then the result between the two, then wins; who is equal in all three shares the place. (TC-PL19c)
 - I can leave in the middle: what I had not finished counts as lost, what I had played stands, and the others go on. When I delete my account my place reads "Deleted player". (TC-PL19f, TC-PL19q)
 - No result is lost or counted twice, whatever a line does; and nobody can write one that is not his game's, the next round before its time, or the end of a game for the other player. (TC-PL19h, TC-PL19l, TC-PL19m)
@@ -5135,7 +5138,7 @@ As a signed-in player, I make a tournament or join one, play one game against ev
 - NOT PROVEN HERE: the service itself and real phones. To see it, once the rules are published: three phones, a tournament with 1 minute; one of them goes into airplane mode during round 2.
 
 ### US-R448 My carved icons are the signs of the app
-*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game.*
+*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game. The same evening, on question 344 and its second picture, his answers from 8:15pm to 8:19pm ET: the coach and the player without a photo have portraits of their own, his page is of one style, and the bullseye goes everywhere.*
 As a player I see the carved pictures wherever the app drew a sign for the same thing, and nothing else of the screen has moved for them.
 - Home's four tiles, the coach's row and page, the streak card and the days in a row, the cards of Discover, the trainings on Review and Puzzles, the ranks, the badges, the opponents and the six ways of New game show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
 - Where I choose my opponent the portraits are large, 88 points on my phone, three and two, each with name and strength, and Start game is still in sight on the smallest phone, whoever I choose. (TC-HM28n)
@@ -5148,7 +5151,11 @@ As a player I see the carved pictures wherever the app drew a sign for the same 
 - A picture that does not come leaves the sign that was there, and takes its place when it comes after all. (TC-HM28i)
 - Once I have opened the app with a connection all of them are there without one. (TC-HM28b, TC-HM28k)
 - They are in each of the three styles. (TC-HM28l)
-- The coach is the elephant. In the menu, Coach look, I can still choose one of the four drawn faces, and the elephant again. (TC-HM28m)
+- The coach is the elephant. In the menu, Coach look, I choose one of five carved portraits, each with its name whole under it: Elephant, Professor, Teacher, Trainer, Owl. Whoever had one of the four drawn men has the elephant, and whoever had the owl has the owl. What I choose goes with my account. (TC-HM28m, TC-HM28q)
+- The coach's page is of one style. My coach stands on top and once more beside his pick, the mastery plan has the medal of its level, and every row and every line of today's plan has its carved picture, with room before the words. (TC-HM28r)
+- Where I have no photo of my own I am the pawn in its gold ring: on the door to my account, in my account and in the menu. So are my friends, the players of a tournament and whoever I play online. Signed out, the door keeps its waving hand. (TC-HM28s)
+- The bullseye is nowhere. A goal and a task are said in words. (TC-HM28t)
+- Where a tile is drawn large, on an iPad, a computer or on Discover, it shows a larger cut of the same picture, so it is as sharp as a small one. A phone asks for that cut only where it needs it. (TC-HM28u)
 - A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
 - NOT PROVEN HERE: how the pictures look on a real phone's screen.
 ### US-R449 My own picture is the app's icon, everywhere
