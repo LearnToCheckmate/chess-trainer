@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index d2ed71a..9ddf954 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8842,3 +8842,3 @@ function AppMain(){
+@@ -14566,3 +14566,3 @@ function AppMain(){
      setNetAsk(null);q.go();};
 -  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
 +  const openDoor=(k)=>{setSoonMsg('');if(needNet(k,()=>openDoor(k)))return;if(!cloudUserRef.current&&k==='tourney'){openAcct('Sign in to join tournaments.');return;}if(!cloudUserRef.current){setSignAsk(SIGN_ASK[k]);return;}
-     if(k==='tourney'){setTourMsg('');setTourSel(null);setTourView('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};
+     if(k==='tourney'){tourGo('list');setTourOpen(true);}else if(k==='friends'){setFriendMsg('');setFriendsOpen(true);}else{setNearbyMsg('');setNearbyOpen(true);}};

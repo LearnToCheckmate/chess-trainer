@@ -41,8 +41,8 @@ const ONLY=process.env.CT_G435_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').inc
 const REF_SHA='135b2e43';   // the app as it shipped before this change (#556's close-out)
 const GS='https://www.gstatic.com/firebasejs/10.12.2/';const UID='u-gate-435',NAME='Gate Player';
 const IDX=process.env.CT_INDEX||path.join(L.ROOT,'index.html');const PAGE=fs.readFileSync(IDX,'utf8');
-const WAITS=['signIn','gameCreate','gameJoin','mmFind','proCheckout','proPortal','friendRequest','friendAccept','friendDecline','friendRemove','blockAdd','blockEnd','reportSend','handleMine','handleClaim','handleResolve','handlesOf','askWhy','reviewQueue','reviewStop','nearbyJoin','nearbyMine','nearbyLeave'/* SS6 of batch 18's final read (B43): his own entry is asked for, and Stop waits like the rest */,'tourCreate','tourDrop','tourJoin','deleteAccount','feedbackSend'];
-const WATCHES={gameWatch:1,proWatch:0,friendsWatch:0,blocksWatch:0,reviewWatch:1,nearbyList:1,tourList:0,tourWatch:1};   // how many arguments come before the callback
+const WAITS=['signIn','gameCreate','gameJoin','mmFind','proCheckout','proPortal','friendRequest','friendAccept','friendDecline','friendRemove','blockAdd','blockEnd','reportSend','handleMine','handleClaim','handleResolve','handlesOf','askWhy','reviewQueue','reviewStop','nearbyJoin','nearbyMine','nearbyLeave'/* SS6 of batch 18's final read (B43): his own entry is asked for, and Stop waits like the rest */,'tourHas','tourSee','tourCreate','tourJoin','tourLeave','tourStart','tourPlay','tourLeft','tourWrite'/* PL19 */,'deleteAccount','feedbackSend'];
+const WATCHES={gameWatch:1,proWatch:0,friendsWatch:0,blocksWatch:0,reviewWatch:1,nearbyList:1,tourList:0,tourWatch:1,tourGame:1};   // how many arguments come before the callback
 // ── the stand-ins: an account that is signed in at the start or signs in by a tap, and documents kept in memory ──
 const STUB=(cfg)=>({
   'firebase-app.js':'window.__cl=window.__cl||{calls:[],watch:[]};export function initializeApp(c){return {options:c};}',
@@ -91,7 +91,7 @@ const blocks={
   N:async()=>{const T='bridge N: ';const settle=(ms)=>new Promise(r=>setTimeout(r,ms));
     {const C=bridge();const have=!!C&&WAITS.concat(Object.keys(WATCHES)).every(k=>typeof C[k]==='function');L.say(have,T+'TC-SP4C-8 PRECONDITION the bridge is made and has the '+WAITS.length+' calls and the '+Object.keys(WATCHES).length+' watches',have?null:{missing:C?WAITS.concat(Object.keys(WATCHES)).filter(k=>typeof C[k]!=='function'):'no bridge'});if(!have)return;}
     const C=bridge();let come;C._when=()=>C.__p||(C.__p=new Promise(ok=>{come=ok;}));const got={},made={};
-    for(const k of WAITS){const a=[k+'-1',k+'-2',k+'-3'].slice(0,C[k].length);const o=got[k]={a,st:'waiting'};Promise.resolve().then(()=>C[k](...a)).then(v=>{o.st='answered';o.v=v;},e=>{o.st='refused';o.v=String(e&&e.message||e);});}
+    for(const k of WAITS){const a=[k+'-1',k+'-2',k+'-3',k+'-4'/* PL19: tourPlay has four */].slice(0,C[k].length);const o=got[k]={a,st:'waiting'};Promise.resolve().then(()=>C[k](...a)).then(v=>{o.st='answered';o.v=v;},e=>{o.st='refused';o.v=String(e&&e.message||e);});}
     await settle(80);const early=WAITS.filter(k=>got[k].st!=='waiting');
     L.say(early.length===0,T+'TC-SP4C-8 made before the files are in, none of the '+WAITS.length+' calls has answered yet (answered early: '+(early.map(k=>k+' '+got[k].v).join(', ')||'none')+')',early);
     for(const k of WAITS)C['_'+k]=function(...a){(made[k]=made[k]||[]).push({a,self:this===C});return Promise.resolve('answer '+k);};if(come)come();await settle(80);

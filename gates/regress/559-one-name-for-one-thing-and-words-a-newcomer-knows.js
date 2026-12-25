@@ -90,7 +90,7 @@ const TABLE=[
   ['96-98','Play, the engine and the level',['Engine not loaded','Auto-adjusts'],['The chess engine did not start, so ','The chess engine did not start. Close the app, open it and try again.','Goes up 50 when you win, down 50 when you lose']],
   ['99-104','New game and Online',['Set the position up by hand','Could not open that image','Matchmaking is unavailable','a game code','Your flag fell',' flagged)',/* RE-KEYED batch 18 SC5: HM21's own sentence went with the outside reader, and may not come back; the phone's reader has another one */'Board scanning is not available'],['The board reader did not load. Check your connection and try again.','Could not open that picture. Try another one.','Quick match is not available right now. You can still play a friend with an invite code.','That does not look like an invite code: ','You ran out of time. Waiting for ',' ran out of time)']],
   ['105-109,111','Online, calls, friends, tournaments',['under \u201cYour games\u201d','Could not start the call: ','permission was denied','Could not accept right now','"Could not start."'],['Your online games','in Play, Online, under \u201cYour online games\u201d','Could not start the call. Check your camera and microphone, then try again.','The camera or microphone is blocked. Allow both in your browser settings, then call again.','Could not accept just now. Check your connection and try again.','Could not start it. Check your connection and try again.']],
-  ['112-116','Menu, the account and the looks',['Sync your Elo','sync your progress','Receding','Balding','Cell depth'],['Sign in to keep your progress on all your devices','Short back','Smooth top','Raised squares & texture']],
+  ['112-116','Menu, the account and the looks',['Sync your Elo','sync your progress','Receding','Balding','Cell depth'],['Sign in to keep your progress on all your devices','Professor','Trainer' /* RE-KEYED batch 18 HM28: his five portraits, no drawn faces any more */,'Raised squares & texture']],
 ];
 const unesc=(s)=>s.replace(/\\x([0-9a-fA-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\u\{([0-9a-fA-F]+)\}/g,(m,h)=>String.fromCodePoint(parseInt(h,16))).replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/&amp;/g,'&');
 async function bundle(){
@@ -236,7 +236,7 @@ const toMenu=async(b)=>{await b.open();await b.settle(600);await b.tapCt('home-m
 const menu=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the menu',toMenu,['Sign in to keep your progress on all your devices.'],[]);
   await walk(geo,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture||Raised squares'],['Raised squares & texture||Raised squares']);
-  await walk(geo,'the menu, Coach look open',async(b)=>{await toMenu(b);await M.openCoach(b);await b.settle(400);},['Short back','Smooth top'],[]);}};
+  await walk(geo,'the menu, Coach look open',async(b)=>{await toMenu(b);await M.openCoach(b);await b.settle(400);},['Professor','Trainer'],[]);}};
 
 // a phone held sideways, 568x320: the smallest of them, so the one where a longer word has the least room
 const side=async()=>{const g='w568h320';

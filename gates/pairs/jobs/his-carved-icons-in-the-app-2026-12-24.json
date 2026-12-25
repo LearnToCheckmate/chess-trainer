@@ -1,11 +1,11 @@
 {
  "job": "his-carved-icons-in-the-app-2026-12-24",
- "about": "HM28 (batch 18, B53): his carved icons take the place of the signs the app drew. Gate 632 reads a list of every place that draws one, on twenty screens. ON: his picture is in, whole, in its middle, in no second frame, and no sign of before is painted beside it. OFF: the same screens with the pictures refused draw the signs of before, and every word, button, named part and painted box stands at the same place, so nothing has moved for them. ASKED: the opponents' portraits and Start game, the page of the badges. SLOW: they are held back, never answered, and come after all. LINE: the real worker and a line that is cut after the first start. NODE: the program's table, the worker's list, the host's list and the folder name the same files, and the signs the program holds are counted. This pair runs the screens its breaks touch (CT_G632_SCREENS); the suite runs all. NOT COVERED, said rather than implied: Safari and a real phone.",
+ "about": "HM28 (batch 18, B53): his carved icons take the place of the signs the app drew. Gate 632 reads a list of every place that draws one, on twenty screens. ON: his picture is in, whole, in its middle, in no second frame, and no sign of before is painted beside it. OFF: the same screens with the pictures refused draw the signs of before, and every word, button, named part and painted box stands at the same place, so nothing has moved for them. ASKED: the opponents' portraits and Start game, the page of the badges. SLOW: they are held back, never answered, and come after all. LINE: the real worker and a line that is cut after the first start. LOOK, COACH and PHOTO: which of the five portraits is the coach, his page in one style, the open Coach look, and the pawn for a player without a photo. NODE: the program's table, the worker's list, the host's list and the folder name the same files, and the signs the program holds are counted. This pair runs the screens its breaks touch (CT_G632_SCREENS); the suite runs all. NOT COVERED, said rather than implied: Safari and a real phone.",
  "gate": "gates/regress/632-his-carved-icons.js",
  "env": {
-  "CT_G632_ONLY": "node,on,off,asked,slow,line",
+  "CT_G632_ONLY": "node,on,off,asked,slow,line,look,coach,photo",
   "CT_G632_GEOS": "kunal761,se",
-  "CT_G632_SCREENS": "home,puzzles,review,week,achv,bots"
+  "CT_G632_SCREENS": "home,puzzles,discover,review,week,achv,bots"
  },
  "checks": [
   "TC-HM28"
@@ -13,8 +13,8 @@
  "build": "always",
  "situations": [
   {
-   "name": "the files and the worker",
-   "match": "^node: TC-HM28[abc] "
+   "name": "the files, the worker and the words",
+   "match": "^node: TC-HM28[abct] "
   },
   {
    "name": "his phone upright",
@@ -35,6 +35,18 @@
   {
    "name": "no connection",
    "match": "^kunal761 line: TC-HM28k "
+  },
+  {
+   "name": "the coach he has chosen",
+   "match": "^kunal761 look: TC-HM28m "
+  },
+  {
+   "name": "the coach's page and the open Coach look",
+   "match": "^(kunal761|se) coach: TC-HM28[qr] "
+  },
+  {
+   "name": "a player without a photo",
+   "match": "^kunal761 photo none: TC-HM28s "
   }
  ],
  "breaks": [
@@ -79,7 +91,7 @@
    "patch": "breaks/632-the-worker-keeps-no-picture.diff",
    "why": "the worker does not ask for the pictures behind the app, so without a connection the screens nobody had opened draw the old signs",
    "mustFailIn": [
-    "the files and the worker",
+    "the files, the worker and the words",
     "no connection"
    ]
   },
@@ -107,6 +119,46 @@
    "why": "the opponents' portraits are 40 points, as the faces before them",
    "mustFailIn": [
     "the opponents and the badges"
+   ]
+  },
+  {
+   "name": "a-coach-drawn-before-is-kept",
+   "patch": "breaks/632-a-coach-drawn-before-is-kept.diff",
+   "why": "the word an older app stored for a drawn coach is kept as it is, so his page shows no picture of a coach at all",
+   "mustFailIn": [
+    "the coach he has chosen"
+   ]
+  },
+  {
+   "name": "the-pictures-make-the-rows-taller",
+   "patch": "breaks/632-the-pictures-make-the-rows-taller.diff",
+   "why": "on the coach's page a picture of 50 takes 50 points of its row, so the row is 8 points taller than it was",
+   "mustFailIn": [
+    "the coach's page and the open Coach look"
+   ]
+  },
+  {
+   "name": "the-door-keeps-the-bust",
+   "patch": "breaks/632-the-door-keeps-the-bust.diff",
+   "why": "a player who is signed in and has no photo is the gray bust on the door to his account, as before",
+   "mustFailIn": [
+    "a player without a photo"
+   ]
+  },
+  {
+   "name": "the-bullseye-is-back-in-a-goal",
+   "patch": "breaks/632-the-bullseye-is-back-in-a-goal.diff",
+   "why": "the goal of a strategy lesson begins with the bullseye again",
+   "mustFailIn": [
+    "the files, the worker and the words"
+   ]
+  },
+  {
+   "name": "a-large-tile-keeps-the-small-cut",
+   "patch": "breaks/632-a-large-tile-keeps-the-small-cut.diff",
+   "why": "the cards of Discover never ask for the cut of 432 pixels, so on his phone they show 288 pixels on 390",
+   "mustFailIn": [
+    "his phone upright"
    ]
   }
  ],

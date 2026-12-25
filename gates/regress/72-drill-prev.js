@@ -375,7 +375,7 @@ L.run(async()=>{
               board:gr?{w:Math.round(gr.width),top:Math.round(gr.top)}:null,vw:innerWidth};});
     const c1=await rd();
     if(!L.say(ok&&!!c1.board&&c1.lines.length>0,'TC-R80 C0 '+tag+' PRECONDITION the brilliancies drill opened on a card with a goal box and a board',c1)){await b.close();continue;}
-    L.say(c1.lines.length===1&&/^\u{1F3AF} White to move$/u.test(c1.lines[0]),'TC-R80 C1 '+tag+' the goal box is ONE line naming only the side to move - no "you found a brilliant move here", which was the same on every card',c1.lines);
+    L.say(c1.lines.length===1&&/^White to move$/.test(c1.lines[0]),'TC-R80 C1 '+tag+' the goal box is ONE line naming only the side to move - no "you found a brilliant move here", which was the same on every card',c1.lines);
     L.say(c1.chips.length===0,'TC-R80 C2 '+tag+' no motif or level chip: on an own-game card they read "Tactic" and "Medium" on every card',c1.chips);
     L.say(c1.board.w>=Math.min(G.PRE+10,Math.min(c1.vw,440)-0.5),'TC-R80 C3 '+tag+' the reclaimed height goes into the board: '+c1.board.w+'px wide against '+G.PRE+' measured pre-fix here (at least +10, or the full column)',{board:c1.board,pre:G.PRE,col:Math.min(c1.vw,440)});
     await b.move(UCIS[0].slice(0,2),UCIS[0].slice(2,4),900);await b.settle(1100);
@@ -539,7 +539,7 @@ L.run(async()=>{
               {fen:FENS[2],uci:UCIS[2],label:'Mistake',played:'Kd1',ts:1791000002000,last:null,why:'w3'}];
     const b=await L.launch({geo:L.geoKey(G2.g),name:'drill-goalwrap-'+G2.n,store:{ct_mymistakes:VR,ct_pool:'3'}});await b.open();
     const rd=()=>b.page.evaluate(()=>{const gr=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(e=>e.getBoundingClientRect()).sort((a,c)=>c.width-a.width)[0];
-      const gl=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^\u{1F3AF}/u.test((d.innerText||'').trim()));
+      const gl=[...document.querySelectorAll('div')].find(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&/^(White|Black) to move/.test((d.innerText||'').trim()) /* RE-KEYED batch 18 HM28: the bullseye before the goal is gone, the words stay */);
       return {top:gr?Math.round(gr.top*10)/10:null,goalH:gl?Math.round(gl.getBoundingClientRect().height):null,goal:gl?(gl.innerText||'').trim().slice(0,90):null};});
     let ok=true;const seen=[];
     try{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(700);
