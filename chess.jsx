@@ -11116,16 +11116,18 @@ const STORE_APP=SUPPORT_ON&&(()=>{const K='ct_storeapp',own='android-app://'+APP
     if(!is&&r.indexOf(window.location.origin+'/')===0)is=new URL(r).pathname!==window.location.pathname&&/android/i.test(navigator.userAgent||'')&&window.matchMedia('(display-mode: standalone)').matches;}catch(e){}
   try{if(is)sessionStorage.setItem(K,'1');else is=sessionStorage.getItem(K)==='1';}catch(e){}
   return is;})();
-/* The sheet, as in his picture: over the top of the menu and as wide as it is. low: a phone held sideways, where it is wider so that it fits. */
-function SupportSheet({low,onClose}){
+/* The sheet, as in his picture: over the top of the menu and as wide as it is. On a phone held sideways (low) it is wider, so that it fits; under 300 wide (a small phone at a larger text size) the
+   icon is smaller, so that the longest word of the name keeps its line. */
+function SupportSheet({vw,vh,onClose}){
+  const low=vh<=430,tiny=vw<300;
   const [off,setOff]=useState(false);
   useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);});
   const amount=(p,style)=>(<a key={p.k} data-ct={'support-'+p.k.toLowerCase()} href={p.to} target="_blank" rel="noopener noreferrer" aria-label={p.t+', once, on the page of Stripe'} onClick={(e)=>{const o=ctOffline();if(o)e.preventDefault();setOff(o);}}
     style={{display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',minWidth:0,padding:'4px 6px',borderRadius:14,border:'1px solid rgba(255,255,255,.16)',background:ROW_BTN_BG,color:'#fff',fontWeight:700,textDecoration:'none',textAlign:'center',...style}}>{p.t}</a>);
   return(<div data-ct="support-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.35)',display:'flex',alignItems:'flex-start',justifyContent:'center',boxSizing:'border-box',padding:'calc(max(10px,env(safe-area-inset-top,0px)) + '+(low?0:8)+'px) '+SHEET_EDGE+'px max(10px,env(safe-area-inset-bottom,0px))'}}>
     <div data-ct="support" role="dialog" aria-label={'Support '+APP_SET.name} onClick={e=>e.stopPropagation()} className="scroll" style={{width:'100%',maxWidth:low?520:380,maxHeight:'100%',overflowY:'auto',boxSizing:'border-box',background:'#17181f',border:'1px solid rgba(255,255,255,.14)',borderRadius:SHEET_R,padding:low?14:18,boxShadow:'0 24px 70px rgba(0,0,0,.65)',fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
-      <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:low?10:14}}>
-        <img src="./icon-192.png" width={56} height={56} alt="" draggable={false} style={{display:'block',flexShrink:0,borderRadius:13}}/>
+      <div style={{display:'flex',alignItems:'center',gap:tiny?8:12,marginBottom:low?10:14}}>
+        <img src="./icon-192.png" width={tiny?40:56} height={tiny?40:56} alt="" draggable={false} style={{display:'block',flexShrink:0,borderRadius:tiny?10:13}}/>
         <div style={{flex:1,minWidth:0}}>
           <div data-ct="support-title" style={{fontSize:19,fontWeight:700,lineHeight:'23px'}}>{'Support '+APP_SET.name}</div>
           <div data-ct="support-free" style={{fontSize:13.5,lineHeight:'18px',color:'rgba(255,255,255,.66)'}}>Free lessons, and no ads.</div>
@@ -25025,7 +25027,7 @@ function AppMain(){
       </div>)}
       {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
       {fbOpen&&fbTakeRef.current&&<ProblemSheet at={fbTakeRef.current.at} copy={fbTakeRef.current.copy} mail={cloudUser&&cloudUser.email&&!hiddenEmail(cloudUser.email)?cloudUser.email:''} uid={cloudUser?cloudUser.uid:''} share={!fbLive} vw={vp.w} vh={vp.h} onClose={()=>setFbOpen(false)}/>}{/* HM26 */}
-      {supportUp&&supportOpen&&<SupportSheet low={vp.h<=430} onClose={()=>setSupportOpen(false)}/>}{/* AC25 */}
+      {supportUp&&supportOpen&&<SupportSheet vw={vp.w} vh={vp.h} onClose={()=>setSupportOpen(false)}/>}{/* AC25 */}
       {themeOpen&&(<div onClick={()=>setThemeOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,maxHeight:'82vh',overflowY:'auto',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}><span style={SHEET_TITLE}>🎨 Board colors</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setThemeOpen(false)} style={SHEET_X}>✕</button></div>
