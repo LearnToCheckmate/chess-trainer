@@ -5081,6 +5081,23 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
 
+### US-R448 My carved icons are the signs of the app
+*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game.*
+As a player I see the carved pictures wherever the app drew a sign for the same thing, and nothing else of the screen has moved for them.
+- Home's four tiles, the coach's row and page, the streak card and the days in a row, the cards of Discover, the trainings on Review and Puzzles, the ranks, the badges, the opponents and the six ways of New game show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
+- Where I choose my opponent the portraits are large, 88 points on my phone, three and two, each with name and strength, and Start game is still in sight on the smallest phone, whoever I choose. (TC-HM28n)
+- On the road of Puzzles a rank I have reached is its medal, one I have not reached is the same medal in grey, and the one I am in has its ring. (TC-HM28o)
+- On Achievements each badge is large, and one I have not earned is the same badge in grey instead of a lock. (TC-HM28p)
+- Every tile, row and word stands where it stood. A picture fills its tile; in a row it stands over the middle of the sign that was there. The coach's row and the streak card are as on the picture I said yes to: their picture is larger, and their words begin a little further right. (TC-HM28e)
+- No picture has a second frame, and nowhere does the old sign stand beside the new one for the same thing. (TC-HM28f, TC-HM28g)
+- A screen reader reads the names it read. (TC-HM28h)
+- The app opens as fast as before: Home is drawn before the pictures are there, each tile in the color of its picture, and no old sign flashes up. (TC-HM28j)
+- A picture that does not come leaves the sign that was there, and takes its place when it comes after all. (TC-HM28i)
+- Once I have opened the app with a connection all of them are there without one. (TC-HM28b, TC-HM28k)
+- They are in each of the three styles. (TC-HM28l)
+- The coach is the elephant. In the menu, Coach look, I can still choose one of the four drawn faces, and the elephant again. (TC-HM28m)
+- A picture I change is a new file with the next number, so no phone goes on showing the old one. (TC-HM28a)
+- NOT PROVEN HERE: how the pictures look on a real phone's screen.
 ### US-R449 My own picture is the app's icon, everywhere
 *Added in batch 18 (#557, builder seat B54), jobs/the-new-icon-2026-12-23 (WB14), question 305 and his own picture of 23 Dec 2026: the head of an ivory elephant in front of a golden fort that is a rook, on red. He made it himself and sent the file on 24 Dec. It takes the place of a white pawn on blue.*
 As the one whose app it is, I see my picture wherever the app shows its icon, and nothing of the old one.

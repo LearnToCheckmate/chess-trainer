@@ -1,8 +1,9 @@
 diff --git a/sw.js b/sw.js
+index 95cb321..318ea77 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -55,3 +55,3 @@
+@@ -54,3 +54,3 @@ const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(
  let resting = null;   // one round at a time
--const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
-+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
++const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
    .catch(() => {}).then(() => { resting = null; }));

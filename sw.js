@@ -32,6 +32,9 @@ const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html',
 // #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:
 // behind the app, so the page opens with no network, and asked for again behind a new build, as they are.
 const GAMES = './great-games.js';
+// #557 HM28 (batch 18, B53; story US-R448, gate 632): his carved icons are files of their own (chess.jsx, CARVED, names the same ones; the gate holds the two lists and the folder together). They are kept like the
+// engine: behind the app and before the engine, so they are there with no connection, and never asked for again under the same name. A picture that changes gets a new number at the end of its name.
+const ICONS = ['home-discover-1', 'home-puzzles-1', 'home-review-1', 'home-play-1', 'home-coach-1', 'home-streak-1', 'learn-openings-1', 'learn-gambits-1', 'learn-endgames-1', 'learn-tactics-1', 'learn-first-steps-1', 'learn-notation-1', 'learn2-great-games-1', 'learn2-your-openings-1', 'train-mistakes-1', 'train-brilliant-1', 'train-trouble-spots-1', 'train-look-twice-1', 'train-in-your-head-1', 'train-three-minutes-1', 'train-your-week-1', 'train-one-opponent-1', 'ranks-novice-1', 'ranks-apprentice-1', 'ranks-student-1', 'ranks-adept-1', 'ranks-skilled-1', 'ranks-expert-1', 'ranks-master-1', 'ranks-grandmaster-1', 'badges-first-solve-1', 'badges-sharp-eye-1', 'badges-tactician-1', 'badges-on-a-roll-1', 'badges-habit-forming-1', 'badges-student-1', 'badges-theorist-1', 'badges-self-aware-1', 'badges-analyst-1', 'badges-brilliant-1', 'bots-pip-1', 'bots-rosa-1', 'bots-milo-1', 'bots-astrid-1', 'bots-viktor-1', 'bots-computer-1', 'newgame-online-1', 'newgame-computer-1', 'newgame-pass-and-play-1', 'newgame-friends-1', 'newgame-nearby-1', 'newgame-tournaments-1'].map((n) => './icons/' + n + '.webp');
 // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
 // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
 // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
@@ -55,7 +58,7 @@ const LATE = './pages-late';
 const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
 const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});
 let resting = null;   // one round at a time
-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));
 // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
 // opened a second copy of the app. Any other page says there is no connection; a file that is not a page fails, as a file does.
