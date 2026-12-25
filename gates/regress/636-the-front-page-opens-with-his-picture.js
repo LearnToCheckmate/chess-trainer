@@ -27,7 +27,8 @@
 //  TC-WB17j the app's own screen starts right below the top, within 40 points, and is drawn.
 //  TC-WB17k zero page errors.
 // ONCE, on the phone, on gate 517's slow line (1.6 Mbit/s, 150 ms, a processor four times slower) (CT_G636_ONLY=slow):
-//  TC-WB17l the words are there before the picture has come, within the time the page took before it had a picture (700 ms is the bar; the best of three opens - the machine is shared).
+//  TC-WB17l the words are there before the picture has come, as soon as before the page had one: 236 to 244 ms without it, 228 to 300 with it (24 Dec 2026, eight
+//           helpers on the machine). The bar is 450, for the best of three opens.
 // THE COMMAND, run into a folder of its own (CT_G636_ONLY=drawn):
 //  TC-WB17m node store/pictures.js --set banner,share draws both pictures that carry the name: the banner 1024 by 500 and the shared link's 1200 by 630, both JPEG. It refuses one whose cut takes a
 //           piece of the elephant, whose words run into it, or whose words read under 4.5 to 1 (gates/draw-share-picture.js), so an end of 0 says that nothing is cut.
@@ -42,7 +43,7 @@ const GEOS=[['390','390x844','under'],['se','320x568','under'],['w768h1024','768
 const WHICH=(process.env.CT_G636_GEOS||'').split(',').filter(Boolean);
 // his picture of 24 Dec 2026 (docs/front-page-art): the wide file is his to the byte; the phone's is his f934b9238de214aa07182fa64bccb123 written again at a WebP quality of 56 (35 dB from it)
 const HIS_OWN={'top-wide':'0812bf2453d26dd36dc04f86d67fb8ba','top-phone':'9d48fa310dc9472eeba051a355598276'};
-const GROUND='#0a0605',PANEL='#1b120d',INK='#faf4ea',SOFT='#d3c4b1',GO='#e7b65f',FIRST_MS=700;
+const GROUND='#0a0605',PANEL='#1b120d',INK='#faf4ea',SOFT='#d3c4b1',GO='#e7b65f',FIRST_MS=450;
 const read=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}};const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 const code=(h)=>h.replace(/<!--[\s\S]*?-->/g,'');const attr=(t,k)=>(new RegExp('\\s'+k+'="([^"]*)"').exec(t)||[])[1];
 const rgb=(h)=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const css=(h)=>'rgb('+rgb(h).join(', ')+')';const near=(a,b,by)=>Math.abs(a-b)<=(by===undefined?0.5:by);const r1=(n)=>Math.round(n*10)/10;
