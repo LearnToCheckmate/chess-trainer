@@ -4,7 +4,7 @@
 // tablet both ways). Block G has five of them and four of Safari's and the store's (A.START). Blocks B and O run on one (360x672).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool 2, so the app runs its POOLED Stockfish path; the single-worker and built-in fallbacks are not run here.
 // The lines read boxes and which screen is in front, not what the engine says.
-// gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js - EVERY SCREEN FITS THE COMMON ANDROID PHONES, AND BACK WORKS. Story US-R328, cases TC-WB6a to TC-WB6t.
+// gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js - EVERY SCREEN FITS THE COMMON ANDROID PHONES, AND BACK WORKS. Story US-R328, cases TC-WB6a to TC-WB6w.
 //
 // WHY [batch 18 WB6; jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23]. His order of 19 Dec 2026 (question 217): the website, then Google Play. On an Android phone the
 // app's page is what Chrome leaves: 512 of 640, and 280 when a small phone is held sideways. Found first, on the tree before: held sideways a game's button row was cut to 24 of its 44, Puzzles'
@@ -18,8 +18,13 @@
 //  TC-WB6d every control a finger meets takes a tap over 44 by 44, or stands in STAY with its reason
 //  TC-WB6e the board is at its limit: upright the page's full width, held sideways its full height, or what LIMIT names for the page where the rows round it need the room
 // BLOCK G, A GAME STARTED ON ITS PAGE [B50, 24 Dec 2026; the final read's layout-home-1 and -7]. Pass & Play and a game against the computer are started on seven upright pages that have their size from
-// the start (A.START), one of them with a clock too; a move is made, and the computer answers:
+// the start (A.START), one of them with a clock too and one with the evaluation bar at the left of its board; a move is made, and the computer answers:
 //  TC-WB6r DENOMINATOR the game is there with its board   TC-WB6s the board is at its limit, and nothing is cut, small or under 12   TC-WB6t in every painted frame the board stood in one place, at one size
+// An online game (with a clock at 360x512 and 375x553, over days at 375x553, 375x667, 393x659, 320x568 and on his phone; his answer of 24 Dec 2026: "the main thing is that the board is always full
+// size") is opened there and played to its end and past it - an offer by each, Resign, a time run out and claimed, a rematch asked for by each:
+//  TC-WB6u on the first three its list of moves stands behind the Moves button, on the others over the board as before   TC-WB6v the top row there, and the head of the list elsewhere, says whose move it is,
+//  and an offer or a question with its buttons in the row   TC-WB6w through all of it nothing outside those words moves (a game over days gave up to 96 points of its board at each turn, came down by 40
+//  at its end, and went up and down by 7 to 48 on his phone)
 // BLOCK B, BACK. Every sheet and screen the app counts as a step (navSheets and navPlace in chess.jsx) is opened by real taps and the system Back pressed until it leaves the app:
 //  TC-WB6f DENOMINATOR the sheet is in front   TC-WB6g one Back closes it and the screen it was opened from is in front   TC-WB6h then one screen a press, Home, and out of the app
 // BLOCK F, THE PHONE THAT FOLDS (Google Play asks from April 2027 that an app keeps its place when the phone is folded, turned or resized: developer.android.com, 18 Nov 2026, read 23 Dec 2026).
@@ -32,7 +37,7 @@
 // THE BLOCKS RUN BESIDE EACH OTHER, three browsers at a time (CT_G515_LANES): one after the other they took over fifteen minutes. Every line names its screen, so the order of the lines means nothing.
 // A picture is kept of a page with something wrong on it; CT_G515_SHOTS=1 keeps one of every page. What STAY, LIMIT and MEANT let pass is said at the end of a run, and an entry that nothing needed is said too.
 // CT_G515_BLOCKS=<W,B,F,O,G>, CT_G515_ONLY=<regular expression on a screen or sheet> and CT_G515_PAGES=<regular expression on a page> narrow the run (a scoped run is never the whole gate).
-const L=require('../lib');const A=require('../drive/android'),BK=require('../drive/back');
+const L=require('../lib');const A=require('../drive/android'),BK=require('../drive/back'),{standIn}=require('../drive/stand-in-account');
 const BLOCKS=(process.env.CT_G515_BLOCKS||'W,B,F,O,G').split(','),re=(v)=>process.env[v]?new RegExp(process.env[v]):null,ONLY=re('CT_G515_ONLY'),RPAGE=re('CT_G515_PAGES');
 const LANES=Math.max(1,+process.env.CT_G515_LANES||3),SHOTS=process.env.CT_G515_SHOTS==='1';
 const T='TC-WB6',few=(a,n)=>a.slice(0,n||4).join('; ')+(a.length>(n||4)?'; and '+(a.length-(n||4))+' more':'');
@@ -66,6 +71,25 @@ async function started(id){if(!games.length)return;const mk=async()=>{const b=aw
     L.say(m.mv.length===1,Q+T+'t from its first painted frame on the board stood in one place, at one size ('+(m.mv.join(', then ')||'never in sight')+': left, top, width)',m.mv);
     L.say(b.errs.length===0,Q+T+'m zero app errors',b.errs.slice(0,3));b.errs.length=0;}
   await b.close();}
+
+// and an online game, whose list of moves stands behind the button on the shortest pages: opened on its page and played to its end
+const lives=BLOCKS.includes('G')?A.LIVE.filter(x=>(!ONLY||ONLY.test(x.k))&&(!RPAGE||RPAGE.test(x.p.n))):[];
+async function live(id){for(let x;(x=lives.shift());){const Q=x.p.n+', '+x.k+', opened there: ';let m=null,why='';const b=await L.launch({geo:x.p.geo,dev:false,name:'g515-o'+id,store:{ct_pool:'2',ct_demodone:'1'}});
+    try{await b.ctx.addInitScript(A.REC);await standIn(b.ctx,A.ONLINE,x.days);m=await A.online(b,x);if(m.vw!==x.p.w||m.vh!==x.p.h)throw new Error('the page is '+m.vw+'x'+m.vh);}catch(e){m=null;why=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    L.say(!!m&&!!m.board&&m.n>6,Q+T+'r DENOMINATOR the game is on with its board and '+(m?m.n:0)+' controls a finger meets, and it was played to its end',why||undefined);if(!m||!m.board){await b.shot('g515-online-'+x.days+'-'+x.p.n);await b.close();continue;}
+    const f=A.judge({k:x.k,board:1},x.p,m),bad=Object.values(f).flat(),s=m.s,says=(k,re)=>re.test(s[k].turn||'')&&s[k].fits,has=(k,...w)=>w.every(n=>s[k].row.some(r=>r.indexOf(n)===0)),left=x.days&&x.behind?' \\d+d \\d+h left$':'$';
+    await b.shot('g515-online-'+(x.days?'days-':'')+x.p.n);
+    L.say(!bad.length,Q+T+'s the board is as big as the page allows ('+m.board.w+' of '+x.p.w+'), and nothing round it is cut, small or under 12 points'+(bad.length?' - '+few(bad,3):''),bad);
+    L.say(m.mv.length===1,Q+T+'t from the first painted frame of the game on the board stood in one place, at one size ('+(m.mv.join(', then ')||'never in sight')+': left, top, width)',m.mv);
+    if(!x.behind)L.say(!s.mine.sheet&&/1\.\s*e4\s*e5/.test(s.mine.list||'')&&!s.mine.row.includes('Moves'),Q+T+'u where the page has the room its list of moves stands over the board, and the row has no Moves button',s.mine);
+    else L.say(s.mine.sheet&&!s.mine.list&&has('mine','Moves')&&/1\.\s*e4\s*e5/.test(s.open.list||'')&&!s.shut.list&&!s['after Back'].list&&has('after Back','Moves'),Q+T+'u its list of moves stands behind the Moves button: not in sight at first, a tap shows it ('+String(s.open.list).slice(0,40)+'), another puts it away, and so does the system Back',{mine:s.mine,open:s.open.list,shut:s.shut.list,back:s['after Back']});
+    L.say(says('mine',new RegExp('^Your move'+left))&&says('theirs',new RegExp((x.p.w<360?'^(example_player to|Their) move':'^example_player to move')+left))&&says('mine again',new RegExp('^Your move'+left)),Q+T+'v '+(x.behind?'the top row':'the head of the list')+' says whose move it is, whole ('+[s.mine,s.theirs,s['mine again']].map(o=>o.turn).join('; ')+')',[s.mine.turn,s.theirs.turn,s['mine again'].turn]);
+    const asks=[['an offer',/^(example_player offers|They offer) a draw$/,'Decline','Accept','Chat'],['to resign',/^Resign this game\?$/,'Yes, resign','Keep playing','Chat'],['their time is out',/^Opponent out of time$/,'Claim win','Chat'],['they want a rematch',/^((example_player wants|They want) a rematch|Rematch\?)$/,'Decline','Accept'],['my rematch',/^Rematch offered\u2026$/,'Cancel']].filter(q=>!(says(q[0],q[1])&&has(q[0],...q.slice(2))));
+    L.say(!asks.length,Q+T+'v an offer, the question before he resigns, a time run out and a rematch asked for by either stand there too, whole, with their buttons in the row',asks.map(q=>[q[0],s[q[0]].turn,s[q[0]].fits,s[q[0]].row]));
+    L.say(has('my offer','Draw offered')&&has('my offer declined','Dismiss')&&!s.over.turn&&has('over','Review this game','Rematch',...(x.behind?['Moves']:[])),Q+T+'v his own offer and the note that it was declined stand in the row, and so do the six buttons at the end'+(x.behind?', with Moves':''),{mine:s['my offer'].row,declined:s['my offer declined'].row,over:[s.over.turn,s.over.row]});
+    const went=Object.keys(s).map(k=>[k,A.same(s.mine,s[k])]).filter(q=>q[1].length);
+    L.say(!went.length,Q+T+'w through all of it ('+Object.keys(s).join(', ')+') the board, both names with their clocks, the row of buttons, the house and the menu stood still'+(went.length?' - '+went.map(q=>q[0]+': '+q[1].join(', ')).join('; ').slice(0,300):''),went);
+    L.say(b.errs.length===0,Q+T+'m zero app errors',b.errs.slice(0,3));await b.close();}}
 
 // ── F: the phone that folds
 async function fold(){const b=await L.launch({geo:'w344h802',dev:false,name:'g515-fold',store:{ct_pool:'2'}});
@@ -103,6 +127,7 @@ async function address(){
   L.say(b.errs.length===0,'the address: '+T+'m zero app errors',b.errs.slice(0,3));await b.close();}
 
 // the longest first, then the screens of the walk until none is left
-const JOBS=[];if(BLOCKS.includes('B'))for(const set of BK.SETS)JOBS.push(()=>back(set));if(BLOCKS.includes('O'))JOBS.push(address);if(BLOCKS.includes('F'))JOBS.push(fold);
-async function lane(id){const safe=async(f)=>{try{await f();}catch(e){L.say(false,'lane '+id+' threw: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):e));}};for(let f;(f=JOBS.shift());)await safe(f);await safe(()=>started(id));await safe(()=>walk(id));}
+const JOBS=[];if(BLOCKS.includes('B'))for(const set of BK.SETS)for(let i=0;i<set.steps.length;i+=7)JOBS.push(()=>back({...set,steps:set.steps.slice(i,i+7)}));   // seven steps to a browser: each begins at Home
+if(BLOCKS.includes('O'))JOBS.push(address);if(BLOCKS.includes('F'))JOBS.push(fold);
+async function lane(id){const safe=async(f)=>{try{await f();}catch(e){L.say(false,'lane '+id+' threw: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):e));}};for(let f;(f=JOBS.shift());)await safe(f);await safe(()=>live(id));await safe(()=>started(id));await safe(()=>walk(id));}
 L.run(async()=>{await Promise.all(Array.from({length:LANES},(_,i)=>lane(i+1)));if(BLOCKS.includes('W')||BLOCKS.includes('G'))for(const u of A.uses())L.note('named: '+u);},'515-every-screen-fits-common-android-phones-and-back-works');
