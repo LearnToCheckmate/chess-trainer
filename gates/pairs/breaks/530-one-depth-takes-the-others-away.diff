@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f440c7dc..152d08e6 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1418,3 +1418,3 @@ function syncMerge(k,lv,cv,lm,cm,mm,who){
+      made here took every pick of his other phone away, there and in the account */
+-  if((k==='ct_acctasked'||k==='ct_train'||k==='ct_gdepth')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v,m)=>k==='ct_train'?+(v&&v.last)||0:k==='ct_gdepth'?+((m.s[k]||{})[x]||[])[0]||0:+v||0,a=at(lo[x],lm),b=at(co[x],cm);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
++  if((k==='ct_acctasked'||k==='ct_train')&&lo&&co&&typeof lo==='object'&&typeof co==='object'&&!Array.isArray(lo)){const o={...co,...lo};Object.keys(co).forEach(x=>{if(lo[x]===undefined)return;const at=(v,m)=>k==='ct_train'?+(v&&v.last)||0:k==='ct_gdepth'?+((m.s[k]||{})[x]||[])[0]||0:+v||0,a=at(lo[x],lm),b=at(co[x],cm);if(b>a||(b===a&&ct>lt))o[x]=co[x];});
+     const s=JSON.stringify(o);return s===lv?null:s;}

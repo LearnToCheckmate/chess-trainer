@@ -113,7 +113,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV57: the row a pasted game has in Your games (gate 448)
   'coachClean','pgnMovesFrom','PASTE_LONG','pasteBare','pasteId','pasteNamed','pasteSame','pasteRow','pasteAdd','_pdFmt','pasteDay','_gameMv','gameMv','pasteShown','glWhen',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
-  'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
+  'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','syncTooBig','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
   // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
   'runBestTidy','runBestOf','runMissTxt',
@@ -132,7 +132,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV73 part 2 (gate 534): what the look at a review he already has would ask, the grades it may bring, the moves it changed and the line that says so, and what his saved cards do then (no apostrophe here, gate 79 X1)
   '_bandOf','GRADE_LADDER','revOwes','gradeRank','revWorse','revEndKeeps','revMoved','_gradeA','revAgainTxt','mistakesFollow','evalCacheKeyOf',
   // batch 18 WB4 (gate 514): the move to a new address - what a store handed over is, whether it came whole, and how it is joined with the store that is there, so the join runs in node as it ships (no apostrophe here, gate 79 X1)
-  'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','KEEP_PHONE','KEEP_HIS','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
+  'syncMark','syncStamp','syncMetaLoad','syncMetaSave','syncMetaPut','syncGet', /* batch 18 B44, AO-11 (gate 574): the marks a pull throws away, and a mark he makes himself */ 'moveKey','moveSum','moveRead','moveObj','moveMap','moveList','gsReal','gsJoin','gsTold','moveStats','MOVE_JOIN','moveOwn','moveJoin','moveTrim','STORE_ASIDE','EVAL_CACHE_MAX','KEEP_PHONE','KEEP_HIS','CT_WIPE_KEEP','ctWipeKeep','SYNC_LOOK','SYNC_META','acctId','syncMetaPrune','acctMergeRows','ACCT_GMAX_STORE','acctRowKey',
   // batch 18 AC16 (gate 542): his pasted and played games in the account - the name a row has there, two lists put together, what goes up and with which reviews (no apostrophe here, gate 79 X1)
   'PASTE_ACCT','PASTE_REV_ROOM','pasteKind','pasteSyncId','pasteFull','pasteByAge','pasteTold','pasteJoin','pasteMerge','pasteReview','utf8Len','pasteReviewsOf','pasteWith','pasteForSync','REV_DEPTHS','revCacheKey','revLevel',
   // batch 18 AC20, second part (gate 599): clear the phone and start the page again, the one function for it, with the clearing it calls (no apostrophe here, gate 79 X1)
@@ -164,7 +164,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone',
   // batch 18, the final read AO-E and AO-Q (gate 622): an online game as one phone counts it - the flag, the end of a position, a move as the fields of the record, and the hand that knows whose clock runs since when, so the gate plays both phones with the shipped functions (no apostrophe here, gate 79 X1)
-  'FLAG_GRACE_MS','ctOffline','flagEnd','onlineFlagEnd','onlineOut','onlineClocked','onlineAt','onlineOver','onlineGameAt','onlinePush','ONLINE_LATE_MS','onlineHand','REMATCH_MS','onlineAsks','onlineCounts','onlineTakeBack','tourDraw','tourRounds',
+  'FLAG_GRACE_MS','ctOffline','flagEnd','onlineFlagEnd','onlineOut','onlineClocked','onlineAt','onlineOver','onlineGameAt','onlinePush','ONLINE_LATE_MS','onlineHand','REMATCH_MS','onlineAsks','onlineCounts','onlineRatedKey','onlineBack','onlineEndSay','onlineTakeBack','tourDraw','tourRounds',
   // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
   'GREAT_SHELF','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
