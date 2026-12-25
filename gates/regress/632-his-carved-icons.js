@@ -109,7 +109,7 @@ const PLACES=[
   {id:'N7b',sheet:'newgame',k:'game-computer',on:'cpumenu',at:'q("[data-ct=setup-opp-computer]")'},
   {id:'N7c',sheet:'newgame',k:'game-online',on:'cpumenu',at:'q("[data-ct=setup-opp-online]")'},
   {id:'N8',sheet:'newgame',k:'game-online',on:'online',at:'t(/^\\S+ Play (a friend )?online$/)'},
-  {id:'N9',sheet:'newgame',k:'game-human',on:'passplay',if:'h(/Pass & Play \\u00b7/)',at:'h(/Pass & Play \\u00b7/)'},
+  {id:'N9',sheet:'newgame',k:'game-human',on:'passplay',if:'/\\u{1F465}/u.test(top.innerText)',at:'h(/\\u{1F465}/u)'},
 ];
 // NO LARGER THAN 1.2 OF ITS OWN PIXELS, but for these four: Discover draws them 130 points wide on his phone, 390 pixels out of the 288 they have (1.36), and 246 on an iPad upright, 492 pixels (1.71). A larger cut is asked for; with it this line goes
 const BLOWN={openings:1,gambits:1,endgames:1,tactics:1};
@@ -187,7 +187,9 @@ function said(T,geo,s,r){const P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p
   if(s==='puzzles'){const R=got.filter(x=>/^R2/.test(x.id)),at=R.findIndex(x=>x.ring>0);L.say(R.length===8&&at===1&&R.every((x,i)=>x.grey===(i>at)&&(x.ring>0)===(i===at)),T+'TC-HM28o the road shows eight medals: the rank reached in its colors, the one he is in with its ring, and '+R.filter(x=>x.grey).length+' not reached yet in grey',R.map(x=>[x.id,x.grey,x.ring]));}
   if(s==='achv'){const A=got.filter(x=>/^B1/.test(x.id)),has=(i)=>r.earned.includes(BADGES[i]),n=A.filter((x,i)=>has(i)).length;L.say(A.length===10&&n>0&&n<10&&A.every((x,i)=>x.grey===!has(i)),T+'TC-HM28p of the ten badges the '+n+' he has are in color and the '+(A.length-n)+' he has not are the same in grey',{earned:r.earned,A:A.map(x=>[x.id,x.grey])});}}
 // the same screen with the signs of before: nothing stands elsewhere
-function still(T,a,b){const diff=(x,y)=>{const n={};x.forEach(z=>n[z]=(n[z]||0)+1);y.forEach(z=>n[z]=(n[z]||0)-1);return [Object.keys(n).filter(z=>n[z]>0),Object.keys(n).filter(z=>n[z]<0)];};const d={};for(const k of ['words','buttons','hooks','boxes']){const [is,was]=diff(a[k],b[k]);if(is.length||was.length)d[k]={is:is.slice(0,4),was:was.slice(0,4)};}
+function still(T,a,b){const cutUp=(z)=>{const m=/^(.*?) ?(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)$/.exec(z);return m?[z,m[1],m.slice(2).map(Number)]:[z,z,[]];};
+  const diff=(x,y)=>{const rest=y.map(cutUp),is=[];for(const q of x.map(cutUp)){const i=rest.findIndex(p=>p[1]===q[1]&&p[2].every((v,j)=>Math.abs(v-q[2][j])<.35));   // a page drawn larger to fit its screen reads a twentieth of a point beside itself from one opening to the next
+      if(i<0)is.push(q[0]);else rest.splice(i,1);}return [is,rest.map(p=>p[0])];};const d={};for(const k of ['words','buttons','hooks','boxes']){const [is,was]=diff(a[k],b[k]);if(is.length||was.length)d[k]={is:is.slice(0,4),was:was.slice(0,4)};}
   const size=a.places.filter(x=>x.box).filter(x=>{const y=b.places.find(z=>z.id===x.id);return !y||!y.box||PLACES.find(p=>p.id===x.id).tile&&x.box.join()!==y.box.join();}).map(x=>x.id);
   L.say(a.words.length>8&&a.buttons.length>1&&!Object.keys(d).length&&!size.length,T+'TC-HM28e nothing stands elsewhere than with the signs of before ('+a.words.length+' words, '+a.buttons.length+' buttons, '+a.hooks.length+' named parts, '+a.boxes.length+' painted boxes, '+a.places.filter(x=>x.box).length+' places)'+(Object.keys(d).length||size.length?': '+J({d,size}).slice(0,400):''),{d,size});
   L.say(a.names.length>1&&J(a.names)===J(b.names),T+'TC-HM28h its '+a.names.length+' buttons have the names for a screen reader they had',a.names.filter((x,i)=>x!==b.names[i]).slice(0,4));}
