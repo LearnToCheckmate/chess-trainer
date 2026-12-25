@@ -1,6 +1,7 @@
 'use strict';
 // GEOMETRY [batch 17 B4, QA9; jobs/harness-names-three-of-seven-geometries-2026-09-27]: the six common Android screens, upright and held sideways, as Chrome shows a page on them: L.ANDROID in
-// gates/lib.js, twelve pages from 360x512 to 1280x632, and L.FOLD, one folding phone closed and open, each with where its numbers were read. Blocks B and O run on one of them (360x672).
+// gates/lib.js, twelve pages from 360x512 to 1280x632, and L.FOLD, one folding phone closed and open, each with where its numbers were read; the screens without a board on two more, L.SMALLTAB (a small
+// tablet both ways). Block G has five of them and four of Safari's and the store's (A.START). Blocks B and O run on one (360x672).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool 2, so the app runs its POOLED Stockfish path; the single-worker and built-in fallbacks are not run here.
 // The lines read boxes and which screen is in front, not what the engine says.
 // gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js - EVERY SCREEN FITS THE COMMON ANDROID PHONES, AND BACK WORKS. Story US-R328, cases TC-WB6a to TC-WB6p.
@@ -12,10 +13,13 @@
 // BLOCK W, THE WALK. Each screen is reached once, by real taps, then read on each of the fourteen pages:
 //  TC-WB6a DENOMINATOR the screen is there, with its board where it has one, on all fourteen pages (its own line: a screen that was not reached proves nothing)
 //  TC-WB6b nothing on it is cut, covered or off the page (gates/drive/layout.js, the reading of gates 177 and 178), and on a board screen the page and the column beside the board hold all of
-//          it without scrolling
+//          it without scrolling; and no word stands behind the tab bar where nothing brings it up
 //  TC-WB6c no word is drawn under 12 points (gates/drive/drawn.js: the stated size times every scale round it)
 //  TC-WB6d every control a finger meets takes a tap over 44 by 44, or stands in STAY with its reason
 //  TC-WB6e the board is at its limit: upright the page's full width, held sideways its full height, or what LIMIT names for the page where the rows round it need the room
+// BLOCK G, A GAME STARTED ON ITS PAGE [B50, 24 Dec 2026; the final read's layout-home-1 and -7]. Pass & Play and a game against the computer are started on seven upright pages that have their size from
+// the start (A.START), one of them with a clock too; a move is made, and the computer answers:
+//  TC-WB6r DENOMINATOR the game is there with its board   TC-WB6s the board is at its limit, and nothing is cut, small or under 12   TC-WB6t in every painted frame the board stood in one place, at one size
 // BLOCK B, BACK. Every sheet and screen the app counts as a step (navSheets and navPlace in chess.jsx) is opened by real taps and the system Back pressed until it leaves the app:
 //  TC-WB6f DENOMINATOR the sheet is in front   TC-WB6g one Back closes it and the screen it was opened from is in front   TC-WB6h then one screen a press, Home, and out of the app
 // BLOCK F, THE PHONE THAT FOLDS (Google Play asks from April 2027 that an app keeps its place when the phone is folded, turned or resized: developer.android.com, 18 Nov 2026, read 23 Dec 2026).
@@ -25,20 +29,22 @@
 //  TC-WB6i each of the four opens its screen   TC-WB6j a word it does not know, and no word, open Home   TC-WB6k ?review= wins where both are there   TC-WB6l the word leaves the address, so a
 //  reload is Home and Back does not open it again   TC-WB6m zero app errors
 // KNOW ITS LIMIT: Chromium at the page sizes, not a phone; Android's own Back is the browser's history step here (gate 471 says what is owed on a real one).
-// CT_G515_BLOCKS=<W,B,F,O>, CT_G515_ONLY=<regular expression on a screen or sheet> and CT_G515_PAGES=<regular expression on a page> narrow the run (a scoped run is never the whole gate).
+// THE BLOCKS RUN BESIDE EACH OTHER, three browsers at a time (CT_G515_LANES): one after the other they took over fifteen minutes. Every line names its screen, so the order of the lines means nothing.
+// A picture is kept of a page with something wrong on it; CT_G515_SHOTS=1 keeps one of every page.
+// CT_G515_BLOCKS=<W,B,F,O,G>, CT_G515_ONLY=<regular expression on a screen or sheet> and CT_G515_PAGES=<regular expression on a page> narrow the run (a scoped run is never the whole gate).
 const L=require('../lib');const A=require('../drive/android'),BK=require('../drive/back');
-const BLOCKS=(process.env.CT_G515_BLOCKS||'W,B,F,O').split(','),re=(v)=>process.env[v]?new RegExp(process.env[v]):null,ONLY=re('CT_G515_ONLY'),RPAGE=re('CT_G515_PAGES');
+const BLOCKS=(process.env.CT_G515_BLOCKS||'W,B,F,O,G').split(','),re=(v)=>process.env[v]?new RegExp(process.env[v]):null,ONLY=re('CT_G515_ONLY'),RPAGE=re('CT_G515_PAGES');
+const LANES=Math.max(1,+process.env.CT_G515_LANES||3),SHOTS=process.env.CT_G515_SHOTS==='1';
 const T='TC-WB6',few=(a,n)=>a.slice(0,n||4).join('; ')+(a.length>(n||4)?'; and '+(a.length-(n||4))+' more':'');
 
-// ── W: each screen on the fourteen pages. Two browsers side by side: a screen takes about ten seconds.
-async function walk(){
-  const todo=A.SCREENS.filter(s=>!ONLY||ONLY.test(s.k)),pages=A.PAGES.filter(p=>!RPAGE||RPAGE.test(p.n));
-  const start=(k)=>L.launch({geo:'w360h672',dev:false,name:'g515-'+k,store:{ct_pool:'2'}});
-  const one=async(id)=>{let b=await start('w'+id);
-    for(let s;(s=todo.shift());){const bad={cut:[],under:[],small:[],board:[]};let seen=0,ctl=0,why='';
+// ── W: each screen on the fourteen pages. Each lane that has nothing else to do takes the next screen, in a browser of its own.
+const start=(k)=>L.launch({geo:'w360h672',dev:false,name:'g515-'+k,store:{ct_pool:'2'}});
+const todo=BLOCKS.includes('W')?A.SCREENS.filter(s=>!ONLY||ONLY.test(s.k)):[];
+async function walk(id){if(!todo.length)return;let b=await start('w'+id);
+    for(let s;(s=todo.shift());){const pages=A.pagesOf(s).filter(p=>!RPAGE||RPAGE.test(p.n));if(!pages.length)continue;const bad={cut:[],under:[],small:[],board:[]};let seen=0,ctl=0,why='';
       try{await A.reach(b,s);
         for(const p of pages){await A.page(b,p);const m=await A.read(b);if(m.vw!==p.w||m.vh!==p.h)throw new Error('the page is '+m.vw+'x'+m.vh+', not '+p.n);if(!s.board||m.board)seen++;ctl+=m.n;
-          const f=A.judge(s,p,m);for(const k in bad)if(f[k].length)bad[k].push(p.n+': '+few(f[k],2));await b.shot('g515-'+s.k.replace(/[^a-z0-9]+/gi,'-')+'-'+p.n);}}
+          const f=A.judge(s,p,m);for(const k in bad)if(f[k].length)bad[k].push(p.n+': '+few(f[k],2));if(SHOTS||Object.values(f).some(x=>x.length))await b.shot('g515-'+s.k.replace(/[^a-z0-9]+/gi,'-')+'-'+p.n);}}
       catch(e){why=String(e&&e.message||e).split('\n')[0].slice(0,200);}
       const Q=s.k+': ';
       L.say(!why&&seen===pages.length&&ctl>0,Q+T+'a DENOMINATOR it is there on '+seen+' of the '+pages.length+' pages, with '+ctl+' controls a finger meets',why||undefined);
@@ -48,9 +54,18 @@ async function walk(){
       L.say(!bad.small.length,Q+T+'d every control takes a tap over 44 by 44'+(bad.small.length?' - '+few(bad.small,3):''),bad.small);
       if(s.board)L.say(!bad.board.length,Q+T+'e the board is as big as the page allows'+(bad.board.length?' - '+few(bad.board,4):''),bad.board);
       L.say(b.errs.length===0,Q+T+'m zero app errors',b.errs.slice(0,3));b.errs.length=0;}
-    await b.close();};
-  await Promise.all([one(1),one(2)]);
-}
+  await b.close();}
+
+// ── G: a game started on its page
+const games=BLOCKS.includes('G')?A.START.filter(x=>(!ONLY||ONLY.test(x.k))&&(!RPAGE||RPAGE.test(x.p.n))):[];
+async function started(id){if(!games.length)return;const mk=async()=>{const b=await start('g'+id);await b.ctx.addInitScript(A.REC);return b;};let b=await mk();
+  for(let x;(x=games.shift());){const Q=x.p.n+', '+x.k+', started there: ';let m=null,why='';try{m=await A.start(b,x);if(m.vw!==x.p.w||m.vh!==x.p.h)throw new Error('the page is '+m.vw+'x'+m.vh);}catch(e){m=null;why=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    L.say(!!m&&!!m.board&&m.n>4,Q+T+'r DENOMINATOR the game is on with its board and '+(m?m.n:0)+' controls a finger meets',why||undefined);if(!m||!m.board){b.errs.length=0;try{await b.close();}catch(e){}b=await mk();continue;}
+    const f=A.judge({k:x.k,board:1},x.p,m),bad=Object.values(f).flat();if(SHOTS||bad.length||m.mv.length!==1)await b.shot('g515-start-'+x.k.replace(/ /g,'-')+'-'+x.p.n);
+    L.say(!bad.length,Q+T+'s the board is as big as the page allows ('+m.board.w+' of '+x.p.w+'), and nothing round it is cut, small or under 12 points'+(bad.length?' - '+few(bad,3):''),bad);
+    L.say(m.mv.length===1,Q+T+'t from its first painted frame on the board stood in one place, at one size ('+(m.mv.join(', then ')||'never in sight')+': left, top, width)',m.mv);
+    L.say(b.errs.length===0,Q+T+'m zero app errors',b.errs.slice(0,3));b.errs.length=0;}
+  await b.close();}
 
 // ── F: the phone that folds
 async function fold(){const b=await L.launch({geo:'w344h802',dev:false,name:'g515-fold',store:{ct_pool:'2'}});
@@ -66,13 +81,13 @@ async function fold(){const b=await L.launch({geo:'w344h802',dev:false,name:'g51
   L.say(b.errs.length===0,'folded: '+T+'m zero app errors',b.errs.slice(0,3));await b.close();}
 
 // ── B: Back, from every sheet and screen
-async function back(){for(const set of BK.SETS){const ks=set.steps.filter(x=>!ONLY||ONLY.test(x.k));if(!ks.length)continue;const b=await BK.start(set,'g515-back');
+async function back(set){const ks=set.steps.filter(x=>!ONLY||ONLY.test(x.k));if(!ks.length)return;const b=await BK.start(set,'g515-back');
   for(const x of ks){const Q='Back from '+x.k+': ';let r=null,why='';try{r=await BK.walk(b,x);}catch(e){why=String(e&&e.message||e).split('\n')[0].slice(0,200);}
     L.say(!!r&&r.up===(x.up||x.k),Q+T+'f DENOMINATOR it is in front ('+(r?r.up:'not reached')+')',why||undefined);if(!r)continue;
     L.say(r.chain[0]===x.under,Q+T+'g one Back closes it: '+r.chain[0]+' is in front',{want:x.under,chain:r.chain});
     L.say(r.chain[r.chain.length-1]==='out of the app'&&r.chain[r.chain.length-2]==='Home'&&r.chain.length===x.n,Q+T+'h then one screen a press, Home, and out of the app ('+r.chain.join(', ')+')',{want:x.n,chain:r.chain});
     L.say(b.errs.length===0,Q+T+'m zero app errors',b.errs.slice(0,3));b.errs.length=0;}
-  await b.close();}}
+  await b.close();}
 
 // ── O: the address that names a screen
 async function address(){
@@ -87,4 +102,7 @@ async function address(){
   {const q='?g=ABCDE&open=puzzles';const f=await at(q),s=await search();L.say(f!=='Puzzles'&&f!=='Home'&&!/open=/.test(s),q+': '+T+'k the invite in the address goes before the word ('+f+' is in front)',{address:s});}
   L.say(b.errs.length===0,'the address: '+T+'m zero app errors',b.errs.slice(0,3));await b.close();}
 
-L.run(async()=>{if(BLOCKS.includes('O'))await address();if(BLOCKS.includes('F'))await fold();if(BLOCKS.includes('B'))await back();if(BLOCKS.includes('W'))await walk();},'515-every-screen-fits-common-android-phones-and-back-works');
+// the longest first, then the screens of the walk until none is left
+const JOBS=[];if(BLOCKS.includes('B'))for(const set of BK.SETS)JOBS.push(()=>back(set));if(BLOCKS.includes('O'))JOBS.push(address);if(BLOCKS.includes('F'))JOBS.push(fold);
+async function lane(id){const safe=async(f)=>{try{await f();}catch(e){L.say(false,'lane '+id+' threw: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):e));}};for(let f;(f=JOBS.shift());)await safe(f);await safe(()=>started(id));await safe(()=>walk(id));}
+L.run(async()=>{await Promise.all(Array.from({length:LANES},(_,i)=>lane(i+1)));},'515-every-screen-fits-common-android-phones-and-back-works');
