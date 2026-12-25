@@ -15,7 +15,7 @@ const {test, before, after, beforeEach} = require('node:test');
 const fs = require('fs');
 const path = require('path');
 const {initializeTestEnvironment, assertSucceeds, assertFails} = require('@firebase/rules-unit-testing');
-const {doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, arrayUnion, arrayRemove, deleteField, runTransaction} = require('firebase/firestore');
+const {doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where, arrayUnion, arrayRemove, deleteField, runTransaction, serverTimestamp, Timestamp} = require('firebase/firestore');
 
 let env;
 const as = (uid) => (uid ? env.authenticatedContext(uid, {name: uid}) : env.unauthenticatedContext()).firestore();
@@ -161,28 +161,129 @@ test('mm: own entry only; waiting entries listable; another entry may be marked 
   await assertFails(deleteDoc(doc(as('u-b'), 'mm/u-a')));
 });
 
-// ── tournaments (SEC-07)
-test('tournaments: host creates and runs; others only add or remove their own entry', async () => {
-  await seed((db) => setDoc(doc(db, 'tournaments/T1'), {name: 'T', host: 'u-a', status: 'upcoming', players: [A], createdAt: 1}));
-  const made = {name: 'T', format: 'swiss', tc: {init: 300, inc: 0}, startAt: 5, status: 'upcoming'};   // as the app makes one (AO-15: the rules look at its form now)
-  await assertFails(addDoc(collection(as('u-x'), 'tournaments'), {...made, host: 'u-a', players: []}));
-  await assertSucceeds(addDoc(collection(as('u-x'), 'tournaments'), {...made, host: 'u-x', players: [{uid: 'u-x', name: 'X'}]}));
-  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {status: 'live'}));
-  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayUnion({uid: 'u-b', name: 'B'})}));
-  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayUnion({uid: 'u-x', name: 'X', photo: ''}), updatedAt: 2}));
-  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayRemove(A)}));
-  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayRemove({uid: 'u-x', name: 'X', photo: ''}), updatedAt: 3}));
-  await assertSucceeds(updateDoc(doc(as('u-a'), 'tournaments/T1'), {status: 'live', schedule: []}));
+// ── tournaments (SEC-07; batch 18 PL19, jobs/a-tournament-that-works-2026-12-24: everybody plays everybody once). Gate 634 plays whole ones on these rules, and tries 71 writes of a changed app
+const N = {'u-a': 'A', 'u-b': 'B', 'u-c': 'C', 'u-d': 'D'}, P = (u) => ({uid: u, name: N[u], photo: ''}), TC = {kind: 'live', label: '3+1', init: 180, inc: 1};
+const tid = () => String(9999999999 - Math.floor(Date.now() / 1000)) + 'xabcdefgh', ago = (s) => Timestamp.fromMillis(Date.now() - s * 1000);
+const tour = (ids, o) => Object.assign({v: 2, name: 'Friday blitz', host: 'u-a', format: 'everybody', tc: TC, status: 'open', players: ids.map(P), ids, round: 0, res: {}, out: {}, createdAt: ago(60), updatedAt: 1}, o || {});
+const runs = (o) => tour(['u-a', 'u-b', 'u-c', 'u-d'], Object.assign({status: 'live', round: 1, roundAt: ago(20), startedAt: ago(20)}, o || {}));   // four: round 1 is a-d and b-c, round 2 d-c and a-b, round 3 b-d and c-a, White first
+const tgame = (id, w, b, o) => Object.assign({code: id + '-' + w + b, tour: id, pair: [w, b], invite: null, status: 'active', moves: ['e4'], result: null, chat: [], tc: TC, clk: {w: 180000, b: 180000}, createdAt: 1, updatedAt: 1, moveAt: 1,
+  srv: {of: 1, at: ago(10)}, w: P(Object.keys(N)[w]), b: P(Object.keys(N)[b])}, o || {});
+test('tournaments: made by its host alone, joined one by one at the end of the list, started from three on; nobody puts in or takes out another', async () => {
+  const id = tid(), t = (me) => doc(as(me), 'tournaments/' + id), made = (o) => tour(['u-a'], Object.assign({createdAt: serverTimestamp()}, o || {}));
+  for (const o of [{host: 'u-b'}, {ids: ['u-a', 'u-b'], players: [P('u-a'), P('u-b')]}, {status: 'live'}, {res: {'01': '1-0'}}, {name: ''}, {name: 'x'.repeat(41)}, {createdAt: ago(9999)}, {tc: {...TC, init: 5}}, {more: 1}]) await assertFails(setDoc(t('u-a'), made(o)));
+  await assertFails(setDoc(doc(as('u-a'), 'tournaments/0000000000xabcdefgh'), made()));   // it would stand first in every list
+  await assertSucceeds(setDoc(t('u-a'), made()));
+  const join = (me, who) => updateDoc(t(me), {ids: arrayUnion(who), players: arrayUnion(P(who)), updatedAt: 2});
+  await assertFails(join('u-b', 'u-c'));
+  await seed((db) => setDoc(doc(db, 'blocks/u-a_u-d'), {by: 'u-a', who: 'u-d', name: 'D', at: 1}));
+  await assertFails(join('u-d', 'u-d'));
+  await assertSucceeds(join('u-b', 'u-b'));
+  await assertFails(updateDoc(t('u-a'), {status: 'live', round: 1, roundAt: serverTimestamp(), startedAt: serverTimestamp()}));   // two are not enough
+  await assertSucceeds(join('u-c', 'u-c'));
+  await assertFails(updateDoc(t('u-b'), {status: 'live', round: 1, roundAt: serverTimestamp(), startedAt: serverTimestamp()}));   // the host starts it, or after ten minutes any of them
+  await assertFails(updateDoc(t('u-a'), {ids: ['u-a', 'u-b'], players: [P('u-a'), P('u-b')]}));
+  await assertFails(deleteDoc(t('u-a')));
+  await assertSucceeds(updateDoc(t('u-a'), {ids: ['u-b', 'u-c'], players: [P('u-b'), P('u-c')], host: 'u-b', updatedAt: 3}));     // the host goes: the next in the list is the host
+  await assertSucceeds(join('u-a', 'u-a'));
+  await assertSucceeds(updateDoc(t('u-b'), {status: 'live', round: 1, roundAt: serverTimestamp(), startedAt: serverTimestamp(), updatedAt: 4}));
+  await assertFails(join('u-d', 'u-d'));
+  await assertFails(deleteDoc(t('u-b')));
+  await assertSucceeds(getDocs(query(collection(as('u-d'), 'tournaments'), where('status', '==', 'open'))));
+  await assertFails(getDocs(query(collection(as(null), 'tournaments'), where('status', '==', 'open'))));
+});
+test('tournaments: a result is the one its game has, once, in its round; nobody writes one that is not his game\'s, and the next round opens with the last one', async () => {
+  const id = tid(), t = (me) => doc(as(me), 'tournaments/' + id), put = (o) => seed((db) => setDoc(doc(db, 'tournaments/' + id), runs(o))), at = {'u-a': 0, 'u-b': 1, 'u-c': 2, 'u-d': 3};
+  const brings = (me, key, v, o) => updateDoc(t(me), Object.assign({res: {[key]: v}, pair: [+key[0], +key[1]], by: at[me], updatedAt: 2}, o || {}));
+  await put(); await seed(async (db) => { await setDoc(doc(db, 'games/' + id + '-03'), tgame(id, 0, 3, {result: '1-0', status: 'over', endBy: 'resign'})); await setDoc(doc(db, 'games/' + id + '-12'), tgame(id, 1, 2)); });
+  for (const v of ['0-1', '1/2-1/2', '+-', '--', 'mine']) await assertFails(brings('u-d', '03', v));
+  await assertFails(brings('u-b', '12', '1-0'));                                          // its game still runs
+  await assertFails(brings('u-a', '30', '0-1'));                                          // no such pair: the colors are the other way round
+  await assertFails(brings('u-a', '01', '1-0'));                                          // a pair of round 2
+  await assertFails(updateDoc(t('u-x'), {res: {'03': '1-0'}, pair: [0, 3], by: 0}));      // somebody who is not in it
+  await assertFails(brings('u-c', '03', '1-0', {by: 0}));                                 // under another's place
+  await assertFails(brings('u-c', '03', '1-0', {round: 2, roundAt: serverTimestamp()}));  // the other game of the round has no end yet
+  await assertSucceeds(brings('u-c', '03', '1-0'));                                       // anybody in it may bring the right one
+  await assertFails(brings('u-d', '03', '0-1'));
+  await assertFails(updateDoc(t('u-d'), {res: {}, by: 3}));
+  await seed((db) => setDoc(doc(db, 'games/' + id + '-12'), tgame(id, 1, 2, {result: '0-1', status: 'over', endBy: 'mate'})));
+  const both = {res: {'03': '1-0', '12': '0-1'}, pair: [1, 2], by: 1, updatedAt: 3};
+  await assertFails(updateDoc(t('u-b'), {...both, round: 3, roundAt: serverTimestamp()}));
+  await assertFails(updateDoc(t('u-b'), {...both, round: 2, roundAt: ago(60)}));
+  await assertFails(updateDoc(t('u-b'), {...both, status: 'over', endedAt: serverTimestamp()}));
+  await assertSucceeds(updateDoc(t('u-b'), {...both, round: 2, roundAt: serverTimestamp()}));
+  // who did not come: only after five minutes, and as the game itself has it
+  await put({roundAt: ago(200)}); await seed(async (db) => { await deleteDoc(doc(db, 'games/' + id + '-03')); await setDoc(doc(db, 'games/' + id + '-12'), tgame(id, 1, 2, {status: 'waiting', moves: [], c: null, b: null, invite: 'u-c'})); });
+  await assertFails(brings('u-b', '12', '+-')); await assertFails(brings('u-a', '03', '--'));
+  await put({roundAt: ago(301)});
+  await assertFails(brings('u-c', '12', '-+')); await assertFails(brings('u-c', '12', '--')); await assertFails(brings('u-a', '03', '+-'));
+  await assertSucceeds(brings('u-b', '12', '+-'));
+  // a game both have gone from: the clock of whoever has the move, by the server's own time
+  await put({roundAt: ago(400)}); await seed((db) => setDoc(doc(db, 'games/' + id + '-03'), tgame(id, 0, 3, {srv: {of: 1, at: ago(230)}})));
+  await assertFails(brings('u-b', '03', '1-0'));
+  await seed((db) => setDoc(doc(db, 'games/' + id + '-03'), tgame(id, 0, 3, {srv: {of: 1, at: ago(250)}})));
+  await assertFails(brings('u-b', '03', '0-1'));
+  await assertSucceeds(brings('u-b', '03', '1-0'));
+  // who leaves says it for himself alone; the last result ends it, and then nothing changes
+  await put();
+  await assertFails(updateDoc(t('u-b'), {out: {'2': 1}, by: 1})); await assertFails(updateDoc(t('u-b'), {out: {'1': 3}, by: 1}));
+  await assertSucceeds(updateDoc(t('u-b'), {out: {'1': 1}, by: 1, updatedAt: 5}));
+  await put({round: 3, res: {'03': '1-0', '12': '0-1', '32': '--', '01': '--', '13': '--'}}); await seed((db) => setDoc(doc(db, 'games/' + id + '-20'), tgame(id, 2, 0, {result: '1-0', status: 'over', endBy: 'mate'})));
+  const last = {res: {'03': '1-0', '12': '0-1', '32': '--', '01': '--', '13': '--', '20': '1-0'}, pair: [2, 0], by: 2, updatedAt: 6};
+  await assertFails(updateDoc(t('u-c'), {...last, round: 4, roundAt: serverTimestamp()}));
+  await assertSucceeds(updateDoc(t('u-c'), {...last, status: 'over', endedAt: serverTimestamp()}));
+  await assertFails(updateDoc(t('u-c'), {res: {}, by: 2})); await assertFails(updateDoc(t('u-a'), {name: 'Mine'})); await assertFails(deleteDoc(t('u-a')));
+  // whoever deletes his account: his place stays without him
+  const ids = ['u-a', '', 'u-c', 'u-d'], players = [P('u-a'), {uid: '', name: 'Deleted player', photo: ''}, P('u-c'), P('u-d')];
+  await assertFails(updateDoc(t('u-b'), {ids, players: [P('u-c'), players[1], P('u-a'), P('u-d')], by: 1}));
+  await assertFails(updateDoc(t('u-a'), {ids, players, by: 0}));
+  await assertSucceeds(updateDoc(t('u-b'), {ids, players, by: 1, updatedAt: 7}));
+});
+test('games of a tournament: opened by one of the pair for the other, within five minutes; who ends one says nothing for the other player', async () => {
+  const id = tid(), g = (me, k) => doc(as(me), 'games/' + id + '-' + (k || '03')), put = (o) => seed((db) => setDoc(doc(db, 'tournaments/' + id), runs(o))), opened = (o) => tgame(id, 0, 3, Object.assign({status: 'waiting', moves: [], b: null, invite: 'u-d'}, o || {}));
+  await put();
+  for (const [me, k, o] of [['u-b', '03', {}], ['u-a', '03', {b: P('u-d'), status: 'active'}], ['u-a', '03', {w: null, b: P('u-a'), invite: 'u-d'}], ['u-a', '03', {invite: 'u-c'}], ['u-a', '03', {result: '1-0'}], ['u-a', '03', {tc: {...TC, init: 60}}], ['u-a', '03', {tour: 'other'}],
+    ['u-a', '01', {code: id + '-01', pair: [0, 1], invite: 'u-b'}], ['u-a', '30', {code: id + '-30', pair: [3, 0]}]]) await assertFails(setDoc(g(me, k), opened(o)));
+  const plain = opened(); delete plain.tour; delete plain.pair;
+  await assertFails(setDoc(g('u-a'), plain));                                             // an ordinary game may not take its ID, nor call itself one of a tournament
+  await assertFails(setDoc(doc(as('u-a'), 'games/ABCDE'), opened({code: 'ABCDE'})));
+  await put({roundAt: ago(301)}); await assertFails(setDoc(g('u-a'), opened()));
+  await put(); await assertSucceeds(setDoc(g('u-a'), opened()));
+  const joins = (who, o) => Object.assign({b: P(who), status: 'active', clk: {w: 180000, b: 180000}, moveAt: 5, updatedAt: 5, srv: {of: 5, at: serverTimestamp()}, invite: null}, o || {});
+  await assertFails(updateDoc(g('u-b'), joins('u-b'))); await assertFails(updateDoc(g('u-d'), joins('u-d', {clk: {w: 1, b: 999999}}))); await assertFails(updateDoc(g('u-d'), joins('u-d', {srv: {of: 5, at: ago(99)}})));
+  await assertSucceeds(updateDoc(g('u-d'), joins('u-d')));
+  await assertFails(deleteDoc(g('u-a')));
+  // White to move, three minutes each: nobody ends it for the other
+  for (const [me, o] of [['u-a', {result: '1-0', endBy: 'resign', resignedBy: 'b'}], ['u-d', {result: '0-1', endBy: 'time'}], ['u-a', {result: '1/2-1/2', endBy: 'draw'}], ['u-a', {result: '1-0', endBy: 'mate'}], ['u-a', {result: '1-0'}], ['u-b', {result: '0-1', endBy: 'resign', resignedBy: 'w'}]])
+    await assertFails(updateDoc(g(me), {status: 'over', updatedAt: 9, ...o}));
+  const again = (o) => seed((db) => setDoc(doc(db, 'games/' + id + '-03'), tgame(id, 0, 3, o)));
+  await assertSucceeds(updateDoc(g('u-a'), {status: 'over', result: '0-1', endBy: 'resign', resignedBy: 'w', updatedAt: 9}));
+  await assertFails(updateDoc(g('u-d'), {moves: [], result: null, status: 'active', endBy: null, rematches: 1, moveAt: 10}));   // no rematch
+  await again({drawBy: 'w'}); await assertFails(updateDoc(g('u-a'), {status: 'over', result: '1/2-1/2', endBy: 'draw', drawBy: null})); await assertSucceeds(updateDoc(g('u-d'), {status: 'over', result: '1/2-1/2', endBy: 'draw', drawBy: null}));
+  await again({srv: {of: 1, at: ago(190)}}); await assertSucceeds(updateDoc(g('u-a'), {status: 'over', result: '1-0', endBy: 'time'}));
+  await again({moves: ['f3', 'e5', 'g4']}); await assertSucceeds(updateDoc(g('u-d'), {moves: ['f3', 'e5', 'g4', 'Qh4#'], moveAt: 9, srv: {of: 9, at: serverTimestamp()}, status: 'over', result: '0-1', endBy: 'mate'}));
+});
+test('tournaments of the older kind: nothing starts or grows; whoever stands in one may go, its host may delete it', async () => {
+  const X = {uid: 'u-x', name: 'X', photo: ''}, many = [...Array(300)].map((_, i) => ({uid: 'u-' + i, name: 'N'})), old = (o) => Object.assign({name: 'T', host: 'u-a', format: 'swiss', status: 'upcoming', startAt: 5, players: [A, X, X, {uid: 'u-x', name: 'Y'}], createdAt: 1}, o || {});
+  await seed((db) => setDoc(doc(db, 'tournaments/T2'), old()));
+  await assertFails(addDoc(collection(as('u-x'), 'tournaments'), old({host: 'u-x', players: [X]})));
+  await assertFails(updateDoc(doc(as('u-a'), 'tournaments/T2'), {status: 'live', rounds: '[]'}));
+  await assertFails(updateDoc(doc(as('u-b'), 'tournaments/T2'), {players: arrayUnion(B)}));
   // batch 18 B44 (the final read's AO-14): whoever leaves takes out his own entry however often the host has written it, and from a list of any length; nobody else's goes with it
-  const X = {uid: 'u-x', name: 'X', photo: ''}, many = [...Array(300)].map((_, i) => ({uid: 'u-' + i, name: 'N'}));
-  await seed((db) => setDoc(doc(db, 'tournaments/T2'), {name: 'T', host: 'u-a', status: 'upcoming', players: [A, X, X, {uid: 'u-x', name: 'Y'}], createdAt: 1}));
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: []}));
   await assertFails(updateDoc(doc(as('u-b'), 'tournaments/T2'), {players: arrayRemove(X)}));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: arrayRemove(X), updatedAt: 2}));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: arrayRemove({uid: 'u-x', name: 'Y'}), updatedAt: 3}));
-  await seed((db) => setDoc(doc(db, 'tournaments/T3'), {name: 'T', host: 'u-a', status: 'upcoming', players: many.concat([X]), createdAt: 1}));
+  await seed((db) => setDoc(doc(db, 'tournaments/T3'), old({players: many.concat([X])})));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T3'), {players: arrayRemove(X), updatedAt: 2}));
-  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T3'), {players: arrayUnion(X), updatedAt: 3}));
+  await assertFails(deleteDoc(doc(as('u-x'), 'tournaments/T3')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'tournaments/T3')));
+});
+test('_open: the new rules say that they are here, and nothing is written there; here/{uid}: the server\'s time for a phone, its own alone', async () => {
+  await assertSucceeds(getDoc(doc(as('u-a'), '_open/tournaments')));
+  await assertFails(getDoc(doc(as('u-a'), '_open/closed'))); await assertFails(getDoc(doc(as(null), '_open/tournaments'))); await assertFails(setDoc(doc(as('u-a'), '_open/tournaments'), {x: 1}));
+  const h = (me, who) => doc(as(me), 'tournaments/T1/here/' + who);
+  await assertSucceeds(setDoc(h('u-a', 'u-a'), {at: serverTimestamp()})); await assertSucceeds(getDoc(h('u-a', 'u-a'))); await assertFails(getDoc(h('u-b', 'u-a')));
+  await assertFails(setDoc(h('u-b', 'u-a'), {at: serverTimestamp()})); await assertFails(setDoc(h('u-a', 'u-a'), {at: ago(60)})); await assertSucceeds(deleteDoc(h('u-a', 'u-a')));
 });
 
 // ── friends (SEC-08)
@@ -458,11 +559,10 @@ test('games and tournaments: a name is a text, a move reads like one, a list is 
   await seed((db) => setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}));   // the other one looks for a game (AO-16)
   for (const o of [{w: {uid: 'u-a', name: rec}}, {b: {uid: 'u-b', name: rec}}, {chat: {}}, {moves: {}}, {tc: 'x'}, {tc: {label: rec}}, {clk: 5}]) await assertFails(setDoc(doc(as('u-a'), 'games/K1'), game({code: 'K1', ...o})));
   await assertSucceeds(setDoc(doc(as('u-a'), 'games/K1'), game({code: 'K1', tc: {kind: 'corr', days: 3, label: '3 days'}})));
-  const t = {name: 'Friday', host: 'u-a', format: 'swiss', tc: {init: 300, inc: 0}, startAt: 5, status: 'upcoming', players: [A], createdAt: 1, updatedAt: 1};
-  for (const o of [{status: 5}, {name: rec}, {format: rec}, {startAt: 'x'}, {players: 'x'}, {players: [{...A, name: rec}]}]) await assertFails(setDoc(doc(as('u-a'), 'tournaments/K1'), {...t, ...o}));
-  await assertSucceeds(setDoc(doc(as('u-a'), 'tournaments/K1'), t));
-  for (const d of [{name: rec}, {name: 'Another'}, {status: 5}, {players: [A, B]}, {host: 'u-b'}, {rounds: ['x']}]) await assertFails(updateDoc(doc(as('u-a'), 'tournaments/K1'), d));
-  await assertSucceeds(updateDoc(doc(as('u-a'), 'tournaments/K1'), {status: 'live', rounds: '[]', startedAt: 6, updatedAt: 6}));
+  const id = tid(), t = tour(['u-a'], {createdAt: serverTimestamp()});   // PL19: the record of a tournament as it is now
+  for (const o of [{status: 5}, {name: rec}, {format: rec}, {ids: 'u-a'}, {players: 'x'}, {players: [{...A, name: rec}]}]) await assertFails(setDoc(doc(as('u-a'), 'tournaments/' + id), {...t, ...o}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'tournaments/' + id), t));
+  for (const d of [{name: rec}, {name: 'Another'}, {status: 5}, {players: [A, B]}, {host: 'u-b'}, {res: 'x'}]) await assertFails(updateDoc(doc(as('u-a'), 'tournaments/' + id), d));
 });
 test('reports: five a day under your own name, in the app\'s shape, and nobody reads one', async () => {
   const day = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };

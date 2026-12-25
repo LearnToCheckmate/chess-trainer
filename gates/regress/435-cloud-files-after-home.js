@@ -41,8 +41,8 @@ const ONLY=process.env.CT_G435_ONLY||'';const on=(k)=>!ONLY||ONLY.split(',').inc
 const REF_SHA='135b2e43';   // the app as it shipped before this change (#556's close-out)
 const GS='https://www.gstatic.com/firebasejs/10.12.2/';const UID='u-gate-435',NAME='Gate Player';
 const IDX=process.env.CT_INDEX||path.join(L.ROOT,'index.html');const PAGE=fs.readFileSync(IDX,'utf8');
-const WAITS=['signIn','gameCreate','gameJoin','mmFind','proCheckout','proPortal','friendRequest','friendAccept','friendDecline','friendRemove','blockAdd','blockEnd','reportSend','handleMine','handleClaim','handleResolve','handlesOf','askWhy','reviewQueue','reviewStop','nearbyJoin','nearbyMine','nearbyLeave'/* SS6 of batch 18's final read (B43): his own entry is asked for, and Stop waits like the rest */,'tourCreate','tourDrop','tourJoin','deleteAccount','feedbackSend'];
-const WATCHES={gameWatch:1,proWatch:0,friendsWatch:0,blocksWatch:0,reviewWatch:1,nearbyList:1,tourList:0,tourWatch:1};   // how many arguments come before the callback
+const WAITS=['signIn','gameCreate','gameJoin','mmFind','proCheckout','proPortal','friendRequest','friendAccept','friendDecline','friendRemove','blockAdd','blockEnd','reportSend','handleMine','handleClaim','handleResolve','handlesOf','askWhy','reviewQueue','reviewStop','nearbyJoin','nearbyMine','nearbyLeave'/* SS6 of batch 18's final read (B43): his own entry is asked for, and Stop waits like the rest */,'tourHas','tourSee','tourCreate','tourJoin','tourLeave','tourStart','tourPlay','tourLeft','tourWrite'/* PL19 */,'deleteAccount','feedbackSend'];
+const WATCHES={gameWatch:1,proWatch:0,friendsWatch:0,blocksWatch:0,reviewWatch:1,nearbyList:1,tourList:0,tourWatch:1,tourGame:1};   // how many arguments come before the callback
 // ── the stand-ins: an account that is signed in at the start or signs in by a tap, and documents kept in memory ──
 const STUB=(cfg)=>({
   'firebase-app.js':'window.__cl=window.__cl||{calls:[],watch:[]};export function initializeApp(c){return {options:c};}',

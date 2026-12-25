@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 24d6e6f..dd9f879 100644
+index d2ed71a..d0bd8b4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9661,2 +9661,3 @@ function AppMain(){
-     find();return ()=>clearTimeout(t);},[_rrOn,_onCall]);
+@@ -15751,2 +15751,3 @@ function AppMain(){
+     find();return ()=>clearTimeout(t);},[_rrOn,_onCall,!!_tourCall]);
 +  useEffect(()=>{if(!revReady)return;const t=setTimeout(()=>setRevReady(null),3000);return ()=>clearTimeout(t);},[revReady]);
    useLayoutEffect(()=>{if(!analyzing||mode!=='analyze'||homeScreen)return;const el=anaWaitRef.current;if(!el)return;const bd=el.querySelector('[data-ct="ana-board"]');if(!bd)return;   /* #553: see anaBs */

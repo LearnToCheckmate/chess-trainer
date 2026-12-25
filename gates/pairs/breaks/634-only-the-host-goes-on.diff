@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..7a12fa19 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1727,5 +1727,5 @@ function tourHand(C,id,uid,o){o=o||{};const clock=o.clock||(()=>Date.now()),tell
+       if(want!==gid){quit(ung);ung=null;gid=want;H.g=undefined;if(want)ung=C.tourGame(want,g=>{if(off||gid!==want)return;H.g=g;tell(H);});}
+       tell(H);},
+-    look(){const t=H.t;if(off||busy||!t||t.status!=='live'||(o.dead||ctOffline)())return null;const now=H.now(),at=(t.ids||[]).indexOf(uid);if(now<wait||at<0||tourStale(t,now)||(t.out&&typeof t.out[at]==='number'))return null;
++    look(){const t=H.t;if(off||busy||!t||t.status!=='live'||(o.dead||ctOffline)())return null;const now=H.now(),at=(t.ids||[]).indexOf(uid);if(now<wait||at<0||t.host!==uid||tourStale(t,now)||(t.out&&typeof t.out[at]==='number'))return null;
+       const d=tourDue(t,at,H.g,now,seen);if(!d)return null;busy=true;const end=(ms)=>{busy=false;wait=Math.max(wait,H.now()+ms);},write=(w)=>C.tourWrite(id,x=>tourStep(x,w));
+       const p=d.see?C.tourSee(id+'-'+d.see).then(g=>{if(g==='hidden'||(g&&g.status!=='waiting')){seen[d.see]={n:0};return null;}return write({key:d.see,v:tourAbsent(g)});}):write(d);

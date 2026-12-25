@@ -29,6 +29,16 @@ service cloud.firestore {
     // It costs two looks at the database, so the lines that are written often (a move, a clock) never get as far as asking it.
     function hasBlocked(a, b) { return exists(/databases/$(database)/documents/blocks/$(a + '_' + b)); }
     function apart(a, b) { return hasBlocked(a, b) || hasBlocked(b, a); }
+    // PL19 (batch 18; tournaments/{id}, below): do the players at places w (White) and b (Black) of a list of n meet in round r? Berger's table, the same sums as tourPairs in chess.jsx: with an
+    // even number the last one is met by whoever stands alone in the round, the others in pairs whose places add up to it; colors take turns. So a round is written nowhere, and nobody can write a wrong one.
+    function meets(n, r, w, b) {
+      let m = n % 2 == 0 ? n - 1 : n;
+      return w != b && w >= 0 && b >= 0 && w < n && b < n
+        && (w >= m ? 2 * b % m == r - 1 && b >= n / 2
+          : b >= m ? 2 * w % m == r - 1 && w < n / 2
+          : (w + b) % m == r - 1 && ((w + b) % 2 == 1) == (w < b));
+    }
+    function tourAt(id) { return get(/databases/$(database)/documents/tournaments/$(id)).data; }
 
     // ── users/{uid}: progress sync (ctProgress, theme, skin, elo, hintprefs, pz, learnprog, coach*), the list of game codes, and
     // the free Coach previews used (coachfree), which may only grow (SEC-02: a cleared phone does not hand three more back).
@@ -53,13 +63,55 @@ service cloud.firestore {
       function waitingForSeat(s) { return resource.data.status == 'waiting' && seatUid(resource.data, s) == ''; }
       // the join: the free seat gets the caller and nothing else changes except the fields a join resets
       function isJoin() {
-        return signedIn() && !isPlayerOf(resource.data)
+        return signedIn() && !isPlayerOf(resource.data) && !('tour' in resource.data)
           && ((waitingForSeat('b') && seatUid(resource.data, 'w') != '' && seatUid(request.resource.data, 'b') == me()
                 && changed().hasOnly(['b', 'status', 'updatedAt', 'moveAt', 'clk']))
            || (waitingForSeat('w') && seatUid(resource.data, 'b') != '' && seatUid(request.resource.data, 'w') == me()
                 && changed().hasOnly(['w', 'status', 'updatedAt', 'moveAt', 'clk'])))
           && request.resource.data.status == 'active'
           && !apart(me(), seatUid(resource.data, 'w')) && !apart(me(), seatUid(resource.data, 'b'));   // ON8 (the empty seat is nobody, and nobody has blocked anybody)
+      }
+      // PL19: A GAME OF A TOURNAMENT is an ordinary game with two names more: tour, the tournament, and pair, the places of White and Black in its closed list of players. Its ID follows from the two, so it is there
+      // once; it is opened by one of the two, in his own seat, as an invite that waits for the other one (invite), and joined by that one alone, both within the round's five minutes, as this server's clock has
+      // them. A block is not asked for: nobody joins a tournament in which somebody has blocked him, and who blocks later finishes what he began, without a word between the two (reaches, below).
+      function isTour(d) { return 'tour' in d || 'pair' in d; }
+      function tourOpen(d) {
+        let t = tourAt(d.tour);
+        let w = d.pair[0];
+        let b = d.pair[1];
+        return t.status == 'live' && meets(t.ids.size(), t.round, w, b) && request.time.toMillis() <= t.roundAt.toMillis() + 300000
+          && !(string(w) in t.out) && !(string(b) in t.out) && !((string(w) + string(b)) in t.res)
+          && d.code == d.tour + '-' + string(w) + string(b) && d.tc.init == t.tc.init && d.tc.inc == t.tc.inc
+          && ((t.ids[w] == me() && t.ids[b] == d.invite) || (t.ids[b] == me() && t.ids[w] == d.invite) || d.invite == me());
+      }
+      function opensTour(d) {
+        return d.status == 'waiting' && d.invite != me() && tourOpen(d) && seatUid(d, tourAt(d.tour).ids[d.pair[0]] == me() ? 'b' : 'w') == '';
+      }
+      function joinsTour() {
+        let s = seatUid(resource.data, 'w') == '' ? 'w' : 'b';
+        return signedIn() && 'tour' in resource.data && resource.data.status == 'waiting' && resource.data.invite == me() && seatUid(resource.data, s) == ''
+          && seatUid(request.resource.data, s) == me() && changed().hasOnly([s, 'status', 'updatedAt', 'moveAt', 'clk', 'srv', 'invite']) && request.resource.data.invite == null && request.resource.data.status == 'active'
+          && request.resource.data.clk == {'w': resource.data.tc.init * 1000, 'b': resource.data.tc.init * 1000} && request.resource.data.srv.at == request.time && tourOpen(resource.data);
+      }
+      // ... and what stands in the table is what this record ends with, so its end is looked at more closely than another game's: nobody writes that the other one gave up, or took a draw nobody offered, or lost on
+      // time before his clock had run out by this server's own time; a mate needs the move that gives it; and it is played once. RESIDUAL: a draw by the position (stalemate, too little left to mate) is the word of
+      // whoever writes it, as in every online game: whether it is so, only a replay of the moves could tell.
+      function tourFair() {
+        let o = resource.data;
+        let n = request.resource.data;
+        let w = seatUid(o, 'w') == me();
+        return !isTour(o) || (!('tour' in changed()) && !('pair' in changed()) && !('invite' in changed()) && n.get('rematchBy', null) == null
+          && (!('srv' in changed()) || n.srv.at == request.time) && (n.get('result', null) == o.get('result', null) || (o.get('result', null) == null && ends(o, n, w))));
+      }
+      function ends(o, n, w) {
+        let v = n.result;
+        let m = n.get('moves', []);
+        let white = o.get('moves', []).size() % 2 == 0;   // whose move it is, before this write
+        return n.endBy == 'resign' ? v == (w ? '0-1' : '1-0')
+          : n.endBy == 'draw' ? v == '1/2-1/2' && o.get('drawBy', null) == (w ? 'b' : 'w')
+          : n.endBy == 'time' ? v == '1/2-1/2' || w == white || request.time.toMillis() + 5000 > o.srv.at.toMillis() + o.clk[white ? 'w' : 'b']
+          : n.endBy == 'mate' ? m.size() > 0 && m[m.size() - 1].matches('.*#') && v == (m.size() % 2 == 1 ? '1-0' : '0-1')
+          : n.endBy in ['stalemate', 'material', 'dead'] && v == '1/2-1/2';
       }
       // chat: append-only, one message at a time, written under the writer's own uid. The writer's uid is checked; the name beside it is the writer's own client's word, length-limited. Lines come
       // out in one way only: whoever deletes the account takes their own along, in the write that leaves "Deleted player" in their seat. AO-18 (the final read of batch 18): any write that only made the
@@ -114,7 +166,7 @@ service cloud.firestore {
           && (!('b' in changed()) || seatUid(resource.data, 'b') == me())
           && !('code' in changed()) && !('createdAt' in changed()) && !('tc' in changed())
           && (request.resource.data.status != 'waiting' || resource.data.status == 'waiting')
-          && resultStands() && moveOk() && chatOk() && noticeOk()
+          && resultStands() && tourFair() && moveOk() && chatOk() && noticeOk()
           && (!reaches() || !apart(seatUid(resource.data, 'w'), seatUid(resource.data, 'b')));
       }
       // batch 18 B44 (the final read's AO-16; gate 582): A MOVE HAS THE FORM OF ONE, as the app writes it (chess.jsx toSAN). Any text could stand there, past the chat's own checks and past a block, and it
@@ -168,6 +220,7 @@ service cloud.firestore {
       function pairedInQueue(d) { return seatUid(d, 'w') == '' || seatUid(d, 'b') == '' || waits(seatUid(d, 'w') == me() ? seatUid(d, 'b') : seatUid(d, 'w')); }
       allow create: if signedIn() && isPlayerOf(request.resource.data)
         && request.resource.data.code == code
+        && isTour(request.resource.data) == code.matches('.*-.*') && (!isTour(request.resource.data) || opensTour(request.resource.data))   // PL19: an ID with a dash is a tournament's
         && request.resource.data.status in ['waiting', 'active']
         && kindsOk(request.resource.data.keys())   // AO-14: a record in the place of the chat or of the moves also has a size
         && request.resource.data.get('chat', []).size() == 0
@@ -179,11 +232,12 @@ service cloud.firestore {
             || !apart(seatUid(request.resource.data, 'w'), seatUid(request.resource.data, 'b')))
         && pairedInQueue(request.resource.data)
         && (!('invite' in request.resource.data)
-            || (request.resource.data.invite is string && request.resource.data.invite.size() > 0 && !apart(me(), request.resource.data.invite)));
-      allow update: if (isJoin() || isPlayerUpdate()) && kindsOk(changed());
+            || (request.resource.data.invite is string && request.resource.data.invite.size() > 0 && (isTour(request.resource.data) || !apart(me(), request.resource.data.invite))));
+      allow update: if (isPlayerUpdate() || isJoin() || joinsTour()) && kindsOk(changed());   // the players' own writes first: they are the many, and the service counts what it has to work out
       // delete: a player may delete a game nobody has moved in (an unanswered invite; a Quick match pairing that lost its race)
+      // PL19: a tournament's game only while it waits: once both are in it, it ends with a result
       allow delete: if isPlayerOf(resource.data)
-        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);
+        && (resource.data.status == 'waiting' || (resource.data.get('moves', []).size() == 0 && !isTour(resource.data)));
       // RESIDUAL (SEC-17, P3): results, clocks and moves are written by either player's client and are not validated here - a
       // player can still write any result into their OWN game. Validating moves needs a Cloud Function; left until ratings rank.
 
@@ -234,35 +288,116 @@ service cloud.firestore {
       allow delete: if signedIn() && me() == uid;
     }
 
-    // ── tournaments/{id} (SEC-07). The list is public to signed-in players (that is the feature). Only the host creates (as host),
-    // starts, edits or deletes a tournament; anyone else may only add ONE entry for THEMSELVES, or remove their own.
+    // ── tournaments/{id} (SEC-07; batch 18 PL19, jobs/a-tournament-that-works-2026-12-24, US-R450, gate 634): A TOURNAMENT, everybody plays everybody once. The list is public to signed-in players (that is the
+    // feature). Nobody is trusted with a round or a table: who meets whom follows from the places in the closed list (meets, above), and a result is a copy this server holds against the game itself.
+    // {v: 2, name, host, format, tc: {kind, label, init, inc}, status: 'open' | 'live' | 'over', players: [{uid, name, photo}], ids: [uid] (the same places), round, roundAt, res: {'03': '1-0', ...}, out: {'2': round},
+    //  createdAt, startedAt, endedAt (this server's own times), by: the place of whoever wrote last, pair: whose result he brought, updatedAt}
+    //   create: its host, alone in it, under an ID that begins with the time (the newest come first in every answer).
+    //   open:   any signed-in player joins at the end of the list, for himself, up to eight, and not where one of the players has blocked him; whoever is in it may go; the host starts it from three on. When the
+    //           host goes, the next in the list is the host.
+    //   live:   whoever is in it brings ONE result at a time, of this round, once, as the game has it (ended); says that he himself leaves; and with the last result of a round opens the next one, at this server's
+    //           time, or ends the tournament. No host is needed, and every phone is refused alike before the time.
+    //   over:   nothing changes any more. Whoever deletes his account takes his name and ID out, and the place stays ('Deleted player').
+    // RESIDUAL: a player can open many tournaments, one after the other; a list shows the thirty newest. A draw by the position is the word of the players (games, tourFair).
     match /tournaments/{id} {
-      function players(d) { return d.get('players', []); }
-      function isHost() { return signedIn() && resource.data.host == me(); }
-      function selfEntryChange() {
-        let o = players(resource.data);
-        let n = players(request.resource.data);
-        let added = n.removeAll(o);
-        let gone = o.removeAll(n);
-        // AO-14 (batch 18 B44): whoever leaves takes out his entry however often the host has written it there, and from a list of any length: a player could be kept from deleting his account by either
-        return signedIn() && changed().hasOnly(['players', 'updatedAt']) && n is list
-          && ((added.size() == 1 && gone.size() == 0 && n.size() <= 256 && added[0].uid == me() && shortStr(added[0].get('name', ''), 80))
-           || (added.size() == 0 && gone.toSet().size() == 1 && gone[0].uid == me()));
+      function entryOk(p) {
+        return p.uid == me() && p.keys().hasOnly(['uid', 'name', 'photo', 'rating', 'rgames']) && shortStr(p.get('name', ''), 80) && shortStr(p.get('photo', ''), 1000)
+          && p.get('rating', 0) is number && p.get('rgames', 0) is number;
       }
-      // AO-15 (the final read of batch 18): the list is on every player's page, and one tournament whose status was a number, or whose name its host had made a record, stopped the page for everybody
-      function runs(d) { return d.status in ['upcoming', 'live', 'over'] && shortStr(d.get('rounds', ''), 200000); }
-      function kindsOk(d) {
-        return runs(d) && shortStr(d.name, 120) && shortStr(d.format, 20) && d.startAt is number && players(d) is list && (d.get('tc', null) == null || d.tc is map);
+      function opens(d) {
+        return d.keys().hasOnly(['v', 'name', 'host', 'format', 'tc', 'status', 'players', 'ids', 'round', 'res', 'out', 'createdAt', 'updatedAt'])
+          && d.v == 2 && d.host == me() && d.status == 'open' && d.ids == [me()] && d.players.size() == 1 && entryOk(d.players[0]) && d.round == 0 && d.res.size() == 0 && d.out.size() == 0
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 40 && shortStr(d.format, 20) && d.createdAt == request.time && d.updatedAt is number
+          && d.tc.keys().hasOnly(['kind', 'label', 'init', 'inc']) && d.tc.kind == 'live' && shortStr(d.tc.label, 10) && d.tc.init in [60, 120, 180, 300, 600] && d.tc.inc in [0, 1]
+          && id.matches('[0-9]{10}x[a-z0-9]{8}') && math.abs(9999999999 - int(id.split('x')[0]) - request.time.toMillis() / 1000) < 86400;
       }
+      function metBefore(l, k) { return k < l.size() && hasBlocked(l[k], me()); }
+      function joins(o, n) {
+        return o.status == 'open' && o.ids.size() < 8 && !(me() in o.ids) && changed().hasOnly(['players', 'ids', 'updatedAt'])
+          && n.ids == o.ids.concat([me()]) && n.players == o.players.concat([n.players[o.ids.size()]]) && entryOk(n.players[o.ids.size()])
+          && !metBefore(o.ids, 0) && !metBefore(o.ids, 1) && !metBefore(o.ids, 2) && !metBefore(o.ids, 3) && !metBefore(o.ids, 4) && !metBefore(o.ids, 5) && !metBefore(o.ids, 6);
+      }
+      function goes(o, n) {
+        let mine = o.players.removeAll(n.players);
+        return o.status == 'open' && me() in o.ids && o.ids.size() > 1 && changed().hasOnly(['players', 'ids', 'host', 'updatedAt'])
+          && n.ids == o.ids.removeAll([me()]) && mine.size() == 1 && mine[0].uid == me() && n.players == o.players.removeAll(mine)
+          && n.host == (o.host == me() ? n.ids[0] : o.host);
+      }
+      function starts(o, n) {
+        return o.status == 'open' && (o.host == me() || (me() in o.ids && request.time.toMillis() > o.createdAt.toMillis() + 600000))   // the host's phone sleeps: after ten minutes any of them can
+          && o.ids.size() >= 3 && changed().hasOnly(['status', 'round', 'roundAt', 'startedAt', 'updatedAt'])
+          && n.status == 'live' && n.round == 1 && n.roundAt == request.time && n.startedAt == request.time;
+      }
+      function goesOn(o, n) {
+        return o.status == 'live' && o.ids[n.by] == me() && changed().hasOnly(['res', 'pair', 'out', 'by', 'round', 'roundAt', 'status', 'endedAt', 'updatedAt'])
+          && (n.res == o.res || brings(o, n, n.pair[0], n.pair[1])) && (n.out == o.out || leaves(o, n))
+          && ((n.round == o.round && n.roundAt == o.roundAt && n.status == 'live' && !('endedAt' in n)) || roundOver(o, n));
+      }
+      // one result more: of a pair of this round that has none and that nobody has left, as its game has it
+      function brings(o, n, w, b) {
+        let k = string(w) + string(b);
+        return meets(o.ids.size(), o.round, w, b) && !(k in o.res) && !(string(w) in o.out) && !(string(b) in o.out) && n.res.diff(o.res).affectedKeys().hasOnly([k])
+          && ended(/databases/$(database)/documents/games/$(id + '-' + k), n.res[k], o.roundAt.toMillis());
+      }
+      function late(from) { return request.time.toMillis() > from + 300000; }   // the five minutes in which a game of the round is opened (TOUR_COME_MS in chess.jsx)
+      function ended(p, v, from) { return exists(p) ? endedAs(get(p).data, v, from) : v == '--' && late(from); }
+      // a game that still waits after the five minutes goes to the one who is there; a finished one says it; one that both have gone from is over when the clock of whoever has the move has run out, by a minute;
+      // and after two hours a game that has no end is a draw here
+      function endedAs(g, v, from) {
+        return g.status == 'waiting' ? late(from) && v == (seatUid(g, 'w') != '' ? '+-' : '-+')
+          : g.get('result', null) != null ? v == g.result
+          : (v == (g.moves.size() % 2 == 0 ? '0-1' : '1-0') && request.time.toMillis() > g.srv.at.toMillis() + g.clk[g.moves.size() % 2 == 0 ? 'w' : 'b'] + 60000)
+            || (v == '1/2-1/2' && request.time.toMillis() > from + 7200000);
+      }
+      function leaves(o, n) { return !(string(n.by) in o.out) && n.out.diff(o.out).affectedKeys().hasOnly([string(n.by)]) && n.out[string(n.by)] == o.round; }
+      function roundOver(o, n) {
+        let c = o.ids.size();
+        let m = c % 2 == 0 ? c - 1 : c;
+        let x = (o.round - 1) * int((m + 1) / 2) % m;
+        return pairOver(n, c, m, x, 0) && pairOver(n, c, m, x, 1) && pairOver(n, c, m, x, 2) && pairOver(n, c, m, x, 3)
+          && (o.round < m ? n.round == o.round + 1 && n.roundAt == request.time && n.status == 'live' && !('endedAt' in n)
+                          : n.round == o.round && n.roundAt == o.roundAt && n.status == 'over' && n.endedAt == request.time);
+      }
+      // the k-th pair of the round has its end, or there is no k-th pair. x: who stands alone in the round (0: he and the last one of an even number)
+      function pairOver(n, c, m, x, k) {
+        let i = string((x + k) % m);
+        let j = string(k == 0 ? c - 1 : (x - k + m) % m);
+        return (k == 0 ? c % 2 == 1 : k > (c - 1) / 2) || (i + j) in n.res || (j + i) in n.res || i in n.out || j in n.out;
+      }
+      // whoever deletes the account: the name and the ID go, the place and what was played from it stay
+      function forgets(o, n) {
+        return o.status in ['live', 'over'] && o.ids[n.by] == me() && changed().hasOnly(['players', 'ids', 'host', 'by', 'out', 'updatedAt'])
+          && n.ids.size() == o.ids.size() && n.players.size() == o.players.size() && n.ids[n.by] == '' && n.players[n.by] == {'uid': '', 'name': 'Deleted player', 'photo': ''}
+          && stays(o, n, 0) && stays(o, n, 1) && stays(o, n, 2) && stays(o, n, 3) && stays(o, n, 4) && stays(o, n, 5) && stays(o, n, 6) && stays(o, n, 7)
+          && n.host == (o.host == me() ? '' : o.host) && (n.out == o.out || (o.status == 'live' && leaves(o, n)));
+      }
+      function stays(o, n, k) { return k == n.by || k >= o.ids.size() || (n.ids[k] == o.ids[k] && n.players[k] == o.players[k]); }
+      // One of the older kind (no v): nothing starts or grows any more. Its host may delete it, and whoever stands in its list may go from it, however often the host has written him there (AO-14)
+      function goesOld() {
+        let o = resource.data.get('players', []);
+        let n = request.resource.data.get('players', []);
+        return changed().hasOnly(['players', 'updatedAt']) && n is list && n.removeAll(o).size() == 0 && o.removeAll(n).toSet().size() == 1 && o.removeAll(n)[0].uid == me();
+      }
+      function isNew() { return resource.data.get('v', 0) == 2; }
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.host == me() && kindsOk(request.resource.data)
-        && players(request.resource.data).size() <= 1
-        && (players(request.resource.data).size() == 0
-            || (players(request.resource.data)[0].uid == me() && shortStr(players(request.resource.data)[0].get('name', ''), 80)));
-      // the host starts it (and may end it); its name, its players and its host are not his to change
-      allow update: if (isHost() && changed().hasOnly(['status', 'rounds', 'schedule', 'startedAt', 'updatedAt']) && runs(request.resource.data))
-        || (!isHost() && selfEntryChange());
-      allow delete: if isHost();
+      allow create: if signedIn() && opens(request.resource.data);
+      allow update: if signedIn() && (isNew()
+        ? goesOn(resource.data, request.resource.data) || joins(resource.data, request.resource.data) || goes(resource.data, request.resource.data)
+          || starts(resource.data, request.resource.data) || forgets(resource.data, request.resource.data)
+        : goesOld());
+      // the last one in it takes it along, before the start; one of the older kind is its host's
+      allow delete: if signedIn() && (isNew() ? resource.data.status == 'open' && resource.data.ids == [me()] : resource.data.host == me());
+      // here/{uid}: how a phone whose own clock is wrong learns this server's time: it writes one word and reads it back (index.html _probe). Its own alone, and nothing but the time
+      match /here/{uid} {
+        allow get, delete: if signedIn() && me() == uid;
+        allow create, update: if signedIn() && me() == uid && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      }
+    }
+
+    // ── _open/{what} (PL19): are these rules published? The app reads _open/tournaments once: only these rules allow it, so before that the page says that tournaments open soon, and nothing is written. Nothing is
+    // stored there. (It reads _open/closed too, which nothing allows: a database that anybody may read is not under these rules.)
+    match /_open/{what} {
+      allow get: if signedIn() && what == 'tournaments';
     }
 
     // ── friendReqs/{id} and friends/{id} (SEC-08). A request is sent only under your own uid and read or withdrawn only by its two
