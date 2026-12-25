@@ -1,9 +1,35 @@
 diff --git a/chess.jsx b/chess.jsx
-index e25a7b73..c1f978da 100644
+index 15f94f9f..f285c80c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25067,3 +25067,3 @@ function AppMain(){
-           <button onClick={()=>setBoardDepth(d=>!d)} title="Raised squares and texture" style={{flex:'1 1 auto',minWidth:0,display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 8px':'4px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'}}>
--            <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Raised squares</span>
-+            <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>{'Raised squares & texture'}</span>
-             <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>
+@@ -25022,3 +25022,3 @@ function AppMain(){
+         const lkHead={fontSize:'clamp(12.5px,2.1vw,12.5px)',lineHeight:_lkS?'13px':look2?undefined:'14px',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:1,textTransform:'uppercase'} /* the line of 14 and the margins of 5 and 3 (they were 7 and 4), and signs of 26 and 30 (30 and 32), are the room of the new row: the sheet stands on one screen as before */,lkNow=(t)=><> · <span style={{color:'var(--ac2)',textTransform:'none',letterSpacing:0}}>{t}</span></>;
+-        const lkHalf={display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 6px':'4px 10px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'},lkWord={fontSize:_lkN?13:14,color:'rgba(255,255,255,.82)',fontWeight:600};
++        const lkSlim=_lkN||vw<360,lkHalf={display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:lkSlim?'4px 6px':'4px 10px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'},lkWord={fontSize:lkSlim?13:14,color:'rgba(255,255,255,.82)',fontWeight:600};
+         /* #553 q23 part 2a follow-up (gate 177 TC-R248c at 125% text): the 12px names ran into their chips' borders where the sheet is narrow
+@@ -25044,7 +25044,7 @@ function AppMain(){
+           </div>
+-          <div data-ct="look-sets-line" role="status" style={{...lkHead,margin:_lkS?'2px 2px 1px':'5px 2px 3px',...(look2?{gridColumn:2,margin:'2px 2px 3px'}:null)}}>{lookTry?<span data-ct="look-pro" style={{color:'#f0d48a',textTransform:'none',letterSpacing:0,fontWeight:500 /* one line at 320 too */}}>{PRO_WHY('Comes with Pro','. You get Pro under Account.')/* one line at 320 too, where the row's name stands: the gold rim says which set */}</span>:<>Carved sets{lkSet&&lkNow(TH.name)}</>}</div>
+-          <div data-ct="look-sets" data-compact={_lkN?'1':undefined} style={{...(look2?{gridColumn:2}:null),display:'grid',gridTemplateColumns:'repeat('+(_lkN||_lkCols(Object.values(CSETS).map(c=>c.name),4,6)===4?4:2)+',1fr)',gap:_lkN?4:6}}>
++          <div data-ct="look-sets-line" role="status" style={{...lkHead,margin:_lkS?'2px 2px 1px':'4px 2px 3px',...(look2?{gridColumn:2,margin:'2px 2px 3px'}:null)}}>{lookTry?<span data-ct="look-pro" style={{color:'#f0d48a',textTransform:'none',letterSpacing:0,fontWeight:500 /* one line at 320 too */}}>{PRO_WHY('Comes with Pro','. You get Pro under Account.')/* one line at 320 too, where the row's name stands: the gold rim says which set */}</span>:<>Carved sets{lkSet&&lkNow(TH.name)}</>}</div>
++          <div data-ct="look-sets" data-compact={_lkN?'1':undefined} style={{...(look2?{gridColumn:2}:null),display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:_lkN?4:6}}>
+             {Object.keys(CSETS).map((k,i)=>{const c=CSETS[k],lock=!csetFree(k),on=lkSet===k,tried=lookTry===k,cT=THEMES.find(t=>t.set===k);return(<button key={k} data-ct={'look-set-'+k} onClick={()=>{if(lock){setLookTry(k);return;}setLookTry(null);setTheme(THEMES.findIndex(t=>t.set===k));setPieceSet(k);}} title={c.name} aria-label={c.name+(lock?', comes with Pro':'')} aria-pressed={on} className={_lkS?'ct-hit44':undefined} style={{...chip(on),position:'relative',...(tried?{border:'1.5px solid #f0d48a'}:null)}}>
+               <span style={{width:lkSg,height:lkSg,borderRadius:8,overflow:'hidden',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.35)',background:'url("'+CSET_CHIPS+'") '+(i*100/3)+'% 0 / 400% 100% no-repeat, conic-gradient('+cT.dark+' 25%,'+cT.light+' 0 50%,'+cT.dark+' 0 75%,'+cT.light+' 0)' /* without its picture the chip is two by two of the set's colors, as the chips below */}}/>
+-              {!_lkN&&<span style={lbl(on)}>{c.name}</span>}
++              {!_lkN&&<span style={{...lbl(on),whiteSpace:'normal',textAlign:'center' /* on a narrow phone 'Royal Court' takes two lines */}}>{c.name}</span>}
+               {lock&&<span aria-hidden="true" data-ct="look-set-pro" style={{position:'absolute',top:-4,right:-3,fontSize:12,lineHeight:'13px',fontWeight:800,color:'#2a2010',background:'#f0d48a',borderRadius:7,padding:'0 5px',boxShadow:'0 2px 5px rgba(0,0,0,.45)'}}>PRO</span>}
+@@ -25066,6 +25066,6 @@ function AppMain(){
+           </div>
+-          <div data-ct="look-more" style={{...(look2?{gridColumn:2}:null),display:'flex',flexWrap:_lkN?'nowrap':'wrap',gap:_lkN?4:6,marginTop:_lkS?1:look2?6:5}}>{/* HM29: the two last rows are one, each named by its first word or two, so the sheet with the new row still stands whole on one screen (gates 159 and 480). Where they have no room side by side (a narrow phone with large text) they are two again; in the sheet without names on its chips they are drawn a little smaller, so both stand on one line at 320 and at 568x320 (gate 559) */}
++          <div data-ct="look-more" style={{...(look2?{gridColumn:2}:null),display:'flex',gap:lkSlim?4:6,marginTop:_lkS?1:look2?6:4}}>{/* HM29: the two last rows are one, each named by its first word or two, so the sheet with the new row still stands whole on one screen (gates 159 and 480). Where the sheet is narrow they are drawn a little smaller, and at 568x320 the style's name stays away, as the chips' names do there: both stand on one line (gate 559) */}
+           <button onClick={()=>setBoardDepth(d=>!d)} title="Raised squares & texture" style={{...lkHalf,flex:'1 1 auto',minWidth:0}}>
+-            <span style={{...lkWord,whiteSpace:_lkN?undefined:'nowrap'}}>Raised squares</span>
+-            <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:_lkN?'2px 6px':'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>
++            <span style={lkWord}>{'Raised squares & texture'}</span>
++            <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:lkSlim?'2px 6px':'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>
+           </button>
+@@ -25073,3 +25073,3 @@ function AppMain(){
+             <span style={lkWord}>Style</span>
+-            <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'var(--ac2)',whiteSpace:'nowrap'}}>{SK.name} ›</span>
++            <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'var(--ac2)',whiteSpace:'nowrap'}}>{look2&&vp.w<620?'':SK.name+' '}›</span>
+           </button>
