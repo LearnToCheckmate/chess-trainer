@@ -48,7 +48,11 @@ async function one(G){
   L.say(ok&&ply>0,tag+' TC-951a PRECONDITION : the move screen was reached '+(G.holds!=='bubble'?'and '+(G.holds==='rest'?'the rest of the text':'the "more about this move" sheet')+' opened on a tap ('+ply+')':'and the move\'s words stand open in the bubble at the move (half move '+ply+(bub?', "'+bub.txt.slice(0,70)+'"':', no bubble')+')'),{ok,ply});
   if(ply>0){
     if(G.holds!=='bubble'){const sheetTxt=await b.text('[data-ct="rev-why-sheet"]');
-      const at=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-why-sheet"]'),w=document.querySelector('[data-ct="rev-why-txt"]'),g=document.querySelector('[data-ct="rev-grade-sheet"]');return {inside:!!(s&&g&&g.contains(s)),under:!!(s&&w&&s.getBoundingClientRect().top>=w.getBoundingClientRect().bottom-1)};});
+      const at=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="rev-why-sheet"]'),w=document.querySelector('[data-ct="rev-why-txt"]'),g=document.querySelector('[data-ct="rev-grade-sheet"]');
+        // the words are measured, not the boxes: the sentence is a button of 44 points in small type and reaches six points into the space under it (gate 57, batch 18)
+        const ink=e=>{const r=document.createRange();r.selectNodeContents(e);return [...r.getClientRects()].filter(q=>q.width>0.5&&q.height>0.5);};
+        const S=s?ink(s):[],W=w?ink(w):[];
+        return {inside:!!(s&&g&&g.contains(s)),under:!!(S.length&&W.length&&Math.min(...S.map(q=>q.top))>=Math.max(...W.map(q=>q.bottom))-1),top:S.length?Math.round(Math.min(...S.map(q=>q.top))*10)/10:null,bottom:W.length?Math.round(Math.max(...W.map(q=>q.bottom))*10)/10:null};});
       if(G.holds==='sheet')L.say(/Tap to close\./.test(sheetTxt||'')&&!at.inside,tag+' TC-951b : the sheet that is open is the one with "Tap to close." ("'+String(sheetTxt||'').slice(0,60)+'")',{sheetTxt,at});
       else L.say(at.inside&&at.under&&String(sheetTxt||'').trim().length>10,tag+' TC-951b : what opened stands in the white bubble, under the sentence ("'+String(sheetTxt||'').slice(0,60)+'")',{sheetTxt,at});}
     else L.say(/It allows mate in two/.test(bub.txt)&&bub.hide,tag+' TC-951b : the bubble that is open holds that move\'s sentence and its own way to hide it ("'+bub.txt.slice(0,80)+'")',bub);

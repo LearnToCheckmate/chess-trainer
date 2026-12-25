@@ -16,14 +16,15 @@
 //             opens that lesson.
 //  TC-R556la4 the mistakes drill opens and draws its board before the library arrives, and again after.
 //  TC-R556la5 zero app errors in every launch.
-//  TC-R556la6 (the time) with his data on the slowed profile, Home is up sooner than on the bundle before the change (06ddd998's app.js,
-//             timed in the same process, alternating), by at least 600 ms on the medians - the bytes it no longer waits for (the bundle against itself read 371 ms apart, so 300 was within noise).
+//  TC-R556la6 (the time) with his data on the slowed profile, Home is up sooner than with the lesson library in front of the app again (the same
+//             bundle, timed in the same process, alternating), by at least 600 ms on the medians - the bytes it no longer waits for (the bundle against itself read 371 ms apart, so 300 was within noise).
+//             RE-KEYED batch 18 (25 Dec 2026): it was timed against 06ddd998's app.js, #556's. The app itself has grown since (1.57 to 2.58 MB, 469 to 854 KB zipped), and on this line that weighs more than the
+//             library does (16.0 s against 12.8), so the comparison said how large the app is and no longer when the library comes. What the app weighs is a question of its own, named to the lead.
 // CT_G370_ONLY=A,B,C,D runs some blocks and CT_G370_N the timed pairs (3); CT_G370_DBG prints the requests and CT_G370_NOTHROTTLE drops the slowing
 // (probes only; never the graded run). The bundle before is served with the lessons.js tag put back (gates/lib.js siteDir), as it shipped.
 // CONTROL-RECORD: a0f0fb99 2026-12-15 total=15 red=6 scope=trial:292011995a53 how=batch 17 SP1, THE SUBJECT REMOVED: 06ddd998's app.js (the #556 bundle, lessons.js a blocking script, served with its tag put back) - TC-R556la1 red (lessons.js requested at 34 ms, Home's tiles at 12199 ms behind the 12 s-late file), la2 twice (no wait shown, the library never reported loaded), la3 (no wait), la4 after (never reported loaded), la6 (against itself: 12355 against 11354 ms). Trial f5d41639dcab: 15/0 on fbb474ab's text, and its D block 4/0 on this text (10294 against 11572 ms)
 const L=require('../lib');const LY=require('../drive/layout');const LS=require('../drive/lesson');
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
-const REF_SHA='06ddd998';
 const TIMER=()=>{window.__homeAt=null;const chk=()=>{if(window.__homeAt!=null)return;const ok=[...document.querySelectorAll('div')].some(d=>d.children.length===0&&d.textContent.trim()==='Review'&&d.getBoundingClientRect().width>0);if(ok)window.__homeAt=performance.now();};
   new MutationObserver(chk).observe(document,{subtree:true,childList:true});};
 const when=(b)=>b.page.evaluate((rq)=>{const fcp=performance.getEntriesByType('paint').find(e=>e.name==='first-contentful-paint');const r=performance.getEntriesByType('resource').filter(e=>/\/lessons\.js(\?|$)/.test(e.name));
@@ -63,7 +64,7 @@ L.run(async()=>{const ONLY=process.env.CT_G370_ONLY||'';const on=(k)=>!ONLY||ONL
    L.say(lo&&d2.top&&d2.board>=300,T+'TC-R556la4 and after it arrives the drill is still drawn (board '+d2.board+')',d2);
    L.say(b.errs.length===0,T+'TC-R556la5 zero app errors',b.errs.slice(0,3));await b.close();}
   // ── D: the time, his data, slowed, against the bundle before ──
-  if(on('D')){const T='kunal761 D: ';let ref=null;try{const buf=cp.execFileSync('git',['show',REF_SHA+':app.js'],{cwd:L.ROOT,maxBuffer:64<<20});ref=path.join(os.tmpdir(),'ct370-ref-'+process.pid+'.js');fs.writeFileSync(ref,buf);}catch(e){}
+  if(on('D')){const T='kunal761 D: ';let ref=null;try{/* this very bundle, its own name for the waiting library changed throughout: gates/lib.js siteDir takes it for one that cannot load the library and puts lessons.js back in front of it, as the page was before the change */const own=fs.readFileSync(path.resolve(process.env.CT_APP||path.join(L.ROOT,'app.js')),'utf8');if(own.split('__ctLibP').length>1){ref=path.join(os.tmpdir(),'ct370-ref-'+process.pid+'.js');fs.writeFileSync(ref,own.split('__ctLibP').join('__ctLibQ'));}}catch(e){}
    const src=fs.readFileSync(path.join(L.ROOT,'chess.jsx'),'utf8');const _i=src.indexOf('const PZGEN_RAW=');const RAW=JSON.parse(src.slice(_i+16,src.indexOf('\n',_i)).replace(/;\s*$/,''));const E=require('../engine-extract');
    const PGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2025.10.01"]\n[White "Kunal2023"]\n[Black "Opp"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0';
    const seed=()=>{const games=[],stats={};const t0=1760000000000;for(let i=0;i<465;i++){const date=t0+i*3600000;games.push({src:'cc',acct:'kunal2023',pgn:PGN,white:'Kunal2023',black:'Opp',wr:'win',tc:'blitz',date});stats['cc:'+date+':Kunal2023:Opp']={src:'review',bril:0,great:1,inacc:2,mist:1,blun:0,acc:80};}
@@ -76,8 +77,8 @@ L.run(async()=>{const ONLY=process.env.CT_G370_ONLY||'';const on=(k)=>!ONLY||ONL
    const me=path.resolve(process.env.CT_APP||path.join(L.ROOT,'app.js'));const N=+(process.env.CT_G370_N||3);const nw=[],od=[];let errs=0;
    if(ref)for(let i=0;i<N;i++){const order=i%2?[[ref,od],[me,nw]]:[[me,nw],[ref,od]];for(const [a,arr] of order){const r=await homeTime(a,'g370d');arr.push(r.h);if(a===me)errs+=r.e;}L.note(T+'block '+(i+1)+': new '+nw[nw.length-1]+' ms, before '+od[od.length-1]+' ms');}
    const med=(a)=>{const x=a.slice().sort((p,q)=>p-q);return x.length?x[x.length>>1]:0;};
-   L.say(!!ref&&nw.length===N&&od.length===N&&nw.every(x=>x>0)&&od.every(x=>x>0),T+'TC-R556la6 PRECONDITION Home was timed '+N+' times on each bundle (the bundle before: '+REF_SHA+':app.js) - new '+nw.join('/')+' ms, before '+od.join('/')+' ms',{nw,od});
-   L.say(!!ref&&med(nw)>0&&med(od)>0&&med(nw)<=med(od)-600,T+'TC-R556la6 with his data on the slowed profile Home is up sooner: median '+med(nw)+' ms against '+med(od)+' ms before',{nw,od});
+   L.say(!!ref&&nw.length===N&&od.length===N&&nw.every(x=>x>0)&&od.every(x=>x>0),T+'TC-R556la6 PRECONDITION Home was timed '+N+' times on each bundle (the other: the same one with lessons.js in front of it) - new '+nw.join('/')+' ms, before '+od.join('/')+' ms',{nw,od});
+   L.say(!!ref&&med(nw)>0&&med(od)>0&&med(nw)<=med(od)-600,T+'TC-R556la6 with his data on the slowed profile Home is up sooner: median '+med(nw)+' ms against '+med(od)+' ms with the library in front of it',{nw,od});
    L.say(errs===0,T+'TC-R556la5 zero app errors in the timed launches',{errs});
    if(ref)try{fs.unlinkSync(ref);}catch(e){}}
 },'370-lessons-load-after-home');

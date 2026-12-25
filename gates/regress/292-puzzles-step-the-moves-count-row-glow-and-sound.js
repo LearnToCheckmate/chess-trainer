@@ -59,7 +59,7 @@ const read0=(b)=>b.page.evaluate((ROW)=>{
     return {poly:true,fill:cs.fill,stroke:cs.stroke,bar:!!e.querySelector('svg rect')};};
   const blue=[...document.querySelectorAll('[data-ct="pz-bottom"] svg *')].some(g=>{const cs=getComputedStyle(g);return [cs.fill,cs.stroke].some(c=>{const m=String(c).match(/\d+/g);if(!m)return false;const [r,gg,bb]=m.map(Number);return bb>150&&bb>r+60;});});
   // the count line, by its words
-  const cnt=[...document.querySelectorAll('span,div')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^Puzzle \d+ of \d+( \u25be)?$/.test((e.innerText||'').trim())&&vis(e));   /* batch 18 LY24: the count row's count ends in the chooser's ▾ */
+  const cnt=[...document.querySelectorAll('span,div')].filter(e=>(typeof __ctLeaf==='function'?__ctLeaf(e):e.children.length===0)&&/^(Puzzle )?\d+ of \d+( \u25be)?$/.test((e.innerText||'').trim())&&vis(e));   /* at 320 wide the word gives way from the tenth puzzle on: '15 of 115' */ /* batch 18 LY24: the count row's count ends in the chooser's ▾ */
   const c=cnt[0]||null;
   const prev=btns.find(e=>nm(e)==='Previous puzzle')||null,next=btns.find(e=>nm(e)==='Next puzzle')||null;
   const g=[...document.querySelectorAll('div')].find(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||''));

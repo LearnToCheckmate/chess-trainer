@@ -199,8 +199,8 @@ L.run(async()=>{
       L.say(e1==='error'&&names(s1).join()==='Reload',Q+'n the first time, the error screen has Reload and no reset ('+(names(s1).join(', ')||e1)+')',{e1,t:s1&&s1.text.slice(0,140)});
       await tap(/^Reload$/);await b.settle(500);const e2=await up(b);const s2=await b.page.evaluate(SCREEN);const before=await all(b);
       L.say(e2==='error'&&names(s2).join('|')==='Reload|Reset this device\u2019s data',Q+'o Reload brings it back, and now it offers a reset beside Reload ('+names(s2).join(', ')+')',{e2,t:s2&&s2.text.slice(0,160)});
-      await tap(/^Reset this device/);await b.settle(250);const s3=await b.page.evaluate(SCREEN);const mid=await all(b);const same=JSON.stringify(mid)===JSON.stringify(before);
-      await tap(/^Keep my data$/);await b.settle(250);const s4=await b.page.evaluate(SCREEN);const aft=await all(b);
+      await tap(/^Reset this device/);await b.settle(600);/* Keep my data comes up where that button was, and a second tap there within 350 ms is a double tap (HM14) */const s3=await b.page.evaluate(SCREEN);const mid=await all(b);const same=JSON.stringify(mid)===JSON.stringify(before);
+      await tap(/^Keep my data$/);await b.settle(600);const s4=await b.page.evaluate(SCREEN);const aft=await all(b);
       L.say(/^Reset this device.s data\?/.test(s3?s3.text:'')&&/look and sound settings stay/.test(s3.text)&&names(s3).join('|')==='Keep my data|Reset'&&same&&names(s4).join('|')===names(s2).join('|')&&JSON.stringify(aft)===JSON.stringify(before),Q+'o the reset asks first ("'+(s3?s3.text.slice(0,29):'nothing')+'"), and until it is answered, and after Keep my data, the store is the same letter for letter ('+same+')',{names:names(s3),keys:Object.keys(before).length});
       L.say(fits(s1)&&fits(s2)&&fits(s3),Q+'r the three screens fit: every button 44 or more, on the screen and taking a tap, no word cut, no text under 12 ('+[s1,s2,s3].map(s=>s?s.bt.map(x=>x.t+' '+x.w+'x'+x.h).join(' / '):'none').join('; ')+')',{s1:s1&&s1.tx,s3:s3&&s3.tx});
       if(gn==='375x761'){   // the logic of the row, and the reset signed out: once

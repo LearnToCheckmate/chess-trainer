@@ -141,6 +141,8 @@ function MEASURE(){
     if(C.ink===undefined)C.ink=inkOf(C.el);if(C.ink){o=ix(T,C.ink);if(o.x<=2||o.y<=3||o.y<=0.34*(T.b-T.t))continue;}
 
     if(layerOf(T.el)!==layerOf(C.el)){   // a pinned bar over the page: a fault only where the line is half under it and nothing can scroll it clear
+      /* and it is under it at all: the text of a sheet on its own ground lies OVER a strip of the page behind it (25 Dec 2026, the review's More at 412x787). What a finger meets in the middle of the shared part says which */
+      let lies=document.elementFromPoint((Math.max(T.l,C.l)+Math.min(T.r,C.r))/2,(Math.max(T.t,C.t)+Math.min(T.b,C.b))/2);while(lies&&/^SM-/.test(lies.tagName))lies=lies.parentElement;/* a sign in a text is read as text (drive/signs.js) */if(lies&&layerOf(lies)===layerOf(T.el)&&backing(T.el,null))continue;
       if(o.y>=0.9*(T.b-T.t)||canScroll(T.el))continue;const k2=desc(T.el,T.s)+' x '+desc(C.el);if(seenPair.has(k2))continue;seenPair.add(k2);add('overlap',k2,{kind:'text half under a pinned control, and nothing scrolls',overlap:[r1(o.x),r1(o.y)],text:T.s.slice(0,30)});continue;}
     const h=document.elementFromPoint(Math.max(T.l,C.l)+o.x/2,Math.max(T.t,C.t)+o.y/2);const textOnTop=!!h&&related(h,T.el)&&!related(h,C.el);
     if(textOnTop&&backing(T.el,lca(T.el,C.el)))continue;   // a badge with its own face, drawn over a control
