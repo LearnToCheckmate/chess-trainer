@@ -29,16 +29,26 @@
 //     {{package|the words to write while it is empty}}. <file>, beside it, is written from it.
 //
 // THE VALUES: name, shortName, address (whole, ending in /), seller, email, package; formerAddress, which is empty until the app has moved; nextAddress, the address the app will
-//   move to (THE THREE ADDRESSES, below); and maker, whom the pages name while there is no seller. Made from them: NAME (capitals), host (the address as people
+//   move to (THE THREE ADDRESSES, below); maker, whom the pages name while there is no seller; and the four payment links of Support the app (SUPPORT THE APP, below). Made from them: NAME (capitals), host (the address as people
 //   read it: no https://, no last /), domain and path (the same address in its two parts, name.example and /path/, which the store files ask for one
 //   by one); formerHost, formerDomain, formerFolder and formerAccount (the address before the move in its parts, and today's while the app has not moved: "name.example/path",
 //   "name.example", "path", "name"); nextHost, nextDomain and nextPath (the next address in its parts, and today's where there is no next one); and in .html only: logo (the wordmark in its two colours, its words run together), logoLines (the same with its words apart, for two lines), mailto (the email as a link) and
-//   servedBy (the privacy page's sentence on who serves the app at these addresses).
+//   servedBy (the privacy page's sentence on who serves the app at these addresses). And what is there only once the four payment links are: supportHost and supportDoor (for an attribute),
+//   stripeWhen, supportPay and supportRefund (words of the pages). data-app-else="" on an element says that it stands empty until then, and that this is no gap.
 //
 // THE THREE ADDRESSES (his word of 24 Dec 2026, when he had bought the next one). "address" is where the app answers TODAY, and every link the app hands out is made from it: a link a
 //   player shares today must open today. "nextAddress" is bought and has no page behind it before the move, so it stands only in what is prepared for the stores, which come after the move:
 //   the answers for their forms, the Android project, his pages of steps. The app and the functions do not even get it (NOT_IN_APP), so nothing in them can send a player there. On the day
 //   of the move "address" becomes the next one and "formerAddress" today's; read() refuses a file in which two of the three are mixed up, and gate 516 names every door that hands out a link.
+//
+// SUPPORT THE APP (AC25, batch 18; his question 342 of 24 Dec 2026; story US-R454, gate 638). "support5", "support10", "support25" and "supportAnother" are four Payment Links of his account at
+//   Stripe, one for each button of the sheet. THEY ARE THE SWITCH: while they are empty no player sees the row in the menu, the sheet, the line at the foot of the website or a word about it on the
+//   privacy and refunds pages; filled in, all four at once, one build turns all of it on, on the website. Never in the two store apps: the iPhone app's copies are made without the links
+//   (ios/build-web.js), and the Android app, which is this website, is known by its window (chess.jsx, STORE_APP). There it comes with the stores' own way of paying, together with Pro.
+//   IN STRIPE, for each link: paid once and not again each month; 5, 10 and 25 dollars, and for the fourth the customer chooses what to pay; the button says Pay and not Donate (a link of
+//   donate.stripe.com is refused here: it is no gift to a charity); and after the payment Stripe sends the customer to the app's address with ?open=thanks behind it, which opens Home with one line
+//   of thanks. No key of Stripe's is asked for anywhere, and our server has no part in it: functions/index.js does not even get the links.
+//   ON THAT DAY also set the day at the top of privacy.html and refund.html, for their words change with the links. A link of Stripe's test page (test_) works in a trial only (CT_SETTINGS).
 //
 // AN EMPTY VALUE IS KUNAL'S TO FILL IN, and nobody invents one. Where it should stand the element shows its data-app-else words when it has some, else its data-gap words, or
 //   "[to be filled in before the store opens]", and carries class ph, the colour the pages mark a gap with; an attribute that needs it is left out.
@@ -58,8 +68,9 @@
 //   picks the file up in the new icon; the app tells him the three steps. Signed in, his account brings lessons, ratings and lists by itself.
 'use strict';
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
-const KEYS=['name','shortName','address','seller','email','package'],MOVED='formerAddress',NEXT='nextAddress',MAKER='maker',MAY_MISS=[MOVED,NEXT,MAKER];   // MAY_MISS: a file without one of them has it empty
+const KEYS=['name','shortName','address','seller','email','package'],MOVED='formerAddress',NEXT='nextAddress',MAKER='maker',SUPPORT=['support5','support10','support25','supportAnother'],MAY_MISS=[MOVED,NEXT,MAKER,...SUPPORT];   // MAY_MISS: a file without one of them has it empty
 const NOT_IN_APP=[NEXT,MAKER];   // what the app's and the functions' own line does not hold: neither has a use for it, and the next address must not be within their reach
+const PAY_AT='buy.stripe.com';   // where the four links of Support the app lead
 const GAP='[to be filled in before the store opens]';
 const PLAN_PAGES=['chess-tracker.html','chess-tracker.template.html'];   // gen_tracker.py's page about the project, not the app
 const FOLDERS=['site','store','android','ios','host'];                   // read when they are there
@@ -85,19 +96,26 @@ function read(file){
       else if(/^https?:/.test(S[MOVED])&&S.address!==S[NEXT])bad.push('"'+MOVED+'" is filled in, so the app has moved, and "address" is not the next address');}
     if(S.email&&!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(S.email))bad.push('"email" is not an email address');
     if(S.package&&!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(S.package))bad.push('"package" is not of the form com.example.app (small letters, digits and _)');
+    // SUPPORT THE APP: each a link of Stripe's or empty, all four or none, no two the same (a link pasted twice would let the 5 dollar button take 25)
+    for(const k of SUPPORT)if(S[k]&&!/^https:\/\/buy\.stripe\.com\/(test_)?[A-Za-z0-9]+$/.test(S[k]))bad.push('"'+k+'" is not a payment link of Stripe, https://'+PAY_AT+'/ and letters and digits');
+    {const has=SUPPORT.filter(k=>S[k]),no=SUPPORT.filter(k=>!S[k]);if(has.length&&no.length)bad.push('Support the app needs its four links or none: '+no.map(k=>'"'+k+'"').join(', ')+(no.length>1?' are':' is')+' empty');
+      for(const k of has)if(has.find(x=>S[x]===S[k])!==k)bad.push('"'+k+'" is the same link as "'+has.find(x=>S[x]===S[k])+'"');}
   }
   if(bad.length)throw new Error(name+': '+bad.join('; '));
   return S;
 }
 const appName=()=>read(path.resolve(__dirname,'..','app-settings.json')).name;   // for a gate that reads the name on a screen: it goes on reading right when the name changes
 const emptyKeys=(S)=>KEYS.filter(k=>!S[k]);
+const supportOn=(S)=>SUPPORT.every(k=>!!S[k]);
+const supportTry=(S)=>SUPPORT.filter(k=>/\/test_/.test(S[k]||''));   // links of Stripe's test page, where nobody can pay
+const noSupport=(S)=>Object.assign({},S,...SUPPORT.map(k=>({[k]:''})));   // the same settings with Support the app off: what the iPhone app is made with
 // the address this tree was last filled with, when the settings file now names another and does not say what becomes of what people have saved at the first
 function movedWithoutAWord(root,S){let was='';try{const m=/^const APP_SET=(\{.*\});[ \t]*\/\/ app-settings\.json/m.exec(fs.readFileSync(path.join(root,'chess.jsx'),'utf8'));was=m?JSON.parse(m[1]).address:'';}catch(e){}
   return (was&&was!==S.address&&S[MOVED]!==was&&S[MOVED]!=='none')?was:null;}
 const bare=(a)=>a.replace(/^https:\/\//,'').replace(/\/$/,'');
 const former=(S)=>/^https?:/.test(S[MOVED]||'')?S[MOVED]:S.address;   // the address before the move; while there was none, today's
 const next=(S)=>S[NEXT]||S.address;   // the address the stores are given: the one the app moves to, and today's while there is no other
-function values(S){const u=new URL(S.address),f=new URL(former(S)),x=new URL(next(S));return Object.assign({},S,{nextAddress:next(S),nextHost:bare(next(S)),nextDomain:x.hostname,nextPath:x.pathname,NAME:S.name.toUpperCase(),host:bare(S.address),domain:u.hostname,path:u.pathname,formerHost:bare(former(S)),formerDomain:f.hostname,formerFolder:f.pathname.replace(/^\/|\/$/g,''),formerAccount:f.hostname.split('.')[0]});}
+function values(S){const u=new URL(S.address),f=new URL(former(S)),x=new URL(next(S)),on=supportOn(S);return Object.assign({},S,{supportHost:on?PAY_AT:'',supportDoor:on?'support':'',nextAddress:next(S),nextHost:bare(next(S)),nextDomain:x.hostname,nextPath:x.pathname,NAME:S.name.toUpperCase(),host:bare(S.address),domain:u.hostname,path:u.pathname,formerHost:bare(former(S)),formerDomain:f.hostname,formerFolder:f.pathname.replace(/^\/|\/$/g,''),formerAccount:f.hostname.split('.')[0]});}
 
 // ── ONE FILE OF EACH KIND ──────────────────────────────────────────────────────────────────────────────────────
 const esc=(s)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -105,6 +123,10 @@ const HTML_ONLY={
   logo:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(''))+'</span>';},        // the first word white, the rest blue
   logoLines:(S)=>{const w=S.name.split(/\s+/);return esc(w[0])+'<span>'+esc(w.slice(1).join(' '))+'</span>';},
   mailto:(S)=>S.email?'<a href="mailto:'+esc(S.email)+'">'+esc(S.email)+'</a>':'',
+  /* AC25: said only while the four links are there. Whoever changes these words reads the proofs of svc-stripe and pay-support in store/pages/proof.tsv again; the third is his to read (refund.html) */
+  stripeWhen:(S)=>'<strong>Stripe</strong>: only when you open Manage subscription'+(supportOn(S)?' or tap an amount under Support the app':'')+'.',
+  supportPay:(S)=>supportOn(S)?'<b>Support the app:</b> You pay on a page of Stripe. Stripe has your payment details and what you type there, such as your email, and keeps the records the law asks it to keep. In our account at Stripe we see your payment and your email, never your card number. Neither the app nor our database keeps anything about it.':'',
+  supportRefund:(S)=>supportOn(S)?'If you paid to support the app and did not mean to, contact us within 14 days of that payment, and we will review a refund request in good faith.':'',
   /* WB15: GitHub serves an address of its own, Cloudflare every other one (host/). Whoever changes these words reads the proofs of svc-github in store/pages/proof.tsv again */
   servedBy:(S)=>{const git=(a)=>/\.github\.io$/.test(new URL(a).hostname),G='<strong>GitHub Pages</strong>',C='<strong>Cloudflare</strong>',one=' serves the app. It logs each visitor\'s internet address, for security.';
     if(git(S.address))return G+one;return git(former(S))?C+' serves the app, and '+G+' does at its former address. Both log each visitor\'s internet address, for security.':C+one;}};
@@ -146,7 +168,7 @@ function fillHtml(text,S,file){
       const v=expand(a.v,S,where,true);if(v===null)drop(k);else put(k,v,attrs.indexOf(a));marks++;}
     const whole=get('data-app');let end=token.lastIndex,inner=null;
     if(whole){if(!whole.v)throw new Error(where+': the mark data-app is empty');if(/\//.test(m[4]))throw new Error(where+': an element that closes itself has no content to fill');
-      end=closes(text,tag,end,where);const other=get('data-app-else');let v=expand(whole.v,S,where,false);if(v===null&&other)v=expand(other.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
+      end=closes(text,tag,end,where);const other=get('data-app-else');let v=expand(whole.v,S,where,false);if(v===null&&other)v=other.v===''?'':expand(other.v,S,where,false);const cls=(get('class')||{v:''}).v.split(/\s+/).filter(x=>x&&x!=='ph');
       if(/\sdata-app[\s=-]/.test(text.slice(token.lastIndex,end)))throw new Error(where+': a mark stands inside another mark');
       if(v===null){const g=get('data-gap');inner=g&&g.v?g.v:GAP;put('class',cls.concat('ph').join(' '),0);}
       else{inner=v;if(get('class')){if(cls.length)put('class',cls.join(' '),0);else drop('class');}}
@@ -159,7 +181,7 @@ function fillHtml(text,S,file){
 function fillJs(text,S,file){
   const n=(text.match(JS_LINE)||[]).length;
   if(n!==1)throw Object.assign(new Error(file+': the line "const APP_SET={...};   // app-settings.json" must stand there once; it stands there '+n+' times'),{noLine:n===0});
-  const own={};for(const k of Object.keys(S))if(!NOT_IN_APP.includes(k))own[k]=S[k];
+  const own={},apart=/^functions\//.test(file)?NOT_IN_APP.concat(SUPPORT):NOT_IN_APP;for(const k of Object.keys(S))if(!apart.includes(k))own[k]=S[k];   // the server has no part in Support the app, so it does not get the links
   return {text:text.replace(JS_LINE,(m,a,b)=>a+JSON.stringify(own)+b),marks:1};
 }
 function fillManifest(text,S,file){
@@ -220,7 +242,13 @@ function pictureOld(root){
 const EMPTY_WORDS={seller:'the seller\'s name',email:'the support email',package:'the package name for the stores'};
 function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in: '+e.map(k=>EMPTY_WORDS[k]+' ("'+k+'")').join(', ')+'. Pages mark the place; nothing invents it.':'Nothing is empty.';}
 
-module.exports={appName,KEYS,MOVED,NEXT,MAKER,NOT_IN_APP,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,jpegSize,jpegNote,putNote,pictureFrom,pictureOld};
+// the words of a page that come with the links, as they read once the links are there: for whoever proves them before that day (store/pages/check.js)
+const COMES=['stripeWhen','supportPay','supportRefund'];const comes=(k,S)=>HTML_ONLY[k](Object.assign({},S,...SUPPORT.map(x=>({[x]:'x'}))));
+const saySupport=(S)=>'Support the app is '+(supportOn(S)?'on: its four payment links are filled in.':'off: its four payment links are empty.');
+// a bundle or any other file with the four links taken out of it, for the iPhone app. Each must stand there once: a link that is not found, or found twice, is an error and no silence
+function takeOut(text,S,where){for(const k of SUPPORT)if(S[k]){const q=JSON.stringify(S[k]),n=text.split(q).length-1;if(n!==1)throw new Error(where+': the link "'+k+'" stands there '+n+' times, not once');text=text.replace(q,'""');}return text;}
+
+module.exports={appName,SUPPORT,PAY_AT,COMES,comes,supportOn,supportTry,noSupport,saySupport,takeOut,KEYS,MOVED,NEXT,MAKER,NOT_IN_APP,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,jpegSize,jpegNote,putNote,pictureFrom,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];
@@ -228,14 +256,15 @@ if(require.main===module){
   try{
     if(cmd==='write'||cmd==='check'){
       const S=read(path.join(root,'app-settings.json'));const rows=compute(root,S),old=rows.filter(r=>!r.ok);
-      const was=cmd==='write'?movedWithoutAWord(root,S):null;
+      const was=cmd==='write'?movedWithoutAWord(root,S):null,tries=supportTry(S);
+      if(tries.length)throw new Error(tries.map(k=>'"'+k+'"').join(', ')+(tries.length>1?' are links':' is a link')+' of Stripe\'s test page (test_), where nobody can pay. Leave the test page in Stripe and copy the link again. A trial may have one: CT_SETTINGS, gates/build.sh');
       if(was)throw new Error('the address changes from '+was+' to '+S.address+'. What people have saved stays at the first one unless the app is told: write "'+MOVED+'": "'+was+'" in app-settings.json (gates/app-settings.js, MOVING TO A NEW ADDRESS), or "none" to leave it behind on purpose');
       if(cmd==='write'){for(const r of old)fs.writeFileSync(path.join(root,r.file),r.text);
         console.log('app-settings: '+(old.length?'wrote '+old.map(r=>r.file).join(', '):'every file already says what app-settings.json says')+' ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');}
       else if(old.length){console.log('OUT OF DATE: '+old.map(r=>r.file).join(', ')+(old.length>1?' do':' does')+' not say what app-settings.json says. Run: node gates/app-settings.js write');process.exitCode=1;}
       else console.log('app-settings: up to date ('+rows.length+' files, '+rows.reduce((s,r)=>s+r.marks,0)+' places)');
       const pic=pictureOld(root);if(pic){console.log('OUT OF DATE: '+pic);if(cmd==='check')process.exitCode=1;}
-      console.log('app-settings: '+sayEmpty(S));
+      console.log('app-settings: '+sayEmpty(S));console.log('app-settings: '+saySupport(S));
     }else if(cmd==='out'&&a[1]&&!a[1].startsWith('--')){
       const S=read(path.resolve(opt('--settings')||path.join(root,'app-settings.json')));const dir=path.resolve(a[1]);
       if(dir===root)throw new Error('out writes a trial somewhere else; for the tree itself use write');
