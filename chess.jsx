@@ -51,7 +51,7 @@ const STORE_KIND={
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
-  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_hintdue:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_hintdue:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_tour:skRec({id:skStr,uid:skStr},['id','uid']),ct_tourhide:skList(skStr) /* PL19 */,ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
   ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum),cards:skMap(skMap(skNum)) /* HM24 */}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
@@ -1673,18 +1673,18 @@ const tourDue=(t,at,g,now,seen)=>{const n=t.players.length,r=t.round,ps=tourPair
   for(const p of ps){if(p===mine)continue;const k=tourKey(p),s=seen[k];if(s===undefined)return {see:k};if(now>=t.roundAt+tourLong(t)+2500*at&&now>=(s.next||0))return {key:k,v:TOUR_GUESS[(s.n||0)%3],guess:1};}
   return null;};
 /* ONE PHONE'S PART IN A TOURNAMENT. It listens to the record and to his own game of the round, and once a second (look) writes what is due. on: draws; clock and dead (is there no line?) are for the gate */
-function tourHand(C,id,uid,o){o=o||{};const clock=o.clock||(()=>Date.now()),tell=o.on||(()=>{});let ung=null,gid=null,busy=false,wait=0,off=false,seen={},round=0;
+function tourHand(C,id,uid,o){o=o||{};const clock=o.clock||(()=>Date.now()),tell=o.on||(()=>{});let ung=null,gid=null,busy=false,wait=0,off=false,seen={},round=0;const quit=(f)=>{try{if(f)f();}catch(e){}};
   const H={id,t:undefined,g:undefined,now:()=>clock()+((C.srvOff&&C.srvOff())||0),
     hear(t){if(off)return;H.t=t;if(t&&t.round!==round){round=t.round;seen={};wait=0;}
       const m=t&&t.status==='live'?tourMe(t,uid,null):null,want=m&&m.p?id+'-'+tourKey(m.p):null;
       if(gid&&H.g&&H.g.status==='waiting'&&(want!==gid||m.res))C.tourLeft(gid).catch(()=>{});   // the game he waited in for nothing: its word stands in the record now
-      if(want!==gid){if(ung)ung();ung=null;gid=want;H.g=undefined;if(want)ung=C.tourGame(want,g=>{if(off||gid!==want)return;H.g=g;tell(H);});}
+      if(want!==gid){quit(ung);ung=null;gid=want;H.g=undefined;if(want)ung=C.tourGame(want,g=>{if(off||gid!==want)return;H.g=g;tell(H);});}
       tell(H);},
     look(){const t=H.t;if(off||busy||!t||t.status!=='live'||(o.dead||ctOffline)())return null;const now=H.now(),at=(t.ids||[]).indexOf(uid);if(now<wait||at<0||tourStale(t,now)||(t.out&&typeof t.out[at]==='number'))return null;
       const d=tourDue(t,at,H.g,now,seen);if(!d)return null;busy=true;const end=(ms)=>{busy=false;wait=Math.max(wait,H.now()+ms);},write=(w)=>C.tourWrite(id,x=>tourStep(x,w));
       const p=d.see?C.tourSee(id+'-'+d.see).then(g=>{if(g==='hidden'||(g&&g.status!=='waiting')){seen[d.see]={n:0};return null;}return write({key:d.see,v:tourAbsent(g)});}):write(d);
       return Promise.resolve(p).then(()=>end(500),e=>{const s=d.guess&&seen[d.key];if(s&&e&&e.code==='permission-denied'){s.n++;s.next=s.n%3?0:H.now()+60000;end(500);}else end(e&&e.code==='permission-denied'?5000:3000);});},
-    stop(){off=true;if(ung)ung();if(un)un();}};
+    stop(){off=true;quit(ung);quit(un);}};
   const un=C.tourWatch(id,t=>H.hear(t));return H;}
 const TOUR_IN_K='ct_tour';   // the tournament he is in, on this phone: {id, uid}. It is listened to wherever he is in the app, so that he hears of his game
 const tourInRead=()=>{try{const o=JSON.parse(localStorage.getItem(TOUR_IN_K)||'null');return o&&typeof o.id==='string'&&typeof o.uid==='string'?o:null;}catch(e){return null;}};

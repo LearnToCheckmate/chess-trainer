@@ -593,7 +593,7 @@ async function launch(opts={}){
         /* AC19 (batch 18): an account whose document was there and is not any more reads as deleted, and the app signs him out. So once the app has saved, the next start of the page finds a document: an empty one, which changes nothing on this device */
         load:async()=>{try{return sessionStorage.getItem('__ctProDoc')==='1'?{ctProgress:{}}:null;}catch(e){return null;}},save:async(d)=>{try{if(d&&d.ctProgress)sessionStorage.setItem('__ctProDoc','1');}catch(e){}},signOut:async()=>{},gameList:async()=>[],friendId(){return me.uid;},
         friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},
-        gameWatch:unsub(),nearbyList:unsub(),tourList:unsub(),tourWatch:unsub(),gameLeave(){},mmCancel(){}};
+        gameWatch:unsub(),nearbyList:unsub(),tourHas:async()=>true,tourList(cb){setTimeout(()=>{try{cb({open:[],mine:[]});}catch(e){}},0);return ()=>{};} /* PL19: the page is open and nobody has made a tournament; gates/drive/tour.js has some */,tourWatch:unsub(),gameLeave(){},mmCancel(){}};
       const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
       Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
     }catch(e){}});
