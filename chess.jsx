@@ -23025,7 +23025,7 @@ function AppMain(){
               {/* #555 B2, AUD-H06 (his answer 'one' on B10-STYLE-BUTTON): the Style chip that cycled the skin blind (or, without Pro, opened
                  the account sheet) is gone. Home has ONE Look and feel button; the style is chosen inside it (Look and feel -> Style), where
                  each skin previews and a locked one opens the same upgrade message. */}
-              {devOn&&_hcF&&!preview&&!fbOpen&&!recCap&&_devBtns(44)}
+              {devOn&&_hcF&&!preview&&!recCap&&_devBtns(44)}
             </div>
           </div>
           {/* #386 (A-05, "Keep them, just move them clear"): these two were position:fixed at the bottom-left
@@ -23040,7 +23040,7 @@ function AppMain(){
           {/* #549 item (88), orchestrator's ruling of 4 Nov 2026: THE HIDE IS KEPT, ON PURPOSE. While any instruction is up the dev row (Preview and feedback) stays off
               Home, because build-run 6d forbids that chrome in a recording. It is bounded by the instruction's own timer (armCapTimer above, one handle at a time)
               and, for a held card, by the bar's own Hide and Back controls - the bar is the route back while the row is gone. Gate 15 M12/M13. */}
-          {devOn&&!_hcF&&!preview&&!fbOpen&&!recCap&&(<div data-ct="home-devrow" style={{marginTop:14,display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>{_devBtns(34)}</div>)}
+          {devOn&&!_hcF&&!preview&&!recCap&&(<div data-ct="home-devrow" style={{marginTop:14,display:'flex',alignItems:'center',justifyContent:'center',gap:8}}>{_devBtns(34)}</div>)}
           {devOn&&BUILD_INFO&&<div data-ct="home-build" style={{marginTop:_hcF?2:9 /* #553 q23: 1px less, for the 12px line's 1px taller box, so Home's column keeps its height. #553 B2 (gate 141 TC-R217d): and 5px less again on a phone - 206fedca made the coach line 44pt (was 39), which put his phone's developer Home 5px over its room (734 in 729) and scaled it to 0.992; this dev-only margin, not a tap target and not in the player's Home, gives the 5px back so his phone is at scale 1 again */,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%',fontSize:12 /* #553 q23: was 11; a 12px line box cut the glyphs 2px (gate 26), so the line keeps its own box and the margin above gives the 1px back */,color:'rgba(255,255,255,.62)',letterSpacing:'-0.6px' /* LY3 (FMT-A-13): was .5, which cut the 51-glyph stamp with an ellipsis at 375 (394 in 351); drawn 0.6px closer, as the setup sheet's stamp is, it is whole (338 at 375 and 390; at 320 Home's column is scaled to fit, so it is whole there too) */,textAlign:'center',fontFamily:'ui-monospace,Menlo,Consolas,monospace'}}>Build {BUILD_INFO}</div>}
         </div>
       </div>)}
