@@ -26,10 +26,10 @@ if(typeof window!=='undefined'){for(const k of ['discover','puzzles','review','p
 function useCarved(k,now){const [,up]=useState(0),on=!!CARVED[k]&&_cvAt[k]!==2;
   useEffect(()=>{if(!CARVED[k]||now===false)return;let was=on;const f=(x)=>{const is=_cvAt[k]!==2;if(x===k&&is!==was){was=is;up(n=>n+1);}};_cvOn.add(f);carvedAsk(k);f(k);return()=>{_cvOn.delete(f);};},[k,now]);
   return on;}
-const CarvedPic=({k})=>(<img data-cv={k} src={carvedUrl(k)} alt="" draggable={false} decoding={_cvAt[k]===1?'sync':'async'} style={{display:'block',width:'100%',height:'100%',pointerEvents:'none'}}/>);
+const CarvedPic=({k,now})=>now===false&&_cvAt[k]!==1?null:(<img data-cv={k} src={carvedUrl(k)} alt="" draggable={false} decoding={_cvAt[k]===1?'sync':'async'} style={{display:'block',width:'100%',height:'100%',pointerEvents:'none'}}/>);
 const CARVED_R=.235;   // the corner of a tile is the picture's own, so nothing of the tile looks out behind it
 // px: the side of the picture, drawn over the middle of the sign of before (children)
-function Carved({k,px,now,children}){const on=useCarved(k,now);return on?(<span style={{position:'relative'}}><span style={{opacity:0}}>{children}</span><span style={{position:'absolute',left:'calc(50% - '+(px/2)+'px)',top:'calc(50% - '+(px/2)+'px)',width:px,height:px,borderRadius:px*CARVED_R,background:CARVED[k][1]}}><CarvedPic k={k}/></span></span>):children;}
+function Carved({k,px,now,children}){const on=useCarved(k,now);return on?(<span style={{position:'relative'}}><span style={{opacity:0}}>{children}</span><span style={{position:'absolute',left:'calc(50% - '+(px/2)+'px)',top:'calc(50% - '+(px/2)+'px)',width:px,height:px,borderRadius:px*CARVED_R,background:CARVED[k][1]}}><CarvedPic k={k} now={now}/></span></span>):children;}
 const _fire=<Carved k="streak" px={15}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13
 const rankSign=(i,px)=><Carved k={'rank'+i} px={px||15}>{PZ_TIERS[i].icon}</Carved>;   // the sign of a rank in a line, or larger
 const _human=<Carved k="game-human" px={16}>👥</Carved>;   // before Pass & Play
@@ -38,7 +38,7 @@ const _spark=<Carved k="brilliant" px={15}>{'\u2728'}</Carved>;   // before whos
    picture; children: what lies over the tile */
 const CARVED_SHADE='0 6px 14px rgba(0,0,0,.3)';   // the shadow his pick for Discover's pictures has (DISC_TILE_CLASSIC)
 function CarvedTile({k,s,now,style,hook,sign,sf,old,children}){const on=useCarved(k,now);
-  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:s*CARVED_R,boxShadow:CARVED_SHADE}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k}/></span>{children}</div>)
+  return on?(<div style={{...style,background:CARVED[k][1],border:'none',borderRadius:s*CARVED_R,boxShadow:CARVED_SHADE}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
     :(<div style={style}>{old()}{children}</div>);}
 /* #550 wording check TXT-01..04 (Kunal "Batch 10"; run-answers a43): the four legal pages still carry marked placeholders (contact email,
    operator, governing law, numbers of days, minimum age) because those facts are not given yet. While this is true the Menu says the

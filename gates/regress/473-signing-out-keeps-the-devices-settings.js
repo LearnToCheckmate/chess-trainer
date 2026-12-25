@@ -46,7 +46,7 @@ const STUB=(cfg)=>{const ss=(k,d)=>{try{const v=sessionStorage.getItem(k);return
     nearbyLeave:async()=>{},gameList:async()=>[],friendId(){return me.uid;},friendsWatch(){return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
-const HIS={ct_evalunder:'0',ct_graphsize:'half',ct_coachstyle:'owl'},REST={ct_sound:'0',ct_theme:'3',ct_pieceSet:'spatial'};
+const HIS={ct_evalunder:'0',ct_graphsize:'half',ct_coachstyle:'own-owl' /* RE-KEYED batch 18 HM28: a drawn look chosen since the elephant came */},REST={ct_sound:'0',ct_theme:'3',ct_pieceSet:'spatial'};
 const DATA={ct_learnprog:'{"MARK":{"learned":true,"days":["2026-11-01"]}}',ct_rating:'{"r":1234,"n":9}',ct_mymistakes:'[{"fen":"MARK"}]',ct_ccuser:'markplayer',ct_accts:'["cc:markplayer"]','chesstrainer.progress.v1':'{"solved":{"MARK":1}}'};
 const SEED=Object.assign({ct_pool:'3',ct_evalgraph:'1',ct_evalmig361:'1',ct_evalmig550:'1'},HIS,REST,DATA);
 // GONE = the seeded value is no longer there: the app writes its own defaults for some keys at the next start, so absence is not asked for (gate 137's rule)
