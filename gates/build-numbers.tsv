@@ -627,3 +627,4 @@
 556	built	-	c4c593d519d0	3345dedbbe8a	2026-12-16T21:17Z	build__1797281316505	build.sh	Bundle built and stamped #556. Recorded by gates/build.sh so the number resolves to an artefact.
 557	minted	-	-	-	2026-12-20T16:23Z	build__1797783639411	minted	batch 18 (directOpening_2026_12_20_batch18, 44 jobs)
 557	built	-	eb4d9f17acd7	05f84e2c8c08	2026-12-25T23:08Z	build__1797783639411	build.sh	Bundle built and stamped #557. Recorded by gates/build.sh so the number resolves to an artefact.
+557	built	-	07f21a5dd48c	0b744512d20a	2026-12-25T23:54Z	build__1797783639411	build.sh	Bundle built and stamped #557. Recorded by gates/build.sh so the number resolves to an artefact.
