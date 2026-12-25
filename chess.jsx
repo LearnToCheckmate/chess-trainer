@@ -11244,7 +11244,7 @@ const pageBoard=(top,foot,w)=>{const R=Math.floor(foot-top-8) /* the column's ow
    for what was tapped and the score, and the rule; sideways the board at the full height on the left and all the words beside it. It was a 300 wide board starting 369 from the top. */
 /* batch 18 LS39 (jobs/read-chess-notation-explains-three-more-signs-2026-12-23; the second app audit's B2-13 and B4-10; US-R390): A FIRST CARD WHOSE WORDS HOLD MOVE CODES ends with one
    line that opens this page, until the page has been opened once from anywhere (ct_notation; codesMem on a phone that will not store). hasCodes: a square, a move, castling or Black's three
-   dots; the first cards of 18 endgames hold none, and there the line would speak of codes that are not on the card. */
+   dots; the first cards of 19 endgames hold none, and there the line would speak of codes that are not on the card. */
 const CODES_SEEN='ct_notation';let codesMem=false;
 const codesSeen=()=>{if(codesMem)return true;try{return localStorage.getItem(CODES_SEEN)==='1';}catch(e){return false;}};
 const hasCodes=(t)=>/\bO-O\b|(?:\u2026|\.\.\.)[KQRBNa-hO]|\b[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8]\b/.test(String(t||''));

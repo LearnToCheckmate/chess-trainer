@@ -2069,6 +2069,7 @@ As a player learning an opening, a note does not tell me what the board beside i
 - A pawn given back or won back is given or won on the board, and a move called a retreat goes back. (TC-LS35-05, TC-LS35-06)
 - A piece's move is written without a hyphen. (TC-LS35-07)
 - None of the 81 places the audit found untrue carries the words it quoted; the five that stand are named with their ruling: four by the job's own, and the Englund card's "Black's ICBM", which is my own joke and no claim about the board. (TC-LS35-08)
+- A note does not send a bishop's eye through its own knight, and equal, level or better is what the app's own engine says too. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS35-09, TC-LS35-10)
 - At the mate of the Kieninger Trap the note says that the e2-pawn is pinned. (gate 526's pin reader, TC-LS28-02, reads that it is)
 - No note is longer than it was, and the moves of the lessons are the same.
 ### US-R378 Five gambit lessons teach the right move and tell me the true score
