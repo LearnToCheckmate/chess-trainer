@@ -346,6 +346,8 @@ const tourTable=(t)=>{const ps=t.players||[],n=ps.length,rows=ps.map((p,i)=>({i,
   rows.forEach((x,k)=>{x.place=k&&same(rows[k-1],x)?rows[k-1].place:k+1;});return rows;};
 const tourWinners=(t)=>tourTable(t).filter(x=>x.place===1);
 const tourStale=(t,now)=>t.status==='live'&&now-t.roundAt>TOUR_STALE_MS;
+const TOUR_WAIT_MS=24*3600000;   // one that has waited for players so long is shown to nobody any more (index.html, _tourList: the same number)
+const tourDead=(t,now)=>tourStale(t,now)||(t.status==='open'&&t.createdAt>0&&now-t.createdAt>TOUR_WAIT_MS);   // it holds nobody: he can make or join another one
 const tourMayStart=(t,uid,now)=>t.status==='open'&&t.ids.length>=TOUR_MIN&&t.ids.indexOf(uid)>=0&&(t.host===uid||(t.createdAt>0&&now>t.createdAt+TOUR_START_MS));
 /* where one player stands in the round that runs. g: the record of his game of this round, null while there is none, undefined while this phone has not heard. at: his place in the list, opp: the other's, white: his
    color. is: 'out' not in it | 'left' | 'bye' no game in this round | 'play' nobody has opened it | 'wait' he has, the other has not come | 'called' the other waits for him | 'on' it runs | 'done' (res: the result) */
@@ -1756,11 +1758,11 @@ function useTour(user,netOn,ARef){
   useEffect(()=>{const c=C(),h=hands.current,want=uid&&c&&c.tourWatch?[inId,tourHas===true?look:null].filter(Boolean):[];Object.keys(h).forEach(id=>{if(want.indexOf(id)<0||h[id].uid!==uid){h[id].stop();delete h[id];}});
     want.forEach(id=>{if(!h[id]){h[id]=tourHand(c,id,uid,{on:()=>draw(n=>n+1)});h[id].uid=uid;}});},[uid,inId,look,tourHas]);
   useEffect(()=>()=>{Object.values(hands.current).forEach(x=>x.stop());hands.current={};},[]);
-  useEffect(()=>{if(!uid||!(inId||look))return;const t=setInterval(()=>{Object.values(hands.current).forEach(x=>{x.look();});draw(n=>n+1);},1000);return ()=>clearInterval(t);},[uid,inId,look]);
+  useEffect(()=>{if(!uid||!(inId||look))return;const t=setInterval(()=>{Object.values(hands.current).forEach(x=>{x.look();});const b=hands.current[inId],r=b&&b.t;if(look||(r&&r.status==='live'&&b.now()<r.roundAt+TOUR_COME_MS+2000))draw(n=>n+1);},1000);return ()=>clearInterval(t);},[uid,inId,look]);   // drawn once a second only while a time is shown somewhere: on its page, and in the five minutes of a round
   const H=look?hands.current[look]:null,B=inId?hands.current[inId]:null,rec=H?H.t:undefined,mineNow=B&&B.t&&B.t.status==='live'?tourMe(B.t,uid,B.g):null;
   // which tournament he is in: the one he looks at, once he stands in its list; no longer when it is over, when he has left, or when it is gone
-  useEffect(()=>{if(rec&&uid&&rec.status!=='over'&&!tourStale(rec,H.now())&&rec.ids.indexOf(uid)>=0&&tourMe(rec,uid,null).is!=='left'&&inId!==rec.id)keepIn(rec.id);});
-  useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourStale(t,B.now())||tourMe(t,uid,null).is==='left')keepIn(null);});
+  useEffect(()=>{if(rec&&uid&&rec.status!=='over'&&!tourDead(rec,H.now())&&rec.ids.indexOf(uid)>=0&&tourMe(rec,uid,null).is!=='left'&&inId!==rec.id)keepIn(rec.id);});
+  useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourDead(t,B.now())||tourMe(t,uid,null).is==='left')keepIn(null);});
   // the two are in it: the game goes on the board. He sits at the page, or a card tells him
   const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen&&tourSel===inId);});
   const go=(v,id)=>{setTourMsg('');setTourAsk(null);setTourBusy(false);setTourSel(v==='detail'?id:null);setTourView(v);};
@@ -23769,7 +23771,7 @@ function AppMain(){
           <TopRow ct="tour-top" sides title="Tournaments" style={{marginBottom:8}} back={<TopBack ct="tour-back" label={_tl?'Back':'Back to all tournaments'} onClick={()=>{if(_tl){setTourOpen(false);return;}tourGo('list');}}/>} menu={<TopMenu ct="tour-menu" onClick={()=>setMenuOpen(true)}/>}/>
           {!netOn&&<NetOff k="tourney" style={{margin:'0 '+_safeX('right',16)+' 12px '+_safeX('left',16)}}/>}
           <div key={tourView+(_tt?_tt.id+_tt.status+_tt.round:'') /* another view, the start, a new round, the end: from the top again (he may have scrolled to Start, and his game stands first) */} style={{flex:1,minHeight:0,overflowY:'auto',padding:'0 '+_safeX('right',16)+' max(16px,env(safe-area-inset-bottom,0px)) '+_safeX('left',16)}}>
-            <TourPage {...TOUR.page} wide={vp.w>=620} dots={at=>setDots({at,uid:_tt.host,name:_tt.name,from:'tour',tour:_tt.id})} who={(p,at)=>setDots({at,uid:p.uid,name:p.name||'Player',from:'players'})}/>
+            <TourPage {...TOUR.page} wide={vp.w>=620} dots={at=>setDots({at,uid:_tt.host||_tt.id /* its host has deleted his account */,name:_tt.name,from:'tour',tour:_tt.id})} who={(p,at)=>setDots({at,uid:p.uid,name:p.name||'Player',from:'players'})}/>
           </div></div>);})()}
       {onlineInfo&&<div data-ct="online-info" style={{position:'fixed',top:'calc(env(safe-area-inset-top,0px) + 10px)',left:'50%',transform:'translateX(-50%)',zIndex:9998,background:'linear-gradient(135deg,rgba(110,168,254,.96),rgba(74,120,220,.96))',color:'#0d1626',borderRadius:14,padding:ONLINE_ACK_RE.test(onlineInfo)?'10px 16px':'10px 44px 10px 16px',fontSize:'clamp(14px,2.7vw,14px)',fontWeight:800,boxShadow:'0 8px 24px rgba(0,0,0,.5)',maxWidth:'92vw',textAlign:'center',animation:'ctDrop .4s cubic-bezier(.2,1.4,.4,1)'}}>{onlineInfo}{!ONLINE_ACK_RE.test(onlineInfo)&&(<button data-ct="online-info-close" aria-label="Dismiss" onClick={()=>setOnlineInfo('')} style={{position:'absolute',top:0,right:0,width:44,height:'100%',minHeight:40,background:'none',border:'none',color:'#0d1626',fontSize:18,fontWeight:900,cursor:'pointer',lineHeight:1}}>✕</button>)}<style>{'@media (prefers-reduced-motion: no-preference){@keyframes ctDrop{from{transform:translate(-50%,-16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}}'}</style></div>}
       {/* #372 CHARTER 2.5: the caption names the item id and what should be true right now, and each card holds its state for at least its own hold time (never under 5s), so the moment survives frame sampling; the last frame says RECORDING COMPLETE so a cut clip is obvious. */}

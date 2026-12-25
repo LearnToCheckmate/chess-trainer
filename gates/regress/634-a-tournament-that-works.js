@@ -45,6 +45,7 @@
 //        TC-PL19v A ROUND OPENS WHILE HE IS AT A PUZZLE: a card says whom he meets and how long there is; Later puts it away for that round; Go there opens the round
 //        TC-PL19ab A ROUND OPENS WHILE A CLOCK OF HIS RUNS (a game in Pass and Play): no card over the board; a line at the edge says it when the round opens and in the last minute; the card comes when the game is over
 //        TC-PL19ac ONE ONLINE GAME AT A TIME: Play says that another online game is still running; Quick match, that he is waited for at the tournament
+//        TC-PL19ad IN ONE TOURNAMENT AT A TIME: a second one is not made while he is in one; one nobody has started for a day holds nobody
 //        TC-PL19w zero app errors
 //  four (375x761; the app on four pages, a player each, on one store with the rules; gates/drive/many-pages.js)
 //        TC-PL19x Sam makes it, three join, he starts it; Robin never comes, Lee leaves in round 2; Rosa and Lee play a game to mate on the board, Sam and Rosa one that ends by resigning; the end stands on every page
@@ -335,6 +336,10 @@ async function page(geo){const T='page '+geo+' ',b=await L.launch({geo,name:'g63
       await seed({rec:live({roundAt:Date.now()-5000}),g:wait(P4.robin,null)});await b.open();await b.settle(500);await b.home().catch(()=>{});await b.tile('Play');await b.settle(500);await b.tapText(/^\W*\s*Online$/);await b.settle(400);await b.tapText(/^Continue\W*$/);await b.settle(600);await b.tapText(/Quick match$/);await b.settle(700);
       const m2=await b.page.evaluate(()=>(document.body.innerText.match(/You are waiting for [^\n]*first\./)||[null])[0]),q2=await b.page.evaluate(()=>window.__T.calls.includes('mmFind'));await keep('waits-and-quick-match');
       L.say(on&&m1==='Your other online game is still running. Finish it first.'&&!p1&&m2==='You are waiting for Lee Okafor in Friday blitz. Play that game first.'&&!q2,T+'TC-PL19ac one online game at a time: at Play with another one running, "'+m1+'"; at Quick match while he waits at the tournament, "'+m2+'"',{on,m1,p1,m2,q2});}
+    // (ad) one nobody started for a day holds nobody
+    if(geo==='kunal761'&&tc('ad')){await b.page.evaluate((o)=>{localStorage.setItem('ct_tour',JSON.stringify({id:'o1',uid:'u-robin'}));sessionStorage.setItem('g634',JSON.stringify(o));},{rec:REC({host:'u-robin',players:[P4.robin,P4.sam],createdAt:Date.now()-60000})});await b.open();await b.settle(300);await door();
+      const ask=async()=>{await go('tour-create');await b.page.locator('[data-ct="tour-name"]').fill('Evening cup');await go('tour-make');await b.settle(300);return b.page.evaluate(()=>({say:(document.querySelector('[data-ct="tour-msg"]')||{}).innerText||null,made:window.__T.calls.includes('create'),kept:localStorage.getItem('ct_tour')}));},r1=await ask();await go('tour-cancel');await put({rec:REC({host:'u-robin',players:[P4.robin,P4.sam],createdAt:Date.now()-9e7})});await b.settle(1200);const r2=await ask();
+      L.say(r1.say==='You are in a tournament already. Leave it first.'&&!r1.made&&r2.made&&!/already/.test(r2.say||''),T+'TC-PL19ad in one that waits for players, a new one: "'+r1.say+'"; when it has waited for a day it holds him no longer, and the new one is made',{r1,r2});}
   }catch(e){L.say(false,T+'the block stopped: '+String(e&&e.message||e).split('\n')[0].slice(0,240));await keep('stopped');}
   L.say(b.errs.length===0,T+'TC-PL19w zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();}
 // ── four pages ──
