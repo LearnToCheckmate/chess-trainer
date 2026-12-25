@@ -10690,13 +10690,13 @@ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatW
    each side its one king whatever it sees, so out of a grey wall it reads two bare kings, with 0.70 (SS11 of the final read, gate 580 TC-SC5u). Drawn pieces, also of
    the sets it has never seen, are named with 0.70 and more, the pieces of real boards with 0.39 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame.
-   A PICTURE THAT LIES ON ITS SIDE (SS8 of the final read, TC-SC5v): a phone held flat over a book can store the photo a quarter turn off, or upside down. The pieces are then named with 0.76 at the most; upside
-   down that was enough for a wrong position. So a reading less sure than SCAN_CLEAR is made again with the frame's corners taken from the next one on, up to four times, and the surest is taken (scanFindRead).
+   A PICTURE THAT LIES ON ITS SIDE (SS8 of the final read, TC-SC5v): a phone held flat over a book can store the photo a quarter turn off, or upside down. The pieces are then named with 0.79 at the most,
+   which was often enough for a wrong position (48 made pictures of the sets that may be tuned on, each read in its three wrong ways; as they lie none is under 0.85). So a reading less sure than SCAN_CLEAR is made again with the frame's corners taken from the next one on, up to four times, and the surest is taken (scanFindRead).
    Four looks are four chances for a board it cannot read: the pieces of real boards, named with 0.39 at the most as they lie, reach 0.57 in the surest of the other three ways (figures.json), so a turned reading
    counts from SCAN_TURNED on. One that is surest turned and does not reach that is no reading at all, for as it lies it would be a wrong one.
    scanUpright turns the picture itself with its corners, k quarter turns against the clock, where the player is still to look at it. sideStrips: how wide the phone's two side strips are, held sideways. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_TURNED=0.75,SCAN_MEN=3,SCAN_CLEAR=0.9;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_TURNED=0.75,SCAN_MEN=3,SCAN_CLEAR=0.85;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
