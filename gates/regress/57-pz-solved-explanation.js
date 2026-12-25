@@ -74,7 +74,7 @@ const solved=async(b)=>{const x=await Z.said(b);if(!x||!/^\u{1F389}/u.test(x.t))
 
 const goal=(b)=>b.page.evaluate(()=>{
   /* the task's line: its target, or since LY26 a tick once solved, then the task (or 'Solved' on a short phone); the innermost div that reads so */
-  const e=[...document.querySelectorAll('div')].filter(d=>/^(\u{1F3AF}|\u2713) /u.test((d.textContent||'').trim())&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];
+  const e=[...document.querySelectorAll('div')].filter(d=>/^(\u2713 )?((White|Black) to move|Solved$|Answer shown$)/.test((d.textContent||'').trim())&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];
   if(!e)return null; const card=e.parentElement, cr=card.getBoundingClientRect(), er=e.getBoundingClientRect();
   const cs=getComputedStyle(card);
   return {t:(e.textContent||'').replace(/\s+/g,' ').trim().slice(0,40), cardH:+cr.height.toFixed(2),
@@ -89,7 +89,7 @@ const giveable=(b)=>b.page.evaluate(()=>{
   // #428: textContent, not innerText - see goal() above. This note printed `null` on every solved state of the
   // fixed build, so the diagnostic written to let the build lane size the fix from a measurement was dead in
   // the exact state it was written for.
-  const line=[...document.querySelectorAll('div')].filter(d=>/^(\u{1F3AF}|\u2713) /u.test((d.textContent||'').trim())&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];
+  const line=[...document.querySelectorAll('div')].filter(d=>/^(\u2713 )?((White|Black) to move|Solved$|Answer shown$)/.test((d.textContent||'').trim())&&!d.querySelector('div')&&!d.closest('[role=dialog]'))[0];
   if(!line)return null; const card=line.parentElement, cr=card.getBoundingClientRect();
   const rows=[...card.children].map(c=>({t:(c.textContent||'').replace(/\s+/g,' ').trim().slice(0,28),h:+c.getBoundingClientRect().height.toFixed(2)}));
   const st=getComputedStyle(card);

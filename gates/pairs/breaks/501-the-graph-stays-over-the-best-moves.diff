@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2633606..483c4a8 100644
+index 4a98464..6e57200 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14617,7 +14617,7 @@ function AppMain(){
+@@ -14699,7 +14699,7 @@ function AppMain(){
         jumps, and a one-line reason ('Checkmate.') leaves two empty lines in it that the band below could not see. With data-ink the graph's band
         starts 6px under the last thing painted in the why box (the reason's last line, the engine line, the best line), so a short reason gives
         its unused lines to the graph and a full one leaves the graph out (under 40px) - nothing is ever drawn over text. */

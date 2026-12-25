@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2633606..5905124 100644
+index 4a98464..467a083 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2308,7 +2308,7 @@ const loadSteps=function*(sans,start){   // start: a set-up position (pgnStart's
+@@ -2318,7 +2318,7 @@ const loadSteps=function*(sans,start){   // start: a set-up position (pgnStart's
      if(!found)found=matchSanLenient(game,sans[i]); // tolerant fallback before giving up
      const typed=sans.raw&&sans.raw[i];
      if(!found){const d=sans.doubt;return (d&&d.i<=i&&i-d.i<=(d.near||PGN_DOUBT))?short(d.i,d):short(i,{why:'move',txt:typed||sans[i]});}

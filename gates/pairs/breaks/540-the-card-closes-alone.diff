@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2633606..f2eb0c3 100644
+index 4a98464..4eec846 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20857,7 +20857,7 @@ function AppMain(){
+@@ -20982,7 +20982,7 @@ function AppMain(){
       board three moves on in a line nobody had played, with the game's move marked in the strip. */
    const lineOff=()=>{bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setRevLineSel(null);setBestLineBoard(null);};
    const lineAway=()=>{lineOff();setBestLineSan('');setBestSay('');setPlayWhy('');setLineMiss(false);setOneAt(null);};   /* and with it its words, and what Best or Play it out showed beside it */

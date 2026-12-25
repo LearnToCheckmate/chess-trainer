@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2633606..4c0b730 100644
+index 4a98464..7168e83 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18003,8 +18003,7 @@ function AppMain(){
+@@ -18094,8 +18094,7 @@ function AppMain(){
       he types in the keys are the box's own, and with Alt, Command, Control or Shift the browser's. As with the buttons, a step stops Auto-play. */
    useEffect(()=>{
      if(!inReview||anaMode||homeScreen||reviewView==='summary')return;

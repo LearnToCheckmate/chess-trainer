@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17031,7 +17031,7 @@
+     if(!on){revPreOnRef.current=false;revPreNRef.current=0;return;}
+     /* WB6: an online game is asked again on a page of another size, and when one over days takes the place of one with a clock (an alert opens it over the other): the box of its days came unseen there, and
+        the board paid for it (336 of 375 at 375x667) */
+-    const key=_onUp?_gmKey:'',anew=!!key&&revPreKeyRef.current!==key;
++    const key=_onUp?_gmKey:'',anew=false&&!!key&&revPreKeyRef.current!==key;
+     if(!revPreOnRef.current||anew){
+       revPreKeyRef.current=key;revPreOnRef.current=true;revPreNRef.current=1;
+       let again=false;if(gameMore.x){setGameMore({key:'',x:0});again=true;}

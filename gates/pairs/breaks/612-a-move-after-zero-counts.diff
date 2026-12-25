@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 28b87d0..3310447 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8247,7 +8247,7 @@
-   if(!r||r.over)return r;
-   const hold=(o)=>({...r,left:runLeft(r,now),at:null,...o});
+@@ -8904,3 +8904,3 @@ function runDo(r,what,now,id){
    if(r.wait)return what==='go'?{...r,wait:false,at:now}:what==='stop'?hold({wait:false,over:'stop'}):r;   // still away, or the offer stands: nothing else counts
 -  if(r.at!==null&&runLeft(r,now)<=0)return hold({over:'time'});
 +  if(what==='tick'&&r.at!==null&&runLeft(r,now)<=0)return hold({over:'time'});
    if(what==='put')return {...r,ids:r.ids.concat(id)};
-   if(what==='stop')return hold({over:'stop'});
-   if(what==='away')return r.at===null?r:r.gone?hold({over:'gone'}):hold({gone:true,wait:true});

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..2026ebc 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8304,3 +8304,3 @@ const RIVAL_WAY=3;
+ const RIVAL_NONE=/^(?:\?*|white|black|player|opponent|anonymous)$/;
+-const rivalId=(site,name)=>{const n=String(name||'').trim().toLowerCase();return RIVAL_NONE.test(n)?null:site+':'+n;};
++const rivalId=(site,name)=>{const n=String(name||'').trim();return RIVAL_NONE.test(n.toLowerCase())?null:site+':'+n;};
+ function rivalPaste(g,mine){const t=String(g.pgn||''),at=/\[\s*(?:Site|Link)\s+"[^"]*lichess/i.test(t)?'li':/\[\s*(?:Site|Link)\s+"[^"]*chess\.com/i.test(t)?'cc':'',has=(s,n)=>(mine||[]).includes(s+':'+String(n||'').trim().toLowerCase());
