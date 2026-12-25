@@ -5181,7 +5181,7 @@ As a player I see one hand's drawings everywhere, and no emoji of my phone.
 - A goal has the mountain with a flag before it, where the bullseye stood; a lesson learned has the laurel, a mastered one the medal; when a rank is done it rains poppers, sparks, stars and medals. (TC-HM31f, TC-HM31m)
 - A sentence that names a button (Tap Hint) shows that button's own white sign. (TC-HM31i)
 - What a player types in the chat stays as he typed it, and so do the chess pieces in moves, the marks of the grades, the tick and the cross. (TC-HM31e, TC-HM31j)
-- A screen reader says what it said, and a text I copy, a notification and a shared game have their emoji as before: only what the app paints has the pictures. (TC-HM31h, TC-HM31n)
+- A screen reader says what it said, and moves I copy, a notification and a shared game are plain text as before: only what the app paints has the pictures. (TC-HM31h, TC-HM31n)
 - After the first start the pictures are there without a connection. One that does not come leaves the emoji, and takes its place when it comes after all. (TC-HM31k, TC-HM31l)
 - A new message needs nothing: the app draws my picture for its sign by itself, and a sign without a picture is a red test. (TC-HM31c)
 

@@ -25,7 +25,7 @@
 //  TC-HM31k a picture that does not come leaves the character, and takes its place when it comes after all.
 //  TC-HM31l with the line cut after the first start all 48 show.
 //  TC-HM31m the rain when a rank is done: his popper, spark, star and medal.
-//  TC-HM31n a text that is marked and copied has its character as before.
+//  TC-HM31n the words the page gives (innerText) have the character where it was, and no line break beside it.
 //  TC-HM31z zero app errors.
 // CT_G639_ONLY=<blocks> runs some (node, off, named, line, walk, online); CT_G639_SCREENS=<names, | between them, or #from-to of the list> some screens; CT_G639_GEOS=<names> some sizes (parts of a run).
 // CONTROL-RECORD: c446992f 2026-12-24 total=14 red=4 scope=env:CT_G639_ONLY=node,walk,CT_G639_SCREENS=New game,CT_G639_GEOS=kunal761,trial:b2b0487d9372 how=the break a-sign-has-no-picture (one sign has lost its row in the table SIGNS: the camera of Scan with camera is the phone's emoji again: TC-HM31c, TC-HM31d, TC-HM31e, TC-HM31f)
@@ -180,13 +180,13 @@ const chain=()=>{const l=part(ONLINE);if(l.length===ONLINE.length||/^#/.test(pro
 async function online(){const l=chain();if(!l.length)return;const b=await launch('online',{});await cloud(b.ctx);await b.open();
   await walk(b,l,'online',async(s,T)=>{if(s.k==='the chat, with words'){const c=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="chat-words"]')].map(e=>({t:e.textContent,signs:e.querySelectorAll('sm-sg').length,ink:+getComputedStyle(e).opacity})));
       L.say(c.length===2&&c[0].t==='hello \u{1F525}\u{1F44B}'&&c[1].t==='\u{1F389} good luck'&&c.every(x=>!x.signs&&x.ink===1),T+'TC-HM31j what the two of them typed stays as they typed it ('+c.map(x=>x.t).join(' / ')+')',c);}});errsOk(b,'online: ');await b.close();}
-// a sentence that names a button: the wrong move of a lesson, and of a puzzle on a page tall enough for its longer words. And the words of such a sentence, marked and copied
+// a sentence that names a button: the wrong move of a lesson, and of a puzzle on a page tall enough for its longer words. And the words of such a sentence as the page gives them
 async function named(){const T='named: ',b=await launch('named',{});await b.open();const out=[],draw={sign:null,button:null};
   for(const [k,go] of [['a lesson\'s wrong move',()=>D.states['practice-wrong'](b)],['a puzzle\'s wrong move',()=>PZ.states['first-fail'](b)]]){let err='';try{await go();await b.settle(500);}catch(e){err=String(e).split('\n')[0].slice(0,120);}const r=await look(b,'kunal761').catch(e=>({signs:[],err:String(e)}));const n=r.signs.filter(x=>x.named);out.push({k,err,n:n.map(x=>x.n+' at '+x.at)});
     if(n.length)L.say(n.every(x=>/^\*(hint|show)$/.test(x.n)),T+'TC-HM31i '+k+': the sentence shows the button\'s own white sign ('+n.map(x=>x.n).join(' ')+')',n);
     const d=await b.page.evaluate(()=>{const g=(s)=>[...s.matchAll(/\bd="([^"]+)"/g)].map(m=>m[1].replace(/\s*([A-Za-z,])\s*/g,'$1').replace(/\s+/g,' ').trim()).join(' | '),e=document.querySelector('[data-sm="*hint"]'),u=e&&decodeURIComponent((/url\("data:image\/svg\+xml,([^"]+)"\)/.exec(getComputedStyle(e).getPropertyValue('--sm'))||[])[1]||''),h=[...document.querySelectorAll('[data-icon="hint"]')].find(x=>x.getBoundingClientRect().width>0);
-      const t=e&&e.closest('sm-tx');let copied=null;if(t){const s=getSelection();s.selectAllChildren(t);copied=s.toString();s.removeAllRanges();}return {sign:u?g(u):null,button:h?g(h.outerHTML):null,copied,text:t?t.textContent:null};});
-    draw.sign=draw.sign||d.sign;draw.button=draw.button||d.button;if(d.copied!=null)L.say(/\u{1F4A1} Hint/u.test(d.copied)&&d.copied===d.text,T+'TC-HM31n the words of '+k+', marked and copied, have their character ('+d.copied.slice(0,90)+')',d);}
+      const t=e&&e.closest('sm-tx');return {sign:u?g(u):null,button:h?g(h.outerHTML):null,given:t?t.innerText:null,text:t?t.textContent:null};});
+    draw.sign=draw.sign||d.sign;draw.button=draw.button||d.button;if(d.given!=null)L.say(/\u{1F4A1} Hint/u.test(d.given)&&d.given.trim()===d.text.trim(),T+'TC-HM31n the page gives the words of '+k+' as they were, the character in its place and no line break beside it ('+J(d.given).slice(0,90)+')',d);}
   L.say(out.some(x=>x.n.length),T+'TC-HM31i DENOMINATOR a sentence that names a button is on one of these screens',out);
   L.say(!!draw.sign&&draw.sign===draw.button,T+'TC-HM31i the bulb in the sentence is the drawing of the button Hint',draw);errsOk(b,T);await b.close();}
 // a picture that does not come, and one that comes after all

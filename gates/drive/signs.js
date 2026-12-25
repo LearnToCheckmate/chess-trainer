@@ -38,5 +38,7 @@ const IN_PAGE=()=>{try{
 // the functions that look at the tree under an element, and those that know of the signs
 const LOOKS=/children|childElementCount|ElementSibling|ElementChild|childNodes|nodeType|nodeValue|createTreeWalker/,KNOWS=/sm-(tx|sg|ch)|data-sm\b/i;
 const READ=(o)=>window.__ctAsText?window.__ctAsText(o.src,o.arg):(0,eval)('('+o.src+')')(o.arg);
-function reader(page){for(const k of ['evaluate','evaluateHandle','waitForFunction']){const was=page[k].bind(page);page[k]=(fn,arg,...z)=>{if(typeof fn==='function'){const src=String(fn);if(LOOKS.test(src)&&!KNOWS.test(src))return was(READ,{src,arg},...z);}return was(fn,arg,...z);};}return page;}
+// the text of a function, once: null where it asks nothing of the tree or knows of the signs. A method written short (name(){..}) becomes a function, as Playwright does it
+const SRC=new WeakMap(),srcOf=(fn)=>{if(!SRC.has(fn)){let s=String(fn);if(!LOOKS.test(s)||KNOWS.test(s))s=null;else try{new Function('('+s+')');}catch(e){s=/^async\s/.test(s)?'async function '+s.replace(/^async\s+/,''):'function '+s;}SRC.set(fn,s);}return SRC.get(fn);};
+function reader(page){for(const k of ['evaluate','evaluateHandle','waitForFunction']){const was=page[k].bind(page);page[k]=(fn,arg,...z)=>{const src=typeof fn==='function'?srcOf(fn):null;return src?was(READ,{src,arg},...z):was(fn,arg,...z);};}return page;}
 module.exports={IN_PAGE,reader,LOOKS,KNOWS};
