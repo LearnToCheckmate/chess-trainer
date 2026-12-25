@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index df0dc1b5..5434d862 100644
+--- a/index.html
++++ b/index.html
+@@ -428,3 +428,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           if(k==='ctProgress'){ const now=obj(c), then=obj(was&&was.ctProgress); Object.keys(obj(x)).forEach(function(j){ if(x[j]===now[j]) return;
+-              if(now[j]!==then[j]) throw coded('ct/stale','The account has changed since it was read.'); put([k,j],x[j]); }); return; }
++              put([k,j],x[j]); }); return; }
+           if(k==='pz'){ const p=obj(c), more=function(j){ return (+x[j]||0)>(+p[j]||0); };

@@ -1,10 +1,8 @@
 diff --git a/functions/index.js b/functions/index.js
-index e69d274..1b5393a 100644
+index 956a952..2ee49cf 100644
 --- a/functions/index.js
 +++ b/functions/index.js
-@@ -568,5 +568,5 @@ const leftStore = {
-   removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
- };
+@@ -578,3 +578,3 @@ const leftStore = {
  exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
 -  try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
 +  try { return await clearLeftovers(leftStore, req.auth && req.data && req.data.uid ? {uid: String(req.data.uid)} : req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
