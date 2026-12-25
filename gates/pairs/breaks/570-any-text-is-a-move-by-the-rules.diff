@@ -1,0 +1,9 @@
+diff --git a/firestore.rules b/firestore.rules
+index 3221e71e..084d59e6 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -93,3 +93,3 @@ service cloud.firestore {
+           && (request.resource.data.status != 'waiting' || resource.data.status == 'waiting')
+-          && resultStands() && moveOk() && chatOk() && noticeOk()
++          && resultStands() && chatOk() && noticeOk()
+           && (!reaches() || !apart(seatUid(resource.data, 'w'), seatUid(resource.data, 'b')));

@@ -1,0 +1,8 @@
+diff --git a/firestore.rules b/firestore.rules
+index 3221e71e..08ad1b80 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -148,3 +148,2 @@ service cloud.firestore {
+         && request.resource.data.status in ['waiting', 'active']
+-        && request.resource.data.get('chat', []) is list && request.resource.data.get('moves', []) is list   // AO-14: a record in the place of a list also has a size
+         && request.resource.data.get('chat', []).size() == 0

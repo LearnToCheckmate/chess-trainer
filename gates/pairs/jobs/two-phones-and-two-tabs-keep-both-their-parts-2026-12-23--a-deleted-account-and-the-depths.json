@@ -1,0 +1,57 @@
+{
+ "job": "two-phones-and-two-tabs-keep-both-their-parts-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-7 and AO-23. In node, two devices on index.html's own lines and firestore.rules (gates/drive/bridge.js, rules.js): a second device never brings a deleted account back, by Friends' claim of a username or by any of the twelve doors that leave something of his; and the shipped merge of the review depth picked for each game. NOT COVERED: a device that still runs the older version, which writes blind and does bring it back.",
+ "gate": "gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js",
+ "env": {
+  "CT_G530_ONLY": "node"
+ },
+ "checks": [
+  "^node TC-AC15[lqrt] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-bridge",
+   "match": "^node TC-AC15l "
+  },
+  {
+   "name": "friends",
+   "match": "^node TC-AC15q "
+  },
+  {
+   "name": "the-doors",
+   "match": "^node TC-AC15r "
+  },
+  {
+   "name": "the-depths",
+   "match": "^node TC-AC15t "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "friends-brings-the-account-back",
+   "patch": "breaks/530-friends-brings-the-account-back.diff",
+   "why": "the claim of a username makes his account's document again where it is gone",
+   "mustFailIn": [
+    "friends"
+   ]
+  },
+  {
+   "name": "a-second-device-goes-on-as-before",
+   "patch": "breaks/530-a-second-device-goes-on-as-before.diff",
+   "why": "the doors do not ask whether his account is there: a game, a request, a block or an entry of his is written after the deletion",
+   "mustFailIn": [
+    "the-doors"
+   ]
+  },
+  {
+   "name": "one-depth-takes-the-others-away",
+   "patch": "breaks/530-one-depth-takes-the-others-away.diff",
+   "why": "the depths picked for his games are one value again, and the phone that picked last takes the other's picks away",
+   "mustFailIn": [
+    "the-depths"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}
