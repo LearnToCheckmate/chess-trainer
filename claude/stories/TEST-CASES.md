@@ -3816,7 +3816,7 @@ VOICE WOULD READ WRONGLY is the test's own reading (wrong), which knows nothing 
 
 | id | story | what it asserts |
 |---|---|---|
-| TC-LS47a | US-R445 | Gate 629, IN NODE: 40 texts are said word for word as they are written in the test: the job's five, a line of moves, the dots before Black's move, one of two moves, a way (f1 to g3 or h4), scores, mates, times, results, brackets, the bulb and the eye, the files; a header that its text begins with again is said once. |
+| TC-LS47a | US-R445 | Gate 629, IN NODE: 41 texts are said word for word as they are written in the test: the job's five, a line of moves, the dots before Black's move, one of two moves, a way (f1 to g3 or h4), scores, mates, times, results, brackets, the bulb and the eye, the files; a header that its text begins with again is said once. |
 | TC-LS47b | US-R445 | Gate 629, IN NODE: every text of the lessons, First steps (every wrong tap too), Tactics and Strategy (every wrong move of the 13 cards too), the great games, In your head and Look twice goes through the function, each source with its least number: no sign, no letter that is no word, no number a voice would read wrongly. |
 | TC-LS47c | US-R445 | Gate 629, IN NODE: the same over every hint, solved line and wrong move's line of the puzzles, every slip on Strategy's turns and the drill of his mistakes. |
 | TC-LS47d | US-R445 | Gate 629, IN NODE: the same over Review of his 40 games: the sentence, what is behind more, Coach's take and the engine's line. |

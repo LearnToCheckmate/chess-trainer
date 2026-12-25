@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11497,7 +11497,7 @@ function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!wo
+@@ -11498,7 +11498,7 @@ function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!wo
    const ask=()=>{drop();const u=new window.SpeechSynthesisUtterance(words);VOX.u=u;/* kept: a browser that lets go of it never says that it is through */u.voice=v;u.lang=v.lang||'en-US';u.rate=VOICE_RATE;u.pitch=1;u.volume=1;
      u.onstart=on;u.onboundary=on;u.onend=()=>{if(VOX.u===u)over();};u.onerror=(e)=>{if(VOX.u!==u)return;if(e&&e.error==='not-allowed'){VOX.open=false;over();}else if(begun)over();};try{S.speak(u);}catch(e){}};
    VOX.by=VOX.of=by;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;if(!busy())ask();

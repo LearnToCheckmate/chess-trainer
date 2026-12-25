@@ -9034,6 +9034,7 @@ function spoken(text){
   /* 2. a mark after a move is no word. Where the sentence ends on it, it is the full stop; a question stays a question */
   sub(/[\ue002\ue003]/g,(c,p,all)=>{const r=all.slice(p+1);if(!/^["'\u201d)]*(?:\s+["'\u201c(]*[A-Z\u00c0-\u00de]|\s*$)/.test(r))return '';
     return c==='\ue003'&&/\b(which|what|can|could|do|does|did|is|are|why|how|where|who|should|will|would|or)\b/i.test(all.slice(0,p).split(/[.!?]/).pop()||'')?'?':'.';});
+  sub('\\bthe (king|queen|rook|bishop|knight|pawn) move (?='+M+')',(c,man,p,all)=>at(new RegExp(M).exec(all.slice(p))[0]).w.startsWith(man+' ')?'':c);   /* 'the bishop move 11.Bxb5': the man is said once */
   /* 3. how they hang together: a way (f1-g3), a word tied to a square (the c3-knight), one or the other (Qe2/Bd3), a line of moves (e4 e5) */
   const keep=(w,ck,sq,way)=>{W.push({w,k:1,sq:sq||'',ck:ck||'',way:!!way});return '\ue000'+(W.length-1)+'\ue001';};
   sub(M+'(?:-'+M+')+',(p)=>{const a=p.split('-').map(at),f=a[0];return keep((f.man?f.man+' '+f.sq:f.bare?f.sq:f.w)+a.slice(1).map(x=>' to '+x.sq).join(''),a[a.length-1].ck,f.sq,true);});

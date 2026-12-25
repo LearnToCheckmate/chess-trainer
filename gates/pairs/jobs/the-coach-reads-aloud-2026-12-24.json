@@ -1,6 +1,6 @@
 {
  "job": "the-coach-reads-aloud-2026-12-24",
- "about": "Batch 18 LS47, gate 629's lines without a browser, TC-LS47a and e to j: 40 texts as they are said, every move of the 40 games said and read back on the board, the test's own reader, and the shipped voice on a stand-in with an iPhone's habits. NOT covered here: every sentence of the lessons, the puzzles and Review (TC-LS47b, c, d: the same function, minutes of machine time) and the page (the job file with --the-page). The source is read, so no bundle is built.",
+ "about": "Batch 18 LS47, gate 629's lines without a browser, TC-LS47a, e to j and u: 41 texts as they are said, every move of the 40 games said and read back on the board, the test's own reader, and the shipped voice on a stand-in with an iPhone's habits. NOT covered here: every sentence of the lessons, the puzzles and Review (TC-LS47b, c, d: the same function, minutes of machine time) and the page (the job file with --the-page). The source is read, so no bundle is built.",
  "gate": "gates/regress/629-the-coach-reads-aloud.js",
  "checks": [
   "TC-LS47[a-ju]"

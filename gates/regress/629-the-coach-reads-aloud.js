@@ -12,7 +12,7 @@
 // board: they are read back into a man, a square he comes from, a square he goes to, a capture, a check, by a reader written here (back), and the move that fits must be the one that was written.
 // IN A BROWSER: the bundle under test (CT_APP) with a voice of our own in the place of the phone's (aloud.js, VOICE): it has an iPhone's habits. The speaker is found by its name, the bubble by its ground.
 //  Block 'words' (Node):
-//  TC-LS47a the words themselves, 40 of them as they are written here: the job's five, a pawn that takes, a line of moves, the dots before Black's, a check said once, a way (f1-g3), one or the other (Bd3/Be2),
+//  TC-LS47a the words themselves, 41 of them as they are written here: the job's five, a pawn that takes, a line of moves, the dots before Black's, a check said once, a way (f1-g3), one or the other (Bd3/Be2),
 //           scores, mates, times, results, brackets, the bulb and the eye, the files, short names.
 //  TC-LS47b every sentence of the lessons, First steps, Tactics, Strategy, the great games, In your head and Look twice, the denominators named: none is read wrongly.
 //  TC-LS47c every hint, solved line and wrong move's line of the puzzles, Strategy's slips and the drill of his own mistakes: none is read wrongly.
@@ -55,8 +55,8 @@ function words(){const E=require('../engine-extract');L.note('chess.jsx '+E.SRC_
     ['\u2026Nxe4! The fork trick.','knight takes e4. The fork trick.'],['which squares can it reach from f4?','which squares can it reach from f4?'],['Nf1-g3/h4','knight f1 to g3 or h4'],['Bd3/Be2','bishop to d3 or bishop to e2'],['\u2026g6/\u2026Bg7','g6 and bishop to g7'],['hits c7/d6','hits c7 and d6'],['c3 + d4','c3 and d4'],
     ['it is +0.4 now (+0.4)','it is plus 0.4 now'],['from +0.3 to -2.5','from plus 0.3 to minus 2.5'],['M5, then -M3','mate in 5, then mate in 3 for Black'],['with 0:45 left, or 1:05','with 45 seconds left, or 1 minute 5 seconds'],['It ended 1-0.','It ended White won.'],['your 4-vs-3 majority, 9-10 moves','your 4 against 3 majority, 9 to 10 moves'],
     ['\u2717 a4 isn\u2019t it. Try again, or tap \u{1F4A1}.','pawn to a4 isn\'t it. Try again, or tap the bulb.'],['Tap \u{1F441} to see the move.','Tap the eye to see the move.'],['\u{1F4A1} Look at c3.','Look at c3.'],['The QGD is SOLID','The Queen\'s Gambit Declined is solid'],['Bxf7 takes the pawn','bishop to f7 takes the pawn'],
-    ['Your move (White) \u00b7 3 of 5','Your move, White, 3 of 5']];
-   const bad=W.filter(([t,w])=>say(t)!==w).map(([t,w])=>JSON.stringify(t)+' is "'+say(t)+'" and not "'+w+'"');L.say(W.length===40&&!bad.length,'TC-LS47a '+W.length+' texts are said as they are written here: 7.Qb3 "'+say('7.Qb3')+'", Bxf7+ "'+say('Bxf7+')+'", O-O "'+say('O-O')+'", e8=Q "'+say('e8=Q')+'", Nbd2 "'+say('Nbd2')+'"'+few(bad),bad);
+    ['Your move (White) \u00b7 3 of 5','Your move, White, 3 of 5'],['White\u2019s best reply is the bishop move 11.Bxb5 with check.','White\'s best reply is bishop takes b5 with check.']];
+   const bad=W.filter(([t,w])=>say(t)!==w).map(([t,w])=>JSON.stringify(t)+' is "'+say(t)+'" and not "'+w+'"');L.say(W.length===41&&!bad.length,'TC-LS47a '+W.length+' texts are said as they are written here: 7.Qb3 "'+say('7.Qb3')+'", Bxf7+ "'+say('Bxf7+')+'", O-O "'+say('O-O')+'", e8=Q "'+say('e8=Q')+'", Nbd2 "'+say('Nbd2')+'"'+few(bad),bad);
    const V=E.voiceWords||say,H=[['8. Re1+\n8.Re1+. The rook hits the file','rook to e1, check. The rook hits the file'],['7. Qb3\nBest\nIt hits f7 and b7.','queen to b3. Best. It hits f7 and b7.'],['3\u2026 Nf6\nDevelop and hit e4.','knight to f6. Develop and hit e4.']];const off=H.filter(([t,w])=>V(t)!==w).map(([t])=>JSON.stringify(t)+' is "'+V(t)+'"');
    L.say(!off.length,'TC-LS47a a header its text begins with again is said once, any other header is said'+few(off),off);}
   // ── f: the reader
