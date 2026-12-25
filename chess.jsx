@@ -9117,7 +9117,7 @@ const THEMES=[
   { name:"Royal",    light:"#ebe3cf", dark:"#6f5391", bg:"#170f28", glow:"rgba(150,110,190,.15)", accent:"#c6a24c", accent2:"#e7c869", rgb:"198,162,76", group:"medieval" },
   { name:"Candy",    light:"#ffe3ef", dark:"#e8729f", bg:"#291526", glow:"rgba(255,120,170,.14)", accent:"#ff7fb0", accent2:"#ffaecb", rgb:"255,127,176", group:"playful" },
 ];
-/* HM29: THE BOARDS OF THE CARVED SETS STAND BEHIND THE TWELVE and keep their numbers there (12 to 15), for the store and the account hold a board by its number. light and dark are the average colors of the picture; the
+/* HM29: THE BOARDS OF THE CARVED SETS STAND BEHIND THE TWELVE and keep their numbers there (12 to 15), for the store and the account hold a board by its number; one more color goes behind them. light and dark are the average colors of the picture; the
    accents, the ground and the road of the puzzles are those of the nearest of the twelve (like). */
 [['fort','Forest','#f3e8d0','#7e9876'],['court','Slate','#ecebe7','#708392'],['wood','Walnut','#f1d6a8','#9e6745'],['marble','Coral','#efe9e2','#964a4e']]
   .forEach(([set,like,light,dark])=>THEMES.push({...THEMES.find(t=>t.name===like),name:CSETS[set].name,set,like,light,dark}));
