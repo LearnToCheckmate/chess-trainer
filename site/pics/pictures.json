@@ -12,14 +12,14 @@
  },
  "review": {
   "file": "pics/review.webp",
-  "md5": "9adfc0cb1537a27e2d146ab885bd85a1",
-  "bytes": 44176,
+  "md5": "e15d3e341dc5257869ce068a7ad28cf0",
+  "bytes": 38336,
   "w": 560,
-  "h": 1213,
+  "h": 956,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "242002eaaddd",
-  "words": "Game review ⋯ ☰ . c3 g6 ?! 5 . xe5 !! xd1 ?? 6 . why ♚ Sam +1.7 6 5 4 3 b f g Brilliant !! ♔ Robin + 1 Black's best 3 1 dxe5 +1.7 2 Be6 +1.9 3 d5 +2.8"
+  "bundle": "b13f4113ec51",
+  "words": "Game review ⋯ ☰ . c3 g6 ?! 5 . xe5 !! xd1 ?? 6 . why ♚ Sam +1.7 6 5 4 3 b f g Brilliant !! ♔ Robin + 1"
  },
  "puzzle": {
   "file": "pics/puzzle.webp",

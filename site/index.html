@@ -10,8 +10,12 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <link rel="preload" as="image" href="pics/top-wide.webp?v=0812bf24" media="(min-width:560px)" fetchpriority="high">
 <link rel="preload" as="image" href="pics/top-phone.webp?v=9d48fa31" media="(max-width:559.98px)" fetchpriority="high">
-<!-- THE FRONT PAGE OF THE WEBSITE [WB2, batch 18 #557; jobs/a-front-page-for-the-website-2026-12-23]. Look A of his question 298 (dark, the app in front), with the words of
+<!-- THE FRONT PAGE OF THE WEBSITE [WB2, batch 18 #557; jobs/a-front-page-for-the-website-2026-12-23]. Look A of his question 298, with the words of
      his question 297: the headline and the first sentence are the ones the stores show. The review of your own games comes right after them.
+     THE TOP IS HIS OWN PICTURE since WB17 (question 335; jobs/the-front-page-gets-his-elephant-at-the-top-2026-12-24): a fort at sunset and an elephant on a chessboard, in the colors of the
+     app icon, with no screen of the app beside it. It comes in two cuts, a wide one and the part for a phone, asked for right here in the head; its place is kept from the start, so
+     nothing jumps when it comes. On a wide screen the words stand on its dark side, on a phone and an upright iPad it stands under them. No text here names a country. Gate 636 holds the top.
+     "More in the app" (WB16) is written by: node store/texts/check.js write.
      IT IS NOT LINKED FROM THE APP AND ASKS NOT TO BE LISTED (the robots line above) until he has an address for it.
      The name comes from app-settings.json through the marks (data-app; gates/app-settings.js writes it on every build): never type it here. Gate 516 refuses a typed name.
      The pictures are the app's own screens with an example game, made by: node site/pictures.js, which also writes the ?v= behind each name: a phone that has the app keeps
@@ -30,6 +34,8 @@ a{color:inherit}
 .hero .in{padding-top:26px}
 .art{display:block;position:relative;margin-top:18px;aspect-ratio:792/881;overflow:hidden}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;color:transparent}
+/* a picture that does not come leaves the plain ground: no torn-paper sign, no words over the words */
+.art img::after{content:"";position:absolute;inset:0;background:var(--bg)}
 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--bg),rgba(10,6,5,.7) 4%,rgba(10,6,5,.46) 10%,rgba(10,6,5,.18) 19%,rgba(10,6,5,0) 30%),linear-gradient(0deg,var(--bg),rgba(10,6,5,0) 9%)}
 .name{font-weight:800;font-size:18px;margin-bottom:34px}
 h1{font-size:clamp(34px,10.6vw,50px);line-height:1.04;font-weight:800;letter-spacing:-.028em}
@@ -102,7 +108,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
 <picture class="art"><source media="(min-width:560px)" srcset="pics/top-wide.webp?v=0812bf24" width="1672" height="941"><img src="pics/top-phone.webp?v=9d48fa31" width="792" height="881" fetchpriority="high" alt="A fort at sunset, and in front of it an elephant on a chessboard, carved in stone"></picture>
 </header>
 <main class="in panels">
-<section class="pan wide first"><div><h2>Every move explained</h2><p>Paste a game, or type your Chess.com or Lichess username and pick one. Every move gets a grade. For a mistake you see the reason and the better move.</p></div><span class="cut"><img src="pics/review.webp?v=9adfc0cb" width="560" height="956" loading="lazy" alt="The app reviewing a game: the move just played has its grade on the board, and the best replies are listed under it"></span><span class="cut more"><img src="pics/summary.webp?v=2c5c3e04" width="750" height="960" loading="lazy" alt="The summary of a reviewed game: the accuracy of both sides and how many moves got each grade"></span></section>
+<section class="pan wide first"><div><h2>Every move explained</h2><p>Paste a game, or type your Chess.com or Lichess username and pick one. Every move gets a grade. For a mistake you see the reason and the better move.</p></div><span class="cut"><img src="pics/review.webp?v=e15d3e34" width="560" height="971" loading="lazy" alt="The app reviewing a game: the move just played has its grade on the board, and the best replies are listed under it"></span><span class="cut more"><img src="pics/summary.webp?v=2c5c3e04" width="750" height="960" loading="lazy" alt="The summary of a reviewed game: the accuracy of both sides and how many moves got each grade"></span></section>
 <section class="pan"><div><h2>Your mistakes become practice</h2><p>The positions you got wrong come back as exercises. And there are 890 puzzles, each with a hint.</p></div><span class="cut"><img src="pics/puzzle.webp?v=86dfa111" width="750" height="960" loading="lazy" alt="A puzzle in the app: the board, and above it what to find"></span></section>
 <section class="pan"><div><h2>Lessons you play on the board</h2><p>Watch an opening move by move, with a short note beside each move. Then play the moves yourself, and the app tells you when one is wrong.</p></div><span class="cut"><img src="pics/lesson.webp?v=971b1946" width="750" height="960" loading="lazy" alt="A lesson in the app: a move of an opening on the board, and the note that explains it"></span></section>
 <section class="pan wide flip"><div><h2>A game when you want one</h2><p>Play the computer at the strength you choose, or play a friend.</p></div><span class="cut"><img src="pics/play.webp?v=bfe2a3ca" width="750" height="960" loading="lazy" alt="A game against the computer in the app"></span></section>

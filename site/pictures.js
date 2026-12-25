@@ -22,7 +22,7 @@ const {end}=require('../gates/drive/drawing');   // before the harness: the mach
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../gates/lib'),W=require('../gates/drive/showcase'),inTime=require('../gates/drive/in-time'),HIS=require('../gates/drive/his-picture');
 const OUT=path.join(__dirname,'pics'),LIST=path.join(OUT,'pictures.json');
 // h: the points of the screen kept, from its top (812 is the whole screen); w: the picture's own width in pixels; kb: the most it may weigh
-const CUT={review:{h:640,w:560,kb:42},summary:{h:480,w:750,kb:52},puzzle:{h:480,w:750,kb:52},lesson:{h:480,w:750,kb:52},play:{h:480,w:750,kb:52}};
+const CUT={review:{h:650,w:560,kb:42},summary:{h:480,w:750,kb:52},puzzle:{h:480,w:750,kb:52},lesson:{h:480,w:750,kb:52},play:{h:480,w:750,kb:52}};
 const want=process.argv.slice(2).length?process.argv.slice(2).filter(n=>n!=='his'):Object.keys(CUT);
 const md5=(b)=>crypto.createHash('md5').update(b).digest('hex');
 const PAGE=path.join(__dirname,'index.html');
