@@ -10169,13 +10169,14 @@ const noteOf=(o)=>({id:[...((a)=>{try{crypto.getRandomValues(a);}catch(e){for(le
    They are the player's who wrote them: a note keeps his account (uid, '' when nobody was signed in) and goes only while that one is signed in; signing out and deleting the account clear them with
    the rest (ctDeviceWipe), and moving to a new address leaves them here (moveKey). d: the note. tries. not: not before this time (the function takes no more today). pic: the picture's kind. */
 const NOTES_K='ct_notes',NOTES_DAY_K='ct_notesday',NOTES_OUT_K='ct_notes_out',NOTES_ON_K='ct_noteson',NOTES_DB='ct-notes';
-const NOTES={uid:'',open:false,his:false,at:null,busy:null,again:false,asks:null,pics:new Map(),mem:[],ends:new Map()};   // uid, open, his, at: what AppMain knows (who is signed in, is sending on, is it his own account, where he is); pics: this page's own copies of the pictures; mem: a note the full store did not take; ends: who waits for the end of which note
+const NOTES={uid:'',open:false,his:false,at:null,busy:null,again:false,asks:null,pics:new Map(),mem:[],ends:new Map()};   // uid ('' signed out), open, his, at: what AppMain knows (who is signed in, is sending on, is it his own account, where he is); pics: this page's own copies of the pictures; mem: a note the full store did not take; ends: who waits for the end of which note
 const noteToday=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();};
 const noteStored=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:{};}catch(e){return {};}};
 /* IS SENDING ON? The function sendNote answers {on:true} (HM27), and he turns it off by deleting it. Its last yes holds, also without a connection, until three days in a row had a connection and no yes:
    one bad line does not take the buttons away. noteAsk asks once a day at most (again: his own sheet asks each time), and only where there is a connection. '1' and '0' in ct_fblive stand for the
    answer in a gate. */
 const notesOpen=()=>{let f=null;try{f=localStorage.getItem('ct_fblive');}catch(e){}return f==='1'?true:f==='0'?false:noteStored(NOTES_ON_K).on===true;};
+NOTES.open=notesOpen();
 function noteAsk(again){let f=null;try{f=localStorage.getItem('ct_fblive');}catch(e){}const C=window.CTCloud,was=noteStored(NOTES_ON_K);
   if(f==='1'||f==='0'||ctOffline()||!C||typeof C.feedbackOn!=='function'||(!again&&was.d===noteToday()))return Promise.resolve(notesOpen());
   if(!NOTES.asks)NOTES.asks=Promise.resolve().then(()=>C.feedbackOn()).catch(e=>{if(ctOffline()||(e&&/cloud-not-ready|offline/.test(e.message||'')))throw e;return false;}).then(yes=>{const no=yes?0:was.d===noteToday()?(was.no|0):(was.no|0)+1,on=yes||(was.on===true&&no<3);
@@ -12200,7 +12201,7 @@ const ERR_ROW_K='ct_errrow';
 const ERR_ROW=(()=>{let n=0;for(const st of ['sessionStorage','localStorage']){try{const s=window[st],v=+s.getItem(ERR_ROW_K)||0;if(v>n)n=v;if(v)s.removeItem(ERR_ROW_K);}catch(e){}}return n;})();   // read as the file loads, and cleared: a page that opens well ends the row
 const errRowNow=()=>{let t=0;try{t=performance.now();}catch(e){}return (ERR_ROW>0&&t<120000)?ERR_ROW+1:1;};
 class CtErrorBoundary extends Component{
-  constructor(p){super(p);this.state={err:null,row:0,ask:0};}
+  constructor(p){super(p);this.state={err:null,row:0,ask:0,sent:''};}
   static getDerivedStateFromError(e){return {err:e||new Error('render error'),row:errRowNow()};}
   componentDidCatch(e,info){try{console.error('[ct] render error',e,info&&info.componentStack);}catch(_e){}
     for(const st of ['sessionStorage','localStorage']){try{window[st].setItem(ERR_ROW_K,String(errRowNow()));}catch(_e){}}}
@@ -12208,7 +12209,15 @@ class CtErrorBoundary extends Component{
     let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
     try{sessionStorage.removeItem(ERR_ROW_K);}catch(e){}
     await ctStartOver({set:own?{ct_owner:own}:{}});}
-  render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask;
+  /* HM26: THE SAME BUTTON HERE, and one tap sends: the error's text, where he was by the last drawing that went well (NOTES.at), and a picture of this page. It asks nothing, holds no sheet and leans on
+     nothing of the app that has stopped: whatever part of it fails, the rest goes. Where sending is not on yet his own account copies the text. */
+  async report(){if(this.state.sent)return;this.setState({sent:'busy'});let copy=null,at={ctx:'',fen:''},ctx='';try{copy=screenCopy();}catch(e){}try{if(NOTES.at)at=NOTES.at();}catch(e){}
+    try{const er=this.state.err,txt=String((er&&er.stack)||er).replace(/https?:\/\/[^\s)]*\//g,'');ctx=noteCut(noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen','Something went wrong'],['size',window.innerWidth+'x'+window.innerHeight],
+      ['error',noteCut((er&&er.message&&txt.indexOf(er.message)<0?er.message+' ':'')+txt,900)]])+(at.ctx?' \u00b7 before: '+at.ctx.replace(/^build=\S* \u00b7 /,'').replace(/ \u00b7 size=\S*/,''):''),NOTE.max.ctx);}catch(e){}
+    let how='wait';try{if(!NOTES.open){await navigator.clipboard.writeText('['+APP_SET.name+' feedback]\n'+ctx+(at.fen?'\nposition: '+at.fen:''));how='copied';}
+      else{const f=await Promise.race([screenPicture(copy),new Promise(ok=>setTimeout(()=>ok(null),6000))]).catch(()=>null);how=await noteSend(noteOf({kind:'error',ctx,fen:at.fen}),NOTES.uid,f,()=>this.setState({sent:'ok'}));}}catch(e){}
+    this.setState({sent:how==='wait'&&ctOffline()?'off':how});}
+  render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask,sent=this.state.sent,can=!ask&&(NOTES.open||NOTES.his);
     const B=(bg,ink)=>({minHeight:46,minWidth:160,padding:'0 16px',borderRadius:12,border:bg?'none':'1px solid rgba(255,255,255,.34)',background:bg||'transparent',color:ink,fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit'});
     return(<div data-ct="app-error" role="alert" style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',zIndex:99999}}>
       <div style={{maxWidth:360,margin:'auto'}}>
@@ -12220,7 +12229,10 @@ class CtErrorBoundary extends Component{
           <button onClick={()=>this.reset()} disabled={ask===2} style={{...B('','#ffb4b4'),borderColor:'rgba(255,120,120,.6)'}}>{ask===2?'Resetting\u2026':'Reset'}</button></div>)
         :(<div style={{display:'flex',flexWrap:'wrap',gap:10,justifyContent:'center'}}>
           <button onClick={()=>{try{window.location.reload();}catch(e){}}} style={B('#6ea8fe','#0b0d10')}>Reload</button>
+          {can&&(!sent||sent==='busy')&&<button data-ct="err-problem" disabled={!!sent} onClick={()=>this.report()} style={{...B('','#fff'),opacity:sent?.6:1}}>{sent?'Sending\u2026':'Report a problem'}</button>}
           {again&&<button onClick={()=>this.setState({ask:1})} style={B('','#fff')}>Reset this device’s data</button>}</div>)}
+        {can&&(sent&&sent!=='busy'?<div data-ct="err-say" role="status" style={{marginTop:14,fontSize:15,lineHeight:1.45,fontWeight:600}}>{sent==='copied'?'Copied. Paste it wherever it should go.':NOTE_SAYS[sent]}</div>
+          :<div data-ct="err-goes" style={{marginTop:14,fontSize:13,lineHeight:1.4,color:'rgba(255,255,255,.7)'}}>Report a problem sends the error, the screen you were on, the position and its moves, the app’s version, the size of your screen and a picture of this page. Nothing else.</div>)}
         <div style={{marginTop:14,fontSize:12,color:'rgba(255,255,255,.55)'}}>{'Build '+(BUILD_INFO||'dev build')}</div>
       </div></div>);}
 }
