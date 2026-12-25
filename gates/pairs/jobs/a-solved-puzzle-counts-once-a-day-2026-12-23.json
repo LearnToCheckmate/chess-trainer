@@ -83,6 +83,14 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "an-online-puzzle-shown-stays-shown",
+   "patch": "breaks/500-an-online-puzzle-shown-stays-shown.diff",
+   "why": "the daily puzzle opened again after a finish with the answer shown is a shown one still: solved by himself then it says 'You saw the answer' and counts for nothing, unless another puzzle was opened in between",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 1800

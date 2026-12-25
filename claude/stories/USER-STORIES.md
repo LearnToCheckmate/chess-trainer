@@ -3209,6 +3209,7 @@ As a player waiting for my game's review, I watch the board step through my game
 - Stop asks once, Stop review or Keep going; Keep going leaves it running; Stop review goes straight back to my games list and no review arrives after it. (TC-R389)
 - The moves already checked are kept, so starting the same review again picks up where it stopped and finishes. (TC-R390)
 - The review keeps running while I use another screen, and a "Your review is ready" banner appears there; its Open takes me to the finished review. (TC-R391)
+- When I have gone Home meanwhile, Home stays where it is under that card, and Later leaves me on Home. (TC-R557rr10)
 
 ### US-R437 While a review runs the board is as wide as my screen
 *Added in batch 18 (#557, builder seat B33), jobs/the-board-is-full-width-while-a-review-runs-2026-12-24 (RV87): Kunal's answer A on question 322, Thu 24 Dec 2026, "yes, full width", picked on a picture. The waiting screen gives its board the room its words leave, and two of its sentences took three lines and two: the board was 289 of 375 in the app on his phone, 226 at 375x667 and 127 at 320x568. The rest of this screen is US-R238.*
@@ -3409,7 +3410,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - The first time I finish a puzzle on a day it counts, for my streak, my day and my points. (TC-PZ17a)
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
-- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." (TC-PZ17l)
+- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." If I open it again and solve it by myself, it counts. (TC-PZ17l)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
 - A puzzle I finished with the answer shown earns no rank and keeps its points and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second points or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows, and knows whether I solved it or only saw the answer. A puzzle I solved on one phone is practice on the other; one I only finished with the answer shown still counts as solved when I solve it by myself on the other. (TC-PZ17i)

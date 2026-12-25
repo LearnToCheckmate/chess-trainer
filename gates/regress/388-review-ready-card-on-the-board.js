@@ -30,6 +30,8 @@
 //             (rev-summary) and the card is gone - at 320x568 and 1280x800.
 //  TC-R557rr9 A GAME WITH A CLOCK (the final read of batch 18, puzzles-tactics-1: the card lay over the board of his three minutes and the clock went on; a game with a clock is the same): a review that ends
 //             while the clocks of a game in front of him run brings no card; none lies over the result either; it is there when the result has gone. In Pass and Play, 5 minutes, fool's mate, at 375x761.
+//  TC-R557rr10 ON HOME: he starts a review from his list and goes Home while it runs. When it has ended the card lies over Home, and Home alone: the review's summary, as wide as the window, stood in front of Home
+//             from that moment on (seen by gate 568's TC-DR14q, 25 Dec 2026: Home's own line could not be tapped after Later). After Later its four tiles are under his finger, and Review opens the summary.
 //  and zero app errors at each geometry.
 // CONTROLS: gates/pairs/jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20.json (the banner back over the top row; the card
 // that goes by itself after 3 s; buttons under 44).
@@ -37,9 +39,10 @@
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=12 scope=trial:46467c2338b5 how=pairs break card-goes-by-itself (the card puts itself away after 3 s): rr5 red in all four situations
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=4 scope=trial:6f212fc89702 how=pairs break buttons-under-44 (Open the review and Later 36 tall): rr2 red in all four situations
 // CONTROL-RECORD: 2b3c5213 2026-12-25 total=6 red=3 scope=env:CT_G388_BLOCKS=clock,trial:c8882632ac11 how=#557 the final read (batch 18, B45): gates/pairs/breaks/388-the-card-lies-over-a-game-with-a-clock.diff - red: TC-R557rr9 (the card is up while his clock runs, and the steps after it are not reached); the real bundle 6 of 6
-// HOW TO RUN A PART: CT_G388_BLOCKS=card or clock (both by default); CT_G388_GEOS for the card's sizes.
+// CONTROL-RECORD: a4e59275 2026-12-25 total=6 red=3 scope=env:CT_G388_BLOCKS=home,trial:ac462416494c how=#557 (batch 18, B45): the tree 70457bb1, before the mend, which is what gates/pairs/breaks/388-the-summary-stands-in-front-of-home.diff brings back - red: TC-R557rr10 (the summary stands in front of Home behind the card, after Later none of the four tiles is under his finger, and Review cannot be tapped); the real bundle 6 of 6
+// HOW TO RUN A PART: CT_G388_BLOCKS=card, clock or home (all by default); CT_G388_GEOS for the card's sizes.
 const L=require('../lib');const RV=require('../drive/review');const D=require('../drive/lesson'),K=require('../drive/kept');
-const BLOCKS=(process.env.CT_G388_BLOCKS||'card,clock').split(',');
+const BLOCKS=(process.env.CT_G388_BLOCKS||'card,clock,home').split(',');
 const GEOS=(process.env.CT_G388_GEOS||'kunal761,se,w844h390,w1280h800').split(',');
 const LBL={kunal761:'375x761',se:'320x568',w844h390:'844x390',w1280h800:'1280x800'};
 const LATER={kunal761:1,w844h390:1};
@@ -68,8 +71,21 @@ async function clock(){const P='375x761 ';const b=await L.launch(L.geoOpts({geo:
     L.say(ended&&back&&!z.result,P+'TC-R557rr9 and it is there when the result has gone from the board',{back,z});
   }catch(e){L.say(false,P+'TC-R557rr9 could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));}
   L.say(b.errs.length===0,P+'TC-R557rr9 zero app errors',b.errs.slice(0,3));await b.close();}
+// rr10: Home under the card, by what lies under the middle of each of its four tiles
+async function home(){const P='375x761 ';const b=await L.launch(L.geoOpts({geo:'kunal761',name:'388-home',store:{ct_pool:'1',ct_demodone:'1'}}));
+  const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(await b.page.evaluate(f))return true;await b.page.waitForTimeout(100);}return false;},see=()=>b.page.evaluate(()=>{const on=(s)=>[...document.querySelectorAll('[data-ct="'+s+'"]')].some(e=>e.getBoundingClientRect().height>0),tile=(k)=>{const e=document.querySelector('[data-ct="tile-ic-'+k+'"]');if(!e)return false;const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&!!h.closest('[data-ct="home-scroller"]');};
+    return {card:on('rev-ready'),home:on('home-scroller'),summary:on('rev-summary'),tiles:['learn','puzzle','analyze','play'].filter(tile).length};});
+  try{await b.open();await RV.seed(b,RV.SEED);await b.open();await b.tile('Review');await b.settle(600);await b.page.locator('[data-ct="game-row"]').nth(1).click();const began=await until(()=>!!document.querySelector('[data-ct="ana-wait"]'),12000);await b.home();await b.settle(500);
+    const early=await b.page.evaluate(()=>!!window.__ctReview),s0=await see(),ended=await until(()=>!!document.querySelector('[data-ct="rev-ready"]'),75000);await b.settle(700);const s1=await see();if(process.env.CT_G388_SHOT)await b.shot(process.env.CT_G388_SHOT+'-home');
+    L.say(began&&!early&&ended&&s0.home&&s0.tiles===4,P+'TC-R557rr10 DENOMINATOR a review was running when he was on Home, with its four tiles under his finger, and it ended while he was there',{began,early,ended,s0});
+    L.say(s1.card&&s1.home&&!s1.summary,P+'TC-R557rr10 the card lies over Home, and the review\'s summary does not stand in front of Home',s1);
+    await b.tapCt('rev-ready-later',900);const s2=await see();L.say(!s2.card&&s2.home&&!s2.summary&&s2.tiles===4,P+'TC-R557rr10 after Later he is on Home as it was: '+s2.tiles+' of its four tiles are under his finger',s2);
+    await b.tile('Review');await b.settle(900);const s3=await see();L.say(s3.summary&&!s3.home&&!s3.card,P+'TC-R557rr10 and the tile Review opens the finished review',s3);
+  }catch(e){L.say(false,P+'TC-R557rr10 could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));}
+  L.say(b.errs.length===0,P+'TC-R557rr10 zero app errors',b.errs.slice(0,3));await b.close();}
 L.run(async()=>{
   if(BLOCKS.includes('clock'))await clock();
+  if(BLOCKS.includes('home'))await home();
   if(BLOCKS.includes('card'))for(const G of GEOS){const P=(LBL[G]||G)+' ';
     const b=await L.launch(L.geoOpts({geo:G,name:'388-'+G,store:{ct_pool:'1'}}));
     await b.open();await RV.seed(b,RV.SEED);await b.open();
