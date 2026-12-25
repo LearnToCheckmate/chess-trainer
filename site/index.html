@@ -8,8 +8,8 @@
 <meta name="description" content="Learn openings, solve puzzles, and see why a move in your game was a mistake.">
 <meta name="theme-color" content="#0a0605">
 <link rel="icon" type="image/png" href="../icon-192.png">
-<link rel="preload" as="image" href="pics/top-wide.webp?v=0812bf24" media="(min-width:760px),(min-width:560px) and (min-aspect-ratio:1/1)" fetchpriority="high">
-<link rel="preload" as="image" href="pics/top-phone.webp?v=9d48fa31" media="(max-width:559px),(max-width:759px) and (max-aspect-ratio:999/1000)" fetchpriority="high">
+<link rel="preload" as="image" href="pics/top-wide.webp?v=0812bf24" media="(min-width:560px)" fetchpriority="high">
+<link rel="preload" as="image" href="pics/top-phone.webp?v=9d48fa31" media="(max-width:559.98px)" fetchpriority="high">
 <!-- THE FRONT PAGE OF THE WEBSITE [WB2, batch 18 #557; jobs/a-front-page-for-the-website-2026-12-23]. Look A of his question 298 (dark, the app in front), with the words of
      his question 297: the headline and the first sentence are the ones the stores show. The review of your own games comes right after them.
      IT IS NOT LINKED FROM THE APP AND ASKS NOT TO BE LISTED (the robots line above) until he has an address for it.
@@ -67,16 +67,16 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
  footer .in{display:flex;justify-content:space-between;align-items:center}footer p{margin:0}
 }
 @media(min-width:1000px){.first .cut{margin-right:0}.first .more{display:block;flex-basis:250px;aspect-ratio:5/6;margin:56px 56px 0 20px}}
-/* an iPad held upright: the words, and the picture fills what is left of the first screen */
-@media(min-width:760px) and (max-aspect-ratio:999/1000){
+/* an iPad held upright, and every wide screen that is nearly as tall: the words, and the picture fills what is left of the first screen */
+@media(min-width:560px) and (max-aspect-ratio:1249/1000){
  .hero{display:flex;flex-direction:column;min-height:min(1180px,92vh)}
  .hero .in{width:100%;padding-top:34px}
- h1{font-size:64px}.lead{font-size:21px;max-width:30em}
+ h1{font-size:clamp(50px,8.3vw,64px)}.lead{font-size:21px;max-width:30em}
  .art{flex:1 0 470px;aspect-ratio:auto;margin-top:26px}
  .art img{object-position:100% 60%}
 }
-/* a computer, an iPad or a phone held sideways: the picture fills the top, its right edge kept, under a dark veil from the left where the words stand */
-@media(min-width:560px) and (min-aspect-ratio:1/1){
+/* a computer, an iPad or a phone held sideways: the picture fills the top, its right edge kept, under a dark veil from the left where the words stand. Under 5 to 4 the elephant would come to stand behind them */
+@media(min-width:560px) and (min-aspect-ratio:5/4){
  .hero .in{position:relative;display:grid;align-content:center;min-height:min(860px,92vh);padding-top:0}
  .hero .in>div{max-width:min(50%,560px)}
  .name{position:absolute;top:34px;margin:0}
@@ -99,7 +99,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
 <div class="stores"><a class="store" data-store="google">Google Play</a><a class="store" data-store="apple">App Store</a></div>
 </div>
 </div>
-<picture class="art"><source media="(min-width:760px),(min-width:560px) and (min-aspect-ratio:1/1)" srcset="pics/top-wide.webp?v=0812bf24" width="1672" height="941"><img src="pics/top-phone.webp?v=9d48fa31" width="792" height="881" fetchpriority="high" alt="A fort at sunset, and in front of it an elephant on a chessboard, carved in stone"></picture>
+<picture class="art"><source media="(min-width:560px)" srcset="pics/top-wide.webp?v=0812bf24" width="1672" height="941"><img src="pics/top-phone.webp?v=9d48fa31" width="792" height="881" fetchpriority="high" alt="A fort at sunset, and in front of it an elephant on a chessboard, carved in stone"></picture>
 </header>
 <main class="in panels">
 <section class="pan wide first"><div><h2>Every move explained</h2><p>Paste a game, or type your Chess.com or Lichess username and pick one. Every move gets a grade. For a mistake you see the reason and the better move.</p></div><span class="cut"><img src="pics/review.webp?v=9adfc0cb" width="560" height="956" loading="lazy" alt="The app reviewing a game: the move just played has its grade on the board, and the best replies are listed under it"></span><span class="cut more"><img src="pics/summary.webp?v=2c5c3e04" width="750" height="960" loading="lazy" alt="The summary of a reviewed game: the accuracy of both sides and how many moves got each grade"></span></section>

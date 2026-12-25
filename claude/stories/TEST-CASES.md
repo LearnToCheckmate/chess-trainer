@@ -4084,3 +4084,15 @@ CT_G636_GEOS takes some of the six sizes. The rest of the page is gate 517's. Th
 | TC-WB17l | US-R452 | Gate 636, once on a phone with a slow line: the words are there before the picture has come, within the time of the page before it had one, and one cut of it comes. |
 | TC-WB17m | US-R452 | Gate 636: one command draws the banner, 1024 by 500, and the shared link's picture, 1200 by 630, and refuses one that cuts the elephant, runs words into it or reads poorly. |
 | TC-WB17n | US-R452 | Gate 636: both say the name of app-settings.json and the front page's headline, and no address. |
+
+## Registered at batch 18 from the gate's own source - the store texts and the front page name what is new (gates/regress/522-the-store-answers-and-texts-are-true.js)
+
+WB16, jobs/the-store-text-names-what-is-new-2026-12-24 (question 332). The lines, their claims and the front page's own words stand in store/texts/texts.json; node store/texts/check.js write puts the panel "More in the app"
+into site/index.html. A line that is not true yet waits there under "waiting", whole, with the words of the app that keep it out. CT_G522_AT=firststeps,run3,great,spots runs the four screens alone.
+
+| id | story | what it asserts |
+|---|---|---|
+| TC-WB16a | US-R335 | Gate 522, IN NODE: First steps, 3 minutes, the great games and Trouble spots each have one line of their own in both versions of the text and one short sentence on the front page, each with its claim; their numbers are counted from the app (TC-WB11c). |
+| TC-WB16b | US-R335 | Gate 522, IN NODE: the front page's panel "More in the app" says what texts.json says. |
+| TC-WB16c | US-R335 | Gate 522, IN NODE: a line that waits is in no text, no claim and not on the front page; it is whole, with its reason, claim, screen and proof, and fits both stores with a name of 16 letters; at most one is on, and none while the app still says the opposite ("Wooden boards cannot be read yet"). |
+| TC-WB16d | US-R335 | Gate 522, at 375x761, signed out: each of the four is on the screen its claim names - lesson 1 of 10; 3 minutes; twelve games on two shelves; the trouble spot of a made-up player with fifty games, with its practice button. |
