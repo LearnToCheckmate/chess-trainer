@@ -1,8 +1,7 @@
 diff --git a/sw.js b/sw.js
-index 68cad2cf..63bd407a 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -94,3 +94,2 @@ async function openApp(e) {
+@@ -123,3 +123,2 @@
    if (r === 'new') { const next = (await sets()).filter((x) => x.whole).pop(); if (next && next.k !== now) { await caches.delete(now); now = next.k; } }
--  if (r === 'new' || whole.length > 1) later(keepPages());
+-  if (r === 'new' || whole.length > 1) later(keepPages(1)); else if (r === 'same') later(latePages());   // an opening with no connection is not one that has asked
    return fromSet(SET[0]);

@@ -1191,7 +1191,7 @@
   }
  },
  "cannot": {
-  "what": "pictures of boards the reader cannot read yet: how sure it is, one with another, of the pieces it names there; the app says that it cannot read them (chess.jsx scanPoor)",
+  "what": "pictures of boards the reader cannot read yet: how sure it is, one with another, of the pieces it names there, as the picture lies and, mostTurned, in the surest of the three other ways the app tries (chess.jsx scanFindRead); the app says that it cannot read them (scanPoor)",
   "reader": "c044ba78f108b00b78edcfb1b7f48274",
   "pictures": {
    "n": 74,
@@ -1208,8 +1208,10 @@
   },
   "leastKnown": 0.1054,
   "mostKnown": 0.3873,
-  "refused": 74,
-  "bound": 0.6
+  "bound": 0.6,
+  "mostTurned": 0.5675,
+  "boundTurned": 0.75,
+  "refused": 74
  },
  "at": "2026-12-24T21:19:50.630Z",
  "seconds": 0

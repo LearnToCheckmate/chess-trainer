@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4968,3 +4968,3 @@
+   /* the positions this game put into Practice mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
+-  let cards=0;if(uc&&!away){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
++  let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}
+   const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale&&!(fell&&com)?takePick(cost):'';   // c1: the first part, where it is that slip; the second where the end comes first and his slips had nothing in common
