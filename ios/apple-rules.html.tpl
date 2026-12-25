@@ -42,18 +42,15 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p class="lead">The App Review Guidelines, as Apple had them on 16 October 2026. Only the ones that matter for this app. Read on Apple's own page on 23 December 2026 and held against build #557 of the app.</p>
 
 <div class="sum">
-<b>Missing</b><span>2. They have to be done before the app is sent in.</span>
+<b>Missing</b><span>1. It has to be done before the app is sent in.</span>
 <b>Yours</b><span>5. They need your word, or a form you fill in.</span>
-<b>Met</b><span>24.</span>
+<b>Met</b><span>25.</span>
 </div>
 
 <h2>Missing</h2>
 <section class="rule no"><h3><b>4.8</b> Another sign in beside Google's</h3>
 <p class="small">Apple asks: Where Google's sign in is offered, one more has to stand beside it that takes only name and email and lets people hide the email.</p>
 <p>Sign in with Apple does that. It is built and switched off until your account at Apple exists. Switching it on also needs Apple's own logo file, which you download in step 7 of the steps.</p></section>
-<section class="rule no"><h3><b>2.1</b> Everything finished</h3>
-<p class="small">Apple asks: No gaps, no words that only hold a place.</p>
-<p>Two gaps in [brackets] are left on the legal pages, and the menu calls them drafts: the state and country whose laws count, and the number of days for a refund you give as a courtesy. Both are yours to say.</p></section>
 
 <h2>Yours</h2>
 <section class="rule"><h3><b>2.1</b> A way in for Apple</h3>
@@ -83,6 +80,9 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>The support page names {{email|an address that is still empty}}.</p></section>
 <section class="rule"><h3><b>1.6</b> Data is protected</h3>
 <p>Your progress can be read by you alone; a game by its two players.</p></section>
+<section class="rule"><h3><b>2.1</b> Everything finished</h3>
+<p class="small">Apple asks: No gaps, no words that only hold a place.</p>
+<p>No page of the app has a gap left, and none calls itself a draft. They name the maker today, and the company from the day it exists.</p></section>
 <section class="rule"><h3><b>2.3.7</b> A name of 30 letters at most</h3>
 <p>{{name}} fits.</p></section>
 <section class="rule"><h3><b>2.3.10</b> No other phone makers' names or signs</h3>
