@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..e10e05f 100644
+index 6bd6e6b..1ec6d9c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25503,7 +25503,7 @@ function AppMain(){
+@@ -26612,7 +26612,7 @@ function AppMain(){
            <div ref={sideBubRef} data-ct="rev-side-bubble" data-row={row} data-line={_sbSel?'1':undefined} data-his={sideBubHis===_sb.key?'1':undefined} data-sq={'abcdefgh'[_sb.mv.tc]+(8-_sb.mv.tr)} role="dialog" aria-label={'About '+String(_sb.txt).slice(0,40)} data-slot={_psBub?'1':undefined} style={{...(_psBub?{position:'relative',marginLeft:9 /* the tail's own room: the column cuts what stands left of it */,maxHeight:REV_BUB_H}:{position:'absolute',left:0,right:6,top:f?f.top:0,maxHeight:f?f.max:200}),visibility:f?'visible':'hidden',zIndex:70,display:'flex',flexDirection:'column',background:BG,color:'#15171c',borderRadius:16,boxShadow:'0 8px 28px rgba(0,0,0,.55)',padding:'4px 4px 10px 14px',boxSizing:'border-box'}}>
              <div data-ct="rev-side-bubble-head" style={{flex:'0 0 auto',display:'flex',alignItems:'center',gap:8,minHeight:36,fontSize:18,fontWeight:800,whiteSpace:'nowrap'}}>{_sb.head}
                <button data-ct="rev-side-bubble-close" aria-label="Hide the sentence" className="ct-hit44" onClick={()=>setSideBubOff(_sb.key)} style={{flex:'0 0 auto',marginLeft:_sbSel?0:'auto',width:36,height:36,display:'inline-flex',alignItems:'center',justifyContent:'center',background:'transparent',border:0,padding:0,color:'#55565e',fontSize:22,fontWeight:700,cursor:'pointer'}}>{'\u00d7'}</button></div>

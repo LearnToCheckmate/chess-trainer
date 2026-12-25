@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..b7c28c4 100644
+index 6bd6e6b..bc29e44 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17714,7 +17714,7 @@ function AppMain(){
+@@ -18662,7 +18662,7 @@ function AppMain(){
      /* RV79: a game on one device has two players at one phone, so its card counts both, as a pasted game's does. It counted White's alone, with nothing to say so: '?? 0' for a game Black lost by a blunder */
      const _onOne=!!(meta&&meta.key)&&String(meta.key).indexOf('pg:')===0&&(pasteRef.current.find(r=>'pg:'+r.id===meta.key)||{}).here==='p';
      if(meta&&meta.key){
@@ -11,7 +11,7 @@ index 2a6549d..b7c28c4 100644
        out.forEach((o,i)=>{const mc=res.positions[i].turn;if(uc&&mc!==uc){if(o.cls.label==='Brilliant')obril++;return;}const L=o.cls.label;if(L==='Brilliant')bril++;else if(L==='Best'||L==='Great')great++;else if(L==='Inaccuracy')inacc++;else if(L==='Mistake'||L==='Miss')mist++;else if(L==='Blunder')blun++;});
        // #331: a full review STAMPS the game (src:'review'). If a background estimate had shown more brilliants than
        // the review found, keep the old number as `was` so the row can say "review found N (estimate said M)" instead of
-@@ -17824,7 +17824,7 @@ function AppMain(){
+@@ -18772,7 +18772,7 @@ function AppMain(){
      }catch(e){}
      const bookN=_st.game?0:bookSound(openingBookPlies(playedSans,res.positions),(i)=>out[i]&&out[i].cls&&out[i].cls.label);   // #549 item (98): the named-position table as well as the lesson lines; #553: cut at the first Mistake, Blunder or Miss (bookSound)
      if(meta&&meta.key&&glStats()[meta.key]){   /* #550 answer a9 (item 73): the games list shows Best and Great apart, each the summary's own count for his side (effLabel, book applied) */

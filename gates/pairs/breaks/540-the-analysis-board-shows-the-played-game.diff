@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..c71cbf0 100644
+index 6bd6e6b..f564f94 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19862,7 +19862,7 @@ function AppMain(){
+@@ -20818,7 +20818,7 @@ function AppMain(){
    useLayoutEffect(()=>{const k=anaLeftRef.current;
      if(!anaModeRef.current||!review){anaLeftRef.current=null;return;}
      if(mode!=='analyze'||homeScreen){if(k)k.away=true;return;}

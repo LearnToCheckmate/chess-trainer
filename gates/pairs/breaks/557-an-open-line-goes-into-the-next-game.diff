@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..83dc40f 100644
+index 6bd6e6b..95ff625 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19850,7 +19850,7 @@ function AppMain(){
+@@ -20806,7 +20806,7 @@ function AppMain(){
       GAME, OR NONE, starts with nothing of the last one: not its arrow, its analysis board, its sheets, its walk along one grade, the bubble he had closed at a move, or a question half typed. What
       stays is his own choice for every game: the engine's line switched on in More, and whether the why bubble is open. */
-   const _revOf=!review?'':review.fromDrill?'board':(review.meta&&review.meta.live)?'live '+review.meta.live.url:'game '+(review.pgn||'');
+   const _revOf=!review?'':review.fromDrill?'board':review.fromLink?'link '+review.fromLink.t:(review.meta&&review.meta.live)?'live '+review.meta.live.url:'game '+(review.pgn||'');
 -  useLayoutEffect(()=>{lineAway();setRevAuto(false);},[_revOf,mode,reviewView,homeScreen]);
 +  useLayoutEffect(()=>{setRevAuto(false);},[_revOf,mode,reviewView,homeScreen]);
    useLayoutEffect(()=>{setBestSw(false);if(_revOf!=='board'&&anaModeRef.current){anaModeRef.current=false;setAnaMode(false);setAnaHist([]);_engRestore();}

@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..bf9b87d 100644
+index 6bd6e6b..e18e145 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19517,7 +19517,7 @@ function AppMain(){
+@@ -20473,7 +20473,7 @@ function AppMain(){
       board three moves on in a line nobody had played, with the game's move marked in the strip. */
    const lineOff=()=>{bestLineTokenRef.current++;setAnim(null);setSlideFromHide(false);setRevLineSel(null);setBestLineBoard(null);};
    const lineAway=()=>{lineOff();setBestLineSan('');setBestSay('');setPlayWhy('');setLineMiss(false);setOneAt(null);};   /* and with it its words, and what Best or Play it out showed beside it */
 -  useEffect(()=>{if(revLineSel)lineOff();},[ply,anaMode,engOn,mode]);
 +  useEffect(()=>{if(revLineSel)setRevLineSel(null);},[ply,anaMode,engOn,mode]);
    useEffect(()=>{
-     if(!REV_LINE_CARDS_ON||!(engOn||(revStream&&!padUp)||landRev)||!inReview||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
+     if(!REV_LINE_CARDS_ON||!(engOn||(revStream&&!padUp)||landRev)||!inReview||linkUp /* RV86: no three best moves beside a friend's game */||anaMode||!review||!review.positions){setRevLines(null);return;}   /* #554 q19 C: on an upright phone the three cards show at every position, engine line on or off */
      const pos=review.positions[ply];if(!pos){setRevLines(null);return;}

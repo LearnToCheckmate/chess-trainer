@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..889e24c 100644
+index 6bd6e6b..6db30ac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18240,7 +18240,7 @@ function AppMain(){
+@@ -19188,7 +19188,7 @@ function AppMain(){
      _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}
      acctFreshMark(acctId('li',u),false);let ok=false;
      try{

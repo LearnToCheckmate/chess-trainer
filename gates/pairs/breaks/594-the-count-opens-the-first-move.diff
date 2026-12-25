@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..be01a7a 100644
+index 6bd6e6b..758ea2d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9707,7 +9707,7 @@ function SumMoments({graph,rows,total,onGo,onAll,fit,narrow}){
+@@ -10211,7 +10211,7 @@ function SumMoments({graph,rows,total,onGo,onAll,fit,narrow}){
    const L=rows.slice(0,all?rows.length:n),cnt={padding:'0 2px',height:32,display:'inline-flex',alignItems:'center',color:'var(--ac2)',fontFamily:'inherit',fontSize:15,fontWeight:800,whiteSpace:'nowrap'};
    return(<div data-ct="sum-moments" style={{display:'flex',flexDirection:'column',gap:SUM_MOM_GAP,marginTop:fit?6:0}}>
      {graph}

@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..8541d95 100644
+index 6bd6e6b..18438bd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19855,7 +19855,6 @@ function AppMain(){
+@@ -20811,7 +20811,6 @@ function AppMain(){
      setRevMore(false);setRevDepthMenu(null);setShareOpen(false);setAskOpen(false);setAskDraft('');setAskMsg('');setGradeWalk(null);setGradeSay(null);setSumSkOpen(false);setGradeWord(-1);setSideBubOff('');setSideBubHis('');setRevBubOff('');},[_revOf]);
    /* and THE REVIEW THAT STARTS IS THE ONE HE GOES BACK FROM: one left open under a lesson, a puzzle or a game stood under the waiting screen, and Stop review, or Back to games on the panel of a review that failed,
       brought another game's review and not the list (US-R238). The last review stays one tap away there, on the list's own arrow. */
--  useLayoutEffect(()=>{if(analyzing&&review&&!review.fromDrill)setReview(null);},[analyzing]);
+-  useLayoutEffect(()=>{if(analyzing&&review&&!review.fromDrill&&!review.fromLink)setReview(null);},[analyzing]);
    /* THE ANALYSIS BOARD AS HE LEFT IT. It plays on the app's one board (game), and so do Play, the lessons and the drills: after "Play the computer from here" the tab Review showed the position that game had come to, as if
       he had tried it in the review. What stands on the analysis board is noted (anaLeftRef: of which review, the position, its last move); while he is elsewhere the note waits, and when he is back it is on the board again. */
    const anaLeftRef=useRef(null);

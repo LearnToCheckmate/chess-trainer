@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..ae6bcea 100644
+index 6bd6e6b..a7e07c9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18568,7 +18568,7 @@ function AppMain(){
+@@ -19516,7 +19516,7 @@ function AppMain(){
        /* RV71: and a game he pasted and reviewed before its account was here - its review is kept, and is counted for the account's card */
        /* and the other way round (the second reader's finding 12): a game he pasted while its account was on the list was counted on the account's card. When the account goes, the pasted card comes back and its review is
           kept, but its four counts were dashes. They are taken from that review; a game with none kept stays without */

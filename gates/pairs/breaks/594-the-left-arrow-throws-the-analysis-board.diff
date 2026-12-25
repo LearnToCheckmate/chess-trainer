@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..a3e065c 100644
+index 6bd6e6b..605358b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16696,7 +16696,7 @@ function AppMain(){
+@@ -17641,7 +17641,7 @@ function AppMain(){
       left one threw the board and every move he had tried away with no question; with a sheet open, or while he typed to Ask why, they stepped the game behind it, and his question went out about another move. In a box
       he types in the keys are the box's own, and with Alt, Command, Control or Shift the browser's. As with the buttons, a step stops Auto-play. */
    useEffect(()=>{

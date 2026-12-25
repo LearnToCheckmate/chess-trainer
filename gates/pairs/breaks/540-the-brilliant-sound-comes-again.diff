@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a6549d..519ef2a 100644
+index 6bd6e6b..1608cf5 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21612,7 +21612,7 @@ function AppMain(){
+@@ -22723,7 +22723,7 @@ function AppMain(){
    /* RV73 and RV76: ONCE EACH TIME THE MOVE COMES ON THE BOARD (chimeRef: the game and the move it last stood for). It played again when a deeper pass or the second look put the same review back behind him, and when he
       came back to Review from another tab, on a move that had not changed */
    const chimeRef=useRef('');
