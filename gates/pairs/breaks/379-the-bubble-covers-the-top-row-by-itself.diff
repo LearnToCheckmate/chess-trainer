@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6bd6e6b..de52c82 100644
+index 3067641..6d0ef9f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20545,7 +20545,7 @@ function AppMain(){
+@@ -20585,7 +20585,7 @@ function AppMain(){
        if(!f0||f0.top!==0||Math.abs(f0.tip-tip0)>=0.5||Math.abs(f0.anc-anc0)>=0.5||f0.max!==REV_BUB_H)setSideBubFit({top:0,max:REV_BUB_H,tip:tip0,anc:anc0,h:h0});
        const more0=sideMore(sideBubTxtRef.current);if(more0!==sideBubMore)setSideBubMore(more0);return;}
      const head=wrap.querySelector('[data-ct="rev-head"][data-side="1"]')||wrap.querySelector('[data-ct="pbar-top"]'),cards=wrap.querySelector('[data-ct="rev-lines"]');

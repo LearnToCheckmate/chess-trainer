@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6bd6e6b..b26738e 100644
+index 3067641..30f61d2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -26703,7 +26703,7 @@ function AppMain(){
+@@ -26746,7 +26746,7 @@ function AppMain(){
             the best-move and why chips) and the explanation (with the engine line when it is on) move into a sheet - one tap on the 'why' chip at the
             end of the move strip, or on the current move in the strip, opens it. The same elements, drawn in the sheet instead of the band. */
          const _revTall=revStream&&revFit.head;   /* #555 B2 one board height: the tall phones (700 and over), where the board reaches 226 */

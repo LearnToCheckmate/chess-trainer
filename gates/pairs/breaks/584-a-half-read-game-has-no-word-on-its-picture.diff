@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 6bd6e6b..69bd779 100644
+index 3067641..f2c4c82 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9818,7 +9818,7 @@ function shareLogo(svg){if(_shareLogo.p||!svg)return _shareLogo.p||Promise.resol
-     const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>res();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));}catch(e){res();}});}
+@@ -9819,7 +9819,7 @@ function shareKit(setName){const key=PIECE_SETS[setName]?setName:'classic';if(_s
+ function shareLogo(){return _shareLogo.p||(_shareLogo.p=new Promise(res=>{const im=new Image();im.onload=()=>{_shareLogo.im=im;res();};im.onerror=()=>{_shareLogo.p=null;res();};setTimeout(res,1500);im.src='./icon-192.png';}));}
  const shareResult=(rv)=>{const R=String((rv&&rv.headers&&rv.headers.Result)||''),last=(rv&&rv.plies&&rv.plies.length&&rv.plies[rv.plies.length-1].san)||'',mate=/#/.test(last);
    if(rv&&rv.meta&&rv.meta.live&&R==='*')return {short:'',words:'In progress'};
 -  if(rv&&rv.cut)return {short:'',words:cutNote(rv.cut)};   /* RV55: read only part of the way, so its accuracies and counts are of the moves before that one: where the result would stand the picture says so, in the words the review has at every move */
