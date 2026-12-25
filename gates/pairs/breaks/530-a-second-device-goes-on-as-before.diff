@@ -1,9 +1,9 @@
 diff --git a/index.html b/index.html
-index df0dc1b5..8be7f904 100644
+index f0b5bc09..fe4a54e6 100644
 --- a/index.html
 +++ b/index.html
-@@ -955,3 +955,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+@@ -965,3 +965,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
        /* AO-7: the doors that leave something of his where other players see it, and the one where he pays */
--      ['_gameCreate','_gameJoin','_mmFind','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
-+      ['_gameCreate','_gameJoin','_mmFind','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ return f.apply(C,arguments); }; });
+-      ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ await there(); return f.apply(C,arguments); }; });
++      ['_gameCreate','_gameJoin','_tourCreate','_tourJoin','_friendRequest','_friendAccept','_blockAdd','_nearbyJoin','_proCheckout'].forEach(function(k){ const f=C[k]; C[k]=async function(){ return f.apply(C,arguments); }; });
        /* #550 SEC-13: DELETE ACCOUNT. Google confirms it is this player FIRST, so a closed confirmation deletes nothing. Then every document
