@@ -2751,19 +2751,19 @@ function _had(p0,side,r,c,t){const y=p0.board[r]&&p0.board[r][c];if(!y||y.c===si
   return b;}
 function _newWin(g,side,p0,deep){const G=g.turn===side?g:{...g,turn:side,ep:null},m0=_pzMat(G,side),out={v:0,t:null,free:false};
   for(const m of getLegal(G)){const x=(G.board[m.tr]&&G.board[m.tr][m.tc])||(m.epCap?{t:'p'}:null),pr=m.promo&&/q/i.test(m.promo);if((!x&&!pr)||(m.promo&&!pr))continue;
-    const n=makeMove(G,m),got=_pzMat(n,side)-m0,on=Math.max(0,seeSq(n,m.tr,m.tc,n.turn));if(got-on<=out.v)continue;
+    const n=makeMove(G,m),got=_pzMat(n,side)-m0,on=Math.max(0,seeSq(n,m.tr,m.tc,n.turn));if(got-on<=out.v)continue;   // the cheap questions first: a man that wins no more than the best so far is asked nothing else
     const p=p0.board[m.fr]&&p0.board[m.fr][m.fc],had=x?_had(p0,side,m.epCap?m.fr:m.tr,m.tc,x.t):(p&&p.t==='p'&&p.c===side&&!p0.board[m.tr][m.tc]?got-on:0);
-    const v=got-(deep?Math.max(on,_newWin(n,n.turn,p0,0).v,_checkWin(n,p0)):on)-had;if(v>out.v){out.v=v;out.t=x?x.t:null;out.free=!!x&&!pr&&v===(SEEVAL[x.t]||0);}}
+    let v=got-had-on;if(v<=out.v)continue;if(deep){v=Math.min(v,got-had-_newWin(n,n.turn,p0,0).v);if(v>out.v)v=Math.min(v,got-had-_checkWin(n,p0));}if(v>out.v){out.v=v;out.t=x?x.t:null;out.free=!!x&&!pr&&v===(SEEVAL[x.t]||0);}}
   return out;}
-function _checkWin(g3,p0){let b=0;const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>12)continue;
+function _checkWin(g3,p0){let b=0;const me=g3.turn;for(const m of getLegal(g3)){const n1=makeMove(g3,m);if(!isInCheck(n1.board,n1.turn))continue;const rs=getLegal(n1);if(!rs.length||rs.length>12)continue;
     const x=g3.board[m.tr]&&g3.board[m.tr][m.tc],m3=_pzMat(g3,me)+(x?_had(p0,me,m.tr,m.tc,x.t):0);let lo=99;
-    for(const r of rs){const g=makeMove(n1,r);lo=Math.min(lo,_mateInOne(g)?99:_pzMat(g,me)-m3+_newWin(g,me,p0,0).v);if(lo<=b)break;}
+    for(const r of rs){const g=makeMove(n1,r),q=_pzMat(g,me)-m3+_newWin(g,me,p0,0).v;if(q>=lo||_mateInOne(g))continue;lo=q;if(lo<=b)break;}
     if(lo>b)b=lo;}return b;}
 function _drawByChecks(g3){const key=(g)=>g.board.map(r=>r.map(q=>q?q.c+q.t:'-').join('')).join('/');let work=0;
-  const go=(g,seen,d)=>{for(const m of getLegal(g)){if(++work>900)return false;const n1=makeMove(g,m);if(getStatus(n1)!=='check')continue;const rs=getLegal(n1);if(!rs.length||rs.length>3)continue;const at=seen.concat(key(g));
+  const go=(g,seen,d)=>{for(const m of getLegal(g)){if(++work>900)return false;const n1=makeMove(g,m);if(!isInCheck(n1.board,n1.turn))continue;const rs=getLegal(n1);if(!rs.length||rs.length>3)continue;const at=seen.concat(key(g));
       if(rs.every(r=>{const n=makeMove(n1,r);return at.includes(key(n))||(d>0&&go(n,at,d-1));}))return true;}return false;};
   return go(g3,[],3);}
-function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
+function _backFor(p0,g2,c,V0,took){try{const g3=makeMove(g2,c),me=g3.turn,back=seeSq(g3,c.tr,c.tc,me),W=_newWin(g3,me,p0,1),el=V0-took-W.v<1?W.v:Math.max(W.v,_checkWin(g3,p0)),real=V0-took-Math.max(back,el);
     if(_drawByChecks(g3))return {v:99,t:null,off:true,draw:true};
     if(el<=back||!(real<1||(el>back+1&&real<=V0-2.5)))return {v:back,t:null};
     const w=me==='w'?1:-1,D=(minimax(g3,2,-Infinity,Infinity,me==='w')-evaluate(g3.board))*w/100;if(D<el-1.2)return {v:back,t:null};
