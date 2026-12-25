@@ -764,7 +764,7 @@ const ICON_PIN={320:[19,20,21,21.1,22,23.5,24,24.3,24.5,25,25.9,26.6,27,28,29.3]
                   // #550 a21: 375x568 is under the header row's 700px, so no 23 (t76)
                   // 16 added at #550 H01: the compact Home's 44px dev buttons' glyphs, now on the first screen at 375x730 (they were below the fold)
                 390:[17,18,19,20,21,22,25,27,28],
-                kunal761:[17,19,20,21,21.1,22,23.5,24,24.3,24.5,25,25.9,26.6,27,28,29.3] /* RE-PINNED batch 18 LY24: 36 gone (the lesson X, TopBack's chevron now) */ /* QA43: 26 gone */ /* #555 B2, jobs/widen-the-input-space part (e): HIS PHONE, its own set
+                kunal761:[16,17,19,20,21,21.1,22,23.5,24,24.3,24.5,25,25.9,26.6,27,28,29.3] /* RE-PINNED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): 16 is the flag of Report a problem at Home's foot */ /* RE-PINNED batch 18 LY24: 36 gone (the lesson X, TopBack's chevron now) */ /* QA43: 26 gone */ /* #555 B2, jobs/widen-the-input-space part (e): HIS PHONE, its own set
                   (keyed by geometry before width): 375's set with 17 in and 16 out - measured on trial f27de6be0c4b (the #554 note's 'gains 17'); the 16 of the
                   compact Home's dev buttons is not on its first screen there. A drift guard, as every row here */};   // 23 dropped at #549 A3-R3: it was the lesson footer's pre-FootBtn glyph, measured gone at 390 on bb925b8d210d
 // TC-INV-03b's AND TC-INV-03c's PINNED SETS (ICON_PIN_EXTRA, ICON_PIN_BOTS) moved with their blocks to
