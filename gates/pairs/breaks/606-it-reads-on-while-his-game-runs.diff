@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a7eafa6..30504ae 100644
+index c1bcad8..552ccdb 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20962,3 +20962,3 @@ function AppMain(){
-     return look;};
--  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,week=weekUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
-+  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,week=weekUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+@@ -20967,3 +20967,3 @@ function AppMain(){
+       const o={cp:v.mate!==null?(v.mate>0?99900:-99900):v.cp,best:v.bestmove};if(S.size>4000)S.clear();S.set(q,o);return o;};};
+-  useEffect(()=>{if(!spotGo)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
++  useEffect(()=>{if(!spotGo)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
      (async()=>{

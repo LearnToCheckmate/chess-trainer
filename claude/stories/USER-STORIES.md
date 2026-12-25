@@ -3712,11 +3712,28 @@ As a player with games in the app, I am shown where I lose most in my own games,
 *Added in batch 18 (#557, builder seat B11), jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24 (DR17), found by the build on 24 Dec 2026 while it built LS40: the Train page did not know a Colle with an early c3.*
 As a player whose games are in the app, I read one number for an opening, wherever I look.
 - From your games on Train your openings lists my openings however their moves came: a Colle with an early c3, one begun with 1.Nf3 and one in the lesson's own order are one row. (TC-DR17b, TC-DR17c)
-- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost; with more than 500 games Trouble spots looks at the newest 500, what I played before them says little about now. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
+- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost; with more than 500 games Trouble spots looks at the newest 500, what I played before them says little about now. A tap on the row opens my games of it on the board (US-R442), and from there the lesson, whose card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
 - A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3, and where the other side chose the opening the row is "Against the French", a lesson that plays my color. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h, TC-DR17m, TC-DR17n)
 - The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
 - The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, if that is under what I usually score with that color; otherwise the line says where to start next. (TC-DR17l, TC-DR17i)
 - With 500 games the page opens as fast as before. (TC-DR17g)
+
+### US-R442 I walk through my own openings, move by move, on the board
+*Added in batch 18 (#557, builder seat B40), jobs/your-openings-move-by-move-2026-12-24 (DR22): his yes, as drawn, to the picture on question 325, 5:11pm ET on 24 Dec 2026. The names of my openings are US-R422's, the trouble spots US-R381's.*
+As a player whose games are in the app, I see at every move of my openings what was played, how often, and how those games ended, and I go on from there.
+- The board has the full width under the top row, my side at the bottom. Under it stand one move back, a box with the moves so far, how many of my games came here and how they ended, and the other color. Then come the moves, the most played first, each with its number, its results in words and in a bar. (TC-DR22k, TC-DR22l, TC-DR22b)
+- The position counts, not the order of the moves: two orders that meet are one, however late they meet, and a game counts once. The rows add up to the count above them, and the games that ended there are said. (TC-DR22c, TC-DR22d, TC-DR22e, TC-DR22n)
+- I tap a move to go on, or I move the piece on the board. A move none of my games made stays where it was, and the page says so. (TC-DR22n)
+- The other color shows the same position with my games of that color, or the last one on the way that I had with it. A second tap brings me back. (TC-DR22o)
+- The map goes as far as three of my games go together. Under that it says so and shows the games, and a tap opens a game's review. (TC-DR22r)
+- A tap on the box shows those games in the list of Review, with the moves in a chip over the list. Back leads to the page where I left it, by the arrow and on Android. (TC-DR22p)
+- A move that leads to one of my trouble spots says so. (TC-DR22g, TC-DR22k)
+- Where the app has a lesson or a side line for the position, its button stands under the moves; the lesson's arrow leads back to the page. (TC-DR22h, TC-DR22q)
+- One or two lines say in plain words how I stood after ten moves in these games and which move the engine likes. Nothing waits for them, they have their own place, and the engine is not asked while a review runs. (TC-DR22i, TC-DR22u)
+- I come here from a row of From your games on Train your openings, at that opening, and from a card on Trouble spots, at its position. (TC-DR22f, TC-DR22k, TC-DR22s)
+- Sideways, on an iPad and on a computer the moves stand beside the board. The board never moves or changes its size, and nothing is cut. (TC-DR22l, TC-DR22m)
+- With no games and with three the page says what is so, and with 500 it is there in half a second. (TC-DR22t, TC-DR22j)
+- The page works without a connection and keeps nothing on the phone, so the next player on it finds nothing of mine there. (TC-DR22o, TC-DR22k)
 
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
