@@ -103,7 +103,11 @@ L.run(async()=>{
   const w0=await evening({date:day(-1),count:2,streak:WAS}),w1=await evening({date:day(0),count:1,streak:WAS+1}),w2=await evening({date:day(-2),count:1,streak:9});
   L.say(w0.read===1&&w0.sent===1&&/^Keep your streak: Day 4\. One puzzle keeps it going\.$/.test(w0.says)&&w1.sent===0&&w1.why==='done'&&w2.sent===0,'TC-HM24b DENOMINATOR at half past seven a streak of yesterday gets one alert ("'+w0.says+'"), a day that is done none ('+w1.why+'), one that ended before it none',{w0,w1,w2});}
 
- for(const geo of GEOS){const P=geo+' ',full=geo==='kunal761',small=geo==='se',can=(k)=>on(k)&&(full||(small&&SMALL.includes(k)));let b=null;
+ // ── TWO PARTS AT A TIME [batch 18, B60, 25 Dec 2026, #557] ── this gate took 723 of its 900 seconds on the second machine, alone: nineteen browsers one after another, most of it settles with the machine idle. Each part at
+ // each size is a block of gates/drive/stage.js now, two wide, in the order they always ran in, with a browser and an account of its own as before. No L.say line and no wait is changed. CT_STAGE_SERIAL=1: one at a time.
+ const ST=require('../drive/stage')(L,{width:2}),at_=(geo,k)=>k!=='node'&&(geo==='kunal761'||(geo==='se'&&SMALL.includes(k))||(geo==='w568h320'&&k==='whole'));
+ if(GEOS.some(g=>PARTS.some(k=>at_(g,k))))await L.serve();   // two first launches at once would each start the bundle's server
+ for(const geo of GEOS)for(const part of PARTS)if(at_(geo,part))ST.play(part+' '+geo,async()=>{const P=geo+' ',can=(k)=>k===part;let b=null;
   const open=async(name,store,more)=>{b=await L.launch(L.geoOpts({geo,name:'623-'+name+'-'+geo,store:Object.assign({ct_pool:'3',ct_demodone:'1',ct_lastlesson:'0',ct_coachfree:'0'},KEPT,store||{})}));if(more)await more(b);await b.open();return b;};
   const errs=async(w)=>{const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));L.say(bad.length===0,P+w+': TC-HM24u zero app errors ('+bad.length+')',bad.slice(0,2));await b.close();b=null;};
   const at=(f,a)=>b.page.evaluate(f,a),store=()=>at(STORE),bub=()=>at(BUB);
@@ -208,7 +212,7 @@ L.run(async()=>{
       L.say(f&&!!h3&&h3.n===0&&h3.streak===WAS+1&&h3.warn&&s3.date===day(-1),P+w+': TC-HM24h the next day it opens at its end, which is no reading: Home says '+tell(h3),{q3,h3,s3});}catch(e){fail(w,e);}await errs(w);}
 
   // ── the whole day, and the words ──
-  if(can('whole')||(on('whole')&&geo==='w568h320')){const four={mistake:Object.fromEntries(MISTAKES.slice(4,8).map(c=>[c.fen+' '+c.uci,1]))};
+  if(can('whole')){const four={mistake:Object.fromEntries(MISTAKES.slice(4,8).map(c=>[c.fen+' '+c.uci,1]))};
     if(geo!=='w568h320'){await open('whole',{ct_daily:{date:day(0),count:2,streak:WAS},ct_daily3:{date:day(0),lesson:1,puz:1,ids:{one:1},cards:four},ct_mymistakes:MISTAKES.slice(0,4)});const w='The whole day';
      try{const h0=await home();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1200});await b.settle(700);const l=[];await ans(l,'right',['b2','b7'],RIGHT);let toast='';for(let i=0;i<12&&!toast;i++){toast=(await bub()).toast;if(!toast)await b.settle(150);}
        const h=await home(),s=await store();L.say(!!h0&&h0.n===2&&l.every(x=>x.ok)&&!!h&&h.n===3&&h.streak===WAS&&h.sub==='done for today'&&s.p===2&&/Today's 3 done! Streak safe\./.test(toast),P+w+': TC-HM24k a lesson, a puzzle and a drill are all three: '+tell(h)+', "'+(h?h.sub:'')+'", and the drill\'s screen said "'+toast+'"',{h0,h,s,l});
@@ -261,7 +265,8 @@ L.run(async()=>{
       const up=await at(()=>{for(let i=(window.__saved||[]).length-1;i>=0;i--){const p=window.__saved[i].ctProgress;if(p&&p.ct_daily3)return {d3:JSON.parse(p.ct_daily3),d:JSON.parse(p.ct_daily||'null')};}return null;});
       L.say(l.every(x=>x.ok)&&s0.n.mistake===2&&s0.p===0&&!!s1&&s1.p===2&&J(s1.keys)==='["drill:mistake","drill:wins"]'&&s1.streak===WAS+1&&!!h&&h.n===2&&h.streak===WAS+1,P+w+': TC-HM24o the other phone\'s three cards and this one\'s two are five, and its win is there too: '+tell(h),{s0,s1,h,mine});
       L.say(!!up&&up.d3.puz===2&&!!up.d3.ids['drill:mistake']&&!!up.d3.ids['drill:wins']&&!!up.d&&up.d.date===day(0),P+w+': TC-HM24o and what goes up to the account holds both: '+(up?J(up.d3.ids):'nothing was saved'),up);}catch(e){fail(w,e);}await errs(w);}
- }
+ });
+ await ST.all();
 },'623-the-drills-and-the-new-trainings-count-for-the-day');
 
 /* the player of gate 567: his forty games of September with their stored reviews, read by the app's own reader, and the made positions of the fixture. cards: the first spot's eight, in the order they are dealt,
