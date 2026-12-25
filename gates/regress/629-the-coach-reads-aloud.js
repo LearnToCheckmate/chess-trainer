@@ -29,7 +29,7 @@
 //  Block 'page' (a browser; CT_G629_GEOS, CT_G629_PARTS):
 //  TC-LS47k off: as the app ships, with Always in the store, no speaker, nothing asked of the voice, no row in the menu.
 //  TC-LS47l place: on seven screens - a lesson, First steps, a hint of Tactics, a Strategy lesson, a hint of Puzzles, a great game, Review's why - the speaker is 44 by 44, under its own middle, over no word, on no other
-//           button and not on the board.
+//           button and not on the board; a tap lights it on a disc that lies over no word, and a second one makes it dark.
 //  TC-LS47m place: the bubble is in the same place and as tall with the speaker as without it, and no line of it moves (where the text scrolls it gives the speaker a column of its own).
 //  TC-LS47n tap: one tap reads the bubble in words, from inside the tap; a second one stops it in the middle.
 //  TC-LS47o tap: the next bubble, a move, the background, the menu over it, the bubble's x and another screen stop it, and nothing else is read.
