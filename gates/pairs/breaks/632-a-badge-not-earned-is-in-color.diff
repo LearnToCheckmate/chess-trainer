@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 11e165a2..fec87d40 100644
+index 9bbdfddc..19b293f9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23856,3 +23856,3 @@ function AppMain(){
+@@ -24102,3 +24102,3 @@ function AppMain(){
                {ACHV.map(a=>{const got=earned.has(a.id);return(<div key={a.id} style={{borderRadius:14,padding:'14px 12px',textAlign:'center',background:got?'linear-gradient(150deg,rgba(240,212,138,.22),rgba(202,162,76,.08))':'rgba(255,255,255,.04)',border:got?'1px solid rgba(240,212,138,.5)':'1px solid rgba(255,255,255,.1)',boxShadow:got?SHADOW_BOX:'none',opacity:got?1:.62}}>
 -                <div data-ct="achv-badge" style={{height:72,display:'flex',alignItems:'center',justifyContent:'center',fontSize:30,lineHeight:1,marginBottom:9,filter:got?'none':'grayscale(1)'}}><Carved k={'badge-'+a.id} px={72}>{got?a.ic:'🔒'}</Carved></div>{/* HM28 (his word, 7:14pm ET on 24 Dec 2026): the badge is 72 points, and one that is not earned is the same badge in grey instead of the lock */}
 +                <div data-ct="achv-badge" style={{height:72,display:'flex',alignItems:'center',justifyContent:'center',fontSize:30,lineHeight:1,marginBottom:9}}><Carved k={'badge-'+a.id} px={72}>{got?a.ic:'🔒'}</Carved></div>{/* HM28 (his word, 7:14pm ET on 24 Dec 2026): the badge is 72 points, and one that is not earned is the same badge in grey instead of the lock */}

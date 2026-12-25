@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 11e165a2..1a0fadf6 100644
+index 9bbdfddc..51fc8e55 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -23,3 +23,3 @@ const carvedTell=(k,v)=>{if(_cvAt[k]!==v){_cvAt[k]=v;_cvOn.forEach(f=>f(k));}};

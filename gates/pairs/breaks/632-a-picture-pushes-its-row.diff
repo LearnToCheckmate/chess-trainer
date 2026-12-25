@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 11e165a2..59d86baf 100644
+index 9bbdfddc..74db25ac 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -33,3 +33,3 @@ const CARVED_R=.235,_cvR=(k,s)=>CARVED[k][2]?'50%':s*CARVED_R;   // the corner o
