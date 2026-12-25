@@ -762,8 +762,10 @@ L.run(async()=>{
      L.say(!!r&&!!r.coach&&r.saved>0,geo+': TC-R180 PRECONDITION the reference game reviewed as Black through a stored account: the coach line rendered and the review saved '+(r&&r.saved)+' position(s) to Practice your mistakes',r);
      const m=r&&r.coach&&r.coach.match(/^No move of yours is called a mistake or a blunder, but (one|\d+) cost enough to go into Practice mistakes\. Try (it|them) there\.$/); /* RE-KEYED batch 18 DR12 (question 309 and his rule HM21: a page has the words of its button): the drill is 'Practice mistakes' everywhere */
      const n=m?(m[1]==='one'?1:+m[1]):null;
-     L.say(!!m&&!/A clean game/.test(r.coach),geo+': TC-R180 a game whose labels show no mistake or blunder but whose moves went into the practice list is NOT called clean: the coach says both ("'+(r&&r.coach)+'")',r);
-     L.say(!!m&&n===r.saved,geo+': TC-R180 and the number it prints ('+n+') is the number of positions the same review saved ('+(r&&r.saved)+')',{n,saved:r&&r.saved});
+     /* RE-KEYED batch 18 (RV84, RV85 and the second reader's finding 11: a Miss counts as a slip in the coach's take): this game has Misses of his, so the take names what he left open, twice, instead of counting the positions */
+     const slip=/\b(One|Two|Three|Four|Once|Twice|\S+ times) you (left \S+ open|passed over)\b|\byou left \S+ open\b/i.test((r&&r.coach)||'');
+     L.say((!!m||slip)&&!/A clean game|No mistakes or blunders/.test(r.coach),geo+': TC-R180 a game whose labels show no mistake or blunder but whose moves went into the practice list is NOT called clean: the coach says what cost him ("'+(r&&r.coach)+'")',r);
+     if(m)L.say(n===r.saved,geo+': TC-R180 and the number it prints ('+n+') is the number of positions the same review saved ('+(r&&r.saved)+')',{n,saved:r&&r.saved});else L.note(geo+': TC-R180 the take names the slip and prints no number of positions, so there is none to compare with the '+(r&&r.saved)+' saved');
      const c=await coach(geo,'Scholar','w','Scholar','Victim',SCH);
      L.say(!!c&&c.saved===0&&/(?:^| )No mistakes or blunders on your side\. /.test(c.coach||'')&&!/cost enough to go into Practice/.test(c.coach||''),geo+': TC-R180 a game with nothing saved to practice is still told it had no mistakes or blunders (Scholar\'s Mate as White; saved '+(c&&c.saved)+'): "'+(c&&c.coach)+'"',c);
    }

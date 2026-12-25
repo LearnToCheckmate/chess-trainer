@@ -64,8 +64,9 @@ const lowSay=(tag,bs,more)=>{const h=bs.map(x=>x&&x.h);
 /* a legal game in which White has taken twelve pieces, for the stand-in cloud, with two long names */
 const TAKEN='f3 Nh6 a4 Rg8 c4 Nf5 a5 Nh4 b3 Nxf3+ Nxf3 c5 h3 b5 axb6 g6 bxa7 d6 axb8=Q Qa5 Rxa5 Ra7 Rxa7 g5 Rxe7+ Kxe7 Nxg5 d5 Nxh7 Bh6 cxd5 Rg6 Qxc8 Bf4 Qxc5+ Kd7'.split(' ');
 const twelve=(b,o)=>b.page.evaluate(([mv,o])=>window.__vc.push(Object.assign({moves:mv,moveAt:Date.now(),w:{uid:'u-me',name:'RobinHoodChess',rating:1523},b:{uid:'u-them',name:'MagnusTheThird',rating:1487}},o)),[TAKEN,o||{}]);
-const open=async(geo,go,friend)=>{const b=await L.launch({geo:L.geoKey(geo),name:'board-max',store:{ct_pool:'3'}});let ok=true;
-  if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000,friend:!!friend});await b.open('index.html?g=ABCDE');await b.settle(4000);}
+const DAYS={tc:{kind:'corr',days:3,label:'3 days'},clk:null};
+const open=async(geo,go,friend,days)=>{const b=await L.launch({geo:L.geoKey(geo),name:'board-max',store:{ct_pool:'3'}});let ok=true;
+  if(!go){await b.ctx.addInitScript(STUB,{meWhite:true,sinceMs:1000,friend:!!friend});if(days)await b.ctx.addInitScript((d)=>{Object.assign(window.__vc.doc,d);},DAYS);   /* over days from its first move, as a game is: one that changes its kind while it is played is no game a player can have, and its rows were counted for the other kind */await b.open('index.html?g=ABCDE');await b.settle(4000);}
   else{await b.open();try{await go(b);}catch(e){ok=false;}await b.settle(2000);}return {b,ok};};
 const LOW=process.env.CT_G128_ONLY==='low';   // CT_G128_ONLY=low: the low bars' lines (TC-R204k) and the online games they stand on, for their proof file; never the whole gate
 L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC-R204k only - this run cannot stand for the gate');
@@ -119,8 +120,8 @@ L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC
    L.say(s.vc,'TC-R204d online game 375x761: the fifth button opens chat and video call, with Video call on screen',s);
    await b.page.click('[data-ct="online-talk-close"]').catch(()=>{});await b.settle(400);
    await b.page.evaluate(()=>window.__vc.friends(false));await b.settle(300);   /* ON8: and no friend at the end, so the sixth button (Friend) is in the row that is measured */
-   /* the end of the game: the board holds - the finished game's six are one row of icons and the rating change takes the turn's place at the top */
-   await b.page.evaluate(()=>window.__vc.push({result:'1-0',status:'over',endBy:'resign',w:Object.assign({},window.__vc.doc.w,{rating:1500}),b:Object.assign({},window.__vc.doc.b,{rating:1480})}));await b.settle(2500);
+   /* the end of the game: the board holds - the finished game's six are one row of icons and the rating change takes the turn's place at the top (PL15: a game counts for the rating from two half-moves on) */
+   await b.page.evaluate(()=>window.__vc.push({moves:['e4','e5'],moveAt:Date.now(),result:'1-0',status:'over',endBy:'resign',w:Object.assign({},window.__vc.doc.w,{rating:1500}),b:Object.assign({},window.__vc.doc.b,{rating:1480})}));await b.settle(2500);
    const r2=await read(b);const g=await b.page.evaluate(()=>{const a=document.querySelector('[data-ct="online-over-actions"]');const bs=a?[...a.querySelectorAll('button')]:[];const rc=document.querySelector('[data-ct="rating-change"]');const q=rc&&rc.getBoundingClientRect();
      return {n:bs.length,on:bs.every(x=>{const q=x.getBoundingClientRect();return q.height>=43.5&&q.top>=0&&q.bottom<=innerHeight+0.5;}),names:bs.map(x=>x.getAttribute('aria-label')),rating:!!q&&q.height>0&&q.top>=0&&q.bottom<=innerHeight?rc.textContent:null};});
    L.say(g.n>=4&&g.names.includes('Rematch')&&g.names.includes('Leave')&&!!g.rating,'TC-R204h online game 375x761 PRECONDITION the game is over: its buttons and the rating change are up ('+g.names.join(', ')+'; '+g.rating+')',g);
@@ -153,7 +154,7 @@ L.run(async()=>{if(LOW)L.note('128 NARROWED by CT_G128_ONLY=low: TC-R204i and TC
    L.say(b.errs.length===0,'TC-R204 online game '+geo+' zero app errors',b.errs.slice(0,3));await b.close();}
   );
   /* TC-R204k, batch 18 B4: a game over days on his phone (B2 saw the low bar there), Pass and Play at 320x568 and the computer at 360x640 (B3's store pictures) */
-  for(const [geo,full] of LOW?[['w375h667',0]]:[['w375h667',0],['kunal761',1]])ST.play('Online game over days '+geo,async()=>{const {b,ok}=await open(geo,null);await twelve(b,{tc:{kind:'corr',days:3,label:'3 days'},clk:null});await b.settle(1200);const r=await read(b),T='TC-R204k over days, '+(full?'375x761':'375x667');
+  for(const [geo,full] of LOW?[['w375h667',0]]:[['w375h667',0],['kunal761',1]])ST.play('Online game over days '+geo,async()=>{const {b,ok}=await open(geo,null,false,true);await twelve(b,DAYS);await b.settle(1200);const r=await read(b),T='TC-R204k over days, '+(full?'375x761':'375x667');
    L.say(ok&&!!r.board&&Math.abs(r.board.w-r.vw)<=1,T+' PRECONDITION the game is open and its board is the screen width ('+(r.board&&r.board.w)+')',r.board);
    if(full){const h=(await inBar(b)).map(x=>x&&x.h);L.say(h.length===2&&h.every(v=>v===46),T+': both player bars are as tall as in his other games ('+h.join(' and ')+' of 46)',h);}else lowSay('over days, 375x667',await inBar(b),12);
    await b.shot('g128-days-'+geo);L.say(b.errs.length===0,T+': zero app errors',b.errs.slice(0,3));await b.close();}

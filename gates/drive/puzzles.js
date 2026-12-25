@@ -139,7 +139,11 @@ async function isUp(b,p){const on=await b.page.evaluate(()=>{const g=[...documen
   const want=p.fen.split(' ')[0].split('/').map(r=>r.replace(/\d/g,d=>'0'.repeat(+d)).replace(/[a-zA-Z]/g,'1')).join('');return on===want||on===[...want].reverse().join('');}
 // toPz(b,id) [PZ24]: from a puzzle of its rank (or Free play) to the puzzle with this id, as a player goes: a tap on the count, the number, Go. An older bundle has it at another number:
 // number 1 is tried too, and a puzzle that is not on the board after that is an error, never another puzzle taken for it
+/* WHERE A PHONE HELD SIDEWAYS HAS NO COUNT BOX (batch 18 WB6: the board has the whole height, so beside it at 667 by 375 and 568 by 320 the second row holds the four triangles and the number stands in the
+   line over the task), he turns the phone upright, picks the number there and turns it back. */
 async function toPz(b,id,wait){const q=place(id);if(!q)throw new Error('toPz: the pack has no '+id);
+  const vp=b.page.viewportSize();if(vp&&vp.width>vp.height&&vp.height<500&&!(await isUp(b,q.p))&&!(await b.page.locator('[data-ct="pz-count"]').first().isVisible().catch(()=>false))){
+    await b.page.setViewportSize({width:vp.height,height:vp.width});await b.page.waitForTimeout(700);try{return await toPz(b,id,wait);}finally{await b.page.setViewportSize(vp);await b.page.waitForTimeout(700);}}
   for(const k of [0,1]){if(await isUp(b,q.p))return q;await b.page.locator('[data-ct="pz-count"]').first().click({timeout:8000});await b.page.waitForTimeout(250);
     const all=await b.page.getAttribute('[data-ct="pz-go-num"]','placeholder');await b.page.fill('[data-ct="pz-go-num"]',String(k?1:new RegExp(' '+PACK.PZ.length+'$').test(all||'')?q.i+1:q.n));await b.page.click('[data-ct="pz-go-btn"]');await b.page.waitForTimeout(wait==null?500:wait);}
   if(!await isUp(b,q.p))throw new Error('toPz: '+id+' is not on the board');return q;}

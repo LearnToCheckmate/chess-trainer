@@ -36,7 +36,7 @@ L.run(async()=>{
       eng=await b.page.evaluate(()=>window.__ctReview&&window.__ctReview.engine);
       await R.startReview(b);await b.tapCt('rev-more',500);
       row=await b.page.evaluate(()=>{const d=document.querySelector('[data-ct="rev-depth-level"]');return d&&d.textContent;});
-      await b.page.mouse.click(8,8);await b.settle(300);await b.tapCt('rev-back',500);await b.tapText(/^‹ Back to games$/);await b.settle(900);
+      await b.page.mouse.click(8,8);await b.settle(600);/* HM14: two taps in one corner within 350 ms are a double tap, and its second does not fall through */await b.tapCt('rev-back',500);await b.tapText(/^‹ Back to games$/);await b.settle(900);
       c=await cards(b);
       await b.page.locator('[data-ct="game-depth"]').first().click();await b.settle(500);
       menu=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="depth-opt"]')].map(o=>o.getAttribute('aria-checked')==='true'));

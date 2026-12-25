@@ -295,15 +295,15 @@ L.run(async()=>{
     const T3=(id)=>SIDE+' TC-R235'+id+' ';
     const G={id:'g170side',at:Date.now()-1000,pgn:'[White "You"]\n[Black "Pip"]\n[Result "0-1"]\n[CTCoach "on"]\n\n1. e4 {'+NOTE1+'} e5 2. Nf3 Nc6 0-1',uc:'w',w:'You',b:'Pip',res:'0-1',n:4,notes:1};
     const b=await L.launch(L.geoOpts({geo:SIDE,name:'coach170-side',store:{ct_pool:'3',ct_coachgames:[G]}}));await b.open();
-    const rd=(b)=>b.page.evaluate((n1)=>({compact:((document.querySelector('[data-ct="rev-compact"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),chips:document.querySelectorAll('[data-ct="rev-why-chip"]').length,dots:document.querySelectorAll('[data-ct="rev-why-dot"]').length,vw:innerWidth,vh:innerHeight}),NOTE1);
+    const rd=(b)=>b.page.evaluate((n1)=>({compact:((document.querySelector('[data-ct="rev-compact"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),said:((document.querySelector('[data-ct="rev-side-bubble"]')||{}).innerText||'').replace(/\s+/g,' ').trim(),chips:document.querySelectorAll('[data-ct="rev-why-chip"]').length,dots:document.querySelectorAll('[data-ct="rev-why-dot"]').length,vw:innerWidth,vh:innerHeight}),NOTE1);
     let s1=null,s2=null,okS=true;
     try{await P.states['setup'](b);await P.pickBot(b,'Pip');await P.tapStart(b,900);await b.settle(400);await more(b);
       await tap(b,'[data-ct="more-coach-saved"]',500);await tap(b,'[data-ct="coach-saved-row"]',500);
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:180000});await b.settle(700);await R.startReview(b);
       await R.goPly(b,1);await b.settle(500);s1=await rd(b);await R.goPly(b,2);await b.settle(500);s2=await rd(b);}catch(e){okS=false;s1=s1||{err:e.message};}
-    L.say(okS&&!!s1&&s1.vw===761&&s1.vh===375&&/^1\/4\b/.test(s1.compact||'')&&s1.compact.indexOf(NOTE1)>=0,T3('h')+'PRECONDITION sideways, Review is at move 1 and the coach note is read in the move line itself ('+JSON.stringify(s1)+')',{s1});
+    L.say(okS&&!!s1&&s1.vw===761&&s1.vh===375&&/^1\. ?e4\b/.test(s1.compact||'')&&s1.said.indexOf(NOTE1)>=0,T3('h')+'PRECONDITION sideways, Review is at move 1 and the coach note is read in the bubble with the words of the move (RV42, take 4) ('+JSON.stringify(s1)+')',{s1});
     L.say(!!s1&&s1.chips===0&&s1.dots===0,T3('h')+'move 1 has his coach note and, sideways, the screen has no why chip and so no dot ('+(s1?s1.chips+' chips, '+s1.dots+' dots':'not read')+')',{s1});
-    L.say(!!s2&&/^2\/4\b/.test(s2.compact||'')&&s2.compact.indexOf(NOTE1)<0&&s2.chips===0&&s2.dots===0,T3('h')+'move 2 has no note and shows none, and no dot ('+JSON.stringify(s2)+')',{s2});
+    L.say(!!s2&&/^1(\.\.\.|\u2026) ?e5\b/.test(s2.compact||'')&&s2.compact.indexOf(NOTE1)<0&&s2.said.indexOf(NOTE1)<0&&s2.chips===0&&s2.dots===0,T3('h')+'move 2 has no note and shows none, and no dot ('+JSON.stringify(s2)+')',{s2});
     L.say(b.errs.length===0,T3('')+'zero app errors',b.errs.slice(0,3));await b.close();
   }
 },'170-coach-mode');

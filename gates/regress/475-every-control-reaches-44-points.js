@@ -280,7 +280,7 @@ async function people(g){const b=await open(g,'people',{pro:true,init:{content:'
   await guard('j',g+' Play nearby',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F4CD} Play nearby$');await all('^Find other players in your area','Play nearby',5);
     await b.page.locator('input[placeholder="ZIP or postcode"]').fill('10001');await P.tapBtn(b,/^Use$/,700);await all('^Players near you$','Play nearby on',4);});
   await guard('j',g+' Tournaments',async()=>{await b.open();await P.states['setup'](b);await b.settle(400);await tile('^\\u{1F3C6} Tournaments$');await all('^Friday blitz$','Tournaments',7);const to=async(name,word,tag,min)=>{await TOUR.open(b,name);await all(word,tag,min);await b.tapCt('tour-back',500);};
-    await to('Friday blitz','^PLAYERS','A tournament you host',5);await to('Sunday rapid','^PLAYERS','A tournament to join',6);await to('Office league','^YOUR GAME NOW$','Your game of the round',5);await to('Thursday three','^You win!$|wins!$','A tournament that is over',4);
+    await to('Friday blitz','^PLAYERS','A tournament you host',4/* the host has no three dots of the tournament, as PL19 draws it */);await to('Sunday rapid','^PLAYERS','A tournament to join',6);await to('Office league','^YOUR GAME NOW$','Your game of the round',5);await to('Thursday three','^You win!$|wins!$','A tournament that is over',4);
     await b.tapCt('tour-create',500);await all('^CLOCK FOR EVERY GAME$','Create a tournament',13);});
   errs(b,g,'Friends, Play nearby and Tournaments');await b.close();}
 

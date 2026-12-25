@@ -28,7 +28,7 @@ const L=require('../lib');const H=require('../drive/home');
 const LISTS=[
   {state:'discover-openings',tile:/^(?:🚀 )?Openings \d/,name:'Openings',one:'catalan',several:'sicilian',none:'zqxv',accent:'reti'},
   {state:'discover-gambits',tile:/^(?:⚔️ )?Gambits(?: & Traps)? \d/,name:'Gambits',one:null,several:'gambit',none:'zqxv'},
-  {state:'discover-endgames',tile:/^(?:👑 )?Endgames \d/,name:'Endgames',one:null,several:'king',none:'zqxv'},
+  {state:'discover-endgames',tile:/^(?:👑 )?Endgames \d/,name:'Endgames',one:null,several:'rook'/* 'king' stands in every one of the 22 since batch 18's words for them */,none:'zqxv'},
 ];
 // LS42: text -> what its old names add on that page: English: Reversed Sicilian is a line of the English Opening, and the Vienna Gambit, a gambit, one of the Vienna Game, which stands on the Openings page
 const OLD={Openings:{sicilian:['English Opening']},Gambits:{gambit:['Vienna Game']}};

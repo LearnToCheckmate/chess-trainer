@@ -55,7 +55,7 @@ const ST=require('../drive/stage')(L,{width:2});
 // batch 18 B3, QA33 (jobs/registers-canonise-375x730-after-r19-settled-761-2026-10-06): THE DRILL SEVEN's phone member is 375x761 with insets
 // 51,31 (L.TA7 kunal761, prompts/common R19) in place of 375x730, so the 375x730 pin (-186) left with it and 375x761 was MEASURED, not derived:
 // Start game's bottom 544 on a 761 viewport, -217, on trial a298cc24cc66 (the #557 head 5a9859a1). The other six are unchanged on that trial.
-const FOLD_PIN={"320x568":-39,"360x640":-96,"375x667":-123,"375x761":-217,"390x844":-300,"414x896":-352,"440x956":-412};
+const FOLD_PIN={"320x568":-39,"360x640":-96,"375x667":-123,"375x761":-197.4,"390x844":-280.4,"414x896":-332.4,"440x956":-392.4}   /* 19.6 lower on the four tall phones since batch 18: the three pills You and one opponent, the computer and Online carry his carved pictures there (HM28); still well above the fold */;
 L.run(async()=>{
   // TC-INV-08p THE TACTICS BOARD CAP IS RE-MEASURED WHEN THE LAYOUT SETTLES AFTER THE FIRST FRAME [#550 item (99);
   // jobs/the-tactics-board-cap-is-measured-once-per-change-with-no-animation-frame-retry-2026-11-07, whose outcome named this as NO CONTROL].

@@ -306,11 +306,11 @@ L.run(async()=>{
   // card's heading - found by its position as the card's first bold line, not by the hook #548 adds (#432) - reads 'Novice puzzles ·
   // 0 of 10'. After Novice is earned (roadmap-rank1) it names the next tier the same way. main's heading is the bare 'Novice', which
   // is what made 'you reached Novice' at the 10th solve announce a rank the screen had shown from the first puzzle.
-  for(const [st,want] of [['roadmap',/^Novice puzzles · 0 of 10$/],['roadmap-rank1',/^\S+ puzzles · \d+ of \d+$/]])ST.play('TC-PZ-TIER '+st,async()=>{
+  for(const [st,want] of [['roadmap',/^Novice puzzles( ·)? 0 of 10$/],['roadmap-rank1',/^\S+ puzzles( ·)? \d+ of \d+$/]])ST.play('TC-PZ-TIER '+st,async()=>{
     const b=await L.launch({geo:'kunal730',name:'pz-tier-'+st});await b.open();let ok=true;
     try{await Z.states[st](b);await b.settle(400);}catch(e){ok=false;}
     const h=await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^(Start training|Solve the next puzzle)$/.test((x.innerText||'').trim()));if(!btn)return null;
-      const card=btn.parentElement;const bolds=[...card.querySelectorAll('div')].filter(d=>(typeof __ctLeaf==='function'?__ctLeaf(d):d.children.length===0)&&parseInt(getComputedStyle(d).fontWeight)>=800&&(d.innerText||'').trim());return bolds.length?(bolds[0].innerText||'').trim():null;});
+      const card=btn.parentElement;/* RE-KEYED batch 18 (PZ25's second part): the words of the heading stand in parts that are never broken inside, and where the count goes on a line of its own the dot before it is left out */const bolds=[...card.querySelectorAll('div')].filter(d=>!d.querySelector('div')&&parseInt(getComputedStyle(d).fontWeight)>=800&&(d.innerText||'').trim());return bolds.length?(bolds[0].innerText||'').replace(/\s+/g,' ').trim():null;});
     L.say(ok&&!!h,'TC-PZ-TIER '+st+' PRECONDITION the roadmap card is on screen and its heading was read',{h});
     L.say(!!h&&want.test(h)&&!/^(Novice|Apprentice)$/.test(h),'TC-PZ-TIER '+st+': the roadmap heading names the TIER and the progress into it ("'+h+'"), not a bare rank name',{h});
     await b.close();
@@ -356,7 +356,7 @@ L.run(async()=>{
       if(c&&c.t){const _rt=/ · (.*)$/.exec(c.t);c.rating=_rt?_rt[1]:null;c.t=c.t.replace(/ · .*$/,'');}   /* the tier and progress, the rating set aside (#555 B2 seat 4) */
       L.say(ok&&!!c&&!!c.t,'TC-PZ-CHIP '+geo+' '+st+' PRECONDITION the puzzle header row is on screen and its last chip was read',{c});
       /* #554 item 117: at 320x568 the chip sits under 'Puzzle N of M' in the top row and drops its icon to stay whole (112 wide); the tier and the progress are still asserted */
-      const want2=isSE(geo)?new RegExp(want.source.replace(/^\^(\\S\+|🌱) /,'^(?:\\S+ )?')):want;
+      const want2=new RegExp(want.source.replace(/^\^(\\S\+|🌱) /,'^(?:\\S+ )?'));   /* RE-KEYED batch 18 HM28: at every size now - the sign of the rank is his carved picture, not a letter */
       L.say(!!c&&want2.test(c.t)&&!/✓/.test(c.t),'TC-PZ-CHIP '+geo+' '+st+': the header chip names the TIER and the progress into it ("'+(c&&c.t)+'"), not the tier name beside the all-time solved count',{c});
       L.say(!!c&&c.sw<=c.cw+0.5,'TC-PZ-CHIP '+geo+' '+st+': chip not cut - scrollWidth '+(c&&c.sw)+' <= clientWidth '+(c&&c.cw),{c});
       L.say(!!c&&!!c.fr&&c.fr.w>0&&c.fr.right<=c.right+0.5&&c.right<=c.vw+0.5,'TC-PZ-CHIP '+geo+' '+st+': the fraction "'+(c&&c.fr&&c.fr.txt)+'" is painted inside the chip - ink right '+(c&&c.fr&&c.fr.right)+' <= chip right '+(c&&c.right)+' <= viewport '+(c&&c.vw)+' (header row '+(c&&c.h)+'px)',{c});

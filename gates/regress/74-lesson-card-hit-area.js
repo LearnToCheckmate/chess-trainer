@@ -447,12 +447,15 @@ const inLesson=(b)=>b.page.evaluate(()=>!!document.querySelector('[data-ct="less
 const rowName=(b,i)=>b.page.evaluate((i)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);
   const el=bs[i];if(!el)return null;const n=el.querySelector('span[style*="block"]');return ((n||el).innerText||'').split('\n')[0].trim();},i);
 
+/* RE-KEYED batch 18 (LS16, LS23: the sections of the library and their order): a lesson is found by its name in the open list, not by the number of its row; the number moved with every change of the list */
+const rowAt=async(b,re)=>{for(let i=0;i<160;i++){const n=await rowName(b,i);if(n===null)return -1;if(re.test(n))return i;}return -1;};
 // open a lesson row and HOLD the intro card by clicking its PANEL - not the overlay, whose onClick dismisses it
 async function openHeld(b,group,i){
   await b.home();await b.tile('Discover');await b.settle(400);
-  await b.tapText(new RegExp('^'+group+'$'),{wait:500});
+  await b.tapText(new RegExp('^'+group+'( & Traps)?$'),{wait:500});
   await require('../drive/lesson').openSections(b);   /* #555 AUD-L08: the list's sections start closed; open them all, so row i is the row it was */
   await b.page.evaluate(()=>window.scrollTo(0,0));await b.settle(150);
+  if(i instanceof RegExp){const at=await rowAt(b,i);if(at<0)return {name:null,ok:false,why:'no lesson '+i};i=at;}
   const nm=await rowName(b,i);
   const h=await b.page.evaluateHandle((i)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);
     const el=bs[i];if(el)el.scrollIntoView({block:'center'});return el||null;},i);
@@ -482,9 +485,10 @@ async function openHeld(b,group,i){
 // the harness finds shortest.
 async function openPlain(b,group,i){
   await b.home();await b.tile('Discover');await b.settle(350);
-  await b.tapText(new RegExp('^'+group+'$'),{wait:450});
+  await b.tapText(new RegExp('^'+group+'( & Traps)?$'),{wait:450});
   await require('../drive/lesson').openSections(b);   /* #555 AUD-L08: the list's sections start closed; open them all, so row i is the row it was */
   await b.page.evaluate(()=>window.scrollTo(0,0));await b.settle(120);
+  if(i instanceof RegExp){const at=await rowAt(b,i);if(at<0)return {name:null,ok:false,why:'no lesson '+i};i=at;}
   const nm=await rowName(b,i);
   const h=await b.page.evaluateHandle((i)=>{const bs=[...document.querySelectorAll('button')].filter(x=>/[♔♚]/.test((x.innerText||'').slice(0,3))&&x.getBoundingClientRect().width>200);
     const el=bs[i];if(el)el.scrollIntoView({block:'center'});return el||null;},i);
@@ -514,7 +518,7 @@ for(const geo of GEOS){
   {
     const b=await L.launch({geo:L.geoKey(geo),name:'74A-'+geo});await b.open();
     L.note(geo+': bundle stamp in the page = '+(await b.stamp()));
-    const o=await openHeld(b,'Openings',4);
+    const o=await openHeld(b,'Openings',/^Four Knights Game$/);
     L.say(o.ok,'74 A1a ['+geo+'] the intro card opens on a named lesson row ('+o.name+')',o);
     // A1 IS THE PERMANENT CONTROL ON THE DRIVER REPAIR: the auto-dismiss is 4000ms, so a card still up at
     // 4600ms proves the hold-tap landed on the PANEL. Before this build it landed on the overlay and dismissed.
@@ -552,7 +556,7 @@ for(const geo of GEOS){
   let measured=0,lost=0,reachingTheBar=0,capBound=0;const lostDetail=[];const mine=[];
   for(const card of LESSONS)mine.push(ST.play('B '+geo+' '+card.group+' '+card.row,async()=>{for(const ls of [card]){   // one round: the lines below are as they were, `continue` and all
     const b=await L.launch({geo:L.geoKey(geo),name:'74B-'+geo+'-'+ls.group+ls.row});await b.open();
-    const o=await openHeld(b,ls.group,ls.row);
+    const o=await openHeld(b,ls.group,ls.name);
     if(!o.ok){L.say(false,'74 B0 ['+geo+'] could not reach '+ls.group+' row '+ls.row+' - a state this gate asserts over must be reachable, so this is a RED and not a skip',o);await b.close();continue;}
     L.say(ls.name.test(o.name||''),'74 B0b ['+geo+'] '+ls.group+' row '+ls.row+' is still '+ls.name+' ('+o.name+') - if the lesson list is reordered this gate must say so rather than silently measure another card',{got:o.name});
     await b.page.waitForTimeout(4600);
@@ -738,7 +742,7 @@ for(const geo of GEOS){
 // assertion would be a positive control. That is reported as a NOTE, never credited as a PASS.
 for(const size of GEOS)alone.push(async()=>{for(const geo of [size]){   // one round, as in B
   const b=await L.launch({geo:L.geoKey(geo),name:'74D-'+geo});await b.open();
-  const o=await openPlain(b,'Openings',43);   // #549 item (65): was 45 until the duplicate Petrov row above it was removed; 43 since #550 a13 removed a row above it. NOT openHeld: its click would hold the card and void D2
+  const o=await openPlain(b,'Openings',/^Petroff \(Russian\) Defense$/);   // #549 item (65): was 45 until the duplicate Petrov row above it was removed; 43 since #550 a13 removed a row above it. NOT openHeld: its click would hold the card and void D2
   if(!o.ok){L.say(false,'74 D0 ['+geo+'] could not reach Openings row 43 (Petroff) for the hold-on-scroll check',o);await b.close();continue;}
   // #550 a13: block D had NO name check, so when a13 removed a row above it the block silently opened Pirc Defense (no scroll room) and only
   // D2G's anti-vacuity guard noticed. It now says which card it measured, as B0b and F0b do.
@@ -887,7 +891,7 @@ for(const size of GEOS)alone.push(async()=>{for(const geo of [size]){   // one r
 ST.play('F se',async()=>
 {
   const b=await L.launch({geo:'se',name:'74F-se'});await b.open();
-  const o=await openPlain(b,'Openings',19);   // row 20 until #550 a13 removed a row above it. NOT openHeld: a click would hold the card and void F1
+  const o=await openPlain(b,'Openings',/^Queen.s Gambit$/);   // row 20 until #550 a13 removed a row above it. NOT openHeld: a click would hold the card and void F1
   if(!o.ok){L.say(false,'74 F0 [se] could not reach Openings row 19 for the incidental-scroll check',o);}
   else{
     L.say(/^Queen.s Gambit$/.test(o.name),'74 F0b [se] Openings row 19 is still /^Queen.s Gambit$/ ('+o.name+') - if the lesson list is reordered this block must say so rather than silently measure another card',{got:o.name});
@@ -939,7 +943,7 @@ ST.play('F se',async()=>
 alone.push(async()=>
 {
   const b=await L.launch({geo:'se',name:'74F2-se'});await b.open();
-  const o=await openPlain(b,'Openings',19);
+  const o=await openPlain(b,'Openings',/^Queen.s Gambit$/);
   if(!o.ok){L.note('74 F2 [se] NOT RUN: could not reach Openings row 19 ('+JSON.stringify(o).slice(0,120)+')');}
   else{
     const tgt=await b.page.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^Watch the moves/.test((x.innerText||'').trim()));

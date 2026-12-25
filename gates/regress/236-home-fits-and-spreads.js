@@ -51,8 +51,10 @@ L.run(async()=>{
    for(const [skin,sIdx,pro] of SK)for(const who of ['returning','fresh']){const P=lbl+' '+who+' '+(skin==='classic'?'':skin+' ');
     const b=await L.launch({geo:L.geoKey(geo),name:'236-'+lbl+'-'+who+'-'+skin,store:Object.assign({},STORES[who],sIdx!=null?{ct_skin:sIdx}:{}),dev:false,pro});await b.open();await b.settle(2500);   // the PLAYER's Home: the developer tools add a dev row and the build stamp under the colours and style row
     const m=await read(b);
-    L.say(!!m&&m.n===BASE[who].length+1&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+(BASE[who].length+1)+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
-    if(m&&who==='fresh')L.say(m.gaps[1]>=8*m.zoom-0.6,P+'TC-HM23 the Today card and the New here card do not touch: '+m.gaps[1]+' points between them (8 at Home\'s scale of '+m.zoom+' is '+(8*m.zoom).toFixed(1)+')',m.gaps);
+    const N=BASE[who].length+1-(SMALL&&who==='fresh'?1:0);   // LS27 (batch 18): on the smallest phone a new player's Home has no room for the coach's own line, and the coach's door stands in the row at its foot
+    L.say(!!m&&m.n===N&&m.lastHasLook,P+'TC-R413 DENOMINATOR Home is up with its '+N+' items and the colours and style row last ('+(m?m.n:0)+' items)',m);
+    const G8=SMALL?4:8;   // WB6 (batch 18): the smallest phone gives 4 of the 8 to its taller buttons
+    if(m&&who==='fresh')L.say(m.gaps[1]>=G8*m.zoom-0.6,P+'TC-HM23 the Today card and the New here card do not touch: '+m.gaps[1]+' points between them ('+G8+' at Home\'s scale of '+m.zoom+' is '+(G8*m.zoom).toFixed(1)+')',m.gaps);
     if(m&&SMALL){
       L.say(m.scH<=m.scC+1&&m.zoom===1&&m.lookBottom!=null&&m.lookBottom<=m.foot+1,P+'TC-R413 Home fits the screen: no scrolling ('+m.scH+' in '+m.scC+'), nothing scaled ('+m.zoom+'), the colours and style row ends at '+Math.round(m.lookBottom)+' within the foot '+m.foot,m);
     }else if(m){

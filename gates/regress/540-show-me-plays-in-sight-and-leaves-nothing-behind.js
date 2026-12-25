@@ -66,6 +66,7 @@ L.run(async()=>{
       const tap1=chip.click(),t0=m0.t,seen=[];let end=null;   // the board is read from before the tap on: on a loaded machine the tap's call can return when the line's first position has gone
       for(let k=0;k<700;k++){const m=await rd();if(!seen.length||seen[seen.length-1].occ!==m.occ||m.over.length||m.green)seen.push(m);const played=seen.filter(x=>x.occ===states[5]).length>=2||seen.length>9;if(played&&m.occ===m0.occ){if(end===null)end=m.t;if(m.t-end>1200)break;}else end=null;await b.page.waitForTimeout(40);}
       await tap1;
+      if(cn==='side'){try{await R.gradeSheet(b,true);await b.settle(500);}catch(e){L.note('side: the words did not open again: '+String(e).slice(0,120));}}   /* and the row of the best line stands with the words of the move, in that bubble (RV64) */
       const z=await rd();if(process.env.CT_G540_SHOT&&!old)await b.shot(process.env.CT_G540_SHOT+'-'+cn+'-after-the-line');
       const first=seen.find(x=>x.occ===states[1]);const order=[];for(const x of seen)if(states.includes(x.occ)&&order[order.length-1]!==x.occ)order.push(x.occ);const want=states.filter((s,i)=>i===0||s!==states[i-1]),twice=want.concat(want);
       if(!old){
@@ -96,7 +97,7 @@ L.run(async()=>{
             L.say(k0.occ!==occ(res.positions[10])&&k1.occ!==k0.occ&&k2.occ===k0.occ,P+'TC-RV76k the analysis board with 6.a3 tried, a game against the computer from there and ...h5 in it, then Review again: the board is '+(k2.occ===k0.occ?'the analysis board as he left it':k2.occ===occ(res.positions[10])?'the game he reviews':'ANOTHER POSITION'),{tried:k0.occ!==occ(res.positions[10]),played:k1.occ!==k0.occ,back:k2.occ===k0.occ});}
           await R.exitAnalysis(b);await R.startReview(b);await R.goPly(b,at[0]);await b.settle(300);await more(/^Show best move$/);await more(/^Show the engine\u2019s line$/);const h1=await rd();await step('Next',at[1]-at[0]);const h2=await rd();await more(/^Hide best move$/);await more(/^Hide the engine\u2019s line$/);const h3=await rd();
           L.say(h1.green>0&&h1.eng==='1'&&+h2.ply===at[1]&&h2.green>0&&h2.eng==='1'&&h3.green===0&&h3.eng==='0',P+'TC-RV76h (must still) switched on in More both stay on from half move '+at[0]+' to '+at[1]+' ('+h2.green+', '+h2.eng+') and go when he switches them off ('+h3.green+', '+h3.eng+')',{h1:[h1.green,h1.eng],h2:[h2.green,h2.eng],h3:[h3.green,h3.eng]});}
-      }else L.say(!!first&&z.go>m0.go&&z.green===0,P+'TC-RV76e the engine is asked ('+(z.go-m0.go)+' searches), the line plays from 23.Reb1 and no arrow is left',{go:[m0.go,z.go],first:!!first,green:z.green});
+      }else L.say(!!first&&z.go>0&&z.green===0,P+'TC-RV76e the engine is asked ('+z.go+' searches, '+m0.go+' of them for the three best moves under the board, before the tap: what they found is used again), the line plays from 23.Reb1 and no arrow is left',{go:[m0.go,z.go],first:!!first,green:z.green});
     }catch(e){if(process.env.CT_G540_SHOT)await b.shot(process.env.CT_G540_SHOT+'-'+cn+'-stopped').catch(()=>{});L.say(false,P+'the walk stopped: '+String(e&&e.message||e).replace(/\s+/g,' ').replace(/^(.{90}).*?(<[^>]*> (?:from|intercepts).*)$/,'$1 ... $2').slice(0,420));}
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,P+'zero app errors',b.errs.slice(0,3));await b.close();}
 },'540-show-me-plays-in-sight-and-leaves-nothing-behind');

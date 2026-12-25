@@ -815,7 +815,7 @@ if(blk('Y')){
   const ids=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');if(!s)return {n:0};
     const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1;};
     const ctl=[...s.querySelectorAll('button,a,input[type="range"]')].filter(vis);
-    const pills=[...s.querySelectorAll('span')].filter(e=>vis(e)&&getComputedStyle(e).cursor==='pointer'&&!e.closest('button,a')&&!e.parentElement.closest('span[data-gy]'));
+    const pills=[...s.querySelectorAll('span')].filter(e=>vis(e)&&getComputedStyle(e).cursor==='pointer'&&!e.closest('button,a')&&getComputedStyle(e.parentElement).cursor!=='pointer'/* the pill itself, not the picture inside it (HM28, HM31): that takes the pointer from its pill and is no control of its own */);
     const els=[...ctl,...pills];els.forEach((e,i)=>e.setAttribute('data-gy',String(i)));
     return {n:els.length,pills:pills.length,ranges:ctl.filter(e=>e.tagName==='INPUT').length};});
   /* The job named a Strength range input in this sheet; measured on #550 trial t7 there is NONE here (0 range inputs: the k10 game is not

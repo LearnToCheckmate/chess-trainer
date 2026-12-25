@@ -93,7 +93,7 @@ L.run(async()=>{
     await b.ctx.setOffline(true);await b.settle(300);
     const t3=await fetchAs('Chess.com username','gatecc2');
     const m3=(t3.match(/[^\n]*You are offline\. Your saved[^\n]*/)||[''])[0];   // #550 ERR-08: the offline notice also starts 'You are offline', so the Review line is matched by its own words
-    L.say(/You are offline\. Your saved games are below/.test(m3),'TC-R222e offline says so, and that saved games stay ("'+m3.slice(0,150)+'")',m3);
+    L.say(/You are offline\. Your saved games are below/.test(m3),'TC-R222e offline says so, and that saved games stay ("'+m3.slice(0,150)+'")',m3||(t3.match(/[^\n]*(offline|connection)[^\n]*/gi)||[t3.slice(-200)]).slice(0,4));
     L.say(b.errs.length===0,'TC-R222 zero app errors (network)',b.errs.slice(0,3));await b.close();
   }
   if(!OFF_ONLY){ // (e) sign-in offline, from the Account sheet on Home
@@ -208,7 +208,7 @@ L.run(async()=>{
       setTimeout(()=>{Array.prototype.map=om;},1200);});
     await b.page.setViewportSize({width:376,height:761});   // a real size change, so the app's resize handler sets new state and renders
     await b.settle(1500);
-    const m=await b.page.evaluate(()=>{const r=document.getElementById('root');const t=(r&&r.innerText)||'';const btn=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Reload');return {t:t.replace(/\s+/g,' ').slice(0,200),len:t.length,btn:!!btn,fired:window.__boomN>0};});
+    const m=await b.page.evaluate(()=>{const r=document.getElementById('root');const t=(r&&r.innerText)||'';const btn=[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()==='Reload');return {t:t.replace(/\s+/g,' ').slice(0,900)/* batch 18 HM26: the page also offers to report the problem, and says what that sends, before the build stamp */,len:t.length,btn:!!btn,fired:window.__boomN>0};});
     L.say(up>50&&m.fired,'TC-R222 PRECONDITION the app was up and the planted render error fired (root text '+up+' chars)',{up,fired:m.fired});
     L.say(/Something went wrong/.test(m.t)&&m.btn&&/Build /.test(m.t),'TC-R222m a render error shows "Something went wrong" with Reload and the build stamp, not a blank page ("'+m.t.slice(0,120)+'")',m);
     L.note('TC-R222m: the planted error is counted in the page errors by design; the zero-errors line is not asserted for this launch');await b.close();

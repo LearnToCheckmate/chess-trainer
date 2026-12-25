@@ -306,14 +306,18 @@ L.run(async()=>{
         const sharePin=menuRows.filter(x=>x.r.sig===SHARE_SIG), shareMoved=[];
         for(const {state,r} of sharePin) for(const k of r.kids){ if(Math.abs(k.gh-SHARE_BOX[k.lab])>0.6||typeof k.ink!=='number'||Math.abs(k.ink-SHARE_INK[k.lab])>0.6) shareMoved.push({state,lab:k.lab,box:k.gh,ink:k.ink,wantBox:SHARE_BOX[k.lab],wantInk:SHARE_INK[k.lab]}); }
         L.say(sharePin.length>=1&&shareMoved.length===0, g+': TC-INV-02g the menu Share row (Share 24.5 box / 19.5 ink, Report a problem 24.7 / 19.9) was measured ('+sharePin.length+'x) and reads exactly its pin within 0.6px - a pin that moves either way is red',{seen:sharePin.length,shareMoved});
-        const boxBad=menuRows.filter(x=>x.r.rawSpread>1.0);
+        /* RE-KEYED batch 18 HM29 (his four carved sets): the gold PRO stands 9 over the chip of a set that comes with Pro, so those three read 9 taller than The Fort, whose chip is the same; and the last row holds
+           a switch and a door side by side, OFF in its pill (21) beside words (16, and 15 under 360 wide). Both are pinned: taken off, or read against their own numbers, to 0.6 px */
+        const PROS=(r,k,h)=>/^Marble, comes with Pro\|/.test(r.sig)&&/, comes with Pro$/.test(k.lab)?h-9:h, LAST=(r)=>r.sig==='Raised squares OFF|Style Classic \u203a', LAST_PIN={'Raised squares OFF':21,'Style Classic \u203a':widthOf(g)<360?15:16};
+        const apart=(r,h)=>{const v=r.kids.map(k=>PROS(r,k,h(k))).filter(x=>typeof x==='number'&&!isNaN(x));return v.length<2?0:Math.max(...v)-Math.min(...v);}, lastOk=(r,h)=>r.kids.every(k=>Math.abs(h(k)-LAST_PIN[k.lab])<=0.6);
+        const boxBad=menuRows.filter(x=>LAST(x.r)?!lastOk(x.r,k=>k.gh):apart(x.r,k=>k.gh)>1.0);
         L.say(boxBad.length===0, g+': TC-INV-02g every menu-sheet control row has ONE glyph box height within 1px (the box method TC-INV-02a asserts on the walked screens)',
           boxBad.map(x=>({state:x.state,sig:x.r.sig,spread:x.r.rawSpread,kids:x.r.kids.map(k=>k.lab+' '+k.gh)})));
         const inkBad=[], hairMoved=[]; let hairSeen=0;
         for(const {state,r} of menuRows){
           const ik=r.kids.map(k=>k.ink).filter(x=>typeof x==='number'); if(ik.length<2)continue;
           if(r.sig===HAIR_SIG){ hairSeen++; for(const k of r.kids){ const want=HAIR_INK[k.lab]; if(typeof want!=='number'||typeof k.ink!=='number'||Math.abs(k.ink-want)>0.6) hairMoved.push({state,lab:k.lab,want,got:k.ink}); } continue; }
-          const isp=Math.max(...ik)-Math.min(...ik);
+          const isp=LAST(r)?(lastOk(r,k=>k.ink)?0:99):apart(r,k=>k.ink);
           if(isp>1.0) inkBad.push({state,sig:r.sig,isp:+isp.toFixed(2),kids:r.kids.map(k=>k.lab+' '+k.via+' '+k.ink)});
         }
         L.say(inkBad.length===0, g+': TC-INV-02g every menu-sheet control row (the coach-hair portraits excepted, pinned on the next line) PAINTS one height - INK spread within 1px',inkBad);

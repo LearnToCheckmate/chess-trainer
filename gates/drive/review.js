@@ -89,7 +89,7 @@ async function openAdd(b){if(await vis(b,'textarea'))return false;const t=b.page
 async function toList(b){
   if(await onList(b))return;
   if(await inMoves(b)){if(await vis(b,'[data-ct="rev-more"]')){ /* a sheet may be open: close it first */ }
-    if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}
+    if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(600);}
     await tapBack(b);await b.settle(400);}
   if(await onSummary(b)){if(await vis(b,'[data-ct="rev-summary-foot"]'))await b.tapText(/^‹ Back to games$/);else await b.tapCt('rev-summary-back');   /* RV43 (#557): sideways the summary has no footer; its top row's back arrow goes back to the games */await b.settle(500);}
   if(await onList(b))return;
@@ -163,7 +163,7 @@ async function tapBack(b){const over=await b.page.evaluate(()=>{const e=[...docu
 async function ensureReview(b,which){
   which=which||'opera';
   const inRev=(await onSummary(b))||(await inMoves(b));
-  if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(300);}await tapBack(b);await b.settle(400);}return;}
+  if(inRev&&b._ctReview===which){if(await inMoves(b)){if(await vis(b,'[data-ct="rev-sheet"]')){await b.page.mouse.click(8,8);await b.settle(600);/* HM14: two taps in one corner within 350 ms are a double tap, and its second does not fall through */}await tapBack(b);await b.settle(400);}return;}
   await importPgn(b,which==='corner'?PGN_CORNER:PGN_OPERA);
 }
 async function startReview(b){if(await inMoves(b))return;await b.tapText(/^Start review ›$/);await b.page.locator('[data-ct="strip-row"],[data-ct="rev-side-slot"],[data-ct="rev-list-rows"]').last().waitFor({state:'visible',timeout:8000});await b.settle(600);}
