@@ -1,8 +1,9 @@
 'use strict';
 // gates/drive/rules.js - FIRESTORE.RULES ITSELF, READ AND RUN IN NODE. [ON8, batch 18 #557, seat B2]
 //
-// WHY: the rules are the only thing that stops a changed client, and they were never run anywhere before he publishes them: the emulator is a download from Google's
-// servers, which the build machine does not have and may not fetch. Gates 428 and 598 wrote the part they needed out as a function and checked the file's text beside it.
+// WHY: the rules are the only thing that stops a changed client, and nothing of the full test ran them. Gates 428 and 598 wrote the part they needed out as a function and checked the file's text beside it.
+// GOOGLE'S OWN EMULATOR CAN BE FETCHED ON THE BUILD MACHINE, and #551 ran it there (gates/pairs/checks/pro-grant.sh, its head, 18 Nov 2026: 15 cases in 4 seconds, by the rules of that day). It is not part of the
+// full test, which has no network and no Java to count on. [This stood here as "may not be fetched" until 25 Dec 2026, and was not so.]
 // This reads the file - every match block, function and allow line - and answers a request the way the rules say, on documents kept in memory.
 //
 //   const R=require('../drive/rules');const X=R.load(fs.readFileSync('firestore.rules','utf8'));
@@ -10,6 +11,12 @@
 //        -> {ok, lenient, looks, why}
 //   X.forBridge({now}) -> the function gates/drive/bridge.js's store asks before each write and each read of one document: index.html's own bridge on the real rules
 //   await R.emulatorTests('rules-test/firestore.rules.test.js', text) -> the rules' own test file, written for the emulator, run on this: [{name, ok, why}]
+//   R.form(text) -> {bad, fns, lets, args, deep, size}: WHAT GOOGLE'S COMPILER REFUSES, OR MAY, WHERE THIS READER IS LENIENT [B64, 25 Dec 2026; the last read's O-3]. `let is = ...` stood in our file and ran here: a
+//        name was any word to this reader, while `is` is an operator of the language, and Google's own parser stopped at that line. LANG is the 32 words of its published grammar (npm @firebase/eslint-plugin-security-
+//        rules 0.0.2, FirebaseRulesLexer, read 25 Dec 2026): none can be the name of a function, a value, a path's part or a method, and the reader stops at one, as the compiler does. form() adds what the compiler asks
+//        after the syntax. bad: a type or one of the language's own functions as a name; a name or a function that is not known where it is used, or called with another number of values; the same name twice in one
+//        function; one that calls itself, also through others; over ten let, seven values, twenty calls deep, 256 KB (Google's limits, as its reference gives them). A file the reader cannot read is bad by that alone.
+//        THE LAST WORD BEFORE HE PUBLISHES is that parser itself (it is not in the repository): run it over any change of the two files.
 //   STORAGE.RULES TOO [HM27, batch 18 B48, gate 628]: R.load(fs.readFileSync('storage.rules','utf8')).ask({file:true,op,path:'feedback/u1/x.png',uid,cur:null|{size,contentType},next:{size,contentType},now}):
 //        the same reader; a file is its size and its kind, and its path is what stands after the bucket's name
 //
@@ -36,6 +43,7 @@ const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function eq(a,b){if(a===b)return true;if(a instanceof RSet&&b instanceof RSet)return a.a.length===b.a.length&&a.a.every(x=>b.a.some(y=>eq(x,y)));if(a instanceof RTime&&b instanceof RTime)return a.ms===b.ms;
   if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));if(isMap(a)&&isMap(b)){const k=Object.keys(a),l=Object.keys(b);return k.length===l.length&&k.every(x=>has(b,x)&&eq(a[x],b[x]));}return false;}
 // ── reading the file ──
+const LANG='allow false function if import in is let null return service match rules_version true arguments break case continue default deny do each else extends for goto not package switch then var while'.split(' ');
 function lex(src){const T=[];let i=0,line=1;const op3=['||','&&','==','!=','<=','>=','=**'];
   while(i<src.length){const c=src[i];if(c==='\n'){line++;i++;continue;}if(/\s/.test(c)){i++;continue;}if(src.startsWith('//',i)){while(i<src.length&&src[i]!=='\n')i++;continue;}
     if(src.startsWith('/*',i)){const e=src.indexOf('*/',i);if(e<0)throw new Error('rules.js: a comment without an end, line '+line);line+=src.slice(i,e).split('\n').length-1;i=e+2;continue;}
@@ -45,25 +53,39 @@ function lex(src){const T=[];let i=0,line=1;const op3=['||','&&','==','!=','<=',
     const o=op3.find(x=>src.startsWith(x,i));if(o){T.push({k:'op',v:o,line});i+=o.length;continue;}
     if('{}()[],;:?.<>!+-*/%=$'.indexOf(c)>=0){T.push({k:'op',v:c,line});i++;continue;}throw new Error('rules.js: "'+c+'" is no word of the rules, line '+line);}
   T.push({k:'end',v:'',line});return T;}
-function parse(src){const T=lex(src);let p=0;const at=()=>T[p],is=(v)=>T[p].k!=='str'&&T[p].v===v,take=(v)=>{if(v!==undefined&&!is(v))throw new Error('rules.js: "'+v+'" expected, line '+T[p].line+' has "'+T[p].v+'"');return T[p++];},id=()=>{if(at().k!=='id')throw new Error('rules.js: a name expected, line '+at().line+' has "'+at().v+'"');return take().v;};
+function parse(src){const T=lex(src);let p=0;const at=()=>T[p],is=(v)=>T[p].k!=='str'&&T[p].v===v,take=(v)=>{if(v!==undefined&&!is(v))throw new Error('rules.js: "'+v+'" expected, line '+T[p].line+' has "'+T[p].v+'"');return T[p++];},id=()=>{if(at().k!=='id')throw new Error('rules.js: a name expected, line '+at().line+' has "'+at().v+'"');return take().v;},
+    named=(what)=>{const line=at().line,n=id();if(LANG.includes(n))throw new Error('rules.js: "'+n+'" is a word of the rules language and cannot be the name of '+what+', line '+line);return n;};
   const BP={'||':1,'&&':2,'==':3,'!=':3,'in':4,'is':4,'<':5,'<=':5,'>':5,'>=':5,'+':6,'-':6,'*':7,'/':7,'%':7};   // the reference's own order
   const path=()=>{const seg=[];while(is('/')){take('/');if(is('$')){take('$');take('(');seg.push(expr());take(')');}else{let s='';while(at().k==='id'||at().k==='num'||is('-'))s+=take().v;seg.push({t:'val',v:s});}}return {t:'path',seg};};
   const prim=()=>{const x=at();if(x.k==='num'||x.k==='str'){take();return {t:'val',v:x.v};}if(is('(')){take();const e=expr();take(')');return e;}
     if(is('[')){take();const a=[];while(!is(']')){a.push(expr());if(is(','))take();}take(']');return {t:'list',a};}
     if(is('{')){take();const a=[];while(!is('}')){const k=at().k==='str'?take().v:id();take(':');a.push([k,expr()]);if(is(','))take();}take('}');return {t:'map',a};}
     if(is('/'))return path();if(is('!')||is('-')){take();return {t:'un',op:x.v,e:post(prim())};}
-    if(x.k==='id'){take();if(x.v==='true'||x.v==='false')return {t:'val',v:x.v==='true'};if(x.v==='null')return {t:'val',v:null};if(is('(')){return {t:'call',f:x.v,a:args(),line:x.line};}return {t:'name',n:x.v,line:x.line};}
+    if(x.k==='id'){take();if(x.v==='true'||x.v==='false')return {t:'val',v:x.v==='true'};if(x.v==='null')return {t:'val',v:null};if(LANG.includes(x.v))throw new Error('rules.js: "'+x.v+'" is a word of the rules language and stands where a value is expected, line '+x.line);if(is('(')){return {t:'call',f:x.v,a:args(),line:x.line};}return {t:'name',n:x.v,line:x.line};}
     throw new Error('rules.js: "'+x.v+'" begins no expression, line '+x.line);};
   const args=()=>{take('(');const a=[];while(!is(')')){a.push(expr());if(is(','))take();}take(')');return a;};
-  const post=(e)=>{for(;;){if(is('.')){take();const line=at().line,n=id();e=is('(')?{t:'meth',o:e,m:n,a:args(),line}:{t:'dot',o:e,n,line};}else if(is('[')){take();const k=expr();take(']');e={t:'idx',o:e,k};}else return e;}};
+  const post=(e)=>{for(;;){if(is('.')){take();const line=at().line,m=T[p+1]&&T[p+1].v==='('&&T[p+1].k==='op',n=m?named('a method'):id();e=m?{t:'meth',o:e,m:n,a:args(),line}:{t:'dot',o:e,n,line};}else if(is('[')){take();const k=expr();take(']');e={t:'idx',o:e,k};}else return e;}};
   const expr=(min)=>{let l=post(prim());for(;;){const v=at().k==='str'?null:at().v,b=BP[v];if(b&&b>(min||0)){take();if(v==='is'){l={t:'is',e:l,ty:id()};continue;}l={t:'bin',op:v,l,r:expr(b)};continue;}
       if(!min&&is('?')){take();const a=expr();take(':');l={t:'if',c:l,a,b:expr()};continue;}return l;}};
-  const fn=()=>{take('function');const n=id();take('(');const a=[];while(!is(')')){a.push(id());if(is(','))take();}take(')');take('{');const lets=[];while(is('let')){take();const x=id();take('=');lets.push([x,expr()]);take(';');}take('return');const e=expr();if(is(';'))take(';');take('}');return [n,{a,lets,e}];};
-  const block=()=>{take('match');const pat=[];while(is('/')){take('/');if(is('{')){take();const n=id();let all=false;if(is('=**')){take();all=true;}take('}');pat.push({v:n,all});}else{let s='';while(at().k==='id'||is('-'))s+=take().v;pat.push({s});}}
+  const fn=()=>{take('function');const n=named('a function');take('(');const a=[];while(!is(')')){a.push(named('a value'));if(is(','))take();}take(')');take('{');const lets=[];while(is('let')){take();const x=named('a value');take('=');lets.push([x,expr()]);take(';');}take('return');const e=expr();if(is(';'))take(';');take('}');return [n,{a,lets,e}];};
+  const block=()=>{take('match');const pat=[];while(is('/')){take('/');if(is('{')){take();const n=named('a part of a path');let all=false;if(is('=**')){take();all=true;}take('}');pat.push({v:n,all});}else{let s='';while(at().k==='id'||is('-'))s+=take().v;pat.push({s});}}
     take('{');const B={pat,fns:{},allow:[],kids:[]};while(!is('}')){if(is('function')){const [n,f]=fn();B.fns[n]=f;}else if(is('match'))B.kids.push(block());else if(is('allow')){const line=at().line;take();const ops=[id()];while(is(',')){take();ops.push(id());}
           let e={t:'val',v:true};if(is(':')){take(':');take('if');e=expr();}take(';');B.allow.push({ops:ops.flatMap(o=>o==='read'?['get','list']:o==='write'?['create','update','delete']:[o]),e,line});}
         else throw new Error('rules.js: "'+at().v+'" is no part of a match block, line '+at().line);}take('}');return B;};
   if(is('rules_version')){take();take('=');take();take(';');}take('service');id();take('.');id();take('{');const out=[];while(!is('}'))out.push(block());take('}');return out;}
+// ── its form ──
+const KINDS='bool bytes constraint duration float int latlng list map number path set string timestamp'.split(' '),
+  OWN={get:1,getAfter:1,exists:1,existsAfter:1,string:1,int:1,float:1,bool:1,path:1,debug:1},GLOBAL=['request','resource','math','duration','hashing','latlng','timestamp'];
+function form(src){let top;try{top=parse(src);}catch(e){return {bad:[e.message],fns:0,lets:0,args:0,deep:0,size:src.length};}const bad=[],F=[];let lets=0,args=0,deep=0;const named=(n,what)=>{if(KINDS.includes(n)||GLOBAL.includes(n)||has(OWN,n))bad.push(what+' has the name "'+n+'", one of the language\'s own things');};
+  const kids=(e)=>{const o=[];const add=(x)=>{if(x&&typeof x==='object'&&x.t)o.push(x);};if(e.t==='list')e.a.forEach(add);else if(e.t==='map')e.a.forEach(([,x])=>add(x));else if(e.t==='path')e.seg.forEach(add);else if(e.t==='call'||e.t==='meth'){add(e.o);e.a.forEach(add);}else ['e','o','k','l','r','c','a','b'].forEach(k=>add(e[k]));return o;};
+  const walk=(e,S,vars,at,calls)=>{if(e.t==='name'&&!vars.includes(e.n)&&!GLOBAL.includes(e.n))bad.push(at+': "'+e.n+'" is not known there, line '+e.line);if(e.t==='is'&&!KINDS.includes(e.ty))bad.push(at+': "'+e.ty+'" is no type');
+    if(e.t==='call'){let f=null;for(let s=S;s&&!f;s=s.outer)f=has(s.fns,e.f)?s.fns[e.f]:null;if(f){if(f.a.length!==e.a.length)bad.push(at+': '+e.f+'() with '+e.a.length+' values, line '+e.line);if(calls)calls.push(f);}else if(!has(OWN,e.f))bad.push(at+': '+e.f+'() is not known, line '+e.line);}kids(e).forEach(x=>walk(x,S,vars,at,calls));};
+  const block=(B,outer,caps)=>{const own=caps.concat(B.pat.filter(p=>p.v!==undefined).map(p=>{named(p.v,'a part of a path');return p.v;})),S={fns:B.fns,outer};
+    for(const n of Object.keys(B.fns)){const f=B.fns[n],vars=own.concat(f.a);named(n,'a function');f.name=n;f.calls=[];lets=Math.max(lets,f.lets.length);args=Math.max(args,f.a.length);if(f.lets.length>10)bad.push(n+'() has '+f.lets.length+' let');if(f.a.length>7)bad.push(n+'() takes '+f.a.length+' values');
+      const seen=new Set();for(const x of f.a.concat(f.lets.map(l=>l[0]))){named(x,'a value in '+n+'()');if(seen.has(x))bad.push(n+'(): "'+x+'" twice');seen.add(x);}for(const [x,e] of f.lets){walk(e,S,vars,n+'()',f.calls);vars.push(x);}walk(f.e,S,vars,n+'()',f.calls);F.push(f);}
+    for(const a of B.allow)walk(a.e,S,own,'the line '+a.line,null);B.kids.forEach(k=>block(k,S,own));};
+  top.forEach(B=>block(B,null,[]));const down=(f,on)=>{if(on.includes(f)){bad.push(f.name+'() calls itself');return 0;}return 1+Math.max(0,...f.calls.map(g=>down(g,on.concat(f))));};for(const f of F)deep=Math.max(deep,down(f,[]));if(deep>20)bad.push(deep+' calls deep');if(src.length>=262144)bad.push(src.length+' letters');
+  return {bad:[...new Set(bad)],fns:F.length,lets,args,deep,size:src.length};}
 // ── answering ──
 const FNS={string:(x)=>x===null?'null':typeof x==='object'?no('string() of a list or a map'):String(x),int:(x)=>{const n=Math.trunc(+x);return isNaN(n)?no('int()'):n;},float:(x)=>isNaN(+x)?no('float()'):+x};
 const MATH={floor:Math.floor,ceil:Math.ceil,abs:Math.abs,round:Math.round};
@@ -132,4 +154,4 @@ async function emulatorTests(file,text){const fs=require('fs'),path=require('pat
   new Function('require','__dirname',src)((n)=>n==='node:test'?runner:n==='firebase/firestore'?sdk:n==='@firebase/rules-unit-testing'?unit:require(n),path.dirname(path.resolve(file)));
   const out=[];for(const f of hooks.before)await f();for(const [name,f] of tests){try{for(const h of hooks.beforeEach)await h();await f();out.push({name,ok:true,why:''});}catch(e){out.push({name,ok:false,why:String(e&&e.message||e).split('\n')[0].slice(0,200)+((/firestore\.rules\.test\.js:\d+|<anonymous>:(\d+)/.exec(e&&e.stack||'')||[])[0]?' at '+(/<anonymous>:(\d+)/.exec(e.stack||'')||['',''])[1]:'')});}}
   out.odd=X.odd;out.most=X.most;return out;}
-module.exports={load,emulatorTests,parse};
+module.exports={load,emulatorTests,parse,form};

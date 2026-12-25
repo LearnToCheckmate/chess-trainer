@@ -2,11 +2,11 @@
 // rules-test/firestore.rules.test.js - EMULATOR TESTS FOR ../firestore.rules. #550 SEC-03..09 and SEC-16
 // [docs/security-privacy-2026-11-12; Kunal "All 20, serious first"]. Batch 18 ON4 added the two 'usernames: ...' cases (not run here either).
 //
-// NOT RUN IN THE BUILD SANDBOX, SAID PLAINLY: the Firestore emulator is a Java download from Google's servers, which the build container
-// does not have and may not fetch, so these cases were written and reasoned through but never executed. Run them before publishing the
-// rules (Java 11+ and network for the first npm install):
+// WHERE THESE RUN: on Google's own Firestore emulator (a Java download from its servers). It can be fetched on the build machine and was run there at #551 (18 Nov 2026, the 15 cases of that day:
+// gates/pairs/checks/pro-grant.sh), but it is not part of the full test: that has no network. Run them there after any change of the rules and before publishing (Java 11+, the network for the first npm install):
 //   cd rules-test && npm install
 //   npx firebase emulators:exec --only firestore --project demo-ct "node --test firestore.rules.test.js"
+// Where a case below says "not run here (no emulator)", that was written by a build that did not try to fetch it.
 // SINCE ON8 (batch 18) EVERY CASE HERE ALSO RUNS IN THE BUILD: gates/drive/rules.js reads firestore.rules and answers each request as the rules say, in Node, and gate 570
 // runs this file on it (TC-ON8a). That is a reading of the rules' language and not the service: the emulator above stays the last word before publishing.
 // Every case writes its own fixtures with security rules disabled, then acts as a named user. 'u-a' and 'u-b' are the two players;

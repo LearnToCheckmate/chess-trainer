@@ -47,6 +47,8 @@
 //        TC-PL18l the invite is sent from another app and the friend is in before he is back: his clock starts when his phone shows him the game, on both phones, whichever side he has
 //        TC-PL18j beside the older app: a whole game either way round; a late move of the new one does not cost the old one his clock; an old phone whose clock is 5 seconds ahead loses them once, not every move
 //        TC-PL18k ... and by the rules an old phone that wakes up, or mates too late, changes nothing
+//        TC-PL18aj THE RULES FILES AS GOOGLE'S COMPILER READS THEM [B64, the last read's O-3]: no function, value or part of a path has a word of the language as its name, every name and every function is known where it is
+//                 used, none calls itself, and the limits of its reference hold (ten let, seven values, twenty calls deep, 256 KB): one such word stops the whole file on the day he publishes it, and no emulator has seen it
 //  screen (375x761 and 320x568; the app with a stand-in cloud in the bridge's place, whose answer to a move can be held or be a refusal)
 //        TC-PL18p DENOMINATOR the game is open, both clocks read 1:00 and his move goes out
 //        TC-PL18q while the move has no line: after some seconds the app says "No connection. Your move is sent when it is back.", whole on the screen; the other's clock stands still; when the server has the move
@@ -65,6 +67,7 @@
 // ENV: CT_G622_ONLY=node,screen,tapped (tapped: TC-PL18af alone) runs one block (a narrowed run says so and is never the whole gate), CT_G622_GEO=<size> one size of block screen, CT_G622_SHOT=<path> keeps its pictures. CT_SRC=<file> the chess.jsx, CT_INDEX=<file> the index.html, CT_RULES=<file> the rules of block node;
 // block screen's control is the bundle (CT_APP).
 // EACH BREAK BELOW WAS RUN ONCE, by gates/pairs' own patches: the node half in Node on copies of the three files, block screen on a bundle built with the patch.
+// CONTROL-RECORD: 48e303ec 2026-12-25 total=1 red=1 scope=env:CT_G622_ONLY=node,CT_RULES=<the broken file> how=#557 batch 18, B64, in node: the break 622-a-word-of-the-rules-language-is-a-name (firestore.rules as it was, a value named is): red TC-PL18aj, and nothing else of the block is asked. Google's own parser (npm @firebase/eslint-plugin-security-rules 0.0.2) stops at the same line of it ("186:13 mismatched input 'is' expecting IDENTIFIER") and takes the mended file whole
 // CONTROL-RECORD: 2cdb3842 2026-12-24 total=21 red=2 scope=env:CT_G622_ONLY=node,CT_INDEX=78ac4e98ad48 how=the break the-end-of-a-game-is-written-blind (index.html: what ends a game is written blind, as it was, and not on the server's copy: a phone that has just woken up writes the other's loss over the move he made long ago, and a mate from a dead line goes over the loss on time that stands): TC-PL18c TC-PL18e
 // CONTROL-RECORD: 2cdb3842 2026-12-24 total=21 red=3 scope=env:CT_G622_ONLY=node,CT_SRC=abd48e5fd587 how=the break his-clock-starts-at-the-tap (chess.jsx: the clock of the player to move is counted from the moment the other tapped, by the other phone's clock: a late move finds it empty, and a clock 5 seconds ahead costs 5 seconds a move): TC-PL18b TC-PL18g TC-PL18j
 // CONTROL-RECORD: 2cdb3842 2026-12-24 total=21 red=4 scope=env:CT_G622_ONLY=node,CT_SRC=c54004fb66a5 how=the break a-line-that-is-gone-costs-nothing (chess.jsx: all of the time a line or a sleeping phone cost is given, not 15 seconds of it: a player who pulls the line at every move gains minutes): TC-PL18b TC-PL18e TC-PL18h TC-PL18ab
@@ -282,6 +285,9 @@ async function node(){const T='node ';
     {const w=await world({w:{old:true},doc:{moves:['e4','e5','Bc4','Nc6','Qh5','Nf6'],clk:{w:20000,b:60000}}});await w.cut(w.W);await w.tick(5);w.W.tap('Qxf7#');await B.settle(10);await w.tick(55);await w.mend(w.W);await w.tick(3);out.push('it mates on a dead line and is back after a minute: '+w.say());if(!(w.G().result==='0-1'&&w.G().endBy==='time'&&w.G().moves.length===6))bad.push(['mate',w.G()]);}
     L.say(!bad.length,T+'TC-PL18k by the rules nothing the older app writes too late goes over the game ('+out.join('; ')+')',bad);}
 }
+// (aj) the form of the two rules files
+function rulesForm(){const T='node ',one=(f,p)=>{const r=R.form(fs.readFileSync(p,'utf8'));return Object.assign(r,{f});},a=one('firestore.rules',RULES),b=one('storage.rules',path.join(ROOT,'storage.rules')),bad=a.bad.concat(b.bad);
+  L.say(!bad.length&&a.fns>=60,T+'TC-PL18aj '+(bad.length?'NOT: '+bad[0]+'; ':'')+'the '+a.fns+' functions of firestore.rules have no word of the language as a name, each name is known where it is used, and none calls itself (at most '+a.lets+' let, '+a.args+' values, '+a.deep+' calls deep, '+Math.round(a.size/1024)+' KB); storage.rules has '+(b.bad.length||'nothing')+' of it either',bad);return a.fns>0;}
 // ── the screen ──
 const CLOUD=()=>{const me={uid:'u-me',name:'Robin'},them={uid:'u-them',name:'Sam Rivers',rating:800,rgames:20},copy=(x)=>JSON.parse(JSON.stringify(x));
   const doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5'],result:null,chat:[],tc:{kind:'live',init:60,inc:0,label:'1 min'},clk:{w:60000,b:60000},moveAt:Date.now(),w:me,b:them},watch=[],say=(d)=>{for(const cb of watch)cb(copy(d));};
@@ -340,7 +346,7 @@ async function screen(geo){const {standIn}=require('../drive/stand-in-account'),
   }catch(e){L.say(false,T+'the block stopped: '+String(e&&e.message||e).split('\n')[0].slice(0,200));}
   L.say(b.errs.length===0,T+'TC-PL18s zero app errors ('+b.errs.length+')',b.errs.slice(0,3));await b.close();}
 L.run(async()=>{
-  if(on('node'))await node();
+  if(on('node')){if(rulesForm())await node();else L.note('firestore.rules cannot be read, so nothing else of block node was asked');}
   if(on('screen')){const geos=(process.env.CT_G622_GEO||'kunal761,se').split(',');for(const g of geos)await screen(g);}
   if(on('screen')||on('tapped'))await tapped((process.env.CT_G622_GEO||'kunal761').split(',')[0]);
   if(ONLY.length)L.note('NARROWED to '+ONLY.join(', ')+' (CT_G622_ONLY): not the whole gate');
