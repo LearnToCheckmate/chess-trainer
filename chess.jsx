@@ -10692,9 +10692,11 @@ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatW
    scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame.
    A PICTURE THAT LIES ON ITS SIDE (SS8 of the final read, TC-SC5v): a phone held flat over a book can store the photo a quarter turn off, or upside down. The pieces are then named with 0.76 at the most; upside
    down that was enough for a wrong position. So a reading less sure than SCAN_CLEAR is made again with the frame's corners taken from the next one on, up to four times, and the surest is taken (scanFindRead).
+   Four looks are four chances for a board it cannot read: the pieces of real boards, named with 0.39 at the most as they lie, reach 0.57 in the surest of the other three ways (figures.json), so a turned reading
+   counts from SCAN_TURNED on. One that is surest turned and does not reach that is no reading at all, for as it lies it would be a wrong one.
    scanUpright turns the picture itself with its corners, k quarter turns against the clock, where the player is still to look at it. sideStrips: how wide the phone's two side strips are, held sideways. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_MEN=3,SCAN_CLEAR=0.9;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_TURNED=0.75,SCAN_MEN=3,SCAN_CLEAR=0.9;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
@@ -10711,7 +10713,7 @@ function scanLocalFens(cells,sure){
     return {fen:scanPlacement(g)+' w '+scanRights(g)+' - 0 1',unsure:n?u:null,marked:n};};
   return {w:one(false),b:one(true)};}
 function scanKnown(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<SCAN_MEN?0:s/n;}
-function scanPoor(known){return !(known>=SCAN_KNOWN);}
+function scanPoor(known,turned){return !(known>=(turned?SCAN_TURNED:SCAN_KNOWN));}
 function scanUpright(pic,corners,k){let {g,w,h,cv}=pic,cs=corners.slice(k).concat(corners.slice(0,k));
   for(;k>0;k--){const n=new Float32Array(w*h),to=document.createElement('canvas');for(let y=0;y<h;y++)for(let x=0;x<w;x++)n[(w-1-x)*h+y]=g[y*w+x];
     to.width=h;to.height=w;const cx=to.getContext('2d');cx.translate(0,w);cx.rotate(-Math.PI/2);cx.drawImage(cv,0,0);const W=w;cs=cs.map(p=>[p[1],W-p[0]]);g=n;cv=to;w=h;h=W;}
@@ -16740,7 +16742,7 @@ function AppMain(){
   useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
   useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
     try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
-  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
+  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;setTourBusy(false);const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
@@ -19760,7 +19762,7 @@ function AppMain(){
     const read=(k)=>setTimeout(()=>{if(scanPicRef.current!==pic)return;let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners.slice(k).concat(corners.slice(0,k)));}catch(e){out=null;}
       const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null,known=out?scanKnown(cells,out.top):0;if(out&&(!best||known>best.known))best={out,cells,known,k};
       if(k<3&&!(best&&best.known>=SCAN_CLEAR)){read(k+1);return;}
-      if(!best||scanPoor(best.known)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
+      if(!best||scanPoor(best.known,best.k>0)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
       const alt=scanLocalFens(best.cells,best.out.sure);let d=null;try{d=R.side(best.out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
       let up=null;if(best.k)try{up=scanUpright(pic,corners,best.k);up={pic:up,to:{src:up.cv.toDataURL('image/jpeg',0.86),w:up.w,h:up.h,corners:up.corners}};scanPicRef.current=up.pic;}catch(e){up=null;}
@@ -23018,9 +23020,9 @@ function AppMain(){
         const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}const as=JSON.stringify([nm,tourFmt,tourWhen]),last=tourDraftRef.current,startAt=last&&last.as===as?last.start:tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
           /* a tournament that stands is not his to change (firestore.rules, AO-15), so a second tap writes the very same one, its start too; with another name, format or time the first try is taken back and this is another tournament */
           if(last&&last.as!==as){tourDraftRef.current=null;if(last.late)try{C.tourDrop(last.id).catch(()=>{});}catch(e){}}
-          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false,as,start:startAt}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
+          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false,as,start:startAt}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourBusy(false);setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
           try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
-            if(tourDraftRef.current===dr/* else the first try has arrived, or he has left */)setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
+            if(tourDraftRef.current===dr/* else the first try has arrived, or he has left */)setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}if(!tourDraftRef.current||tourDraftRef.current===dr)setTourBusy(false);};
         const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
         const sel=tourSel?tours.find(x=>x.id===tourSel):null,_rounds=sel?tourRounds(sel):[];
         const nameOf=(uid)=>{if(!uid)return 'Bye';const p=((sel&&sel.players)||[]).find(x=>x&&x.uid===uid);return p?(p.name||'Player'):'?';};

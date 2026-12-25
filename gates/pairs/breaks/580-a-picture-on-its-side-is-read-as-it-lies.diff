@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19182,3 +19182,2 @@
+@@ -19763,3 +19763,2 @@
        const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null,known=out?scanKnown(cells,out.top):0;if(out&&(!best||known>best.known))best={out,cells,known,k};
 -      if(k<3&&!(best&&best.known>=SCAN_CLEAR)){read(k+1);return;}
-       if(!best||scanPoor(best.known)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
+       if(!best||scanPoor(best.known,best.k>0)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}

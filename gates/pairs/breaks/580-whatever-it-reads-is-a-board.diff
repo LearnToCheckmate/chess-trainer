@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10280,3 +10280,3 @@
+@@ -10715,3 +10715,3 @@
  function scanKnown(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<SCAN_MEN?0:s/n;}
--function scanPoor(known){return !(known>=SCAN_KNOWN);}
-+function scanPoor(known){return false;}
+-function scanPoor(known,turned){return !(known>=(turned?SCAN_TURNED:SCAN_KNOWN));}
++function scanPoor(known,turned){return false;}
  function scanUpright(pic,corners,k){let {g,w,h,cv}=pic,cs=corners.slice(k).concat(corners.slice(0,k));

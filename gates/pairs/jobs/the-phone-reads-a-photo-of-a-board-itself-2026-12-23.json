@@ -90,6 +90,15 @@
    ]
   },
   {
+   "name": "four-looks-make-a-wooden-board-a-board",
+   "patch": "breaks/580-four-looks-make-a-wooden-board-a-board.diff",
+   "why": "a picture the reader is not sure of is read in three more ways, and one of them is taken as soon as it is half sure: the pieces of a real board reach 0.57 there, so it is handed out as a made up position",
+   "mustFailIn": [
+    "the reader's file",
+    "on its side, the app's loop"
+   ]
+  },
+  {
    "name": "a-picture-on-its-side-is-read-as-it-lies",
    "patch": "breaks/580-a-picture-on-its-side-is-read-as-it-lies.diff",
    "why": "only the way the picture lies is read: a page of a book photographed flat, a quarter turn off, is told to be a wooden board, and one upside down gives a wrong position",
