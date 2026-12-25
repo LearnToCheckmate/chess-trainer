@@ -4022,6 +4022,7 @@ As a player on an Android phone, a foldable or a tablet, I see every screen whol
 - *The same:* on an open fold and a small tablet Discover shows all seven of its pictures with their words above the tab bar, Puzzles is as wide as my screen and no wider, the rows round a puzzle's board give way before the board does, and New game held sideways on a small tablet has its two halves at full size. (TC-WB6b, TC-WB6c, TC-WB6d, TC-WB6e)
 - Back closes the sheet I opened, then goes back one screen at a time to Home, and then leaves the app. (TC-WB6f, TC-WB6g, TC-WB6h)
 - When I fold or open my phone I am where I was: the same game, lesson, puzzle or review, the same words, the whole board. (TC-WB6n, TC-WB6o, TC-WB6p)
+- *The same:* when I turn my phone, or the browser's bar comes or goes, the page I am on stays, whichever it is; Read chess notation ended in "Something went wrong". (TC-WB6a, TC-WB6m)
 - An entry of the app's icon can open New game, Puzzles, Review or Discover at once. (TC-WB6i to TC-WB6l)
 - On a short phone Home shows everything without small print: the pawns at the top and the gaps make the room, and the four pictures keep their size. (TC-LY27b)
 - Held sideways, Home and the row of my game in progress stay clear of the camera strip and of the two corner buttons. (TC-R555hs-h)
