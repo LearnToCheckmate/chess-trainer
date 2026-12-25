@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..23061796 100644
+index 86a6a8a..8ee5a47 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10070,7 +10070,7 @@ const TAC_PLACE='ct_tacplace';
- const tacTicks=(a)=>[...new Set(a.filter(n=>Number.isInteger(n)))].sort((x,y)=>x-y);   // the ticks as they are kept: each once, in order
- function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved')||'[]');return Array.isArray(a)?tacTicks(a):[];}catch(e){return [];}}
+@@ -12596,3 +12596,3 @@ function tacDoneRead(){try{const a=JSON.parse(localStorage.getItem('ct_tacsolved
  function tacPlaceRead(){try{const p=JSON.parse(localStorage.getItem(TAC_PLACE)||'null');return p&&typeof p==='object'?p:null;}catch(e){return null;}}
 -function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);if(done.indexOf(m)>=0)for(let k=1;k<nM;k++){const j=(m+k)%nM;if(done.indexOf(j)<0){m=j;break;}}return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
 +function tacOpenAt(p,done,nM,nS){const at=(v,n)=>(Number.isInteger(v)&&v>=0&&v<n)?v:0;let m=at(p&&p.m,nM);return {tab:(p&&p.t==='strategy')?'strategy':'motifs',m,s:at(p&&p.s,nS)};}
  /* TS11: the button that opens a tactic's ten more, as his picture draws it - 44 tall, blue, 'Practice 10 forks \u203a' */
- const TacPractice=({t,ct,onClick,say='Practice '+TAC_SETS[t].length+' '+TAC_MANY[t]})=>(<button type="button" data-ct={ct} aria-label={say} onClick={onClick} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,width:'100%',height:ACT_H,flexShrink:0,boxSizing:'border-box',margin:0,padding:'0 10px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:"'Segoe UI',system-ui,sans-serif",fontWeight:800,fontSize:15,lineHeight:1.2,cursor:'pointer',whiteSpace:'nowrap'}}>{say}<span aria-hidden="true">{'\u203a'}</span></button>);
- function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,onPractice,takeBack,onTurn,layer,at,onWord}){

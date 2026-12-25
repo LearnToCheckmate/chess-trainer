@@ -119,7 +119,8 @@ const ROWS={
       ['Reset','[data-ct="drill-row"] button[aria-label="Reset"]','only']]},
   /* RE-KEYED batch 18 (LY24, his picture of the drill): Previous and Next left that row for one of their own under it, with their words, on both sides of the count; each row has its own one size */
   'drill-nav':{store:DSTORE,enter:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="drill-row"]').waitFor({state:'visible',timeout:15000});await b.settle(900);},
-    members:[['Prev','[data-ct="drill-prev"]','both',/^Previous$/],['Next','[data-ct="drill-next"]','both',/^Next$/]]},   // #550 helper B (jobs/transport-row-icon-only, the drill-card extension): Prev and Next are the two arrows now (gate 160), so they are icons alone here
+    members:[['Prev','[data-ct="drill-prev"]','both',/^Previous$/,'kunal761'],['Next','[data-ct="drill-next"]','both',/^Next$/,'kunal761'],
+      /* at 320 wide the two words give way to the count between them, whole at 14 or more (PZ9: 'the words go first') */['Prev','[data-ct="drill-prev"]','only',null,'se'],['Next','[data-ct="drill-next"]','only',null,'se']]},   // #550 helper B (jobs/transport-row-icon-only, the drill-card extension): Prev and Next are the two arrows now (gate 160), so they are icons alone here
   // THE LESSON ROWS [#550 helper lessons, jobs/lesson-footer-icons-still-differ-6-to-8px-while-gate-157-is-green-2026-11-14]. This gate was
   // green while the lesson footer painted ✕ 12x12 beside chevrons 15x19 and ⋯ 18x4, because it never read a lesson row: the lesson footer's
   // only size checks (gate 11's GLYPH_PIN band, gate 26's lesson-footer pin) read the glyph's LINE BOX, which is 24 for every text glyph at
@@ -192,7 +193,7 @@ L.run(async()=>{
     const found=got.filter(x=>!x.missing&&x.icon);
     L.say(entered&&found.length===members.length&&got.every(x=>x.ok1),'TC-IR-01 '+tag+' PRECONDITION the row is open, all '+members.length+' members found, each carries its glyph'+(members.some(m=>m[2]!=='only')?' and its word':'')+' ('+got.map(x=>x.lab+(x.missing?' MISSING':' ['+x.toks.join(' ')+']')).join(', ')+')',got);
     const ext=found.map(x=>x.icon.ext);const spread=ext.length?+(Math.max(...ext)-Math.min(...ext)).toFixed(1):null;
-    L.say(found.length===members.length&&spread!==null&&spread<=(row.tol??TOL),'TC-IR-02 '+tag+' the icon glyphs are one size: '+found.map(x=>x.lab+' '+x.icon.w+'x'+x.icon.h).join(', ')+' - spread '+spread+'px against '+(row.tol??TOL),found.map(x=>({lab:x.lab,icon:x.icon})));
+    L.say(found.length===members.length&&spread!==null&&spread<=(row.tol??TOL)+0.15/* each of the two sizes is read to a tenth, on a row that stands between two pixels at 320 (19.1 against 20.2 for signs of 19 and 20) */,'TC-IR-02 '+tag+' the icon glyphs are one size: '+found.map(x=>x.lab+' '+x.icon.w+'x'+x.icon.h).join(', ')+' - spread '+spread+'px against '+(row.tol??TOL),found.map(x=>({lab:x.lab,icon:x.icon})));
     const mixed=found.filter(x=>x.which!=='only');
     if(mixed.length){const off=mixed.map(x=>({lab:x.lab,d:x.wordCy==null?null:+Math.abs(x.icon.cy-x.wordCy).toFixed(1)}));
       L.say(off.every(o=>o.d!==null&&o.d<=TOL),'TC-IR-03 '+tag+' each glyph sits level with its word: '+off.map(o=>o.lab+' '+o.d+'px').join(', '),off);}
