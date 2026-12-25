@@ -56,7 +56,7 @@
   {
    "name": "what-he-had-is-not-put-back",
    "patch": "breaks/618-what-he-had-is-not-put-back.diff",
-   "why": "Back from a friend's game leaves the board the friend's way round and the app on Review's screen under Home, so the game he was playing comes back turned",
+   "why": "Back from a friend's game leaves the board the friend's way round, so his own review comes back turned",
    "mustFailIn": [
     "his phone 375x761"
    ]

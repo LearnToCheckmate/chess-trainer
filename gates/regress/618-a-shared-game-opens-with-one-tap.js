@@ -28,7 +28,8 @@
 //   k  at six sizes the board has all the room it can, no word is cut or under 12 points, every button takes a tap of 44, and the sentence stands whole in its bubble, the longest one too
 //   l  no request holds the game, nor a name: read off the wire, off every request and off what an error report would send
 //   m  a cut, a changed and an empty link say so in one line, Home opens and the store is, byte for byte, what a plain opening leaves
-//   n  over a game against the computer, a drill and a lesson under way: Back leads to Home, and what he had is still there - also when the link comes to a tab that is open
+//   n  over a game against the computer, a drill, a lesson and his own review under way: Back leads to Home, and what he had is still there, his own way round - also when the link comes to a tab that is
+//      open
 //   o  Review the whole game reviews it on this phone, and it is then a pasted game of his; before that tap nothing is kept
 //   p  zero app errors
 // THE INSTRUMENT. The friend's board is read by the picture on each square (gate 584's way) and held to the sender's, never to the link. The controls of the letters are links made worse by hand,
@@ -211,7 +212,7 @@ async function overBlock(){const o=await sender(),P='kunal761 TC-RV86n ';if(!o.w
     await b.page.goBack();await b.settle(900);const h=await b.page.evaluate(SCREEN),row=await KG.row(b);
     L.say(h.home&&!h.bub&&h.addr==='index.html'&&!!row,P+'the phone\'s own Back leads to Home, where his game waits: "'+(row?row.say:'no row')+'"');
     await KG.tapRow(b,900);const g1=await KG.seen(b),n1=await KG.nMoves(b);L.say(KG.same(g0,g1)&&n1===n0,P+'and it is the board he left: every square, the moves, the bars, his way round',KG.diff(g0,g1));
-    // a second link while the first is up, its board turned, and the game again, his own way round (break what-he-had-is-not-put-back); then the app is closed and opened by the link itself
+    // a second link while the first is up, its board turned, and the game again, his own way round; then the app is closed and opened by the link itself
     await come(b,u);const s2=await b.page.evaluate(SCREEN);await come(b,u2);const s3=await b.page.evaluate(SCREEN);await b.page.locator('[data-ct="rev-back"]').last().click();await b.settle(700);await KG.tapRow(b,900);const g2=await KG.seen(b);
     L.say(s2.sq===o.white.scr.sq&&!s2.flip&&s3.sq===o.black.scr.sq&&s3.flip&&KG.same(g0,g2),P+'two links one after the other, the second turned: each opens as it was sent, and after them his game stands as before, his own way round',KG.diff(g0,g2));
     await KG.closeApp(b);await b.open('index.html'+hashOf(u));await b.settle(700);const s4=await b.page.evaluate(SCREEN);await b.page.locator('[data-ct="rev-back"]').last().click();await b.settle(700);const row2=await KG.row(b);await KG.tapRow(b,900);const g3=await KG.seen(b);
@@ -225,6 +226,12 @@ async function overBlock(){const o=await sender(),P='kunal761 TC-RV86n ';if(!o.w
     const pl=(await store(b)).ct_lessonplace||'';await D.openLesson(b,'Openings',new RegExp('^'+nm.replace(/[^\w ]/g,'.')+'$'),{keep:true});await b.settle(900);const l1=await b.page.evaluate(SCREEN);
     L.say(l0.n>=20&&!!nm&&s6.sq===o.white.scr.sq&&pl.includes(nm)&&l1.sq===l0.sq&&l1.flip===l0.flip,P+'over a lesson ("'+nm+'"): the friend\'s game opens, and the lesson opens again at the very board he left',{place:pl.slice(0,120),same:l1.sq===l0.sq});
     L.say(!b.errs.length,'kunal761 TC-RV86p zero app errors over what he had under way',b.errs.slice(0,3));}finally{await b.close();}}
+// over his own review, open at a move: Review leads back to that move with his board his own way round, though the friend's was turned
+async function ownBlock(){const o=await sender(),P='kunal761 TC-RV86n ';if(!o.black)return L.say(false,P+'PRECONDITION the sender\'s links were made');
+  const b=await L.launch({geo:'kunal761',store:RV.ownStore({},['wonW']),name:'g618-own',dev:false});await b.open();b._ctOwn=['wonW'];
+  try{await RV.openOwn(b,'wonW',{as:'opera'});await RV.startReview(b);await RV.goPly(b,13);await b.settle(600);const a=await b.page.evaluate(SCREEN),f=await come(b,o.black.move.url);await b.page.locator('[data-ct="rev-back"]').last().click();await b.settle(800);const h=await b.page.evaluate(SCREEN);
+    await b.tile('Review');await b.settle(900);const c=await b.page.evaluate(SCREEN);L.say(a.n>=20&&!a.flip&&f.sq===o.black.scr.sq&&f.flip&&h.home&&c.sq===a.sq&&c.flip===a.flip&&c.badge===a.badge&&!c.bub,P+'over his own review at a move: Back leads to Home, and Review to that very move, his own way round ("'+c.badge.trim()+'")',{was:a.flip,friend:f.flip,now:c.flip,same:c.sq===a.sq});
+    L.say(!b.errs.length,'kunal761 TC-RV86p zero app errors over his own review',b.errs.slice(0,3));}finally{await b.close();}}
 async function reviewBlock(){const o=await sender(),P='kunal761 TC-RV86o ';if(!o.white)return L.say(false,P+'PRECONDITION the sender\'s links were made');
   const b=await L.launch({geo:'kunal761',store:{ct_pool:'3',ct_evalcache:RV.ownCache()},name:'g618-review',dev:false});   // the engine's numbers of this game are on the phone already, so its review opens in one step
   try{await b.open('index.html'+hashOf(o.white.named.url));await b.settle(900);const st0=await store(b);await b.page.locator('[data-ct="link-review"]').last().click();const ok=await until(b,60000,()=>{const e=document.querySelector('[data-ct="rev-summary"]');return !!e&&e.getBoundingClientRect().height>0&&/accuracy/i.test(e.innerText);});await b.settle(700);
@@ -234,6 +241,6 @@ async function reviewBlock(){const o=await sender(),P='kunal761 TC-RV86o ';if(!o
     await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Back to games$/.test((x.innerText||'').trim()));if(e)e.click();});await b.settle(900);const list=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].filter(e=>e.getBoundingClientRect().height>0).map(e=>e.innerText.replace(/\s+/g,' ')));
     L.say(list.length===1&&/Pasted/.test(list[0]),P+'it stands in the list as a pasted game, which its card can remove again',list);L.say(!b.errs.length,'kunal761 TC-RV86p zero app errors around the review',b.errs.slice(0,3));}finally{await b.close();}}
 L.run(async()=>{if(want('node')){nodeBlock();await workerBlock();}
-  if(K){if(want('sheet'))await sheetBlock();if(want('friend'))await friendBlock();if(want('sizes'))await sizesBlock();if(want('bad'))await badBlock();if(want('over'))await overBlock();if(want('review'))await reviewBlock();}
+  if(K){if(want('sheet'))await sheetBlock();if(want('friend'))await friendBlock();if(want('sizes'))await sizesBlock();if(want('bad'))await badBlock();if(want('over')){await overBlock();await ownBlock();}if(want('review'))await reviewBlock();}
   if(ONLY.length)L.note('CT_G618_ONLY='+ONLY.join(',')+': a part, never the suite');
 });
