@@ -38,10 +38,13 @@ async function tapAndWatch(b){
   let tapped=true;await b.page.locator('[aria-label="Next move"]:visible').last().click({timeout:5000}).catch(()=>{tapped=false;});
   const s=await p;return {tapped,s};
 }
-async function column(b,tag,taps){
+// WHERE A GRAPH HAS TO BE [#557 B36, 24 Dec 2026]: graph says it for this window, true or false. Since LY37 the graph of a window shaped like an upright iPad stands over the board, in the room the board
+// leaves it, and the line took either - a graph, or a room under 24 - so a graph gone from his phone, or from a window with room for it, passed. The room is what the board leaves: none at the five
+// heights the shaking was seen at, so one taller window is read too (1063x1381: the board its width, 32 left over it), where the graph has to be on while the board holds.
+async function column(b,tag,taps,graph){
   const before=(await sample(b,400));const w0=before[before.length-1];
-  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});const graph=gr.on||(gr.slot!=null&&gr.slot<24);   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
-  L.say(w0>100&&graph,tag+': TC-R211 PRECONDITION the board is found ('+w0+') and the eval graph is on'+(gr.on?'':', or has no room ('+gr.slot+' over the board, 24 needed)'),{w0,gr});
+  const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
+  L.say(w0>100&&gr.on===graph&&(graph||(gr.slot!=null&&gr.slot<24)),tag+': TC-R211 PRECONDITION the board is found ('+w0+') and the eval graph '+(graph?'is on':'has no room and is not drawn')+(gr.on===graph&&graph?'':' ('+(gr.on?'IT IS DRAWN':'it is not drawn')+', '+gr.slot+' over the board, 24 needed)'),{w0,gr});
   const seen=[];let prev=w0;
   for(let i=0;i<taps;i++){
     const strip0=await curPly(b);const {tapped,s}=await tapAndWatch(b);const strip1=await curPly(b);
@@ -53,27 +56,29 @@ async function column(b,tag,taps){
   }
   return {w0,min:Math.min(w0,...seen)};
 }
-L.run(async()=>{
+// CT_G135_HEIGHTS=<1381,...> reads those heights after 1063x1134 and nothing else (its pairs; a part, never the whole gate)
+const PART=process.env.CT_G135_HEIGHTS||'',HEIGHTS=PART?PART.split(',').map(Number):[1132,1133,1135,1267,1381];
+L.run(async()=>{if(PART)L.note('135 NARROWED (CT_G135_HEIGHTS='+PART+'): 1063x1134 and those heights - TC-R211c and the phone did NOT run');
   const geo={w:1063,h:1134,safe:'',label:'1063x1134 (a 1063x1267 window at 150%)'};
   {const b=await L.launch({geo:L.geoKey(geo),dpr:1.5,name:'rev-hold-1063',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
     let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,4);await b.settle(1500);}catch(e){ok=false;}
     L.say(ok,'TC-R211 PRECONDITION the Opera Game is reviewed and on ply 4 at 1063x1134');
     const lay=await b.page.evaluate(()=>({tb:!!document.querySelector('[data-ct="rev-toolbar"]') /* RE-KEYED batch 18 RV63: a tablet's row is the phone's seven now (data-tb), in its own band; the phone's view is told by the toolbar pinned to the foot of the screen */,cmp:!!document.querySelector('[data-ct="rev-compact"]')}));
     L.say(lay.cmp&&lay.tb,'TC-R211 PRECONDITION 1063x1134 has an upright iPad\'s Review (the band under the board and the row of buttons at the foot)',lay);   // RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the phone's Review now, with its toolbar at the foot; it was the tablet's compact one, with none
-    const main=await column(b,'1063x1134 @1.5',4);
+    const main=await column(b,'1063x1134 @1.5',4,false);
     const res={};
-    for(const h of [1132,1133,1135,1267]){await b.page.setViewportSize({width:1063,height:h});await b.settle(1500);
-      res[h]=await column(b,'1063x'+h+' @1.5',h===1132?1:2);}
+    for(const h of HEIGHTS){await b.page.setViewportSize({width:1063,height:h});await b.settle(1500);
+      res[h]=await column(b,'1063x'+h+' @1.5',h===1132?1:2,h===1381);}
     // TC-R211c: a taller page never gets a smaller board. At 1132 the board is steady on both bundles; the band above it must not dip under.
-    for(const h of [1133,1135])L.say(res[h].min>=res[1132].min-0.5,'TC-R211c at 1063x'+h+' the board never dips under the 1063x1132 board ('+res[h].min+' vs '+res[1132].min+')',{h,min:res[h].min,ref:res[1132].min});
-    L.say(main.min>=res[1132].min-0.5,'TC-R211c at 1063x1134 the board never dips under the 1063x1132 board ('+main.min+' vs '+res[1132].min+')',{min:main.min,ref:res[1132].min});
+    if(!PART)for(const h of [1133,1135])L.say(res[h].min>=res[1132].min-0.5,'TC-R211c at 1063x'+h+' the board never dips under the 1063x1132 board ('+res[h].min+' vs '+res[1132].min+')',{h,min:res[h].min,ref:res[1132].min});
+    if(!PART)L.say(main.min>=res[1132].min-0.5,'TC-R211c at 1063x1134 the board never dips under the 1063x1132 board ('+main.min+' vs '+res[1132].min+')',{min:main.min,ref:res[1132].min});
     L.say(b.errs.length===0,'TC-R211 1063 zero app errors',b.errs.slice(0,3));await b.close();}
-  {const b=await L.launch({geo:'kunal761',name:'rev-hold-761',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
+  if(!PART){const b=await L.launch({geo:'kunal761',name:'rev-hold-761',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
     /* #550 lead, final suite: at kunal761 the streamlined review shows the graph only where the explanation leaves 40px above the toolbar.
        Measured over all 33 plies: plies 4, 11, 14 and 33 before the Review text (b6caacc), plies 32 and 33 after it (a91ea51), so ply 4
        stopped reaching the graph and this precondition went red. Ply 32 has the graph after it and ply 33 on both, so this block starts on 32 and taps Next once (32 -> 33), where it took four taps from ply 4. */
     let ok=true;try{await R.ensureReview(b,'opera');await R.startReview(b);await R.goPly(b,32);await b.settle(1500);}catch(e){ok=false;}
     L.say(ok,'TC-R211 PRECONDITION the Opera Game is reviewed and on ply 32 at kunal761');
-    await column(b,"kunal761 (TC-R211d)",1);
+    await column(b,"kunal761 (TC-R211d)",1,true);
     L.say(b.errs.length===0,'TC-R211 kunal761 zero app errors',b.errs.slice(0,3));await b.close();}
 },'135-review-board-holds-its-size');

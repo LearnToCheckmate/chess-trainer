@@ -97,6 +97,14 @@
    "mustFailIn": [
     "small"
    ]
+  },
+  {
+   "name": "a-second-look-has-no-bound",
+   "patch": "breaks/b36-a-second-look-has-no-bound.diff",
+   "why": "the second look at a review he already has is asked for depth 21 and no number of positions, so on a hard position it goes on for minutes behind the review he is reading",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 1800

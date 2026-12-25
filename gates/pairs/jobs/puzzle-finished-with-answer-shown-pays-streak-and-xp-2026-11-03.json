@@ -18,6 +18,9 @@
    "mustFailIn": ["kunal761", "se 320x568"]},
   {"name": "pays-no-xp", "patch": "breaks/553-revealed-finish-pays-no-xp.diff",
    "why": "a revealed finish pays no XP while the line still says it counts for XP, so the words and the store disagree the other way",
+   "mustFailIn": ["kunal761", "se 320x568"]},
+  {"name": "the-line-says-no-xp-is-paid", "patch": "breaks/b36-the-revealed-line-says-no-xp-is-paid.diff",
+   "why": "the line says that the finish does not count toward his XP, which is paid: the words that took the place of the XP words are held whole (#557)",
    "mustFailIn": ["kunal761", "se 320x568"]}
  ],
  "timeoutSec": 900

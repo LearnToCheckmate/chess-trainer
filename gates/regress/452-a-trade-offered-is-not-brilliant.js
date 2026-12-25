@@ -65,7 +65,7 @@ const gk=(g)=>'cc:'+g.date+':'+g.white+':'+g.black;
 const store=(o)=>{const cache={},stats={};for(const g of FX.games){cache[g.key]={evW:g.evW,ev2W:g.ev2W,bU:g.bU,aU:new Array(g.plies).fill(null),pvU:new Array(g.plies+1).fill(null),thU:{},det:1,at:1766400000000,ag:{i:[],p:{}} /* batch 18 RV73 part 2: a saved review that has had its second look (one that kept no answer). Two of these six ask one, and without this they would be looked at behind the open review, with the engine: this gate is the regrade of saved numbers with no search (TC-BR452m) */};stats[gk(g)]={...g.tally,src:'review',engine:'sf',dp:0,gv:16};}
   return Object.assign({ct_ccuser:'kunal2023',ct_acctask_swept:'1',ct_accts:['cc:kunal2023'],ct_acctgames:{'cc:kunal2023':FX.games.map(row)},ct_pool:'3',ct_evalcache:cache,ct_gamestats:stats,ct_mybrilliancies:FX.cards,ct_bril_reset_v1:'1'},o||{});};
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__ctGo)return;window.__ctGo=[];
-  const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)$/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
+  const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)\b/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
   W.prototype=RW.prototype;window.Worker=W;}catch(e){}}
 // his 19 Dec game (gate 417's fixture, not one of the six): 24...Qc1+ only offers a queen trade, 26...Qxa2 gives the queen up. Neither is in his own list, which the followed shelf leaves out
 const D19=(()=>{const g=F17.games.find(y=>y.id==='qxa2'),q=E.loadSANs(E.parsePGN(g.pgn),E.fromFEN(/\[FEN "([^"]+)"/.exec(g.pgn)[1])),at=(san)=>q.plies.findIndex(p=>p.san===san);return {q,c1:at('Qc1+'),a2:at('Qxa2'),card:(i)=>{const m=q.plies[i].move;return {fen:E.toFEN(q.positions[i]),uci:E.rc2sq(m.fr,m.fc)+E.rc2sq(m.tr,m.tc)+(m.promo||'')};}};})();
@@ -83,6 +83,10 @@ const BADGE=(labels)=>{const row=document.querySelector('[data-ct="rev-move-line
   if(!o.label)for(const s of row.querySelectorAll('span[aria-label]')){const a=s.getAttribute('aria-label');if(labels.indexOf(a)>=0&&s.getAttribute('title')===a){o.label=a;break;}}   /* at 320 the chip may keep its icon alone and name the grade in its aria-label and title (gate 186) */
   const w=document.querySelector('[data-ct="rev-grade-sheet"] [data-ct="rev-why-txt"]')||document.querySelector('[data-ct="rev-why-txt"]');o.words=w?(w.textContent||'').replace(/\s+/g,' ').trim():null;
   const m=[...document.querySelectorAll('button')].find(x=>/^A brilliant move was here: /.test(x.getAttribute('aria-label')||'')&&x.getBoundingClientRect().width>0);o.marker=m?m.getAttribute('aria-label'):null;return o;};
+// THE EAR IS TRIED FIRST [#557 B36, 24 Dec 2026]: "no review search was asked" passed as well with an ear that hears nothing, and it could not hear the second look (RV52), whose command ends in a
+// bound ('go depth 21 nodes 3000000'). In every page, before the app has asked anything, a worker of the engine's file is given the two commands a review sends and taken away again, and the ear has
+// to have heard both; and over the whole gate it has to have heard the app itself, whose board asks for a reading of its own wherever it stands
+const TRY=(b)=>b.page.evaluate(()=>{const g=window.__ctGo;if(!Array.isArray(g))return null;const n=g.length;let w=null;try{w=new window.Worker('./stockfish-18-lite-single.js');w.postMessage('go depth 16');w.postMessage('go depth 21 nodes 3000000');}catch(e){}const got=g.splice(n);if(w)w.terminate();return got.join();});
 const openGame=async(b,g)=>{await R.toList(b);await b.settle(250);await b.page.evaluate(()=>{window.__ctReview=null;});const r=b.page.locator('[data-ct="game-row"]',{hasText:g.opp}).first();await r.scrollIntoViewIfNeeded({timeout:4000}).catch(()=>{});await r.click({timeout:6000});
   await b.page.waitForFunction(()=>!!(window.__ctReview&&window.__ctReview.analysis),null,{timeout:60000});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:30000});await b.settle(500);
   const st=await b.page.evaluate(()=>({path:window.__ctReview.engine&&window.__ctReview.engine.path,plies:window.__ctReview.plies.length}));await R.startReview(b);return st;};
@@ -109,9 +113,9 @@ L.run(async()=>{
      L.say(oc.isSac===true&&nc.isSac===false&&!!nc.take&&nc.take.trade===true,'TC-BR452d node 24...Qc1+ of his 19 Dec game: the queen is taken, the pawn takes back and becomes a queen, so nothing was given up (a sacrifice of '+oc.sac+' without the test)',{now:nc.take});
      L.say(na.isSac===true&&na.gT==='q','TC-BR452d node 26...Qxa2 of the same game, a queen for a rook, is still a queen sacrifice ('+na.sac+')',{sac:na.sac,take:na.take});}
   }
-  const errs=[],go=[];
+  const errs=[],go=[],ears=[];
   // ── HIS PHONE: the app opens, the sheet, Update, the six reviews ──
-  if(GEOS.includes('kunal761')){const geo='kunal761';const b=await L.launch(L.geoOpts({geo,name:'g452-update',store:store()}));await b.ctx.addInitScript(recordGo);await b.open();await b.settle(600);
+  if(GEOS.includes('kunal761')){const geo='kunal761';const b=await L.launch(L.geoOpts({geo,name:'g452-update',store:store()}));await b.ctx.addInitScript(recordGo);await b.open();ears.push(await TRY(b));await b.settle(600);
    try{const c0=await cards(b);
     L.say(same(c0.missed,MISSED_STAY)&&same(c0.played,PLAYED_STAY.concat(PLAYED_GO)),'TC-BR452e '+geo+' the app opens and the four missed chances that only offered a trade are out of the drill (8 missed cards before, '+c0.missed.length+' now), the four real ones and all 10 played cards are in it ('+c0.played.length+' played)',c0.list);
     await b.tile('Review');const s=await waitSheet(b);const want=FIVE.map(x=>'− '+x.say+' is no longer Brilliant (now '+x.now+')');
@@ -141,7 +145,7 @@ L.run(async()=>{
    }finally{await b.close();}}
   // ── 320x568: Not now, one review, the followed player's shelf ──
   if(GEOS.includes('se')){const geo='320x568';const fol=[[D19.c1,24],[D19.a2,26]].map(([i,no])=>({...D19.card(i),label:'Brilliant',who:'followedplayer',acct:'cc:followedplayer',why:'followedplayer gave up the queen.',no,ts:1766000000000}));
-   const b=await L.launch(L.geoOpts({geo:'se',name:'g452-notnow',store:store({ct_accts:['cc:kunal2023','cc:followedplayer'],ct_acctmine:{'cc:kunal2023':true,'cc:followedplayer':false},ct_followbril:fol})}));await b.ctx.addInitScript(recordGo);await b.open();await b.settle(600);
+   const b=await L.launch(L.geoOpts({geo:'se',name:'g452-notnow',store:store({ct_accts:['cc:kunal2023','cc:followedplayer'],ct_acctmine:{'cc:kunal2023':true,'cc:followedplayer':false},ct_followbril:fol})}));await b.ctx.addInitScript(recordGo);await b.open();ears.push(await TRY(b));await b.settle(600);
    try{const c0=await cards(b);L.say(same(c0.missed,MISSED_STAY)&&c0.played.length===10,'TC-BR452e '+geo+' the app opens and the four missed chances that only offered a trade are out of the drill ('+c0.missed.length+' missed, '+c0.played.length+' played)',c0.list);
     await b.tile('Review');const s=await waitSheet(b);L.say(s.shown&&s.lines.length===5,'TC-BR452f '+geo+' the Grading changed sheet lists his five moves ('+s.lines.length+' lines)',s.lines);
     if(s.shown){await answer(b,'Not now');await b.settle(600);}const c1=await cards(b),st1=await stats(b);
@@ -156,7 +160,8 @@ L.run(async()=>{
     L.say(lib.some(x=>/^You played them · 8$/i.test(x))&&lib.some(x=>/^You missed them · 4$/i.test(x)),'TC-BR452h '+geo+' the library counts the same cards: 8 played, 4 missed',lib);
     go.push(...await b.page.evaluate(()=>(window.__ctGo||[]).slice()));errs.push(...b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)));
    }finally{await b.close();}}
-  if(GEOS.includes('kunal761')||GEOS.includes('se')){const gn=GEOS.includes('kunal761')?'kunal761':'320x568';const deep=go.filter(d=>d>=16);
-    L.say(deep.length===0,'TC-BR452m '+gn+' no review search was asked of the engine: every grade came from saved numbers ("go depth 16" or deeper: '+deep.length+'; the board\'s own live readings, which grade nothing: '+(go.length-deep.length)+')',deep.slice(0,5));
+  if(GEOS.includes('kunal761')||GEOS.includes('se')){const gn=GEOS.includes('kunal761')?'kunal761':'320x568';const deep=go.filter(d=>d>=16),deaf=ears.filter(x=>x!=='16,21').length;
+    L.say(ears.length>0&&deaf===0&&go.length>0,'TC-BR452m '+gn+' DENOMINATOR the ear on the engine hears: in each of the '+ears.length+' pages it heard a review\'s search and a second look\'s given on purpose ('+deaf+' did not), and it heard the app ask '+go.length+' times',{ears,go:go.length});
+    L.say(deep.length===0,'TC-BR452m '+gn+' no review search was asked of the engine: every grade came from saved numbers ("go depth 16" or deeper, with a bound or without: '+deep.length+'; the board\'s own live readings, which grade nothing: '+(go.length-deep.length)+')',deep.slice(0,5));
     L.say(errs.length===0,'TC-BR452m '+gn+' zero app errors ('+errs.length+')',errs.slice(0,4));}
 },'452-a-trade-offered-is-not-brilliant');

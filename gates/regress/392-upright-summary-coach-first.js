@@ -17,7 +17,9 @@
 //  TC-R557su2 the coach's take comes first: directly under the top row and above the players line, at most 50 tall, its words two lines at most.
 //  TC-R557su3 the more tap: drawn 44 tall when there is more to read (there is for this game at every size here); tapped, the take
 //             shows every line and reads 'less'; tapped again, two lines. RE-KEYED RV85 (batch 18): the first part of the take is made to fit the two lines, and what is behind
-//             the tap is the parts after it, so the tap no longer waits for words that run over.
+//             the tap is the parts after it, so the tap no longer waits for words that run over. AS STRONG AGAIN [#557 B36, 24 Dec 2026]: with that the line stopped asking whether there
+//             was anything behind the tap at all. It asks now for what RV85 made of it: closed, the words are the first part, whole in the two lines at every
+//             size (the four games of this gate, read at 320 too); opened, the same words come first and more words after them, every line shown; closed again, the first part alone.
 //  TC-R557su4 the first screen at 375x761: at least SIX grade rows lie whole above the footer (four before his pick; three in this harness).
 //             At 320x568 and 390x844 the count is printed, and the first grade row must be whole above the footer.
 //  TC-R557su5 the two buttons sit just above Skills: below the last grade row, above the Skills panel, the gap to Skills at most 24px, each 44 tall.
@@ -83,7 +85,9 @@ L.run(async()=>{
     }
     L.say(m.coach.t>=m.top.b-0.5&&m.coach.t-m.top.b<=16&&!!m.players&&m.coach.b<=m.players.t+0.5&&m.coach.h<=50&&m.txtH<=2*m.lh+1,P+'TC-R557su2 the coach\'s take comes first: at '+Math.round(m.coach.t)+' under the top row ('+Math.round(m.top.b)+'), above the players line ('+(m.players?Math.round(m.players.t):'-')+'), '+Math.round(m.coach.h)+' tall, its words '+m.txtH+'px (two lines of '+m.lh+')',{coach:m.coach});
     {let o=null,c=null;if(m.more){try{await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^more/}).first().click();await b.settle(400);o=await b.page.evaluate(read);await b.page.locator('[data-ct="rev-summary"] button',{hasText:/^less/}).first().click();await b.settle(400);c=await b.page.evaluate(read);}catch(e){L.note(P+'more: '+String(e).slice(0,100));}}
-      L.say(!!m.more&&m.more.h>=44-0.5&&!!o&&o.txtH>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&!!c&&c.txtH<=2*c.lh+1&&/^more/.test(c.moreTxt||''),P+'TC-R557su3 the more tap: more drawn '+(m.more?Math.round(m.more.h):'-')+' tall; tapped, '+(o&&o.txtH)+'px reading "'+(o&&o.moreTxt)+'"; again, '+(c&&c.txtH)+'px',{});}
+      const wd=(x)=>x?x.split(' ').length:0,first=m.take||'',after=o&&(o.take||'').startsWith(first)?wd(o.take.slice(first.length).trim()):0;
+      L.say(!!m.more&&m.more.h>=44-0.5&&!!o&&o.txtH>2*o.lh+1&&/^less/.test(o.moreTxt||'')&&!!c&&c.txtH<=2*c.lh+1&&/^more/.test(c.moreTxt||'')&&wd(first)>=3&&!m.over&&after>=3&&!o.over&&c.take===first,
+        P+'TC-R557su3 the more tap: closed, "'+first+'"'+(m.over?' runs over its two lines':' is whole in its two lines')+', more drawn '+(m.more?Math.round(m.more.h):'-')+' tall; tapped, '+(o&&o.txtH)+'px reading "'+(o&&o.moreTxt)+'", '+after+' words more after them'+(o&&o.over?', NOT ALL SHOWN':', every line shown')+'; again, '+(c&&c.txtH)+'px and the first words alone',{closed:m.take,open:o&&o.take,again:c&&c.take});}
     const whole=m.rows.filter(x=>x.r.t>=0&&x.r.b<=m.foot.t+0.5).length;
     if(!own)wholeRows[geo]=whole;
     else if(wholeRows[geo]!=null)L.say(whole>=wholeRows[geo],P+'TC-RV69g his own game shows as many whole grade rows on the first screen as the pasted one: '+whole+' against '+wholeRows[geo],{whole});
