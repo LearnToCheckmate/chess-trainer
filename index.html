@@ -271,14 +271,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       onGone:function(cb){ this._goneCb=cb; },   /* AC15: called when a write finds the account's document gone: it was deleted on another device */
       onDocGone:function(cb){ this._docGoneCb=cb; },   /* AC19: called the moment this device's own deletion has removed the account's document, with the account's id, so the app can mark it before anything else can happen */
       idToken:function(){ return this._idToken ? this._idToken() : this._late('_idToken',[]).catch(function(){ return null; }); },
-      /* #554 item 99 (jobs/feedback-relay-to-a-dead-file; the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a feedback note to
-         Firestore feedback/{id} and its picture to Storage feedback/{uid}/{id}.png|svg, for a signed-in player. chess.jsx calls this only when its
-         FB_CLOUD_SEND is true, which it is not until Kunal has published firestore.rules and storage.rules himself. Rejects when signed out. */
-      feedbackSend:function(d,file){ return this._feedbackSend ? this._feedbackSend(d,file) : this._late('_feedbackSend',[d,file]); },
-      /* the document exactly as firestore.rules' feedback block accepts it: these seven keys and no others, the owner's uid, the sizes capped.
-         Pure, so gate 298 checks the shape without a network. */
-      fbDoc:function(uid,d,picture){ d=d||{}; return { uid:String(uid||''), note:String(d.note||'').slice(0,4000), ctx:String(d.ctx||'').slice(0,1000),
-        ts:(typeof d.ts==='number'&&isFinite(d.ts))?d.ts:Date.now(), build:String(d.build||'').slice(0,60), picture:picture?String(picture).slice(0,200):null, status:'open' }; }
+      /* HM26 (#557, batch 18, B47; jobs/a-player-reports-a-problem-2026-12-24, his answer A to question 327): A NOTE A PLAYER SENDS WITH 'Report a problem', and the picture of his screen with it.
+         EVERY NOTE GOES THROUGH ONE FUNCTION OF OURS, sendNote (functions/, HM27), signed in or not: it checks the shape (functions/note-shape.json), takes the account from the sign-in and never from
+         the note, and writes both; nobody writes there past it. feedbackOn asks the same function whether sending is on (chess.jsx, noteAsk). */
+      feedbackSend:function(d,file,uid){ return this._feedbackSend ? this._feedbackSend(d,file,uid) : this._late('_feedbackSend',[d,file,uid]); },
+      feedbackOn:function(){ return this._feedbackOn ? this._feedbackOn() : this._late('_feedbackOn',[]); }
     };
   </script>
   <script>
@@ -388,15 +385,17 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       };
       C._signOut = function(){ return signOut(auth); };
       C._idToken = function(){ const u=auth.currentUser; return u ? u.getIdToken() : Promise.resolve(null); };   // #550 SEC-10: the feedback relay's only credential
-      /* #554 item 99: see CTCloud.feedbackSend above. The picture goes first, so the note can name it; a picture that fails to upload does not
-         stop the note (it is sent with picture null). The id is the uid and the time, so a note can never overwrite another player's. */
-      C._feedbackSend = async function(d,file){ const u=auth.currentUser; if(!u) throw new Error('signed-out');
-        const id=u.uid+'-'+((d&&d.ts)||Date.now())+'-'+Math.random().toString(36).slice(2,8); let path=null;
-        if(file&&file.size&&file.size<5*1024*1024&&/^image\/(png|svg\+xml)$/.test(file.type||'')){
-          const p='feedback/'+u.uid+'/'+id+(file.type==='image/png'?'.png':'.svg');
-          try{ const st=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js");   /* loaded only when a note is sent, so the app's load and sign-in never wait on it */
-            await st.uploadBytes(st.ref(st.getStorage(app),p),file,{contentType:file.type}); path=p; }catch(e){ path=null; } }
-        await setDoc(doc(db,'feedback',id),C.fbDoc(u.uid,d,path)); return id; };
+      /* HM26: ONE NOTE (see CTCloud.feedbackSend above). It ends in {ok:true, out} - out: it was taken with nobody signed in - or in an error whose code says what the app does with the note: 'signed-out'
+         (the account that wrote it is not signed in here: uid), 'day' and 'hour' (the function takes no more until then), 'bad' (it can never go), anything else: no answer came, so it goes later.
+         A second try carries the same id, and the function takes it as the same note. */
+      C._feedbackSend = async function(d,file,uid){ const bad=function(code){ const e=new Error(code); e.code=code; return e; };
+        if(uid&&(!auth.currentUser||auth.currentUser.uid!==uid)) throw bad('signed-out');
+        let data=null; if(file&&file.size>0) data=await new Promise(function(ok){ const r=new FileReader(); r.onload=function(){ ok(String(r.result).replace(/^[^,]*,/,'')); }; r.onerror=function(){ ok(null); }; r.readAsDataURL(file); });
+        const x={v:2,id:d.id,kind:d.kind,note:d.note,ctx:d.ctx,fen:d.fen,ts:d.ts,build:d.build,reply:d.reply,picture:data?{type:file.type,data:data}:null}; let r=null;
+        try{ r=await httpsCallable(getFunctions(app),'sendNote',{timeout:60000})(x); }
+        catch(e){ const c=String((e&&e.code)||'').replace('functions/',''); throw bad(c==='resource-exhausted'?((e.details&&e.details.wait)==='hour'?'hour':'day'):c==='invalid-argument'?'bad':(c||'unavailable')); }
+        if(!(r&&r.data&&r.data.ok===true)) throw bad('unavailable'); return {ok:true,out:r.data.out===true}; };
+      C._feedbackOn = async function(){ const r=await httpsCallable(getFunctions(app),'sendNote',{timeout:20000})({ask:'on'}); return !!(r&&r.data&&r.data.on===true); };
       /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): A DELETED ACCOUNT STAYS DELETED. A write with merge makes the document when it is not there, so a second device,
          still open and signed in after Delete account, wrote all his progress back. Once this page has seen the account's document a write may only change it: an update, which the server refuses for a
          document that is not there ('not-found'). ctProgress and hintprefs go name by name, so the other names stay, as they do with merge. The solved puzzles are too many for that: they go
