@@ -46,6 +46,7 @@
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-linked-account-says-nothing-of-him: red, the line of the linked account alone (the card is the course's, and it and Next open it); every other line of (y) green
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=2 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-game-finished-here-says-nothing-of-him: red, the lines of the finished game and of the rated online game, no other
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-somebody-elses-account-counts-as-his: red, the must-not line of the account that is somebody else's, no other. The tree itself: 13 of 13 at kunal761 and se
+// CONTROL-RECORD: 77aa1732 2026-12-25 total=11 red=4 scope=trial:baaa43a0c2b3 how=#557 LS31 (batch 18, B33), the break 545-the-way-out-lies-under-the-fold, CT_G545_CELLS=se CT_G545_ONLY=wayin: the small line at 126 to 144 with 0 to a finger, as the check round of 24 Dec 2026 read it, and the three lines after it. The tree itself: 11 of 11
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const H=require('../drive/home');
