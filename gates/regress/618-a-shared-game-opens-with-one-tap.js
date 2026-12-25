@@ -38,6 +38,7 @@
 // CONTROL-RECORD: 1e43a91a 2026-12-24 total=8 red=2 scope=env:CT_G618_ONLY=sheet,trial:147cc20da59d how=RV86 (batch 18, B32): break the-names-always-go: TC-RV86g and h red, both names in links that were sent without them
 // CONTROL-RECORD: 30394ece 2026-12-25 total=16 red=3 scope=env:CT_G618_ONLY=friend,trial:8d979d71cfdd how=RV86 (batch 18, B32): break the-address-keeps-the-game: TC-RV86i twice and n red
 // CONTROL-RECORD: 02294958 2026-12-25 total=11 red=1 scope=env:CT_G618_ONLY=over,trial:21d78c579658 how=RV86 (batch 18, B32): break what-he-had-is-not-put-back: TC-RV86n red, his own review stands the friend's way round; the tree itself, bundle fe62bdbfd4b6: 141 of 141 in six parts
+// CONTROL-RECORD: 1036e40f 2026-12-25 total=6 red=3 scope=env:CT_G618_ONLY=reply,trial:a85dc44c8c3c how=RV86 (batch 18, B59): break the-answer-has-no-arrow at 375x761 (CT_G618_GEOS=kunal761): TC-RV86q red for each of the three moves that were sent
 // THE INSTRUMENT. The friend's board is read by the picture on each square (gate 584's way) and held to the sender's, never to the link. The controls of the letters are links made worse by hand,
 // not by the coder; the order of the moves is worked out from their names in gates/drive/link.js. What goes over the wire is read by a server of this gate's own in front of the harness's, for a
 // browser's own list of requests shows the address with its # and cannot say what was sent.
