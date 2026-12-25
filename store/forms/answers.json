@@ -1454,7 +1454,51 @@
      "id": "r-ugc",
      "q": "Capabilities: User-Generated Content",
      "a": "Yes",
-     "why": "Every signed-in player can see usernames and the names of tournaments, which players write. Beside a player's name are Report and Block, beside a tournament's name Report and Hide.",
+     "why": "Every signed-in player can see the names of tournaments, which players write, and who has joined them. In the app a username is seen by who types it and by a player's friends. A name with a word from our list of insults is not taken. Report and Block are beside a player's name in the chat of a game, in Friends, on a friend request and in a tournament that waits for players. Beside a tournament's name are Report and Hide.",
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "if(!nm||rudeWord(nm)){",
+       "a tournament's name goes by the list"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "if(!h||rudeWord(h)){",
+       "and a username"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn ct=\"talk-dots\" name={oppName}",
+       "the three dots in the chat"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn name={f.name}",
+       "in Friends"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn name={r.fromName}",
+       "on a friend request"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn plain name={p.name||'Player'} onOpen={at=>who(p,at)}/>",
+       "in a tournament's list of players"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "{k:'hide',t:'Hide this tournament'",
+       "beside a tournament's name"
+      ]
+     ],
      "privacy": [
       "fr-seen",
       "to-where",

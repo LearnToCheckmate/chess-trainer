@@ -11,6 +11,8 @@
 //          print  a printed diagram on a page: hatched dark squares, letters outside, a little slanted
 //          wood   a wooden board seen from in front with round turned pieces (what the reader cannot read)
 //          none   no board: soft clouds
+//          wall   no board: one grey from edge to edge
+//   o.turn: 1, 2 or 3 quarter turns clockwise, as a phone held flat over a book stores its photo (corners go on being those of the picture as it lies, from its top left)
 //   o.cover: [squares] are half hidden under a thumb (shot); o.kingLess etc. are not offered: the placement is drawn as given.
 //   corners: the board's four corners in the picture's own points (top left, top right, bottom right, bottom left), read from four marks that were slanted with it.
 const fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'..','..');
@@ -39,7 +41,8 @@ function boardHTML(o,side){const g=cells(o.fen.split(' ')[0]),P=o.kind==='print'
   return h;}
 const words=(n,c,px)=>'<p style="margin:0;font:'+px+'px/1.5 Georgia,\'DejaVu Serif\',serif;color:'+c+'">'+'The side to move finds one move that decides the game at once, and the rest is a matter of care. '.repeat(n)+'</p>';
 function pageHTML(o){const k=o.kind||'shot';
-  if(k==='none')return {w:900,h:680,html:'<body style="margin:0;background:radial-gradient(circle at 20% 30%,#c9c9c9,transparent 34%),radial-gradient(circle at 74% 22%,#5c5c5c,transparent 30%),radial-gradient(circle at 60% 78%,#dedede,transparent 38%),radial-gradient(circle at 30% 80%,#494949,transparent 36%),#8b8b8b"></body>'};
+  if(k==='wall')return {w:900,h:680,html:'<body style="margin:0;background:#8b8b8b"></body>'};
+  if(k==='none')return {w:900,h:680,html:'<body style="margin:0;min-height:100vh;background:radial-gradient(circle at 20% 30%,#c9c9c9,transparent 34%),radial-gradient(circle at 74% 22%,#5c5c5c,transparent 30%),radial-gradient(circle at 60% 78%,#dedede,transparent 38%),radial-gradient(circle at 30% 80%,#494949,transparent 36%),#8b8b8b"></body>'};
   if(k==='shot'){const S=750;return {w:750,h:1500,html:'<body style="margin:0;background:#262421;color:#e8e6e3;font:30px Arial,sans-serif"><div style="height:250px;box-sizing:border-box;padding:90px 30px 0;display:flex;justify-content:space-between"><span>opponent (1204)</span><span style="background:#454341;padding:6px 18px;height:36px">4:31</span></div>'+
     '<div style="position:relative;width:'+S+'px;height:'+S+'px;overflow:hidden">'+boardHTML(o,S)+'</div><div style="padding:24px 30px;display:flex;justify-content:space-between"><span>me (1187)</span><span style="background:#e8e6e3;color:#262421;padding:6px 18px;height:36px">3:58</span></div>'+
     '<div style="display:flex;gap:16px;padding:60px 30px"><span style="flex:1;height:90px;border-radius:12px;background:#454341"></span><span style="flex:1;height:90px;border-radius:12px;background:#454341"></span><span style="flex:1;height:90px;border-radius:12px;background:#81b64c"></span></div></body>'};}
@@ -51,12 +54,14 @@ function pageHTML(o){const k=o.kind||'shot';
   return {w:1200,h:900,html:'<body style="margin:0;background:'+(wood?'#7c6a58':'#0d0d10')+'"><div style="position:absolute;left:300px;top:150px;width:600px;height:620px;'+(wood?'background:#4b2f1c;padding:20px;box-sizing:border-box;':'background:#1b1a18;border:14px solid #050505;border-radius:16px;')+'transform-origin:50% 50%;transform:'+
     (wood?'perspective(1500px) rotateX(24deg) rotateY(-6deg)':'perspective(1500px) rotateX(9deg) rotateY(-17deg) rotateZ(2deg)')+';filter:blur('+(wood?.4:.7)+'px) brightness('+(wood?1:.92)+')"><div style="position:relative;left:'+(wood?0:20)+'px;top:'+(wood?0:20)+'px;width:'+S+'px;height:'+S+'px">'+
     boardHTML(Object.assign({},o,wood?{light:'#d8b27c',dark:'#7d4f2a'}:{}),S)+'</div></div>'+(wood?'':'<div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 24%,rgba(255,255,255,.20),transparent 26%)"></div>')+'</body>'};}
-async function take(b,o){o=Object.assign({kind:'shot',fen:'8/8/8/8/8/8/8/8'},o);const h=pageHTML(o);const pg=await b.ctx.newPage();
+async function take(b,o){o=Object.assign({kind:'shot',fen:'8/8/8/8/8/8/8/8'},o);const h=pageHTML(o),T=(o.turn||0)%4;const pg=await b.ctx.newPage();
+  if(T){const W=h.w,H=h.h;h.html=h.html.replace(/^(<body[^>]*>)([\s\S]*)<\/body>$/,(m,a,x)=>a+'<div style="position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;transform-origin:0 0;transform:'+['','translate('+H+'px,0) rotate(90deg)','translate('+W+'px,'+H+'px) rotate(180deg)','translate(0,'+W+'px) rotate(270deg)'][T]+'">'+x+'</div></body>');if(T%2){h.w=H;h.h=W;}}
   try{await pg.setViewportSize({width:h.w,height:h.h});await pg.setContent('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+h.html+'</html>',{waitUntil:'load'});
     await pg.evaluate(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>document.fonts&&document.fonts.ready).then(()=>1));
     const m=await pg.evaluate(()=>({mk:[...document.querySelectorAll('.mk')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top];}),dpr:devicePixelRatio,w:innerWidth,h:innerHeight}));
     const jpg=o.kind==='photo'||o.kind==='wood';const buffer=await pg.screenshot(jpg?{type:'jpeg',quality:82}:{type:'png'});
-    return {buffer,name:o.kind+(jpg?'.jpg':'.png'),mime:jpg?'image/jpeg':'image/png',w:m.w*m.dpr,h:m.h*m.dpr,corners:m.mk.length===4?m.mk.map(p=>[p[0]*m.dpr,p[1]*m.dpr]):null,placement:o.fen.split(' ')[0],flip:!!o.flip,kind:o.kind};
+    const at=m.mk.length===4?m.mk.map(p=>[p[0]*m.dpr,p[1]*m.dpr]):null;
+    return {buffer,name:o.kind+(jpg?'.jpg':'.png'),mime:jpg?'image/jpeg':'image/png',w:m.w*m.dpr,h:m.h*m.dpr,corners:at&&at.slice(4-T).concat(at.slice(0,4-T)),placement:o.fen.split(' ')[0],flip:!!o.flip,kind:o.kind};
   }finally{await pg.close().catch(()=>{});}}
 // the picture is chosen: New game's two file pickers stand in the order of their buttons, the camera's first
 const feed=(b,p,o)=>b.page.locator('input[type=file]').nth(o&&o.camera?0:1).setInputFiles({name:p.name,mimeType:p.mime,buffer:p.buffer});

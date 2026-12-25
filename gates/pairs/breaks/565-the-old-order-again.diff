@@ -1,10 +1,7 @@
-diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4849,5 +4849,5 @@
-   const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale?takePick(cost):'';   // c1: the first part, where it is that slip
-   const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best,lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ lost .* to /.test(c1)?'taken':''});
--  if(T)return [stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'',todo].filter(Boolean);
-+  if(T)return [com?com.t:'',stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),todo].filter(Boolean);
+@@ -4959,3 +4959,3 @@
+   const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best||(fell&&!!com),lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ los[te] .* to /.test(c1)?'taken':''});
+-  if(T)return (fell?[end.t,com?com.t:c1]:[stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'']).concat(todo).filter(Boolean);
++  if(T)return (fell?[end.t,com?com.t:c1]:[com?com.t:'',stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost)]).concat(todo).filter(Boolean);
    // no Mistake and no Blunder of his
-   if(rv.cut)return [stale||'No mistakes or blunders in the moves that could be read.',go];

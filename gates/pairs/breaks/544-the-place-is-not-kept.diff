@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc5c47e1..2482e9cb 100644
+index 2c7f19b..9cf767f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9363,3 +9363,3 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
-   /* LS44: with what another tab finished while this page was open (a pull waits until he leaves it: syncFrontRef) */
--  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
-+  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;if(q.d.length>done.length)setDone(q.d);};
-   useEffect(keep,[li,si,done]);
+@@ -11688,3 +11688,3 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
+   const over=!!S.ok&&si+1>=cur.steps.length;   /* B42 (the last read's lessons-3): the last step is right, so the lesson is done - he may leave at Go on, or before the end's words come */
+-  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:over?si+1:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;try{localStorage.setItem(FS_PLACE,JSON.stringify(q));}catch(e){}if(q.d.length>done.length)setDone(q.d);};
++  const keep=()=>{if(guest)return;const P=fsPlaceRead(),q=fsTidy({l:li,s:over?si+1:si,d:[...done,...P.d],k:(kRef.current||P.k)?1:0});kRef.current=q.k===1;if(q.d.length>done.length)setDone(q.d);};
+   useEffect(keep,[li,si,done,over]);

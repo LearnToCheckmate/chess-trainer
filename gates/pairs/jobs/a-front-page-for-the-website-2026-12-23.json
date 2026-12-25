@@ -33,9 +33,9 @@
    "mustFailIn": ["phone", "sideways", "ipad", "computer"]
   },
   {
-   "name": "the-phone-hangs-off-the-side",
-   "patch": "breaks/517-the-phone-hangs-off-the-side.diff",
-   "why": "the phone in front is placed by the middle of the screen alone, as it was: at 320 wide its left edge stands 7 points outside the screen",
+   "name": "his-picture-hangs-off-the-side",
+   "patch": "breaks/517-his-picture-hangs-off-the-side.diff",
+   "why": "his picture has a width of its own, 360 points: at 320 wide its right side stands outside the screen (WB17; until then this break put the phone in front 7 points outside, and that phone is gone)",
    "mustFailIn": ["phone"]
   }
  ],

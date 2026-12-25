@@ -40,13 +40,13 @@
 //   TC-LS40l under it "Side lines" and the lesson's side lines by name, in the file's order, each 44 tall and under the finger once the card is scrolled to it; a tap opens that line, with
 //            its own first card.
 //   TC-LS40m four games are too few (the French), and games with the other color are not this lesson's (White's Italian): no box; the first card is there.
-//   TC-LS40n A LESSON HE HAS OPENED BEFORE, left in its demo: the card comes once with his games, over the place he left; the next time it does not; the More sheet has the box.
+//   TC-LS40n A LESSON HE HAS OPENED BEFORE, left in its demo: the card comes once with his games, over the place he left, and its button goes on from there (it only closed the card until 24 Dec 2026: the last read's lessons-11); the next time it does not; the More sheet has the box.
 //   TC-LS40p left in practice, the card stays away and the More sheet has the box.
 //   TC-LS40q a player with no games sees no box, on the card or in the sheet, and a lesson he comes back to opens with no card.
 //   TC-LS40s zero app errors.
 //   TC-LS40w the marks on the screen: with the store as the old app left it, Train your openings, the coach's plan and the first card keep Mastered and Learned and say how many lines are new, the Winawer has its
 //            star before its line in the French Defense, and one of the Colle's new lines, played clean, leaves two.
-// SWITCHES: CT_G589_PARTS=node,engine,screen (all by default; the node half always runs); CT_G589_GEOS=kunal761,se; CT_G589_BLOCKS=cards,marks (some of the screen half); CT_LESSONS=<file> reads another lessons.js in the node and engine halves.
+// SWITCHES: CT_G589_PARTS=node,engine,screen (all by default; the node half always runs); CT_G589_GEOS=kunal761,se; CT_G589_BLOCKS=cards,marks,back (some of the screen half); CT_LESSONS=<file> reads another lessons.js in the node and engine halves.
 //   CT_G589_LINES=<words> reads only the side lines whose lesson and name match, in the engine half (a scoped run says so and is never the whole of it). CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: depth 18 in node, one thread; the box is read in this machine's font; that his own games give the picture's numbers is read outside the repository.
 // NO CONTROL HAS RUN YET ON THE SCREEN HALF, AND THE SCREEN HALF HAS NOT RUN (24 Dec 2026). The engine half has, in two scoped runs that make the whole (Rosen|Rousseau, then Colle: 2 of 2 green
@@ -249,8 +249,8 @@ async function marksScreen(geo){const T='TC-LS40w '+geo+' he had learned them be
     const z=await card(/^Colle System/);L.say(/Complete!/.test(n)&&/Still mastered/.test(n)&&!!z&&z.head==='Side lines \u00b7 2 new'&&z.rows[0]==='\u2713 '+v.name&&z.rows.filter(x=>/^\u2713/.test(x)).length===1,T+'one new line played with no mistakes: "'+n.slice(-60)+'", and two are left: "'+(z&&z.head)+'", "'+(z&&z.rows[0])+'"',{note:n.slice(0,200),z});}/* the Train page lists what is due, and he has just practiced this one */
   }catch(e){L.say(false,T+'the block stopped: '+String(e&&e.message||e).slice(0,200));}
   L.say(b.errs.length===0,'TC-LS40s '+geo+' he had learned them before: zero app errors',b.errs.slice(0,3));await b.close();}
-const BLOCKS=(process.env.CT_G589_BLOCKS||'').split(',').filter(Boolean);   // cards, marks: some of the screen half (never the graded run)
-async function screenHalf(geo){const T=geo+' ';if(!BLOCKS.length||BLOCKS.includes('marks'))await marksScreen(geo);if(BLOCKS.length&&!BLOCKS.includes('cards'))return;
+const BLOCKS=(process.env.CT_G589_BLOCKS||'').split(',').filter(Boolean);   // cards, marks, back (of the cards only the lesson he comes back to): some of the screen half (never the graded run)
+async function screenHalf(geo){const T=geo+' ';if(!BLOCKS.length||BLOCKS.includes('marks'))await marksScreen(geo);const all=!BLOCKS.length||BLOCKS.includes('cards');if(!all&&!BLOCKS.includes('back'))return;
   const launch=async(nm,o)=>{const b=await L.launch(L.geoOpts({geo,name:'g589-'+nm+'-'+geo,store:store(o)}));await b.open();await b.settle(600);return b;};const read=(b)=>b.page.evaluate(READ);
   const more=async(b)=>{await b.page.click('button[aria-label="More for this lesson"]',{timeout:4000}).catch(()=>{});await b.settle(500);const s=await b.page.evaluate(SHEET);await D.closeSheet(b);return s;};
   const close=async(b)=>{await b.page.click('button[aria-label="Close lesson"]',{timeout:4000}).catch(()=>{});await b.settle(400);};const shut=async(b)=>{if(await D.hasBtn(b,/^Watch the moves$/))await D.tapBtn(b,/^Watch the moves$/,300);};
@@ -258,7 +258,7 @@ async function screenHalf(geo){const T=geo+' ';if(!BLOCKS.length||BLOCKS.include
   // first lesson of a launch is opened after a second and a half on the list, as a player would who looks for it
   const listed=async(b,grp,re,o)=>{await D.group(b,grp);await b.settle(1500);await D.openRow(b,re,o);};
   // the first visit
-  {const b=await launch('first',{});let c=null,f=null,it=null,ro=null,err=null,line=null;const op=lesson('Colle System');
+  if(all){const b=await launch('first',{});let c=null,f=null,it=null,ro=null,err=null,line=null;const op=lesson('Colle System');
    try{await listed(b,'Openings',/^Colle System$/);await b.settle(700);c=await read(b);if(process.env.CT_SHOTS)await b.shot('557-ls40-colle-'+geo);
      const k=c.card,fine=!!k&&k.said===COLLE;
      L.say(fine&&/^your games$/i.test(k.head||'')&&k.words.indexOf(k.said)>k.words.indexOf(norm(op.idea))&&k.words.indexOf(norm(op.idea))>=0&&k.words.indexOf(k.said)<k.words.indexOf(norm(op.plans))&&!k.cut&&k.fs>=12&&k.sBox[0]>=k.box[0]&&k.sBox[2]<=k.box[2],'TC-LS40j '+T+'the Colle\'s first card says how his games went: "'+(k&&(k.head+': '+k.said))+'", between its first text and its plan, whole, at '+(k&&k.fs)+' points',k&&{said:k.said,head:k.head,words:k.words.slice(0,220),fs:k.fs,cut:k.cut});
@@ -275,17 +275,18 @@ async function screenHalf(geo){const T=geo+' ';if(!BLOCKS.length||BLOCKS.include
    L.say(!err&&!!f&&!!f.card&&f.card.words.startsWith('French Defense')&&!f.card.said&&!!it&&!!it.card&&it.card.words.startsWith('Italian Game')&&!it.card.said,'TC-LS40m '+T+'no box on the French (four games) and none on White\'s Italian (ten games, all with Black); their first cards are up',{err,f:f&&f.card&&f.card.words.slice(0,60),it:it&&it.card&&it.card.words.slice(0,60)});
    L.say(b.errs.length===0,'TC-LS40s '+T+'first visit: zero app errors',b.errs.slice(0,3));await b.close();}
   // he has been there before
-  {const place={'Colle System':{p:'d',v:'',k:4},'Rousseau Gambit':{p:'p',v:'',k:2,msg:'',n:0,h:0,m:0,b:1}};const b=await launch('again',{ct_lessonplace:place});let one=null,n1=null,sh=null,two=null,pr=null,ps=null,err=null;
-   try{await listed(b,'Openings',/^Colle System$/,{keep:true});await b.settle(700);one=await read(b);await shut(b);await b.settle(300);n1=await D.demoPly(b);sh=await more(b);await close(b);
+  {const place={'Colle System':{p:'d',v:'',k:4},'Rousseau Gambit':{p:'p',v:'',k:2,msg:'',n:0,h:0,m:0,b:1}};const b=await launch('again',{ct_lessonplace:place});let one=null,n1=null,n2=null,sh=null,two=null,pr=null,ps=null,err=null;
+   try{await listed(b,'Openings',/^Colle System$/,{keep:true});await b.settle(700);one=await read(b);await shut(b);n1=await D.demoPly(b);await b.settle(2400);n2=await D.demoPly(b);sh=await more(b);await close(b);
      await D.openLesson(b,'Openings',/^Colle System$/,{keep:true});await b.settle(700);two=await read(b);await close(b);
      await D.openLesson(b,'Gambits',/^Rousseau Gambit$/,{keep:true});await b.settle(700);pr=await read(b);ps=await more(b);if(process.env.CT_SHOTS){await b.page.click('button[aria-label="More for this lesson"]').catch(()=>{});await b.settle(500);await b.shot('557-ls40-sheet-'+geo);await D.closeSheet(b);}
    }catch(e){err=String(e&&e.message||e).slice(0,200);}
    L.say(!err&&!!one&&!!one.card&&one.card.said===COLLE&&n1===4,'TC-LS40n '+T+'a lesson he has opened before shows its card once with his games, and under it is the place he left (move '+n1+' of the demo)',{err,said:one&&one.card&&one.card.said,n1});
+   L.say(!err&&n1===4&&n2>n1,'TC-LS40n '+T+'and its button Watch the moves goes on from there: move '+n1+', then '+n2,{err,n1,n2});
    L.say(!err&&!!two&&!two.card&&two.title==='Colle System'&&!!sh&&sh.up&&sh.said===COLLE,'TC-LS40n '+T+'the next time no card comes, and the More sheet says the same: "'+(sh&&sh.said)+'"',{err,two,sh});
    L.say(!err&&!!pr&&!pr.card&&pr.title==='Rousseau Gambit'&&!!ps&&ps.up&&ps.said===BOX[3][2],'TC-LS40p '+T+'a lesson left in practice opens with no card over it, and the More sheet has the box: "'+(ps&&ps.said)+'"',{err,pr,ps});
    L.say(b.errs.length===0,'TC-LS40s '+T+'come back to: zero app errors',b.errs.slice(0,3));await b.close();}
   // a player with no games
-  {const b=await launch('none',{ct_accts:[],ct_ccuser:'',ct_acctmine:{},ct_acctgames:{},ct_lessonplace:{'Rousseau Gambit':{p:'d',v:'',k:2}}});let c=null,s=null,r=null,err=null;
+  if(all){const b=await launch('none',{ct_accts:[],ct_ccuser:'',ct_acctmine:{},ct_acctgames:{},ct_lessonplace:{'Rousseau Gambit':{p:'d',v:'',k:2}}});let c=null,s=null,r=null,err=null;
    try{await D.openLesson(b,'Openings',/^Colle System$/,{keep:true});await b.settle(700);c=await read(b);await shut(b);s=await more(b);await close(b);await D.openLesson(b,'Gambits',/^Rousseau Gambit$/,{keep:true});await b.settle(700);r=await read(b);}catch(e){err=String(e&&e.message||e).slice(0,200);}
    L.say(!err&&!!c&&!!c.card&&!c.card.said&&!c.card.head&&c.card.rows.length>=3&&!!s&&s.up&&!s.said&&!!r&&!r.card&&r.title==='Rousseau Gambit','TC-LS40q '+T+'with no games there is no box, on the Colle\'s card or in its More sheet, and a lesson he comes back to opens with no card',{err,card:c&&c.card&&c.card.words.slice(0,80),s,r});
    L.say(b.errs.length===0,'TC-LS40s '+T+'no games: zero app errors',b.errs.slice(0,3));await b.close();}

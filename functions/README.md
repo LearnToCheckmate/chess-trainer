@@ -78,7 +78,7 @@ the two names behind the others of the sitting's command, after a comma. How to 
 
 ## What goes by itself once a day (nightly) - NOT LIVE - batch 18, the final read
 
-At half past eight UTC, in the same command as `accountLeftovers`, above. Four things: the notes of the next part once they are twelve months old, and these three.
+At half past eight UTC, in the same command as `accountLeftovers`, above. Four things:
 
 - **Play nearby.** Who turns it on stands there for 14 days. After that the app shows him to nobody, and his own phone removes his name and his area the next
   time he opens the app. Of a player who never comes back only our server may remove them (`firestore.rules`): every entry older than 14 days goes
@@ -87,6 +87,7 @@ At half past eight UTC, in the same command as `accountLeftovers`, above. Four t
   whether or not the account still stands. So `accountLeftovers` leaves the count of the day itself: a changed app could otherwise delete what it has here, make
   it again and begin the day's limits anew (gate 617). The twenty questions of Ask why are counted by person and not by account: under a code made from the
   number of the Google or Apple account behind the sign-in (`personOf`, `leftovers.js`), because an account that is deleted and made again gets a new ID.
+- **The notes players send**, twelve months old, with their pictures, and the day's book of who sent how many (`notes.js`, HM27: the next part).
 - **Tournaments nobody started** (PL19). The app shows one that waits for players for a day; two days after it was made it goes. One that was started stays, with its table.
 
 **What it costs: 0 dollars a month.** It is one short run a night, 30 a month, of two million free ones. It reads and removes only what is past its time, and 50,000 readings
@@ -94,11 +95,11 @@ and 20,000 removals a day are free; past that, 100,000 old entries cost about 4 
 answer is yes): three such clocks are free for each billing account, `alertStreak` has the other one, and a fourth would be 10 cents a month. (Google's price pages for Cloud Run,
 Firestore and Cloud Scheduler, read 24 Dec 2026.)
 
-**The app works without it.** Nothing waits for it and nobody sees a difference; what is past its time only goes later. An old entry in Play nearby is shown to nobody after 14 days and
+**The app works without it.** Nothing in the app waits for it and nobody sees a difference; what is past its time only goes later. An old entry in Play nearby is shown to nobody after 14 days and
 goes when its player next opens the app, signs out or deletes his account. A past day's number holds nobody back and goes when he deletes his account.
 
-**It goes up together with `accountLeftovers`, not after it.** That one leaves the numbers of the day itself, and the privacy page says that those go within three days: `nightly` is what
-does it. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
+**It goes up together with `accountLeftovers` and `sendNote`, not after them.** The first leaves the numbers of the day itself, and the privacy page says that those go within three days; the pages also say
+that a note goes after twelve months. `nightly` is what does both. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
 ends by itself after 14 days: today it promises only what is so without it.
 
 ## Tournaments need no function of ours - NOT LIVE until the rules are published - batch 18 PL19

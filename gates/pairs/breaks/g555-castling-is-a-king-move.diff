@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -3929,3 +3929,3 @@
+ // the piece word the first time a move is named (P5): 'the pawn move ...e5'
+-function rtFirst(pos,mv,num,veryNext){const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc],n=rtN(pos,mv,num,veryNext);return (pc&&!/O-O/.test(n)?('the '+RT_PW[pc.t]+' move '):'')+n;}   // castling is not 'the king move ...O-O'
++function rtFirst(pos,mv,num,veryNext){const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc],n=rtN(pos,mv,num,veryNext);return (pc?('the '+RT_PW[pc.t]+' move '):'')+n;}   // castling is not 'the king move ...O-O'
+ // the moved piece's clauses from moveGist, in plain words and the reader's voice (4f, P7)
