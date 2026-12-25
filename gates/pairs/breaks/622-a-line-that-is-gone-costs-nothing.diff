@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index cdd26b8..b2df753 100644
+index 62d32ae..89a7784 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -236,5 +236,5 @@ function onlineHand(clock,noLine){
@@ -10,7 +10,7 @@ index cdd26b8..b2df753 100644
        const ahead=n&&turn(n-1)!==me&&og.moveAt?Math.max(K.ahead,og.moveAt-t):K.ahead;
        K={...K,g,n,ahead,gone:gone+give,left:on?K.left:null,sent:null,had,from:had+give,at:og.moveAt,over:undefined,done:og.result!=null,awake:t,hole:null};
 @@ -250,5 +250,5 @@ function onlineHand(clock,noLine){
-     send(C,og,push){const t=now(),was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
+     send(C,og,push){const t=push.moveAt||now()/* the one moment of the tap, which his clock was read at too */,was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
        k.at=push.moveAt=t+Math.max(0,K.ahead);K=k;
 -      return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
 +      return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:long,left=k.left==null?null:Math.max(1,k.left-(long-give));
