@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7644,7 +7644,7 @@
+ const LET_COST=10;      // of 100 winning chances
+ const LET_NEAR=7;       // from here on a light number is asked for again, deeper
+ const LET_GAIN=2;       // in pawns: what a piece for nothing is worth beyond what his own move took
+-const LET_MATE=3;       // moves
++const LET_MATE=4;       // moves
+ const LET_MIN=3;        // the card shows its numbers from so many games on
+ // the man that pins what stands on a square to its own king, as [row, column], or null
+ function letPin(b,r,c){const p=b[r][c],K=p&&p.t!=='k'&&findKing(b,p.c);if(!K)return null;const y=r-K[0],x=c-K[1],dy=Math.sign(y),dx=Math.sign(x);if(y&&x&&Math.abs(y)!==Math.abs(x))return null;

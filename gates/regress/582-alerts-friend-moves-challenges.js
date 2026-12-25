@@ -31,6 +31,12 @@
 //  TC-ON6-05  the move that ends the game says Game over, never Your move.
 //  TC-ON6-06  a challenge tells the friend the game was made for, with the clock and his colour; only between friends; none with the kind off.
 //  TC-ON6-07  a friend request tells the player it is addressed to; none with the kind off; a name is put on a lock screen as one cut line.
+//  [27 to 30: batch 18 B44, the final read's AO-16, WHOSE WORDS STAND ON A LOCK SCREEN]
+//  TC-ON6-27  (must not) a game made with him by somebody he does not know tells him nothing; "Your move" comes from friends, and in a game his own app has listed ("Your opponent").
+//  TC-ON6-28  (must not) nothing from a player he has blocked or who has blocked him.
+//  TC-ON6-29  (must not) no sentence written as a move, a name or a clock's label; every move the app can write is printed.
+//  TC-ON6-30  (must not) a friend request says the sender's @username, never the name in the request.
+//  TC-ON6-31  the same through functions/index.js itself: a friendship under its name and an older one under another, his own list of games, blocks both ways, the username claimed last.
 //  TC-ON6-08  the daily caps hold; with the parameter off nothing is read, counted or sent.
 //  TC-ON6-09  a phone the push service refuses is taken off every list of the account.
 //  TC-ON6-10  functions/index.js exports alertGame (games/{code}) and alertRequest (friendReqs/{id}); ALERTS defaults to 'off', and off returns before touching the cloud.
@@ -69,6 +75,10 @@
 // CONTROL-RECORD: 89044ec0 2026-12-23 total=13 red=1 scope=env:CT_G582_ONLY=sw how=ON6, sw.js (e4eec0525d32) opens the app's front page for every alert: TC-ON6-13 'with the app closed' red (./, ./, ./)
 // CONTROL-RECORD: 89044ec0 2026-12-23 total=3 red=1 scope=env:CT_G582_ONLY=rules how=ON6, CT_RULES a copy of firestore.rules (330efd5151a8) whose pushTokens create/update lost 'me() == uid' (any signed-in player writes another's): TC-ON6-14 'its signed-in owner only' red; with the keys opened to anything (96a0dfefb0ed) the 'holds only' line red alone; with mine() taken off the call folder's create/update (761470636c70) the 'here_<uid>' line red alone
 // CONTROL-RECORD: a74cdf5c 2026-12-24 total=32 red=16 scope=env:CT_G582_ONLY=fn how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23.json, break the-mover-is-told: functions/alerts.js takes the player who just moved for the one to tell, so the mover's own phone gets "Your move" with the other player's name in it and the player whose move it is hears nothing - red: TC-ON6-01, TC-ON6-03, TC-ON6-04, TC-ON6-05, TC-ON6-07, TC-ON6-08, TC-ON6-09; the code as it stands 32 of 32 in the same scope
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=38 red=3 scope=env:CT_G582_ONLY=fn,x how=#557 (batch 18, B44), in node: THE PAIRS BREAK on6-a-strangers-game-tells-him: whoever makes a game with him reaches his phone - red: TC-ON6-06, TC-ON6-27, TC-ON6-31; the tree itself 38 of 38
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=38 red=2 scope=env:CT_G582_ONLY=fn,x how=#557 (batch 18, B44), in node: THE PAIRS BREAK on6-a-blocked-player-reaches-him: the block is not asked before an alert - red: TC-ON6-28, TC-ON6-31; the tree itself 38 of 38
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=38 red=1 scope=env:CT_G582_ONLY=fn,x how=#557 (batch 18, B44), in node: THE PAIRS BREAK on6-any-text-is-a-move: the last text of the move list is printed as it stands - red: TC-ON6-29; the tree itself 38 of 38
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=38 red=4 scope=env:CT_G582_ONLY=fn,x how=#557 (batch 18, B44), in node: THE PAIRS BREAK on6-the-request-says-its-own-name: the alert says the name that the sender's client wrote into the request - red: TC-ON6-07, TC-ON6-30, TC-ON6-31; the tree itself 38 of 38
 const L=require('../lib');
 const fs=require('fs'),path=require('path'),vm=require('vm'),Module=require('module');
 const AC=require('../drive/alerts-cloud');
@@ -81,13 +91,18 @@ const THIS='TOK-THIS-PHONE',OTHER='TOK-HIS-OTHER-PHONE';
 const J=JSON.stringify;
 
 // ════════ fn: functions/alerts.js over a store in memory ════════
-const mkStore=(o)=>{o=o||{};const S={docs:JSON.parse(J(o.docs||{})),sent:[],dropped:[],lim:new Map(),seen:Object.assign({},o.seen),pals:o.pals||[],dead:o.dead||[],reads:0,waits:[],onWait:o.onWait||null};
+const mkStore=(o)=>{o=o||{};const S={docs:JSON.parse(J(o.docs||{})),sent:[],dropped:[],lim:new Map(),seen:Object.assign({},o.seen),dead:o.dead||[],reads:0,waits:[],onWait:o.onWait||null};
   S.tokens=async(uid)=>{S.reads++;return S.docs[uid]||null;};
   S.send=async(tokens,m)=>{S.reads++;const dead=[];for(const t of tokens){if(S.dead.includes(t))dead.push(t);else S.sent.push({to:t,title:m.title,body:m.body,data:m.data,tag:m.tag,ttl:m.ttl});}return dead;};
   S.drop=async(uid,dead)=>{S.dropped.push({uid,dead});const d=S.docs[uid];if(d)for(const k of Object.keys(d))if(Array.isArray(d[k]))d[k]=d[k].filter(t=>!dead.includes(t));};
   S.underLimit=async(key,max)=>{S.reads++;const n=S.lim.get(key)||0;if(n>=max)return false;S.lim.set(key,n+1);return true;};
   S.here=async(code,uid)=>{S.reads++;const v=S.seen[code+'/'+uid];return v==null?null:{n:v};};
-  S.friends=async(a,b)=>{S.reads++;return S.pals.some(p=>p.includes(a)&&p.includes(b));};
+  // RE-KEYED batch 18 B44 (the final read's AO-16): the friendship's own name for him in place of a yes; who has blocked whom; the games an account's own app has listed; the @usernames
+  const NAMES=Object.assign({[ME]:'Kunal Board',[SAM]:'Sam Carter',[ALEX]:'Alex'},o.names);S.pals=o.pals||[[SAM,ME]];
+  S.friend=async(a,b)=>{S.reads++;return S.pals.some(p=>p.includes(a)&&p.includes(b))?{name:NAMES[a]}:null;};
+  S.blocked=async(a,b)=>{S.reads++;return (o.blocks||[]).some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));};
+  S.holds=async(uid,code)=>{S.reads++;return ((o.lists||{})[uid]||[]).includes(code);};
+  S.username=async(uid)=>{S.reads++;return uid in (o.handles||{})?o.handles[uid]:{[SAM]:'sam_carter',[ME]:'kunal_board'}[uid]||null;};
   S.wait=async(ms)=>{S.waits.push(ms);if(S.onWait)S.onWait(S);};return S;};
 const DAYS=(n)=>({label:n+' days / move',kind:'corr',days:n});
 const game=(o)=>Object.assign({code:'DAYS3',status:'active',moves:[],result:null,chat:[],tc:DAYS(3),w:{uid:ME,name:'Kunal Board'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:1},o);
@@ -145,13 +160,38 @@ async function fnPart(){const T='fn ';let AL=null;try{AL=require(path.join(FN,'a
     L.say(e.S.sent.length===0&&f.S.sent.length===0&&g.S.sent.length===0&&S5.sent.length===0,T+'TC-ON6-06 none with the kind off, for a game made for oneself, for a game made for nobody, or for a name added to a game that already existed ('+[e,f,g].map(x=>x.S.sent.length).join(',')+','+S5.sent.length+')');}
   // 07
   {const req={from:SAM,fromName:'Sam Carter',to:ME,status:'pending',at:1};const S=mkStore({docs:TOK2});const r=await AL.onRequest(S,'R1',req,'on');const m=S.sent[0]||{};
-    L.say(S.sent.length===2&&r.sent===2&&m.title==='Sam Carter sent you a friend request'&&m.body==='Tap to accept or decline.'&&m.data.kind==='request'&&m.data.to===ME&&!S.sent.some(x=>x.to==='TOK-SAM'),T+'TC-ON6-07 a friend request tells the player it is addressed to: "'+m.title+'" / "'+m.body+'" ('+S.sent.length+' sent, none to the sender)',m);
+    L.say(S.sent.length===2&&r.sent===2&&m.title==='@sam_carter sent you a friend request'/* RE-KEYED batch 18 B44 (AO-16): it was the name in the request, his own client's word */&&m.body==='Tap to accept or decline.'&&m.data.kind==='request'&&m.data.to===ME&&!S.sent.some(x=>x.to==='TOK-SAM'),T+'TC-ON6-07 a friend request tells the player it is addressed to: "'+m.title+'" / "'+m.body+'" ('+S.sent.length+' sent, none to the sender)',m);
     const S2=mkStore({docs:{[ME]:{tokens:[THIS],move:[THIS],ask:[]}}});await AL.onRequest(S2,'R1',req,'on');const S3=mkStore({docs:TOK2});await AL.onRequest(S3,'R1',Object.assign({},req,{to:SAM}),'on');
     L.say(S2.sent.length===0&&S3.sent.length===0,T+'TC-ON6-07 none with the kind off, and none for a request to oneself ('+S2.sent.length+','+S3.sent.length+')');
     const bad='Sam\nCarter\u2028 the   third of his name and of a very long line indeed, longer than any lock screen '+'x'.repeat(200);
     const S4=mkStore({docs:TOK2});await AL.onRequest(S4,'R1',Object.assign({},req,{fromName:bad}),'on');const S5=mkStore({docs:TOK2});await run(S5,b27,game({moves:M27.concat('Nf6'),b:{uid:SAM,name:bad}}));
     const t4=(S4.sent[0]||{}).title||'',b5=(S5.sent[0]||{}).body||'';
-    L.say(t4.length>0&&t4.length<=40+' sent you a friend request'.length&&!/[\n\r\u2028]/.test(t4)&&b5==='Sam played 14...Nf6. You have 3 days left.',T+'TC-ON6-07 a name is put on a lock screen as one cut line ("'+t4.slice(0,60)+'…" is '+t4.length+' long, no line break; the move alert uses the first name: "'+b5+'")');}
+    const S6=mkStore({docs:TOK2,names:{[SAM]:bad}});await run(S6,b27,a28);const b6=(S6.sent[0]||{}).body||'',S7=mkStore({docs:TOK2,names:{[SAM]:'x'.repeat(200)}});await run(S7,b27,a28);const b7=(S7.sent[0]||{}).body||'';
+    L.say(t4==='@sam_carter sent you a friend request'&&b5==='Sam played 14...Nf6. You have 3 days left.'&&b6===b5&&b7==='x'.repeat(24)+' played 14...Nf6. You have 3 days left.',T+'TC-ON6-07 what the sender\'s client writes as his name in the request ("'+t4+'") or in the game ("'+b5+'") is not used; a friend\'s own name is his first word, cut at 24 letters ("'+b7.slice(0,40)+'…")',{t4,b5,b6,b7});}
+  // 27 to 30 [batch 18 B44, the final read's AO-16]: whose words stand on a lock screen
+  {const words=(S)=>S.sent.map(m=>m.title+' / '+m.body),EVIL=(o)=>game(Object.assign({code:'EVIL1',moves:['you idiot!!!'],w:{uid:ALEX,name:'Sam'},b:{uid:ME,name:'x'}},o)),was=game({code:'EVIL1',moves:[],w:{uid:ALEX,name:'Sam'},b:{uid:ME,name:'x'}});
+    const S=mkStore({docs:TOK2,pals:[]}),r=await run(S,was,EVIL()),S2=mkStore({docs:TOK2,pals:[],lists:{[ME]:['OTHER','DAYS3']}}),r2=await run(S2,b27,a28),S3=mkStore({docs:TOK2,pals:[],lists:{[ME]:['EVIL1']}}),r3=await run(S3,was,EVIL());
+    L.say(S.sent.length===0&&r.why==='not-friends'&&r2.sent===2&&J(words(S2).slice(0,1))==='["Your move / Your opponent played 14...Nf6. You have 3 days left."]',T+'TC-ON6-27 (must not) a game somebody he does not know has made with him tells him nothing ('+S.sent.length+' sent, '+r.why+'); in one his own app has listed, against a player who is no friend, he is told, and the other\'s name is not ("'+(words(S2)[0]||'')+'")',{r,r2,s:words(S2)});
+    const SB=mkStore({docs:TOK2,blocks:[[ME,SAM]],lists:{[ME]:['DAYS3']}}),rb=await run(SB,b27,a28),SC=mkStore({docs:TOK2,blocks:[[SAM,ME]],lists:{[ME]:['DAYS3']}}),rc=await run(SC,b27,a28),SD=mkStore({docs:TOK2,blocks:[[ME,SAM]]}),rd=await run(SD,null,game({code:'ASK01',status:'waiting',moves:[],w:{uid:SAM,name:'Sam'},b:undefined,invite:ME})),SE=mkStore({docs:TOK2,blocks:[[ME,SAM]]}),re=await AL.onRequest(SE,'R1',{from:SAM,fromName:'Sam',to:ME,status:'pending'},'on');
+    L.say([rb,rc,rd,re].every(x=>x.sent===0&&x.why==='blocked')&&[SB,SC,SD,SE].every(x=>x.sent.length===0),T+'TC-ON6-28 (must not) nothing comes from a player he has blocked, or who has blocked him: a move in a game the two were in already, a challenge, a request ('+[rb,rc,rd,re].map(x=>x.why).join(', ')+')');
+    const bodies=[];for(const m of ['you idiot!!!','I know where you live','Nf6 idiot','',5,{a:1},null,'O-O-O-O','Zf6']){const X=mkStore({docs:TOK2});await run(X,b27,game({moves:M27.concat([m])}));bodies.push((X.sent[0]||{}).body);}const lab=[];for(const tc of [{label:'you idiot',init:60,inc:0},{label:'10 min',init:600,inc:0},{init:60}]){const X=mkStore({docs:TOK2});await run(X,null,game({code:'ASK01',status:'waiting',moves:[],w:{uid:SAM,name:'you idiot'},b:undefined,invite:ME,tc}));lab.push((X.sent[0]||{}).title+' / '+(X.sent[0]||{}).body);}
+    const X9=mkStore({docs:TOK2});await run(X9,b27,game({moves:M27.concat('Nf6'),tc:{kind:'corr',days:1e12,label:'x'}}));
+    L.say(bodies.length===9&&bodies.every(x=>x==='Sam has moved. You have 3 days left.')&&words(S3)[0]==='Your move / Your opponent has moved. You have 3 days left.'&&J(lab)===J(['Sam challenges you / A game with a clock. You play Black.','Sam challenges you / A 10 min game. You play Black.','Sam challenges you / A game with a clock. You play Black.'])&&/ 99 days left/.test((X9.sent[0]||{}).body||''),T+'TC-ON6-29 (must not) a sentence written as a move, as a name in the game or as a clock\'s label does not stand on his lock screen: '+bodies.length+' kinds of it read "'+[...new Set(bodies)].join('" and "')+'"; "'+lab[0]+'"',{bodies,lab,s3:words(S3)});
+    const t=[];for(const h of [null,'sam_rivers']){const X=mkStore({docs:TOK2,handles:{[SAM]:h}});await AL.onRequest(X,'R1',{from:SAM,fromName:'Your account is locked. Open chess-help.example to get it back',to:ME,status:'pending'},'on');t.push((X.sent[0]||{}).title);}
+    L.say(J(t)==='["A player sent you a friend request","@sam_rivers sent you a friend request"]',T+'TC-ON6-30 (must not) nor does the name in a friend request: it says the sender\'s @username, or "A player" for one who has none ("'+t.join('", "')+'")',t);
+    // every move the app can write has the form, here and in the rules
+    const E=require('../engine-extract.js'),form=[AL.SAN,new RegExp('^(?:'+(/matches\('(\(O-O[^']+)'\)/.exec(fs.readFileSync(RULES,'utf8'))||['','(NOT THERE)'])[1]+')$')],seen=new Set(),bad=new Set();let rnd=7;const pick=(n)=>{rnd=(rnd*16807)%2147483647;return rnd%n;};
+    for(const f of [null,'r3k2r/pPppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PpPBBPpP/R3K2R w KQkq - 0 1','2r1k1r1/1P3P2/8/Q1Q5/Q7/8/1p4p1/2R1K1R1 w - - 0 1','4k3/8/8/N3N3/8/N3N3/8/4K3 w - - 0 1'])for(let g=0;g<12;g++){let G=f?E.fromFEN(f):E.initGame();for(let i=0;i<60;i++){const mv=E.getLegal(G);if(!mv.length)break;for(const m of mv)seen.add(E.toSAN(G,m,E.applyMove(G.board,m)));G=E.makeMove(G,mv[pick(mv.length)]);}}
+    for(const s of seen)if(!form.every(x=>x.test(s)))bad.add(s);const has=(re)=>[...seen].some(s=>re.test(s)),kinds=[/^O-O$/,/^O-O-O$/,/=Q[+#]?$/,/=N/,/^[a-h]x/,/^[QN][a-h][1-8]x?[a-h][1-8]/,/#$/,/\+$/].filter(has).length;
+    L.say(seen.size>1500&&kinds===8&&bad.size===0,T+'TC-ON6-29 (must still) each of the '+seen.size+' moves the app\'s own notation writes over 48 games has that form, by the function and by the rules (castling, promotion, captures, two of a kind, check and mate among them: '+kinds+' of 8 kinds); not taken: '+([...bad].slice(0,6).join(' ')||'none'),[...bad].slice(0,20));}
+  // 31: the same through functions/index.js itself, over documents in memory (gates/drive/server.js)
+  {const SV=require('../drive/server'),mv={'users/uB':{games:['OWN01'],ctProgress:{}},'pushTokens/uB':{tokens:['TB'],move:['TB'],ask:['TB']}},g=(code,o)=>({before:{exists:true,data:()=>Object.assign({code,status:'active',moves:['e4'],tc:{kind:'corr',days:3},w:{uid:'uB',name:'B'},b:{uid:'uA',name:'you idiot'}},o)},after:{exists:true,data:()=>Object.assign({code,status:'active',moves:['e4','e5'],tc:{kind:'corr',days:3},w:{uid:'uB',name:'B'},b:{uid:'uA',name:'you idiot'}},o)}}),out=[];
+    const F=(name)=>({users:['uA','uB'],names:{uA:name,uB:'B'},at:1,req:'x'});
+    for(const [n,docs,code] of [['a friendship',{'friends/uA_uB':F('Robin Hood')},'G1'],['an older one, under a name of its own',{'friends/zz9':F('Robin'),'friends/zz8':{users:['uA','uC'],names:{uA:'No'}}},'G1'],['somebody else\'s document under that name',{'friends/uA_uB':{users:['uX','uB'],names:{}}},'G1'],['a stranger',{},'G1'],['a stranger, a game he has listed',{},'OWN01'],['a friend he has blocked',{'friends/uA_uB':F('Robin'),'blocks/uB_uA':{by:'uB',who:'uA'}},'G1'],['one who has blocked him',{'blocks/uA_uB':{by:'uA',who:'uB'}},'OWN01']]){
+      const f=SV.load(FN,SV.memory(Object.assign(JSON.parse(J(mv)),docs)),{value:{ALERTS:'on'}});await f.run(()=>f.ex.alertGame.fn({params:{code},data:g(code)}));out.push([n,(f.pushed[0]||{}).body||'nothing',f.logs.length]);}
+    const rq=[];for(const docs of [{'usernames/robin':{uid:'uA',at:2},'usernames/old_robin':{uid:'uA',at:1}},{}]){const f=SV.load(FN,SV.memory(Object.assign(JSON.parse(J(mv)),docs)),{value:{ALERTS:'on'}});await f.run(()=>f.ex.alertRequest.fn({params:{id:'r'},data:{before:{exists:false},after:{exists:true,data:()=>({from:'uA',fromName:'you idiot',to:'uB',status:'pending'})}}}));rq.push((f.pushed[0]||{}).title);}
+    const played=(w)=>w+' played 1...e5. You have 3 days left.';
+    L.say(J(out.map(x=>x[1]))===J([played('Robin'),played('Robin'),'nothing','nothing',played('Your opponent'),'nothing','nothing'])&&out.every(x=>x[2]===0)&&J(rq)==='["@robin sent you a friend request","A player sent you a friend request"]',T+'TC-ON6-31 the function as it is deployed finds all of it in the database: '+out.map(x=>x[0]+': "'+x[1]+'"').join('; ')+'; a request: "'+rq.join('", "')+'"',{out,rq});}
   // 08
   {const S=mkStore({docs:TOK2});let n=0;for(let i=0;i<AL.PER_DAY+1;i++){const r=await run(S,b27,a28);if(r.sent>0)n++;}
     L.say(AL.PER_DAY===60&&n===AL.PER_DAY&&S.sent.length===2*AL.PER_DAY,T+'TC-ON6-08 one account is sent at most '+AL.PER_DAY+' alerts a day: of '+(AL.PER_DAY+1)+' moves, '+n+' were sent');
@@ -339,7 +379,7 @@ async function refusedPart(){const T='kunal761 ';
 // ── a tap, the open screen's word, a challenge ──
 const GAME=(o)=>Object.assign({code:'DAYS3',status:'active',moves:['e4'],result:null,chat:[],tc:{label:'3 days / move',kind:'corr',days:3},clk:null,w:{uid:ME,name:'Kunal Board'},b:{uid:SAM,name:'Sam Carter'},createdAt:1,updatedAt:1,moveAt:Date.now()},o);
 const LIVE=GAME({code:'LIVE5',moves:['e4','e5'],tc:{label:'10 min',init:600,inc:0},clk:{w:600000,b:600000}});
-const SEED_T={['users/'+ME]:{games:['DAYS3','LIVE5']},'games/DAYS3':GAME(),'games/LIVE5':LIVE,'friends/F1':{users:[SAM,ME],names:{[SAM]:'Sam Carter',[ME]:'Kunal Board'},at:1,req:'R0'},
+const SEED_T={['users/'+ME]:{games:['DAYS3']/* a running game with a clock in this list is gone back to at the start (AO-10, gate 622), so LIVE5 is not in it: the one test that needs it opens it by its address */},'games/DAYS3':GAME(),'games/LIVE5':LIVE,'friends/F1':{users:[SAM,ME],names:{[SAM]:'Sam Carter',[ME]:'Kunal Board'},at:1,req:'R0'},
   'friendReqs/R1':{from:ALEX,fromName:'Alex Kim',to:ME,status:'pending',at:2}};
 // what is in front: the words on screen, whether a board is there, which game the bridge watches
 const FRONT=(b)=>b.page.evaluate(()=>{const norm=(s)=>(s||'').replace(/\s+/g,' ').trim();const grid=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).filter(r=>r.width>120)[0]||null;

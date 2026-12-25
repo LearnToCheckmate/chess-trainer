@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f440c7dc..59058f5e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1436,3 +1436,3 @@ const gsTold=(here,there)=>{const o={};[there,here].forEach(m=>Object.keys(m).fo
+    up as well, and he read "Your progress is too large to back up to your account" and the backup was not tried again. A quota goes the way of every failed backup now (syncLate). */
+-const syncTooBig=(err)=>{try{return /too large|exceeds the (maximum|limit)|maximum allowed size|longer than \d+ bytes|1048576/i.test(String((err&&err.message)||err||''));}catch(e){return false;}};
++const syncTooBig=(err)=>{try{return /resource-exhausted/i.test(String((err&&err.code)||''))||/too large|exceeds the (maximum|limit)|maximum allowed size|longer than \d+ bytes|1048576/i.test(String((err&&err.message)||err||''));}catch(e){return false;}};
+ // one value as a pull leaves it on this phone: the text to store, or null to keep this phone's own (AC12, rule 2: in the app's form before and after)

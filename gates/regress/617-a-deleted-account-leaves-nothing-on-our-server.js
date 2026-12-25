@@ -16,6 +16,7 @@
 //          questions, his progress deleted, accountLeftovers, his progress written again - the next question is refused, that day; the next day he has his twenty; (u) the account itself deleted and made again
 //          with the same Google sign-in, ten times: twenty questions in all, and the next player's first one is answered; another Google account has its own twenty, one made with Apple too, and neither that
 //          number nor our ID stands in the count's name; (v) at night every count older than yesterday goes, of accounts that are gone too, and nothing else is read or touched.
+//          [batch 18 B44, the final read's AO-14] (w) it takes him out of a game or a tournament another player's app would not let go of him in, and touches nothing else there; (x) when that fails, the answer is an error.
 //  counts  (h) each function that counts is called for one player: the counts they write are exactly the eight on the list, and accountLeftovers removes every one; (i) read in the source: every counter
 //          takes its document's name from the list, and no ending is written by hand (THE LINE THAT IS RED FOR A NEW COUNTER THAT IS NOT ON THE LIST); (j) a name that is not on the list makes no count.
 //  page    (k) index.html asks for this function by its name, where it is deployed, and sends no ID; only a clear yes counts as gone; (l) the two stores that are switched off in the app today, the
@@ -30,6 +31,7 @@
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-another-player-can-be-named.diff how=AC23 (batch 18, B2), the break another-player-can-be-named: TC-AC23c red (none of the other player's 14 documents is left)
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_ROOT=the-tree+617-it-answers-while-the-account-is-in-use.diff how=AC23 (batch 18, B2), the break it-answers-while-the-account-is-in-use: TC-AC23f red
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=6 scope=env:CT_ROOT=the-tree+617-what-lies-under-the-customer-stays.diff how=AC23 (batch 18, B2), the break what-lies-under-the-customer-stays: TC-AC23c, d, e, f, g and k red (the subscriptions, their invoices, the payments and the checkouts stay)
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=20 red=2 scope=full how=#557 (batch 18, B44), in node: THE PAIRS BREAK 617-he-stays-where-another-app-keeps-him: accountLeftovers leaves the games and tournaments of other players alone - red: TC-AC23w, TC-AC23x; the tree itself 20 of 20
 const L=require('../lib'),S=require('../drive/server'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G617_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const ROOT=process.env.CT_ROOT||path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},J=JSON.stringify;
@@ -59,6 +61,15 @@ L.run(async()=>{
     {const out=[];for(const [w,re] of [['the customer',/^tree customers/],['the first count',new RegExp('^delete _limits/'+ME+'$')],['the last count',/_review_deepest$/]]){const docs=Object.assign({},kept(ME)),f=open(docs,{fail:(what,p)=>re.test(what+' '+p)?{code:14}:null}),r=await f.call('accountLeftovers',ME,{}),left=his(docs,ME);
         out.push({w,code:r.e&&r.e.code,left:left.length,ok:!!r.e&&r.e.code==='internal'&&left.length===(w==='the customer'?5:1)&&f.logs.some(l=>l[0]==='error')&&!J(f.logs).includes(ME)&&!J(r.e).includes(ME)});}
       L.say(out.every(x=>x.ok),T+'TC-AC23g when one removal fails the others are made all the same and the answer is an error, and neither it nor our log names his ID ('+out.map(x=>x.w+': '+x.code+', '+x.left+' left').join('; ')+')',out);}}
+
+  // ════════ a game or a tournament that would not let go of him (batch 18 B44, the final read's AO-14) ════════
+  if(on('fn')){const T='fn ',seat=(id,n)=>({uid:id,name:n,photo:'p',rating:900,rgames:4}),docs=Object.assign({},kept(ME),{'games/G1':{status:'active',moves:['e4'],w:seat(ME,'Me'),b:seat(HE,'He'),chat:[{uid:ME,name:'Me',text:'a'},{uid:HE,name:'He',text:'b'}]},'games/G2':{status:'over',result:'1-0',moves:{},w:seat(HE,'He'),b:seat(ME,'Me'),chat:{}},'games/G3':{status:'waiting',moves:[],w:seat(ME,'Me'),chat:[]},'games/G3/call/signal':{rtc:{from:ME}},
+      'games/G4':{status:'active',moves:[],w:seat(HE,'He'),b:seat('uX','X'),chat:[{uid:HE,name:'He',text:'Me'}]},'tournaments/T1':{host:HE,name:'x',players:[{uid:HE,name:'He'},{uid:ME,name:'Me'},{uid:ME,name:'Me'}]},'tournaments/T2':{host:ME,name:'mine',players:[{uid:HE,name:'He'}]},'tournaments/T3':{host:HE,name:'y',players:{}}}),was=J([docs['games/G4'],docs['tournaments/T3']]);
+      const f=open(docs),r=await f.call('accountLeftovers',ME,{}),left=his(docs,ME),g=docs['games/G1']||{},g2=docs['games/G2']||{};
+      L.say(!!r.r&&r.r.ok===true&&left.length===0&&J(g.w)===J({uid:'',name:'Deleted player',photo:''})&&J(g2.b)===J(g.w)&&J(g.b)===J(seat(HE,'He'))&&J((g.chat||[]).map(x=>x.uid))===J([HE])&&g.moves.length===1&&g2.result==='1-0'&&!docs['games/G3']&&!docs['games/G3/call/signal']&&!docs['tournaments/T2']&&docs['tournaments/T1'].players.length===1&&J([docs['games/G4'],docs['tournaments/T3']])===was,
+        T+'TC-AC23w it takes him out of what another player\'s app would not let go of: his seat reads "'+((g.w||{}).name||'-')+'" and has no ID, no photo and no rating, his lines leave the chat and nobody else\'s, a waiting game of his goes whole, his entries leave a tournament, one he hosts goes; the other player keeps his seat, the moves and the result, and what he is not in stands letter for letter ('+(left.join(' ')||'his ID stands nowhere')+')',{r,left,g});
+      const d2=Object.assign({},kept(ME),{'games/G1':{status:'active',moves:[],w:seat(ME,'Me'),b:seat(HE,'He'),chat:[]}}),f2=open(d2,{fail:(what,p)=>/^update games/.test(what+' '+p)?{code:14}:null}),r2=await f2.call('accountLeftovers',ME,{});
+      L.say(!!r2.e&&r2.e.code==='internal'&&his(d2,ME).length===1,T+'TC-AC23x and when that cannot be done its answer is an error, so the app does not say that all of it is gone ('+errLine(r2)+', '+his(d2,ME).length+' left)',{r2});}
 
   // ════════ the counts ════════
   if(on('counts')){const T='counts ',EVE=Date.parse('2026-12-25T00:30:00Z'),OFF=-300;   // half past seven in the evening five hours west of UTC

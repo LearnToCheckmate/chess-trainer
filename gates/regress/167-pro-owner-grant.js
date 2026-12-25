@@ -25,7 +25,8 @@ L.run(async()=>{
   const mk=(uid)=>{const lis=[];const env={auth:{currentUser:uid?{uid}:null},db:{},lis,
       collection:(db,...p)=>({kind:'col',path:p.join('/')}),doc:(db,...p)=>({kind:'doc',path:p.join('/')}),
       onSnapshot:(ref,ok,bad)=>{const l={ref,ok,bad,off:false};lis.push(l);return ()=>{l.off=true;};}};
-    const C={};const f=new Function('C','auth','db','onSnapshot','collection','doc','let _psub=null;'+fnSrc+';return C;');f(C,env.auth,env.db,env.onSnapshot,env.collection,env.doc);env.C=C;return env;};
+    const C={},never=()=>new Promise(()=>{}),own=lift(HTML,'function _subsOf(sn)')||'';   // own (batch 18 B44, the final read's AO-13): the page reads the subscriptions in one place, for this watch and for the deletion; never: it asks once more only where its own memory has answered, which gate 512 holds
+    const f=new Function('C','auth','db','onSnapshot','collection','doc','getDocs','getDoc','let _psub=null;'+own+fnSrc+';return C;');f(C,env.auth,env.db,env.onSnapshot,env.collection,env.doc,never,never);env.C=C;return env;};
   const subSnap=(statuses)=>({forEach:(fn)=>statuses.forEach(s=>fn({data:()=>({status:s})}))});
   const grantSnap=(data)=>({exists:()=>data!==undefined,data:()=>data});
   const watch=(env)=>{const got=[];const un=env.C._proWatch(v=>got.push(v));return {got,un};};

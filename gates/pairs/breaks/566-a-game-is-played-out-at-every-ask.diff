@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 4d6abf3..37a7d6b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6328,7 +6328,7 @@
-     if(((i+1)%2===1)===(me==='w')){const S={};for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===me)S[q.t.toUpperCase()+FILES[x]+(8-y)]=1;}own.push(S);}   // after his move: his men by square
-     all.push(gamesPos(g));
+@@ -6831,3 +6831,3 @@ function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o
    }
--  o={own,all,pos:all.slice(3)};GAMES_LOOK.set(id,o);return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening)
-+  o={own,all,pos:all.slice(3)};return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening)
- function gamesAsk(rows,q){q=q||{};
-   const want=q.pos?gamesPos(q.pos):null,rep=q.reply?cleanSAN(String(q.reply)):null,has=(Array.isArray(q.has)&&q.has.length)?q.has:null,hit=[];
-   for(const r of rows||[]){
+-  o={own,all,pos:all.slice(3),end:g};GAMES_LOOK.set(id,o);return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening); end: the board it stopped at, for gamesFar
++  o={own,all,pos:all.slice(3),end:g};return o;}   // pos: from the position move 3 is played in to the one after Black's eighth move; all: from the first half-move on (spotOpening); end: the board it stopped at, for gamesFar
+ /* DR22: the positions of the same game after its first sixteen half-moves, as far as its row goes, played out for the one who asks and kept with it. They stand apart (far): what a game is called, and

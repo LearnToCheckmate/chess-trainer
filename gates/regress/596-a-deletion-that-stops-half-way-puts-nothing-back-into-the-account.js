@@ -21,6 +21,10 @@
 //         last step (a fresh sign-in wanted; the line dropped): the app is told at once and on the error, and no kind of write makes the document again, no read answers, no username is
 //         claimed; (g) a second try he closes keeps the hold, a third finishes; (h) a refused step: his progress stays, the hold ends; (i) no sign-in, or the files not in: the hold ends;
 //         (j) the whole deletion, in its order.
+//  drops  [batch 18 B44, the final read's AO-6] index.html's own bridge on firestore.rules itself (gates/drive/bridge.js), in node: (aa) the line goes at each question of the deletion in turn and is back a
+//         moment later: it stops and says so, or nothing of his is left; the second tap finishes.
+//  stranger [batch 18 B44, the final read's AO-14] a changed client has written a game or a tournament he is in so that no write of his is taken there: (ab) the deletion finishes at the first tap all the same,
+//         on these rules with nothing of him left, on the older ones with the count of what is left (the app says it, (ad)), and our function takes that out; (ac) no such game can be made any more.
 //  again  the reader's case (the last step wants a fresh sign-in): the words; (m) a lesson marked and (n) coming back after 22 seconds leave the account absent, and the app asks the
 //         bridge for nothing; (o) a second try he closes: the words, and still nothing; (p) the app opened again: signed out and told, nothing written, his progress still on the phone,
 //         and the Account sheet says what a sign-in does; (q) signing in again clears the phone and starts an empty account.
@@ -46,7 +50,7 @@
 //
 // GEOMETRY: kunal761 (his phone, R19). Nothing here is a matter of size: it is what is written to the account, and what the app says.
 // THE ENGINE BRANCH: no line reads an engine's answer (Home, the Account sheet, a lesson's hint switch); ct_pool '3' keeps the review pool off.
-// CT_G596_ONLY=node,server,again,stop,out,none,late,whole takes some of the blocks (server: its lines in node and with the app; server-node, server-app the one half). CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
+// CT_G596_ONLY=node,drops,stranger,server,again,stop,out,none,late,whole takes some of the blocks (node takes drops and stranger with it; server: its lines in node and with the app; server-node, server-app the one half). CT_INDEX=<an index.html> tries another page's lines (a control: the bundle and the page of a tree before the change).
 // It runs in the no-browser tool as it stands (no module is imported, no request is routed), and in a browser.
 // KNOW ITS LIMIT. Firestore and Google's sign-in are stand-ins: that the service refuses the last step for a sign-in older than five minutes, and accepts it under four, is its
 // documentation, not seen here. NOT PROVEN, and it needs the real service and two phones: his other phone, open and signed in, holds a token the service accepts for up to an hour after
@@ -62,6 +66,9 @@
 // CONTROL-RECORD: 0f7c8729 2026-12-24 total=14 red=1 scope=env:CT_G596_ONLY=node,server-node,CT_INDEX=index.html+596-the-deletion-waits-without-end.diff how=AC23 (batch 18, B2), the break the-deletion-waits-without-end, in node: TC-AC23q red (it never finished); this tree's page 14/0
 // CONTROL-RECORD: 6e323e7c 2026-12-24 total=6 red=1 scope=env:CT_G596_ONLY=server-app,trial:54b26af1d3ea how=AC23 (batch 18, B2), in the no-browser tool (jsdom, logic only): break nobody-is-told-that-it-is-done (as it was since #550): TC-AC23s red, nothing is said in any of the three; the tree itself (56a223fa491c) 6/0
 // CONTROL-RECORD: 6e323e7c 2026-12-24 total=6 red=1 scope=env:CT_G596_ONLY=server-app,trial:888e92a73786 how=AC23 (batch 18, B2), in the no-browser tool (jsdom, logic only): break the-words-say-that-all-is-gone: TC-AC23s red, his data are said to be deleted with 13 documents of his left; the tree itself 6/0
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=16 red=2 scope=env:CT_G596_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 596-an-empty-memory-is-the-accounts-answer: a list out of the phone's memory is taken for the account's - red: TC-AC19aa, TC-WB12o; the tree itself 16 of 16
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=16 red=1 scope=env:CT_G596_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 596-a-stranger-holds-him: a refusal of one game or tournament ends the deletion - red: TC-AC19ab; the tree itself 16 of 16
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=16 red=1 scope=env:CT_G596_ONLY=node how=#557 (batch 18, B44), in node: THE PAIRS BREAK 596-a-game-whose-chat-is-no-list: the rules let a game be made whose chat is no list - red: TC-AC19ac; the tree itself 16 of 16
 const L=require('../lib'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G596_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k);
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html'),PAGE=fs.readFileSync(IDX,'utf8');
@@ -80,7 +87,7 @@ const STORE={ct_pool:'3',ct_bril_reset_v1:'1',ct_acctask_swept:'1',ct_regrade550
 // ── the page's own lines ──
 const lift=(html)=>{const one=(re)=>((re.exec(html)||[])[1]||'');
   const fac=[/\n[ \t]*(deleteAccount:function\(\)\{[^\n]*)/,/\n[ \t]*(onGone:function\(cb\)\{[^\n]*)/,/\n[ \t]*(onDocGone:function\(cb\)\{[^\n]*)/].map(one).filter(Boolean).join('\n');
-  const writer=one(/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d\)\{[^\n]*)\n/);
+  const writer=one(/\n[ \t]*((?:let seenDoc='';[\s\S]*?)?C\._load\s*=\s*async function[\s\S]*?\n[ \t]*C\._save\s*=\s*async function\(d(?:,was)?\)\{[^\n]*)\n/);
   const i=html.indexOf('C._deleteAccount = async function(){'),j=i<0?-1:html.indexOf('\n      onAuthStateChanged(',i),del=i<0||j<0?'':html.slice(i,j);
   const a=html.indexOf('function _hOk(h)'),z=a<0?-1:html.indexOf('C._handleResolve=',a),claim=a<0||z<0?'':html.slice(a,z);
   const srv=one(/\n[ \t]*(C\._leftovers=async function\(\)\{[^\n]*)\n/);   // AC23: the page's call to our own function
@@ -98,21 +105,21 @@ const FS=function(read,keep){const cp=(o)=>o===undefined?undefined:JSON.parse(JS
   /* set with merge: a map is joined field by field; an EMPTY map replaces the whole map (the service's own rule, AC17) */
   const merge=(o,v)=>{for(const k of Object.keys(v)){if(isMap(v[k])&&Object.keys(v[k]).length&&isMap(o[k]))merge(o[k],v[k]);else o[k]=isMap(v[k])?merge({},v[k]):val(o[k],v[k]);}return o;};
   const put=(o,p,v)=>{let x=o;for(const k of p.slice(0,-1))x=x[k]=isMap(x[k])?x[k]:{};const k=p[p.length-1];x[k]=isMap(v)?merge({},v):val(x[k],v);};
-  const ask=(kind,p)=>{log.push([kind,p,Date.now()]);const c=how.refuse[p]||how.refuse[String(p).split('/')[0]];if(c)throw er(c);};
+  const ask=(kind,p)=>{log.push([kind,p,Date.now()]);const c=how.refuse[kind+' '+p]||how.refuse[p]||how.refuse[String(p).split('/')[0]];if(c)throw er(c);};
   const snap=(p)=>({exists:()=>has(p),data:()=>cp(D[p]),ref:{path:p},id:String(p).split('/').pop(),metadata:{fromCache:false}});
   const write=(k,p,v,o)=>{if(k==='d')delete D[p];else if(k==='u'){if(!has(p))throw er('not-found');for(const f of Object.keys(v))put(D[p],f.split('.'),v[f]);}else D[p]=has(p)&&o&&o.merge?merge(D[p],v):merge({},v);};
   const F={FieldPath,doc:(db,...p)=>({path:p.join('/')}),collection:(db,...p)=>({path:p.join('/'),wh:[]}),where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,wh:(c.wh||[]).concat(w)}),
     getDoc:async(r)=>{ask('get',r.path);return snap(r.path);},getDocFromServer:async(r)=>{ask('get',r.path);return snap(r.path);},
     /* how.memory: the line is gone, and a list is answered at once out of what this device happens to hold, which is nothing (Firestore 10.12.2, seen by the final reader; it says so: fromCache). how.hang: a removal
        under this path is neither done nor refused until how.held is let go */
-    getDocs:async(q)=>{ask('list',q.path);if(how.memory)return {forEach:()=>{},size:0,docs:[],metadata:{fromCache:true}};const out=Object.keys(D).filter(p=>p.indexOf(q.path+'/')===0&&p.slice(q.path.length+1).indexOf('/')<0&&(q.wh||[]).every(w=>w.op==='=='?D[p][w.f]===w.v:w.op==='array-contains'?arr(D[p][w.f]).includes(w.v):false)).map(snap);return {forEach:(f)=>out.forEach(f),size:out.length,docs:out,metadata:{fromCache:false}};},
+    getDocs:async(q)=>{ask('list',q.path);if(how.memory&&!(how.memory==='later'&&/\/subscriptions$/.test(q.path)))return {forEach:()=>{},size:0,docs:[],metadata:{fromCache:true}};const out=Object.keys(D).filter(p=>p.indexOf(q.path+'/')===0&&p.slice(q.path.length+1).indexOf('/')<0&&(q.wh||[]).every(w=>w.op==='=='?D[p][w.f]===w.v:w.op==='array-contains'?arr(D[p][w.f]).includes(w.v):false)).map(snap);return {forEach:(f)=>out.forEach(f),size:out.length,docs:out,metadata:{fromCache:false}};},
     setDoc:async(r,v,o)=>{ask('set',r.path);write('s',r.path,v,o);sv();},
     updateDoc:async(r,...a)=>{ask('update',r.path);if(!has(r.path))throw er('not-found');if(a.length===1)write('u',r.path,a[0]);else for(let n=0;n<a.length;n+=2)put(D[r.path],a[n] instanceof FieldPath?a[n].p:String(a[n]).split('.'),a[n+1]);sv();},
     deleteDoc:async(r)=>{ask('delete',r.path);if(how.hang&&r.path.indexOf(how.hang)===0)await new Promise(ok=>{(how.held=how.held||[]).push(ok);});delete D[r.path];sv();},
     writeBatch:()=>{const ops=[];return {update:(r,v)=>ops.push(['u',r.path,v]),set:(r,v,o)=>ops.push(['s',r.path,v,o]),delete:(r)=>ops.push(['d',r.path]),commit:async()=>{ask('batch',ops.length?ops[0][1]:'');const ex=new Set(Object.keys(D));
       for(const [k,p] of ops){if(k==='u'&&!ex.has(p))throw er('not-found');if(k==='d')ex.delete(p);else ex.add(p);}for(const [k,p,v,o] of ops)write(k,p,v,o);sv();}};},
-    runTransaction:async(db,fn)=>{const ops=[];const r=await fn({get:async(x)=>{ask('get',x.path);return snap(x.path);},set:(x,v,o)=>{ops.push(['s',x.path,v,o]);},update:(x,v)=>{ops.push(['u',x.path,v]);},delete:(x)=>{ops.push(['d',x.path]);}});
-      for(const [k,p] of ops)ask(k==='d'?'delete':'set',p);for(const [k,p,v,o] of ops)write(k,p,v,o);sv();return r;},
+    runTransaction:async(db,fn)=>{const ops=[];const r=await fn({get:async(x)=>{ask('get',x.path);return snap(x.path);},set:(x,v,o)=>{ops.push(['s',x.path,v,o]);},update:(x,...a)=>{ops.push(a.length===1?['u',x.path,a[0]]:['f',x.path,a]);},delete:(x)=>{ops.push(['d',x.path]);}});
+      for(const [k,p] of ops)ask(k==='d'?'delete':'set',p);for(const [k,p,v,o] of ops){if(k==='f'){if(!has(p))throw er('not-found');for(let n=0;n<v.length;n+=2)put(D[p],v[n] instanceof FieldPath?v[n].p:String(v[n]).split('.'),v[n+1]);}else write(k,p,v,o);}sv();return r;},   /* f: an update by field path, as the page's own save makes it (batch 18 B44) */
     arrayRemove:(...items)=>({__op:'remove',items}),arrayUnion:(...items)=>({__op:'union',items})};
   return {F,log,how,docs:()=>cp(D),has,get:(p)=>cp(D[p]),set:(p,v)=>{if(v===null)delete D[p];else D[p]=cp(v);sv();}};};
 
@@ -138,7 +145,7 @@ const STUB=function(a){const SS=window.sessionStorage,gs=(k)=>{try{return SS.get
    const on=()=>{try{new MutationObserver(look).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(x){}};if(document.documentElement)on();else document.addEventListener('DOMContentLoaded',on);}
   const base={ready:true,
     onAuth(cb){cbs.push(cb);setTimeout(()=>{try{cb(pub(auth.currentUser));}catch(e){}},40);return ()=>{};},onGone(cb){if(C.onGone)C.onGone(cb);},onDocGone(cb){if(C.onDocGone)C.onDocGone(cb);},
-    load(){calls.push(['load',Date.now()]);return C._load();},save(d){calls.push(['save',Date.now(),Object.keys(d||{}).join('+')]);return C._save(d);},
+    load(){calls.push(['load',Date.now()]);return C._load();},save(d,was){calls.push(['save',Date.now(),Object.keys(d||{}).join('+')]);return C._save(d,was);},
     deleteAccount(){calls.push(['delete',Date.now()]);return C.deleteAccount();},
     signOut:async()=>{calls.push(['sign out',Date.now()]);ps('g596out','1');auth.currentUser=null;emit();},
     signIn:async()=>{calls.push(['sign in',Date.now()]);ps('g596out','0');ps('g596in',String(Date.now()));auth.currentUser=mk();emit();return pub(auth.currentUser);},
@@ -187,7 +194,39 @@ const quiet=async(b,T,id,what,since,wait)=>{await b.settle(wait);const a=await a
   L.say(a.gone&&a.names.length===0&&q.length===0,T+id+' '+what+': the account stays absent ('+(a.gone?'no document':'IT IS BACK with '+a.has)+'), and the app asked the bridge for nothing ('+(q.join(', ')||'no call')+')',{a,q});
   if(!a.gone||a.names.length)await ev(b,(ps)=>{ps.forEach(p=>window.__g596.store.set(p,null));},(a.gone?[]:['users/'+UID]).concat(a.names));return ev(b,()=>Date.now());};
 
+// everything of his that a deletion takes, for index.html's own bridge on firestore.rules itself (gates/drive/bridge.js, rules.js): the reader's d1, d2 and d3
+const HIS=()=>({'users/u1':{ctProgress:{ct_elo:'1250'},games:['GAME1','WAIT1'],handle:'testplayer'},'usernames/testplayer':{uid:'u1',at:1},'friends/u1_u2':{users:['u2','u1'],names:{u1:NAME,u2:'Sam'},at:1,req:'x'},
+  'friendReqs/u1_u3':{from:'u1',fromName:NAME,to:'u3',status:'pending',at:1},'friendReqs/u4_u1':{from:'u4',fromName:'Robin',to:'u1',status:'pending',at:1},'blocks/u1_u9':{by:'u1',who:'u9',name:'Rude',at:1},
+  'games/GAME1':{code:'GAME1',status:'active',moves:['e4'],result:null,chat:[{uid:'u1',name:NAME,text:'hello',t:1},{uid:'u2',name:'Sam',text:'hi',t:2}],createdAt:1,updatedAt:1,w:{uid:'u1',name:NAME,photo:''},b:{uid:'u2',name:'Sam',photo:''}},
+  'games/WAIT1':{code:'WAIT1',status:'waiting',moves:[],result:null,chat:[],createdAt:1,updatedAt:1,w:{uid:'u1',name:NAME,photo:''}},
+  'tournaments/T1':{host:'u1',name:'Friday',players:[{uid:'u1',name:NAME,photo:''}],status:'upcoming',createdAt:1},'tournaments/T2':{host:'u2',name:'Sunday',players:[{uid:'u2',name:'Sam',photo:''},{uid:'u1',name:NAME,photo:''}],status:'upcoming',createdAt:1},
+  'customers/u1/checkout_sessions/c1':{price:'p'},'mm/u1':{uid:'u1',name:NAME,photo:'',tc:null,status:'waiting',t:1},'nearby/u1':{uid:'u1',name:NAME,geo:'dr5r',at:1},'pushTokens/u1':{tokens:['TOK'],move:['TOK'],ask:[],streak:[],at:1}});
+const ONRULES=async(seed,o)=>{const B=require('../drive/bridge'),R=require('../drive/rules'),X=R.load(fs.readFileSync(process.env.CT_RULES||path.join(__dirname,'..','..','firestore.rules'),'utf8'));const S=B.store(seed,{rules:X.forBridge(),lists:(q,who,docs)=>X.list({path:q.path,wh:q.wh,uid:who,docs})});const w={B,S,X,last:0};
+  w.P=await B.phone(S,{uid:'u1',name:NAME},Object.assign({index:IDX,reauth:async()=>({}),deleteUser:async()=>{w.last++;}},o||{}));w.del=async()=>{try{const r=await Promise.race([w.P.C.deleteAccount(),B.sleep(3000).then(()=>null)]);return r?{ok:true,said:r}:{code:'no answer'};}catch(e){return {code:e.code||String(e),message:e.message,docGone:!!e.docGone};}};
+  w.his=()=>[...S.docs.entries()].filter(([k,v])=>k.split('/').some(x=>x.split('_').includes('u1'))||J(v).includes('"u1"')||J(v).includes(NAME)).map(([k])=>k);return w;};
+
 L.run(async()=>{
+  // ════════ a line that drops for a moment, in node ════════
+  if(on('node')||on('drops')){const bad=[],n0=await ONRULES(HIS()),whole=await n0.del(),READ=/^(getDocFromServer|getDoc|getDocs) (users|games|friendReqs|friends|usernames|blocks|tournaments|customers)/,reads=n0.P.asked.filter(x=>READ.test(x)).length;let done=0,stopped=0;
+    for(let i=0;i<reads;i++){const w=await ONRULES(HIS());let k=0,at='';const push=w.P.asked.push.bind(w.P.asked);w.P.asked.push=(t)=>{const r=push(t);if(READ.test(t)&&k++===i){at=t;w.P.line('mem');setTimeout(()=>w.P.line('up'),12);}return r;};   // the i-th question is answered with the line gone; it is back 12 ms later
+      const r=await w.del();await w.B.settle(10);const left=w.his();
+      if(r.ok){done++;if(left.length||!w.last)bad.push(at+': "all is deleted", and left are '+left.join(' '));}
+      else{stopped++;if(w.last||!w.S.docs.has('users/u1')||r.docGone)bad.push(at+': stopped ('+r.code+'), but '+(w.last?'the sign-in account is gone':'his progress is'));await w.B.sleep(20);const r2=await w.del();   /* the line is back, and he taps again */if(!r2.ok||w.his().length||!w.last)bad.push(at+', tapped again: '+(r2.code||'ok')+', left '+w.his().join(' '));}}
+    L.say(whole.ok&&n0.his().length===0&&reads>=10&&stopped>=10&&bad.length===0,'node TC-AC19aa (must not) a deletion on a line that drops for a moment never says that all is deleted while something of his stays: the line went at each of its '+reads+' questions in turn and was back a moment later; '+stopped+' times the deletion stops with his progress and his sign-in still there and finishes at the second tap'+(done?', '+done+' times it finishes at once':'')+' ('+(bad.slice(0,3).join('; ')||'nothing left in any')+')',bad);}
+  // ════════ a stranger's client writes what refuses to let him go, in node ════════
+  if(on('node')||on('stranger')){const OLD_CHAT=[{uid:'u1',name:NAME,text:'hello',t:1},{uid:'u2',name:'Sam',text:'hi',t:2}],me=(o)=>({uid:'u1',name:NAME,photo:'',...o}),D2=(players)=>(s)=>{s['tournaments/T2'].players=players;return s;},GAME=(o)=>(s)=>{s['games/GAME1']=Object.assign({},s['games/GAME1'],o);return s;};
+    const CASES=[['his entry in a tournament twice',D2([{uid:'u2',name:'Sam',photo:''},me(),me()])],['two entries that differ',D2([me(),me({name:'Test'})])],['among three hundred',D2([...Array(300)].map((_,i)=>({uid:'x'+i,name:'N'})).concat([me()]))],['a chat that is no list',GAME({chat:{}})],['a chat and moves that are no lists',GAME({chat:{a:1},moves:{}})]];
+    const SRVDIR=path.join(__dirname,'..','..','functions'),bad=[],said=[];
+    for(const [n,f] of CASES)for(const server of [false,true]){const seed=f(HIS()),w=await ONRULES(seed);
+        if(server){const D=()=>w.S.docs,fnx=SV.load(SRVDIR,{docs:null,keys:()=>[...D().keys()],get:(p)=>D().has(p)?JSON.parse(J(D().get(p))):undefined,put:(p,v)=>{D().set(p,JSON.parse(J(v)));},del:(p)=>{D().delete(p);}});w.P.C._leftovers=async()=>{const r=await fnx.call('accountLeftovers','u1',{});if(r.e)throw new Error(r.e.code);return r.r.ok===true;};}
+        const r=await w.del();await w.B.settle(10);const left=w.his(),stands=!!w.S.docs.get('games/GAME1')&&!!w.S.docs.get('tournaments/T2'),others=(J(w.S.docs.get('games/GAME1'))+J(w.S.docs.get('tournaments/T2'))).match(/"u2"/g)||[];
+        if(!(r.ok&&w.last===1&&!w.S.docs.has('users/u1')&&left.length===0&&r.said.left===0&&r.said.serverLeft===!server&&stands&&others.length>=2))bad.push([n,server?'our function there':'our function not there',r.code||r.said,left]);
+        /* on the rules that stand before he publishes these: nothing moves the document, so it is left where our function is not there, and is said */
+        if(!server){const R2=require('../drive/rules').load(fs.readFileSync(path.join(__dirname,'..','..','firestore.rules'),'utf8').replace('added.size() == 0 && gone.toSet().size() == 1','n.size() <= 256 && added.size() == 0 && gone.size() == 1').replace("!('chat' in changed()) || chatStep(resource.data.get('chat', []), request.resource.data.get('chat', []))","chatStep(resource.data.get('chat', []), request.resource.data.get('chat', []))")),o=R2.forBridge();const B=require('../drive/bridge'),S2=B.store(f(HIS()),{rules:o,lists:(q,who,docs)=>R2.list({path:q.path,wh:q.wh,uid:who,docs})});let last=0;const P2=await B.phone(S2,{uid:'u1',name:NAME},{index:IDX,reauth:async()=>({}),deleteUser:async()=>{last++;}});let a=null;try{a=await P2.C.deleteAccount();}catch(e){a={code:e.code};}
+          if(!(a.ok&&last===1&&!S2.docs.has('users/u1')&&a.left===(n==='two entries that differ'?0:1)))bad.push([n,'on the older rules',a]);else said.push(n+': '+a.left+' left');}}
+    L.say(bad.length===0,'node TC-AC19ab (must not) a stranger cannot keep him from deleting his account: with '+CASES.map(x=>x[0]).join(', ')+' it finishes at the first tap, with our function there and without it, and nothing of him is left on these rules; on the older ones it finishes too, and counts what is left ('+said.join('; ')+')',bad);
+    const X=require('../drive/rules').load(fs.readFileSync(process.env.CT_RULES||path.join(__dirname,'..','..','firestore.rules'),'utf8')),G=(o)=>({code:'EVIL1',status:'active',moves:[],result:null,chat:[],tc:null,createdAt:1,updatedAt:1,w:{uid:'uM',name:'M'},b:{uid:'u1',name:NAME},...o}),mk=(o)=>X.ask({op:'create',path:'games/EVIL1',uid:'uM',cur:null,next:G(o),docs:new Map([['mm/u1',{uid:'u1',status:'waiting'}]])}).ok,t=[mk({}),mk({chat:{}}),mk({moves:{}}),mk({chat:'',moves:''})];
+    L.say(J(t)==='[true,false,false,false]','node TC-AC19ac and by the rules no game can be made whose chat or moves are no list (a game as the app makes it: '+(t[0]?'taken':'REFUSED')+'; a record or a text in their place: '+(t.slice(1).some(Boolean)?'TAKEN':'refused')+')',t);}
   // ════════ the page's lines alone, in node ════════
   if(on('node')||on('server')||on('server-node')){if(on('node'))L.say(!!(SRC.fac&&SRC.writer&&SRC.del),'node TC-AC19a DENOMINATOR the page under test ('+path.basename(IDX)+') has the lines: the Delete account door ('+SRC.fac.length+' letters), the writer of the account\'s document ('+SRC.writer.length+'), C._deleteAccount ('+SRC.del.length+'), the username claim ('+SRC.claim.length+')',{fac:SRC.fac.length,writer:SRC.writer.length,del:SRC.del.length,claim:SRC.claim.length});
     if(SRC.fac&&SRC.writer&&SRC.del){const er=(c)=>{const e=new Error(c);e.code=c;return e;};
@@ -231,7 +270,7 @@ L.run(async()=>{
         {const x=mk();x.st.how.hang='users/';const r=await Promise.race([x.run(),new Promise(ok=>setTimeout(()=>ok({code:'IT NEVER FINISHED',fails:[]}),4000))]),before=J(x.mine()),s=await x.save({ctProgress:{ct_elo:'902'}}),c=await x.claim('test_cc'),same=J(x.mine())===before,early=x.heard.join();
           (x.st.how.held||[]).forEach(f=>f());x.st.how.hang='';await new Promise(ok=>setTimeout(ok,30));const gone=!x.mine(),told=x.heard.join(),back=await writes(x),r2=await x.run();
           L.say(r.code==='partial'&&r.late&&r.sent&&!r.docGone&&early===''&&same&&/^refused/.test(c)&&gone&&told===UID&&back.length===0&&r2.ok===true&&x.names().length===0,'node '+T+'TC-WB12o the removal of his progress is on its way unanswered: he is told that the account is not deleted yet, and nothing is written behind it ('+(same?'nothing':'SOMETHING')+'); it lands when the line is back, the app is told then ('+(told||'NOT TOLD')+'), no write makes the document again ('+(back.join(', ')||'none')+'), and the next tap finishes ('+(r2.ok?'deleted':r2.code)+')',{r,s,c,same,gone,told,back,r2});}
-        {const x=mk();x.st.how.memory=true;const r=await x.run(),left0=['friends/f1','usernames/test_player','tournaments/t1'].filter(p=>x.st.has(p)).length;x.st.how.memory=false;const d=x.mine(),r2=await x.run();
+        {const x=mk();x.st.how.memory='later';/* the line goes once his subscription has been asked (B44, AO-13: without that answer nothing is begun, gate 512) */const r=await x.run(),left0=['friends/f1','usernames/test_player','tournaments/t1'].filter(p=>x.st.has(p)).length;x.st.how.memory=false;const d=x.mine(),r2=await x.run();
           L.say(r.code==='partial'&&r.late===true&&!!d&&left0===3&&!x.calls.slice(0,-2).includes('last step')&&r2.ok===true&&x.names().length===0,'node '+T+'TC-WB12o a list that comes out of the phone\'s memory is not the account\'s: the deletion stops there ('+(r.code||'IT WENT ON TO THE END')+'), his friendship, his username and his place in a tournament are not taken for removed ('+left0+' of 3 stand, his progress too), and with the line back the next tap removes them all ('+(x.names().join(' ')||'none left')+')',{r,left0,r2});}}
       // ════════ what only our server may remove (AC23) ════════
       if(on('server')||on('server-node')){const T='server ',FN=path.join(__dirname,'..','..','functions'),docs=()=>Object.assign({},footprint(),SV.kept(UID),SV.kept('u-other')),ours=(x)=>Object.keys(x.st.docs()).filter(p=>/^(customers|ownerGrants|_limits)\//.test(p)&&p.includes(UID)),other=J(SV.kept('u-other')),his=(x)=>J(Object.fromEntries(Object.keys(SV.kept('u-other')).map(p=>[p,x.st.get(p)])));
@@ -334,7 +373,10 @@ L.run(async()=>{
       const r=await del(b);await drawn(b);await b.settle(600);const d=await DOCS(b),left1=mine(d),who=await signed(b),said=(P(await ev(b,()=>sessionStorage.getItem('g596said')))||[]).filter(x=>x[0]&&!/^Deleting your account/.test(x[0])).map(x=>x[0]),again=(await screen(b)||'').includes(said[0]||'(nothing)'),took=(P(await ev(b,()=>sessionStorage.getItem('g596said')))||[]).reduce((n,x)=>/^Deleting your account/.test(x[0])?{a:x[1]}:n&&n.a&&!n.ms&&x[0]?{a:n.a,ms:x[1]-n.a}:n,null);
       out.push({way,said,again,ms:(took||{}).ms,left:left1.length,who,errs:b.errs.slice(0,2),ok:!!r.go&&r.reloaded&&said.length===1&&words.test(said[0])&&again&&left1.length===most&&who==='Sign in'&&!!took&&(way==='slow'?took.ms>=9500&&took.ms<=16000:took.ms<9000)});await b.close();}
     L.say(out.every(x=>x.ok),T+'TC-AC23s with the app, in all three the account is deleted, he is signed out, and the sentence he reads is true; it stands in the sheet and again when the app has started anew: '+out.map(x=>x.way+' "'+(x.said.join(' / ')||'NOTHING SAID')+'" after '+Math.round((x.ms||0)/100)/10+' s'+(x.again?'':', NOT SAID AGAIN')+', '+x.left+' documents of his left').join('; '),out);
-    L.say(out.every(x=>x.errs.length===0),T+'TC-AC19z zero app errors, all three',out.map(x=>x.errs));}
+    L.say(out.every(x=>x.errs.length===0),T+'TC-AC19z zero app errors, all three',out.map(x=>x.errs));
+    /* AO-14: another player's tournament will not let go of him, and our function is not there */
+    {const b=await launch('left',{how:{confirm:'ok',last:'ok',server:'not deployed'}});await pre(b,T+'left: ');await ev(b,()=>{window.__g596.store.how.refuse={'update tournaments/t1':'permission-denied'};});const r=await del(b);await drawn(b);await b.settle(500);const said=(P(await ev(b,()=>sessionStorage.getItem('g596said')))||[]).filter(x=>x[0]&&!/^Deleting your account/.test(x[0])).map(x=>x[0]);
+      L.say(!!r.go&&r.reloaded&&said.length===1&&said[0]==='Your account and your progress are deleted. Your name could not be taken out of 1 game or tournament of another player.'&&!(await DOCS(b))['users/'+UID],T+'TC-AC19ad and where his name stays in a tournament of another player the sentence says so: "'+(said.join(' / ')||'NOTHING SAID')+'"',{said,r});errs(b,T);await b.close();}}
 
   // ════════ THE CONTROL: the last step succeeds ════════
   if(on('whole')){const T='whole ',b=await launch('whole',{how:{confirm:'ok',last:'ok'}});await pre(b,T);

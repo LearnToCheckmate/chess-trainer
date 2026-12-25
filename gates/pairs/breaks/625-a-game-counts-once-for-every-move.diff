@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7692,7 +7692,7 @@
+ const letSort=(k)=>k==='free'||k==='mate'?k:'shape';
+ const letWaits=(r,X)=>!X||X[r.k]===undefined;
+ function letTally(rows,X){const o={n:0,w:0,d:0,l:0,of:0,read:0,free:0,mate:0,shape:0};for(const r of rows||[]){if(!r)continue;o.of++;if(letWaits(r,X))continue;o.read++;const x=X[r.k];if(!x)continue;
+-    o.n++;if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;for(const s of new Set(x.map(y=>letSort(y[1]))))o[s]++;}return o;}
++    o.n+=x.length;if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;for(const s of new Set(x.map(y=>letSort(y[1]))))o[s]++;}return o;}
+ const letList=(rows,X)=>awayNew(rows).flatMap(r=>((X||{})[r.k]||[]).map(([ply,k,cost,mv,line,mate,fen])=>({gid:r.k,date:r.at,side:r.side,res:awayRes(r),ply,k,cost,mv,line,mate,fen})));
+ /* THE CARD on top of Trouble spots, its words, and the list behind its number (wholeGames, kind 'let'). letCard: 'on', the card with its numbers, from LET_MIN such games on; 'reading', the same card with its place for them,
+    while so many of his games are still to be read that they can come, so that nothing under it moves when they do; 'few', the name Look twice, one line and the button. letGame, the line of one game: its dearest such move, and

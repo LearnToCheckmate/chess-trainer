@@ -1,0 +1,78 @@
+{
+ "job": "your-week-on-one-page-2026-12-24",
+ "about": "HM25 (#557, batch 18 B38; the picture on question 326, his yes of 5:11pm ET on Thu 24 Dec 2026: as drawn): the last whole week, Monday to Sunday by the phone's clock, beside the week before it; what got better and what is still there, claimed only where the counts carry it; the button of its training; ready on Monday until it was opened. Gate 624's part node (which week, the words of three thousand made-up weeks against facts written down first, what he practiced, the runner) and its parts s (the five buttons and the way back) and t (the line on Review) at his phone (375x761); the parts p, q, r, u and v and the other sizes are the same code by another door.",
+ "gate": "gates/regress/624-your-week-on-one-page.js",
+ "env": {
+  "CT_G624_PARTS": "node,s,t",
+  "CT_G624_GEOS": "kunal761"
+ },
+ "checks": [
+  "TC-HM25[a-z] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "which week, and the words (node)",
+   "match": "^TC-HM25[a-n] "
+  },
+  {
+   "name": "the button and the way back",
+   "match": "^kunal761 the wins that got away: "
+  },
+  {
+   "name": "the line on Review",
+   "match": "^kunal761 the line: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-week-begins-on-sunday",
+   "patch": "breaks/624-the-week-begins-on-sunday.diff",
+   "why": "the week goes from Sunday to Saturday, so Sunday's games stand in the wrong one",
+   "mustFailIn": [
+    "which week, and the words (node)"
+   ]
+  },
+  {
+   "name": "two-games-are-enough-for-better",
+   "patch": "breaks/624-two-games-are-enough-for-better.diff",
+   "why": "the page says Better of a thing with one or two games behind it",
+   "mustFailIn": [
+    "which week, and the words (node)"
+   ]
+  },
+  {
+   "name": "still-there-though-it-was-not",
+   "patch": "breaks/624-still-there-though-it-was-not.diff",
+   "why": "the page says Still there of a thing that the week before did not have",
+   "mustFailIn": [
+    "which week, and the words (node)"
+   ]
+  },
+  {
+   "name": "the-numbers-stand-while-games-are-read",
+   "patch": "breaks/624-the-numbers-stand-while-games-are-read.diff",
+   "why": "the cards stand while games of the two weeks are still to be read, and change under his eyes",
+   "mustFailIn": [
+    "which week, and the words (node)"
+   ]
+  },
+  {
+   "name": "the-line-stays-ready",
+   "patch": "breaks/624-the-line-stays-ready.diff",
+   "why": "the line on Review goes on saying that the week is ready after he has opened it",
+   "mustFailIn": [
+    "the line on Review"
+   ]
+  },
+  {
+   "name": "a-training-leads-back-elsewhere",
+   "patch": "breaks/624-a-training-leads-back-elsewhere.diff",
+   "why": "a training opened from the page says that its Back leads to Trouble spots, where he never was",
+   "mustFailIn": [
+    "the button and the way back"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

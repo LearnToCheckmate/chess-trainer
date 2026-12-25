@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index df0dc1b5..34ca2a9b 100644
+--- a/index.html
++++ b/index.html
+@@ -996,3 +996,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+           /* batch 18 AC14: the seat loses his user ID too. The rules let a player do that once he has published the new ones (firestore.rules, keepsSeat); until then the ID stays beside "Deleted player", as before */
+-          try{ await updateDoc(ref, upd); }catch(e){ if(!denied(e)) throw e; upd[seat].uid=uid; try{ await updateDoc(ref, upd); }catch(e2){ if(!denied(e2)) throw e2; left++; } } }); }
++          try{ await updateDoc(ref, upd); }catch(e){ if(!denied(e)) throw e; upd[seat].uid=uid; await updateDoc(ref, upd); } }); }
+         await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });

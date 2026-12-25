@@ -1,0 +1,38 @@
+{
+ "job": "an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-5, in the app at 375x761 with index.html's own lines: his other phone is quicker than this one's backup, and the line goes between a backup's reading and its sending. NOT COVERED: the wait of 20 seconds up to 5 minutes between two tries, beyond the first.",
+ "gate": "gates/regress/573-an-offline-start-never-writes-the-phones-old-copy-over-the-account.js",
+ "env": {
+  "CT_G573_ONLY": "late"
+ },
+ "checks": [
+  "TC-AC17a[fgz]? ",
+  "TC-AC17z "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-app",
+   "match": "^a backup in the app: "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-app-does-not-read-again",
+   "patch": "breaks/573-the-app-does-not-read-again.diff",
+   "why": "a backup refused because the account is newer is not put together again: his change stays on this phone until he changes something else",
+   "mustFailIn": [
+    "the-app"
+   ]
+  },
+  {
+   "name": "a-refused-backup-is-never-made-again",
+   "patch": "breaks/573-a-refused-backup-is-never-made-again.diff",
+   "why": "a backup refused for want of a line is not tried again by itself",
+   "mustFailIn": [
+    "the-app"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

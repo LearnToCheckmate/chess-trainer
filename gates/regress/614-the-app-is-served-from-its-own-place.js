@@ -17,7 +17,7 @@
 //  TC-WB15a the four fields of the steps page, run: they make the folder, and it holds the files of host/files.tsv, each at the size and with the time to keep that stand there, and no other.
 //  TC-WB15b a file that is not on the list stops the maker by its name, one the app loads and the tree has not does too, and a file that only lies in the tree does not get in.
 //  TC-WB15c without our remarks every program is the same program (the bundler drops remarks its own way: the two results are equal letter for letter) and every page has the same words.
-//  TC-WB15d (must not) no word of his notes, no game of his, no name of a player from one and no test is in the folder, read by a search that finds each kind when it is put there.
+//  TC-WB15d (must not) no sentence of CLAUDE.md, no word that only our records or tests have, no game of his and no name of a player from one is in the folder, read by a search that finds each kind when it is put there.
 //  TC-WB15e what the host is told: it reads every line of _headers; each file is kept as long as the list says and has its kind; a page is changed by nobody on the way; no header that would part
 //           the hand over or the sign in window from the app; every file is far under the host's limits; an address that is not there is a 404 with a way back, whatever stands in the repository.
 //  TC-WB15f the start, over http: the page and everything the app, its pages and its Home Screen entry ask for is answered, with the right kind. Every page leads somewhere. And every address of ours that
@@ -32,7 +32,7 @@
 //           asks for is an address only the small one knows: the app itself could still come from the large one.
 //  TC-WB15l the steps page: eight steps, each with its one button, where the app opens after it, its way back and the pages it was read against; the app opens somewhere after every step; the
 //           project is closed last, after a look at the copies others keep. No address of his, no email, no phone number.
-//  TC-WB15m (must not) nothing in the app, its pages, its tests or its records says that the code is public, or reads a file of ours by its public address.
+//  TC-WB15m (must not) nothing in the app, its pages, its tests or its tools says that the code is public, or reads a file of ours by its public address. Our records are not asked (see NOTES).
 //  ON A PHONE (blocks app, move, pages):
 //  TC-WB15n the app out of the folder: it opens, opens a second time out of its worker, and opens with no connection, with an answer from the engine and the pages of text.
 //  TC-WB15o another build is put there: the next opening shows it.
@@ -82,7 +82,9 @@ function hisGames(){const files=[];const go=(d)=>{for(const e of fs.readdirSync(
       const men=[...p.matchAll(/\[(?:White|Black) "([^"]+)"\]/g)].map(x=>x[1]).filter(n=>!/^kunal/i.test(n));out.set(m.slice(12,26).join(' '),{id:(/live\/(\d+)|daily\/(\d+)/.exec(p)||[]).filter(Boolean)[1]||'',men,run:m.slice(12,26).join(' ')});}}
   return [...out.values()];}
 const RECORD=[['a record of the tracker',/\b(?:jobs|decisions|docs)\/[a-z0-9]+(?:-[a-z0-9]+){3,}/g],['a folder of our records',/\bclaude\/(?:agents|stories|BUILD)[\w./-]*/g],['a test',/\bgates\/[a-z][\w./-]*|\bCONTROL-RECORD\b|\bTC-[A-Z]{2}[A-Z0-9-]*\d/g],['a story',/\bUS-R\d+/g],['one of our own files',/\b(?:FEEDBACK-INBOX|DECISIONS-LOG|RUN-LOG|PROCESS-LOG|HANDOFF\.md|CLAUDE\.md|chess-trainer-backlog|chess\.jsx)\b/g],['a word of the work on it',/\b(?:antagonist|orchestrator)\b|\bbatch 1\d\b|\bamber-\d{3}/gi],['his name',/\bkunal\w*/gi]];
-const NOTES=['FEEDBACK-INBOX.md','feedback-inbox.md','DECISIONS-LOG.md','HANDOFF.md','RUN-LOG.md','CLAUDE.md','chess-trainer-backlog.md','claude/BUILD-CONTEXT.md'],RUN=14;   // fourteen words in a row: shorter ones are also sentences of the app that a note quotes
+// Of our notes it reads CLAUDE.md alone [batch 18, B35]. The others (his inbox, the decisions, the logs, the backlog) are records: they are written to every day and let in without the full test, on the word that no
+// test reads them (gates/fastgate.sh classify(); gates.sh reddens a test that does), and a note of tomorrow that quotes fourteen words of a page would turn this test red with nothing wrong in the folder.
+const NOTES=['CLAUDE.md'],RUN=14;   // fourteen words in a row: shorter ones are also sentences of the app that a note quotes
 const words=(t)=>t.toLowerCase().replace(/[\u2019']/g,'').match(/[a-z0-9]+/g)||[],runs=(w,f)=>{for(let i=0;i+RUN<=w.length;i++)f(w.slice(i,i+RUN).join(' '));};
 // one kind of word is let through: the preview gallery calls one of its cards US-R01 and its steps US-R03 and so on. That is what those cards are called, and no word of ours stands behind it there
 function search(files,games){const hits=[];const own=new Set();for(const [f,t0] of files){const t=f==='app.js'?t0.replace(/\bid:"US-R\d\d"/g,' '):t0;
@@ -123,10 +125,10 @@ async function node(){const T='node: ';let dir=null,made=null;const list=B.readL
     L.say(!left.length,T+'TC-WB15c and no remark is left in them (in: '+some(left)+')',left);
     L.say(Buffer.compare(get('app.js'),fs.readFileSync(APP))===0,T+'TC-WB15c the app itself is the bundle under test, byte for byte ('+H.md5(get('app.js')).slice(0,12)+')',null);}
   // ── d. nothing of his ──
-  {const games=hisGames(),r=search(texts,games);L.note('the search: '+texts.length+' files, '+Math.round(texts.reduce((n,x)=>n+x[1].length,0)/1000)+' thousand letters, against '+games.length+' games of his, '+Math.round(r.n/1000)+' thousand runs of '+RUN+' words of our notes');
-    L.say(games.length>=40&&r.n>100000&&!r.hits.length,T+'TC-WB15d (must not) no word of our notes, no game of his, no name out of one and no test is in the folder (there: '+(r.hits.slice(0,4).join('; ')||'nothing')+')',r.hits.slice(0,20));
+  {const games=hisGames(),r=search(texts,games);L.note('the search: '+texts.length+' files, '+Math.round(texts.reduce((n,x)=>n+x[1].length,0)/1000)+' thousand letters, against '+games.length+' games of his, '+Math.round(r.n/1000)+' thousand runs of '+RUN+' words of CLAUDE.md');
+    L.say(games.length>=40&&r.n>15000&&!r.hits.length,T+'TC-WB15d (must not) no sentence of CLAUDE.md, no game of his, no name out of one and no word of our records or tests is in the folder (there: '+(r.hits.slice(0,4).join('; ')||'nothing')+')',r.hits.slice(0,20));
     // the search finds each kind when it is there
-    const g=games[0],quote=read('FEEDBACK-INBOX.md').split('\n').map(l=>l.replace(/[*_`>#]/g,'').trim()).find(l=>words(l).length>RUN+6&&words(l).length<60)||'',plant=[['a game of his',g.run.split(' ').map((m,i)=>(i%2?'':(i/2+7)+'. ')+m).join(' ')],['a sentence of his',quote],['a record',' jobs/'+'the-app-is-served-from-its-own-place'],['a test',' gates/'+'regress/11-lesson.js'],['a name out of a game',' '+([...namesOf(games)][0]||'?')+' ']],blind=plant.filter(([,t])=>!search([['index.html',t]],games).hits.length).map(x=>x[0]);
+    const g=games[0],quote=read('CLAUDE.md').split('\n').map(l=>l.replace(/[*_`>#]/g,'').trim()).find(l=>words(l).length>RUN+6&&words(l).length<60)||'',plant=[['a game of his',g.run.split(' ').map((m,i)=>(i%2?'':(i/2+7)+'. ')+m).join(' ')],['a sentence of ours',quote],['a record',' jobs/'+'the-app-is-served-from-its-own-place'],['a test',' gates/'+'regress/11-lesson.js'],['a name out of a game',' '+([...namesOf(games)][0]||'?')+' ']],blind=plant.filter(([,t])=>!search([['index.html',t]],games).hits.length).map(x=>x[0]);
     L.say(!blind.length,T+'TC-WB15d and the search finds each of the '+plant.length+' kinds when it is put there (blind to: '+(blind.join(', ')||'none')+')',blind);}
   // ── e. what the host is told ──
   const at=H.cloudflare(dir);
@@ -238,11 +240,14 @@ function steps(page,T){const code=page.replace(/<!--[\s\S]*?-->/g,''),st=[...cod
 
 // ── m. WHAT NOTHING MAY SAY: that the code is public, or an address that reads a file out of the repository ──
 const LOGS=/^(RUN-LOG\.md|FEEDBACK-INBOX\.md|feedback-inbox\.md|DECISIONS-LOG\.md|HANDOFF\.md|CLAUDE\.md|chess-trainer-backlog\.md|chess-tracker.*\.html|app\.js|claude\/PROCESS-LOG\.md|claude\/process-log\/.*|claude\/agents\/(gatelogs|handover-557|renders|shots)\/.*|gates\/(fixtures|logs|node_modules)\/.*|gates\/regress\/614-.*|telemetry\/.*|host\/steps\.html.*)$/;   // days that are over, word for word; and the page about this very change
-function ours(){let l=[];try{l=cp.execFileSync('git',['ls-files'],{cwd:ROOT,encoding:'utf8',maxBuffer:5e7,stdio:['ignore','pipe','ignore']}).split('\n').filter(Boolean);}catch(e){}if(!l.length)l=H.walk(ROOT,/(^|\/)(node_modules|\.git|\.claude|logs)(\/|$)/);return l.filter(f=>!LOGS.test(f)&&/\.(html|js|jsx|json|md|sh|py|tpl|tsv|txt|yml|rules|xml|gradle|webmanifest|gitignore|swift|java|c)$|(^|\/)\.gitignore$/.test(f)&&fs.existsSync(path.join(ROOT,f)));}
+// which of these files are records: gates/fastgate.sh's own classify() says it, so that the two lists cannot part
+function notRecords(l){const r=cp.spawnSync('bash',['-c','BNRATCHET=yes;NOJEKYLL=yes;eval "$(awk \'/^classify\\(\\)\\{/{p=1} p{print} p&&/^\\}/{exit}\' gates/fastgate.sh)";while IFS= read -r p;do classify "$p";done'],{cwd:ROOT,encoding:'utf8',input:l.join('\n')+'\n',maxBuffer:5e7}),v=String(r.stdout||'').split('\n');
+  if(v.length!==l.length+1||!v.includes('RECORDS'))throw new Error('gates/fastgate.sh did not say which files are records ('+v.length+' answers for '+l.length+' files)');return l.filter((f,i)=>v[i]!=='RECORDS');}
+function ours(){let l=[];try{l=cp.execFileSync('git',['ls-files'],{cwd:ROOT,encoding:'utf8',maxBuffer:5e7,stdio:['ignore','pipe','ignore']}).split('\n').filter(Boolean);}catch(e){}if(!l.length)l=H.walk(ROOT,/(^|\/)(node_modules|\.git|\.claude|logs)(\/|$)/);return notRecords(l).filter(f=>!LOGS.test(f)&&/\.(html|js|jsx|json|md|sh|py|tpl|tsv|txt|yml|rules|xml|gradle|webmanifest|gitignore|swift|java|c)$|(^|\/)\.gitignore$/.test(f)&&fs.existsSync(path.join(ROOT,f)));}
 const PUBLIC=new RegExp(['\\b(?:repository|repo|project|code|tree)\\b[^.\\n]{0,24}\\b(?:is|are|stays?|being) (?:a )?pub'+'lic\\b','\\bpub'+'lic (?:app )?(?:repository|repo|code|project)\\b','\\bin this pub'+'lic\\b','\\b(?:everybody|everyone|anybody|anyone) can read (?:it|the code|this folder)\\b'].join('|'),'i');
 function says(T){const files=ours(),pub=[],addr=[],raw=new RegExp('raw\\.githubusercontent\\.com/'+V.formerAccount+'/|github\\.com/'+V.formerAccount+'/'+V.formerFolder+'/(?:raw|blob|tree)/','i');
   for(const f of files){const t=read(f);const m=PUBLIC.exec(t);if(m&&!/small pub|the other is pub/i.test(t.slice(Math.max(0,m.index-30),m.index+60)))pub.push(f+' ("'+t.slice(Math.max(0,m.index-20),m.index+m[0].length+10).replace(/\s+/g,' ').trim()+'")');if(raw.test(t))addr.push(f);}
-  L.say(files.length>500&&!pub.length,T+'TC-WB15m (must not) none of '+files.length+' files of the app, its pages, its tests and its records says that the code is open to everybody (says it: '+some(pub,4)+')',pub.slice(0,20));
+  L.say(files.length>500&&!pub.length,T+'TC-WB15m (must not) none of '+files.length+' files of the app, its pages, its tests and its tools says that the code is open to everybody (says it: '+some(pub,4)+')',pub.slice(0,20));
   L.say(files.length>500&&!addr.length,T+'TC-WB15m (must not) and none reads a file of ours by its address at GitHub, which only he can open from then on (reads one: '+some(addr)+')',addr);}
 
 // ── ON A PHONE ──────────────────────────────────────────────────────────────────────────────────────────────────

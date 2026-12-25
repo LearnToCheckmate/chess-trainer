@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index f7f9d9a..9fac1bf 100644
+--- a/index.html
++++ b/index.html
+@@ -476,5 +476,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       const _kinds=function(o,ks,kind){ ks.forEach(function(k){ if(k in o&&o[k]!=null&&typeof o[k]!==kind) delete o[k]; }); return o; };
+       const _seatOf=function(p){ return _isMap(p) ? _kinds(Object.assign({}, p, {uid:_text(p.uid,128), name:_text(p.name,200), photo:_text(p.photo,2000)}), ['rating','rgames'], 'number') : null; };
+-      const _gameOf=function(g){ const o=_kinds(_kinds(Object.assign({}, g), ['code','status','result','endBy','resignedBy','drawBy','rematchBy','invite'], 'string'), ['createdAt','updatedAt','moveAt','rematches'], 'number');
++      const _gameOf=function(g){ if(g) return Object.assign({}, g); const o=_kinds(_kinds(Object.assign({}, g), ['code','status','result','endBy','resignedBy','drawBy','rematchBy','invite'], 'string'), ['createdAt','updatedAt','moveAt','rematches'], 'number');
+         o.w=_seatOf(g.w); o.b=_seatOf(g.b); o.moves=(Array.isArray(g.moves)?g.moves:[]).map(function(m){ return _text(m,12); });
+         o.chat=(Array.isArray(g.chat)?g.chat:[]).filter(_isMap).map(function(m){ return Object.assign({}, m, {uid:_text(m.uid,128), name:_text(m.name,80), text:_text(m.text,240), t:typeof m.t==='number'?m.t:0}); });
