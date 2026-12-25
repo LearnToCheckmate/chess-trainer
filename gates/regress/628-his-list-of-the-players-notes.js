@@ -32,6 +32,11 @@
 // CT_G628_SHOT=<path prefix> takes pictures at twice the points.
 // KNOW ITS LIMIT: Firestore, Storage, the push service and the callable's own frame are stand-ins. Which address Google writes last into the line of a request, that the bucket is there, and that the deployed functions
 // answer is seen at his sitting (README.md, "The notes players send"). The stutter is this machine's, not his phone's.
+// CONTROL-RECORD: 1a0791dd 2026-12-25 total=13 red=13 scope=env:CT_ROOT=b18-int@a4d3b86b how=HM27 (batch 18, B48), THE TREE BEFORE (no such function, no list, the rules of #554), the parts without a browser: every one red; this tree 19/0
+// CONTROL-RECORD: 1a0791dd 2026-12-25 total=19 red=2 scope=env:CT_ROOT=the-tree+628-any-account-reads-the-notes.diff how=HM27 (batch 18, B48), the break any-account-reads-the-notes: TC-HM27k (the rules' own tests) and TC-HM27p (index.html on those rules) red
+// CONTROL-RECORD: 1a0791dd 2026-12-25 total=19 red=2 scope=env:CT_ROOT=the-tree+628-a-note-whose-answer-was-lost-is-refused.diff how=HM27 (batch 18, B48), the break a-note-whose-answer-was-lost-is-refused: TC-HM27f and TC-HM27g red (the fifth of the day sent again is told to wait a day)
+// CONTROL-RECORD: 1a0791dd 2026-12-25 total=19 red=1 scope=env:CT_ROOT=the-tree+628-a-note-that-goes-leaves-its-picture.diff how=HM27 (batch 18, B48), the break a-note-that-goes-leaves-its-picture: TC-HM27m red (the pictures the phone sent signed out stay)
+// CONTROL-RECORD: 1a0791dd 2026-12-25 total=19 red=1 scope=env:CT_ROOT=the-tree+628-the-address-is-kept.diff how=HM27 (batch 18, B48), the break the-address-is-kept: TC-HM27i red (the address, the browser's line and the account stand in the day's book)
 const L=require('../lib'),S=require('../drive/server'),R=require('../drive/rules'),B=require('../drive/bridge'),fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G628_ONLY||'').split(',').filter(Boolean),on=k=>!ONLY.length||ONLY.includes(k),J=JSON.stringify,GEO=process.env.CT_G628_GEO||'kunal761',SHOT=process.env.CT_G628_SHOT||'';
 const ROOT=process.env.CT_ROOT||path.join(__dirname,'..','..'),FN=path.join(ROOT,'functions'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}};
