@@ -158,8 +158,8 @@ const piece=once(()=>{const {w,h,px}=his(),n=w*h,red=(i)=>px[i*3+1]<=0.12*px[i*3
       k=0;for(let q=0;q<w;q++){while(z[k+1]<q)k++;d[o+q]=(q-v[k])*(q-v[k])+f[v[k]];}}
     return d;};
   const wide=(m,r)=>{const d=far(Uint8Array.from(m,v=>v?0:1)),mid=far(Uint8Array.from(m,(v,i)=>v&&d[i]>r*r?1:0));return (i)=>mid[i]<=r*r;};   // the part of m that a disc of r fits into
-  const near=(m,i)=>{const x=i%w,y=(i/w)|0;let s=0,k=0;for(let v=Math.max(0,y-1);v<=Math.min(h-1,y+1);v++)for(let u=Math.max(0,x-1);u<=Math.min(w-1,x+1);u++)if(m[v*w+u]){s+=px[(v*w+u)*3];k++;}return s/k;};
-  const open=reach(red),roomy=wide(open,5),some=reach(i=>open[i]&&(roomy(i)||near(open,i)>=62)),room2=wide(some,1.5),ground=reach(i=>some[i]&&room2(i)),mine=Uint8Array.from(ground,v=>v?0:1);
+  const lit=(m,i)=>{const x=i%w,y=(i/w)|0;let s=0,g=0,k=0;for(let v=Math.max(0,y-1);v<=Math.min(h-1,y+1);v++)for(let u=Math.max(0,x-1);u<=Math.min(w-1,x+1);u++)if(m[v*w+u]){s+=px[(v*w+u)*3];g+=px[(v*w+u)*3+1];k++;}return s>=62*k||(s>=42*k&&g<=0.06*s+0.8*k);};   // red it can be told by, or dark and yet with no green at all
+  const open=reach(red),roomy=wide(open,5),some=reach(i=>open[i]&&(roomy(i)||lit(open,i))),room2=wide(some,1.5),ground=reach(i=>some[i]&&room2(i)),mine=Uint8Array.from(ground,v=>v?0:1);
   const toPiece=far(mine),toGround=far(ground),a=new Float32Array(n),c=new Float32Array(n*3);
   for(let i=0;i<n;i++)if(mine[i]){a[i]=1;for(let k=0;k<3;k++)c[i*3+k]=px[i*3+k];}
   for(let i=0;i<n;i++){if(mine[i]?toGround[i]>6.3:toPiece[i]>4.1)continue;const x=i%w,y=(i/w)|0,r=px[i*3],g=px[i*3+1],b=px[i*3+2];
