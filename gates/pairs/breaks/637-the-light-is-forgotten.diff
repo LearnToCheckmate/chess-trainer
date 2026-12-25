@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index d3cb8d83..1194b6f5 100644
+index 7a28b358..c1462654 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11833,3 +11833,3 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil

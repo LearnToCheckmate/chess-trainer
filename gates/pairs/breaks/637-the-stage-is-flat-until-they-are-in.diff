@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index d3cb8d83..00f684ad 100644
+index 7a28b358..e50bd581 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11876,3 +11876,3 @@ function HomeIntro({big,compact,force,whole,hold,fit=1}){   /* whole [batch 18 L

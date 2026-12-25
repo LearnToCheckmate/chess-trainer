@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index d3cb8d83..ff73c9a1 100644
+index 7a28b358..7a03f474 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11854,3 +11854,3 @@ function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=u

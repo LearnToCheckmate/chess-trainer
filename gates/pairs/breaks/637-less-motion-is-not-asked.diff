@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index d3cb8d83..0af57fd4 100644
+index 7a28b358..09f40c8a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11837,3 +11837,3 @@ let _startCut=0,_startSlow=0;   // the time stamp of the touch that ended the sc
