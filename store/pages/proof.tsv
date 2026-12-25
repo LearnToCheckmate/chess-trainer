@@ -353,6 +353,10 @@ pay-long	code	functions/leftovers.js	store.removeAll("customers", uid),	our serv
 pay-long	code	functions/leftovers.js	store.remove("ownerGrants", uid),	and the note, when we gave it
 pay-long	his	-	we remove it when he writes	he does it by hand, by the list in claude/agents/wb-b15/console-steps.md, where the server did not answer; until his sitting it never does
 pay-remove	his	-	we remove our copy when asked	he does it by hand, by the list in claude/agents/wb-b15/console-steps.md
+pay-support	code	chess.jsx	href={p.to} target="_blank" rel="noopener noreferrer" aria-label={p.t+', once, on the page of Stripe'}	AC25: each amount is a link to a page of Stripe's, and all the paying is done there
+pay-support	none	functions/index.js functions/notes.js functions/alerts.js functions/leftovers.js functions/askwhy.js index.html	buy.stripe.com|support5|open=thanks	neither our server nor the app's way to it has any part in it
+pay-support	gate	gates/regress/638-support-the-app-one-quiet-line.js	TC-AC25i	from the tap to the thanks nothing is stored, and nobody but Stripe is asked for anything
+pay-support	page	https://github.com/stripe/stripe-node/blob/v17.5.0/types/Charges.d.ts	BillingDetails: "Full name." "Email address." Card: "The last four digits of the card."	what Stripe tells the one who is paid: a name, an email, and four digits of a card, not its number; opened on 25 Dec 2026
 svc-ip	page	https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages	a visitor's IP address is logged and stored for security purposes	read through the search tool on 23 Dec 2026
 svc-ip	page	https://developers.google.com/fonts/faq/privacy	each request carries the IP address, the page and the browser	read through the search tool on 23 Dec 2026
 svc-github	page	https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages	a visitor's IP address is logged and stored for security purposes	read through the search tool on 23 Dec 2026
@@ -375,6 +379,7 @@ svc-chess	code	chess.jsx	const r=await fetch('https://lichess.org/api/user/'+enc
 svc-chess	code	chess.jsx	('https://lichess.org/api/puzzle/daily')	online puzzles
 svc-youtube	code	chess.jsx	{showVideo&&(<div style={{marginTop:8,position:'relative'	the frame is drawn only when he opens the video
 svc-stripe	code	index.html	if(url) window.location.assign(url); else throw new Error('no-portal-url');	Manage subscription opens Stripe's page
+svc-stripe	code	chess.jsx	href={p.to} target="_blank" rel="noopener noreferrer" aria-label={p.t+', once, on the page of Stripe'}	and, once the four links of Support the app are there, a tap on an amount opens Stripe's page (AC25); until then the sentence does not say so
 svc-gemini	code	functions/index.js	const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/" +	the function that asked it
 svc-gemini	none	chess.jsx index.html	generativelanguage	the app does not
 svc-gemini	none	chess.jsx index.html	_scanBoard|httpsCallable(fns,'scanBoard'|CTCloud.scanBoard	nothing in the app reaches it any more; the function stands until he deletes the deployed one (functions/README.md), and refuses every account but the developer's (gate 569, TC-SC4a)

@@ -14,7 +14,8 @@
 // iPhone app holds the web app inside, so it opens with no network, and the shell round it (ios/shell/, ShellPlugin.swift) takes over what a page inside an app cannot do: open
 // a window, sign in with Google. The project's own rules live in ios/check.js, read out of Capacitor 9.2.1's source and Apple's pages; this gate runs them and drives the rest.
 //  TC-WB7a every rule of ios/check.js holds, one line each, and there are at least 38 of them.
-//  TC-WB7b the web part is the website's: the bundle's own build number, every file the web app keeps byte for byte, the flags its bars draw, index.html changed in its six
+//  TC-WB7b the web part is the website's: the bundle's own build number, every file the web app keeps byte for byte (but for the four payment links of Support the app, once they are there, and what
+//          the app and two pages say because of them: AC25, batch 18, B61; gate 638 TC-AC25e holds those three files), the flags its bars draw, index.html changed in its six
 //          places and nowhere else, and the number Xcode gets.
 //  TC-WB7c the same project for another app: with six other values every rule still holds and no word of today's app is left.
 //  TC-WB7d (must not) nothing of the shell is in the website's app: no file of it names Capacitor, the shell's files or the ios folder.
@@ -59,7 +60,7 @@ L.run(async()=>{
     const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'g520-'));try{
       // the web part
       const B=require('../../ios/build-web.js'),out=path.join(tmp,'www'),r=B.build({out,app:APP,firebase:C.folder(path.join(tmp,'fb'))}),bundle=fs.readFileSync(APP,'utf8'),stamp=(/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET/.exec(bundle)||[''])[0];
-      const kept=B.kept(path.join(ROOT,'sw.js')).filter(f=>f!=='index.html'),not=kept.filter(f=>!fs.existsSync(path.join(out,f))||md5(fs.readFileSync(path.join(out,f)))!==md5(fs.readFileSync(f==='app.js'?APP:path.join(ROOT,f)))),more=Object.keys(r.files).filter(f=>!kept.includes(f)&&f!=='index.html'&&!/^shell\/(shell|auth|firebase\/firebase-[a-z]+)\.js$/.test(f));
+      const kept=B.kept(path.join(ROOT,'sw.js')).filter(f=>f!=='index.html'),paid=require('../app-settings').supportOn(SET)?['app.js','privacy.html','refund.html']:[] /* AC25: made without the links, gate 638 TC-AC25e */,not=kept.filter(f=>!fs.existsSync(path.join(out,f))||!paid.includes(f)&&md5(fs.readFileSync(path.join(out,f)))!==md5(fs.readFileSync(f==='app.js'?APP:path.join(ROOT,f)))),more=Object.keys(r.files).filter(f=>!kept.includes(f)&&f!=='index.html'&&!/^shell\/(shell|auth|firebase\/firebase-[a-z]+)\.js$/.test(f));
       L.say(!!stamp&&r.build.startsWith(stamp)&&kept.length>=12&&!not.length&&!more.length,'node TC-WB7b the web part is the website\'s: build '+stamp+', '+kept.length+' files byte for byte the same (not the same: '+(not.join(', ')||'none')+'), nothing else inside but the shell and Google\'s files ('+(more.join(', ')||'none')+')',{not,more});
       // WB15 (batch 18, B29): the folder flags/ was left out, so the bars of the iPhone app had no flag. The codes are read here from chess.jsx's own table, not through build-web.js
       const codes=(/const FLAG_KEYS=new Set\('([a-z ]+)'/.exec(read('chess.jsx'))||['',''])[1].split(' ').filter(Boolean).concat(['gb-eng','gb-sct','gb-wls']),noFlag=codes.filter(k=>!fs.existsSync(path.join(out,'flags',k+'.png')));

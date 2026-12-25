@@ -125,7 +125,7 @@ const HTML_ONLY={
   mailto:(S)=>S.email?'<a href="mailto:'+esc(S.email)+'">'+esc(S.email)+'</a>':'',
   /* AC25: said only while the four links are there. Whoever changes these words reads the proofs of svc-stripe and pay-support in store/pages/proof.tsv again; the third is his to read (refund.html) */
   stripeWhen:(S)=>'<strong>Stripe</strong>: only when you open Manage subscription'+(supportOn(S)?' or tap an amount under Support the app':'')+'.',
-  supportPay:(S)=>supportOn(S)?'<b>Support the app:</b> You pay on a page of Stripe. Stripe has your payment details and what you type there, such as your email, and keeps the records the law asks it to keep. In our account at Stripe we see your payment and your email, never your card number. Neither the app nor our database keeps anything about it.':'',
+  supportPay:(S)=>supportOn(S)?'<b>Support the app:</b> You pay on a page of Stripe. Stripe has your payment details and what you type there, and keeps the records the law asks it to keep. In our account at Stripe we see your payment with your name and your email, never your card number. Neither the app nor our database keeps anything about it.':'',
   supportRefund:(S)=>supportOn(S)?'If you paid to support the app and did not mean to, contact us within 14 days of that payment, and we will review a refund request in good faith.':'',
   /* WB15: GitHub serves an address of its own, Cloudflare every other one (host/). Whoever changes these words reads the proofs of svc-github in store/pages/proof.tsv again */
   servedBy:(S)=>{const git=(a)=>/\.github\.io$/.test(new URL(a).hostname),G='<strong>GitHub Pages</strong>',C='<strong>Cloudflare</strong>',one=' serves the app. It logs each visitor\'s internet address, for security.';

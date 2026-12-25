@@ -11109,8 +11109,9 @@ const SUPPORT_ON=SUPPORT_PAY.every(p=>p.to);
 /* NOT IN THE STORES' APPS, whose stores have a way of paying of their own. The iPhone app's copy of this file holds no link (ios/build-web.js), so there the switch is off. The other one is this very
    website in a window of its own, and the browser names who opened that window: the address before its first page is android-app:// and the app's package. The next page no longer says so, so it is kept
    as long as the window is (sessionStorage; it says which window this is, and nothing of a payment). A link to the website's front page or to a page of text opens in that app too, and its way on to
-   the app comes from our own page: a window without an address bar on such a phone that comes from another page of ours is taken for the store's, for nothing tells the two apart. */
-const STORE_APP=(()=>{const K='ct_storeapp',own='android-app://'+APP_SET.package;let is=false;
+   the app comes from our own page: a window without an address bar on such a phone that comes from another page of ours is taken for the store's, for nothing tells the two apart. The address before
+   the page is looked at here alone, only while the switch is on, and goes nowhere (store/forms/answers.json, a-hist). */
+const STORE_APP=SUPPORT_ON&&(()=>{const K='ct_storeapp',own='android-app://'+APP_SET.package;let is=false;
   try{const r=document.referrer||'';is=!!APP_SET.package&&(r===own||r.indexOf(own+'/')===0);
     if(!is&&r.indexOf(window.location.origin+'/')===0)is=new URL(r).pathname!==window.location.pathname&&/android/i.test(navigator.userAgent||'')&&window.matchMedia('(display-mode: standalone)').matches;}catch(e){}
   try{if(is)sessionStorage.setItem(K,'1');else is=sessionStorage.getItem(K)==='1';}catch(e){}
