@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0f4bb4b..90546aa 100644
+index f3110e2..ce44c1d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22402,3 +22402,3 @@ function AppMain(){
+@@ -22965,3 +22965,3 @@ function AppMain(){
    const rivalPlaysRef=useRef(rivalPlays);rivalPlaysRef.current=rivalPlays;
--  useLayoutEffect(()=>{if(!rival||rivalUp)return;if(!homeScreen&&!coachOpen&&((gmap&&gmap.from==='rival')||spotsOpen||(mode==='puzzle'&&mistakeMode)))return;setRival(null);});
-+  useLayoutEffect(()=>{if(!rival||rivalUp)return;if(!homeScreen&&!coachOpen&&((gmap&&gmap.from==='rival')||spotsOpen))return;setRival(null);});
+-  useLayoutEffect(()=>{if(!rival||rivalUp)return;if(!homeScreen&&!coachOpen&&((gmap&&gmap.from==='rival')||spotsOpen||(mode==='puzzle'&&mistakeMode)||(mode==='analyze'&&mistakeMode&&review&&review.fromDrill)/* and back from that board the practice still leads to the page */))return;setRival(null);});
++  useLayoutEffect(()=>{if(!rival||rivalUp)return;if(!homeScreen&&!coachOpen&&((gmap&&gmap.from==='rival')||spotsOpen||(mode==='analyze'&&mistakeMode&&review&&review.fromDrill)/* and back from that board the practice still leads to the page */))return;setRival(null);});
    const awayPlayRef=useRef(null);   // the practice of both, put here by its own block (DR16): {door: the small words beside the button, open}

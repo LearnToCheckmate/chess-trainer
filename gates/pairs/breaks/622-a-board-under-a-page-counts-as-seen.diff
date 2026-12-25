@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f3110e2..dd2f530 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16410,3 +16410,3 @@ function AppMain(){
+   const pagesShut=()=>{setRival(null);for(const f of [setMenuOpen,setSupportOpen,setAcctOpen,setThemeOpen,setSkinOpen,setLookOpen,setFbOpen,setRulesAsk,setCoachOpen,setTourOpen,setFriendsOpen,setNearbyOpen,setAlertsOpen,setAchvOpen])f(false);for(const f of [setSignAsk,setDots,setReport,setScanCheck])f(null);setStratOver(0);if(pnAt)pnAct.close();if(scanFind)scanFindClose();};
+-  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup&&!_pageUp,_onMine=(_onN%2===0)===(myColor==='w');
++  const _onFront=mode==='play'&&opponent==='online'&&!homeScreen&&!playSetup,_onMine=(_onN%2===0)===(myColor==='w');
+   const _onAway=!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!myColor&&!_onFront,_onLive=_onAway&&!!onlineGame.clk&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';

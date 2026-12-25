@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 11f2373..b3d2cd0 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -242,6 +242,6 @@ const onlineBack=(gs,uid,now,done)=>{const me=(g)=>g.w&&g.w.uid===uid?'w':g.b&&g
+ const ONLINE_ROWS=8;
+ const onlineRows=(gs,uid,now)=>{const kind=(g)=>{const idle=now-(g.updatedAt||g.createdAt||0),waits=g.status==='waiting'||!g.w||!g.b;if(g.result!=null||g.status==='over'||idle>(!onlineClocked(g)?30*864e5:waits?3600000:864e5))return 3;
+-    return waits?2:((g.moves||[]).length%2?'b':'w')===(g.w.uid===uid?'w':'b')?0:1;},l=(gs||[]).filter(Boolean).map((g,i)=>({g,i,k:kind(g)})).sort((a,b)=>a.k-b.k||a.i-b.i);
+-  return l.slice(0,Math.max(ONLINE_ROWS,l.filter(x=>x.k<2).length)).map(x=>x.g);};
++    return waits?2:((g.moves||[]).length%2?'b':'w')===(g.w.uid===uid?'w':'b')?0:1;},l=(gs||[]).filter(Boolean).map((g,i)=>({g,i,k:kind(g)})).sort((a,b)=>a.i-b.i);
++  return l.slice(0,ONLINE_ROWS).map(x=>x.g);};
+ // an online game that ended while its board was not in front of him
+ const onlineEndSay=(og,me)=>{const by={mate:' by checkmate',time:' on time',resign:' by resignation'}[og.endBy]||'';return 'Your online game with '+((og[opp(me)]||{}).name||'your opponent')+' is over. '+(og.result==='1/2-1/2'?'It is a draw.':(((og.result==='1-0')===(me==='w'))?'You won':'You lost')+by+'.');};

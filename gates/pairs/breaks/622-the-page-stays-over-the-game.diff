@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 11f2373..a615914 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20571,5 +20571,5 @@ function AppMain(){
+       if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
+   /* Go to the game: the online game's board, from wherever he is (the card of PZ18, and a tournament) */
+-  const onlineFront=()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();pagesShut();if(libWait)libLeave();_restoreLiveSettings();
++  const onlineFront=()=>{const _op=(liveSettingsRef.current||{opponent}).opponent;if(drillAnaRef.current)dropAnaBoard();setMenuOpen(false);setCoachOpen(false);setTourOpen(false);if(libWait)libLeave();_restoreLiveSettings();
+     if(_op!=='online'){keptSave(true);setOpponent('online');fullReset(undefined,{keep:1});}   /* from a game against the computer or in Pass and Play, which is kept; the online game's own moves are laid on the board as its opponent changes */
+     setPlaySetup(false);setHomeScreen(false);setOpenIdx(null);setSetupFromFEN(null);setMode('play');};

@@ -549,8 +549,10 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         const got=await Promise.all(codes.map(function(c){ return ask(doc(db,'games',c)).then(function(s){ if(!s.exists()) return null; const g=_gameOf(s.data()); g.id=c; return g; }, function(e){ if(e&&e.code==='permission-denied') return null; throw e; }); }));
         return got.filter(Boolean); };
       const _codesOf = function(d){ return d&&Array.isArray(d.games) ? d.games.filter(function(c){ return typeof c==='string'&&!!c; }) : []; };
+      /* the last forty of his games, and beside them the last eight of tournaments (an ID with a dash), which would otherwise push the others out: seven of them in one evening of eight players (O-17) */
+      const _codesNow = function(d){ const all=_codesOf(d), tour=function(c){ return c.indexOf('-')>0; }; return all.filter(function(c){ return !tour(c); }).slice(-40).concat(all.filter(tour).slice(-8)); };
       C._gameList = async function(){ const u=auth.currentUser; if(!u) return []; const ask=typeof getDocFromServer==='function' ? getDocFromServer : getDoc;
-        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesOf(snap.exists()?snap.data():null).slice(-40));
+        const snap=await ask(doc(db,'users',u.uid)), out=await _gamesOf(_codesNow(snap.exists()?snap.data():null));
         out.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); }); return out; };
       let _last=null; const _loadIt=C._load; C._load = async function(){ const d=await _loadIt(), u=auth.currentUser; _last=u&&d ? {uid:u.uid, codes:_codesOf(d).slice(-2)} : null; return d; };
       C._gameLast = async function(){ const u=auth.currentUser; return u&&_last&&_last.uid===u.uid ? (await _gamesOf(_last.codes)).reverse() : []; };

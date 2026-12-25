@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 11f2373..2e3cb87 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -27494,5 +27494,5 @@ function AppMain(){
+             {myGamesBad&&!myGamesLoading&&<div data-ct="my-games-bad" style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'rgba(255,255,255,.7)',lineHeight:1.5}}>Your games could not be loaded.</div>}{myGamesBad&&_again('↻ Try again')/* AO-10: beside its sentence, above a list from before */}
+             <div style={{display:'flex',flexDirection:'column',gap:6}}>
+-              {onlineRows(myGames,cloudUser.uid,Date.now()).map(g=>{
++              {(myGames||[]).slice(0,8).map(g=>{
+                 const myC=(g.w&&g.w.uid===cloudUser.uid)?'w':'b';
+                 const oppNm=((myC==='w'?(g.b&&g.b.name):(g.w&&g.w.name))||'').trim()||'(waiting for opponent)';

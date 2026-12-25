@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 11f2373..a0c7750 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1773,5 +1773,5 @@ function useTour(user,netOn,ARef){
+   useEffect(()=>{const t=B&&B.t;if(!inId||t===undefined)return;if(t===null||t.ids.indexOf(uid)<0||t.status==='over'||tourDead(t,B.now())||tourMe(t,uid,null).is==='left')keepIn(null);});
+   // the two are in it: the game goes on the board. He is on the tournaments' page, whichever part of it, or a card tells him
+-  const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen);});
++  const began=useRef('');useEffect(()=>{if(!mineNow||mineNow.is!=='on')return;const g=B.g,k=B.id+'-'+tourKey(mineNow.p);if(began.current===k||g.result!=null)return;began.current=k;ARef.current.enter(k,mineNow.white?'w':'b',tourOpen&&tourSel===inId);});
+   const go=(v,id)=>{setTourMsg('');setTourAsk(null);setTourBusy(false);setTourSel(v==='detail'?id:null);setTourView(v);};
+   const fail=(e,what)=>{const c=(e&&(e.code||e.message))||'';setTourMsg(ctOffline()?'You are offline. '+NET_NEEDS.tourney+'.':c==='no answer'||c==='unavailable'?'No answer yet. Check your connection and try again.':what);};

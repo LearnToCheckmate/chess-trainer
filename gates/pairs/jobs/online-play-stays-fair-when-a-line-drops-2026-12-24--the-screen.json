@@ -89,6 +89,30 @@
    "mustFailIn": [
     "kunal761"
    ]
+  },
+  {
+   "name": "the-list-is-the-last-eight",
+   "patch": "breaks/622-the-list-is-the-last-eight.diff",
+   "why": "chess.jsx: the panel draws the first eight of what the account answers and does not ask which of them run: a running game over days is on no screen of the app",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-board-under-a-page-counts-as-seen",
+   "patch": "breaks/622-a-board-under-a-page-counts-as-seen.diff",
+   "why": "chess.jsx: a page that covers the board of his running game counts as the board in front of him, as it was: on Alerts nobody tells him that the other has moved and his clock runs",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-page-stays-over-the-game",
+   "patch": "breaks/622-the-page-stays-over-the-game.diff",
+   "why": "chess.jsx: Go to the game puts away the menu, the coach's page and the tournaments alone, as it was: from Friends or Play nearby the board comes up under the page",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 600

@@ -4,7 +4,7 @@
  "gate": "gates/regress/630-you-and-one-opponent.js",
  "checks": ["^TC-RV88[a-z] "],
  "build": "auto",
- "env": {"CT_G630_PARTS": "node,m,p,r", "CT_G630_GEOS": "kunal761"},
+ "env": {"CT_G630_PARTS": "node,m,p,r,t", "CT_G630_GEOS": "kunal761"},
  "situations": [
   {"name": "whom he met", "match": "^TC-RV88c "},
   {"name": "the page by hand", "match": "^TC-RV88b "},
@@ -13,7 +13,8 @@
   {"name": "no reading in a game", "match": "^TC-RV88i "},
   {"name": "the door in the list", "match": "^TC-RV88m kunal761 "},
   {"name": "the button and back", "match": "^TC-RV88p kunal761 "},
-  {"name": "in a game with them", "match": "^TC-RV88r kunal761 "}
+  {"name": "in a game with them", "match": "^TC-RV88r kunal761 "},
+  {"name": "the page never hides his board", "match": "^TC-RV88t kunal761 "}
  ],
  "breaks": [
   {
@@ -63,6 +64,18 @@
    "patch": "breaks/630-the-practice-leads-to-the-list.diff",
    "why": "the page is forgotten when its button opens the practice, so Back leads to the list and not to the page",
    "mustFailIn": ["the button and back"]
+  },
+  {
+   "name": "a-page-over-the-game-is-not-counted",
+   "patch": "breaks/630-a-page-over-the-game-is-not-counted.diff",
+   "why": "the page You and X, opened from the three dots of a running game, is not counted as something that covers the board, as it was: his clock runs under it and no card says so (G-1 of the reader)",
+   "mustFailIn": ["the page never hides his board"]
+  },
+  {
+   "name": "analyze-shows-the-page",
+   "patch": "breaks/630-analyze-shows-the-page.diff",
+   "why": "the page does not ask whose board stands on the analysis screen, as it was: Analyze this position in a practice it opened shows the page again (G-2 of the reader)",
+   "mustFailIn": ["the page never hides his board"]
   }
  ]
 }
