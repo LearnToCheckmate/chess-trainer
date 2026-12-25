@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11931,7 +11931,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
+@@ -12045,7 +12045,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
  function VoiceRow({w}){const [,draw]=useState(0);useEffect(()=>{voxMind();const f=()=>draw(n=>n+1);VOX.subs.add(f);return()=>{VOX.subs.delete(f);};},[]);const on=voiceMode();if(!voxVoice()||VOX.reader)return null;
    const set=(k)=>{try{localStorage.setItem(VOICE_K,k);}catch(e){}VOX.dead=false;if(k==='off')voxStop();if(k==='always')voxOpen();draw(n=>n+1);voxTell();};
    return(<div data-ct="menu-voice" style={{display:'flex',...(w<280?{flexWrap:'wrap',paddingTop:8,rowGap:0}:null),justifyContent:'space-between',alignItems:'center',gap:8,width:'100%',padding:'0 4px 0 11px',boxSizing:'border-box',borderRadius:12,border:'1px solid rgba(255,255,255,.12)',marginTop:6}}>
