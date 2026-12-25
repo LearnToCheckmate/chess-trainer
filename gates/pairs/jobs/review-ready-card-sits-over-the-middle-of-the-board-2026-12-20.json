@@ -2,13 +2,14 @@
  "job": "review-ready-card-sits-over-the-middle-of-the-board-2026-12-20",
  "about": "LY22 (#557, batch 18 B6): 'Your review is ready' is a card over the middle of the board (his picture 1b), not a banner over the top row. Gate 388, every block: a review started from his list (the Opera Game, Blitz, he won) finishes while he is on Tactics; the card's centre is the board's centre and it lies inside the board; Open the review and Later each 44 or more; the top row hit-tests to itself and no point between the top and the board's top lands in the card; the words, whole; it stays 8 s and after a tap on the top row; the board does not move when it comes; on the Discover list (no board) it is in the middle of the screen; Later puts it away (375x761, 844x390), Open the review opens the review (320x568, 1280x800). Situations: his phone 375x761, 320x568, sideways 844x390, a laptop window 1280x800. NOT covered: the other board screens (a lesson, a puzzle, Play: the card finds them by the same rule, the main board or tactics-board, untested here), real safe-area padding (ct_safe pads nothing, so the top row starts at 0 in the gate, not at 51), skins, and his look on his phone.",
  "gate": "gates/regress/388-review-ready-card-on-the-board.js",
- "checks": ["TC-R557rr[1-8] "],
+ "checks": ["TC-R557rr[1-9] "],
  "build": "auto",
  "situations": [
   {"name": "kunal761", "match": "^375x761 "},
   {"name": "small", "match": "^320x568 "},
   {"name": "sideways", "match": "^844x390 "},
-  {"name": "laptop", "match": "^1280x800 "}
+  {"name": "laptop", "match": "^1280x800 "},
+  {"name": "a game with a clock", "match": "^375x761 TC-R557rr9 "}
  ],
  "breaks": [
   {"name": "banner-back-over-the-top-row", "patch": "breaks/388-banner-back-over-the-top-row.diff",
@@ -16,7 +17,9 @@
   {"name": "card-goes-by-itself", "patch": "breaks/388-card-goes-by-itself.diff",
    "why": "the card puts itself away after 3 s, so he can miss it: his 'Easy to miss otherwise'", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]},
   {"name": "buttons-under-44", "patch": "breaks/388-buttons-under-44.diff",
-   "why": "Open the review and Later are 36 tall, under the 44 point minimum the job names (both: with only Open at 36 the row stretched it back to Later's 44 and the gate rightly stayed green, measured on the first cut of this break)", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]}
+   "why": "Open the review and Later are 36 tall, under the 44 point minimum the job names (both: with only Open at 36 the row stretched it back to Later's 44 and the gate rightly stayed green, measured on the first cut of this break)", "mustFailIn": ["kunal761", "small", "sideways", "laptop"]},
+  {"name": "the-card-lies-over-a-game-with-a-clock", "patch": "breaks/388-the-card-lies-over-a-game-with-a-clock.diff",
+   "why": "the card waits for his three minutes only: a review that ends while the clocks of a game run lies over the middle of its board, and over the result (puzzles-tactics-1, the same in a game)", "mustFailIn": ["a game with a clock"]}
  ],
  "timeoutSec": 2400
 }

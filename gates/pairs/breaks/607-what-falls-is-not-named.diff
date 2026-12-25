@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 8ea4973..619921a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7374,7 +7374,7 @@
- function tryWhy(g,mv,at,out){try{const post=makeMove(g,mv),side=g.turn;if(getStatus(post)==='stalemate')return 'is stalemate, and that is a draw';const bm=at&&at.best?uciToMove(g,at.best):null,rep=out&&out.best?uciToMove(post,out.best):null,x=g.board[mv.tr][mv.tc]||(mv.epCap?{t:'p'}:null);
-     const F=at&&out?factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:out.pv,cpW:out.w}}):null,lost=F?F.lost>=1||!!(F.after.mate&&F.after.mate.side!==side):null;
+@@ -7682,3 +7682,3 @@ function tryWhy(g,mv,at,out){try{const post=makeMove(g,mv),side=g.turn;if(getSta
      const ww=wrongWhy(g,mv,{sol:bm?[spotSan(g,bm)]:[],reply:[]});if(ww&&(ww.kind==='mate'||lost===null||(ww.kind==='trades'?!lost:lost)))return ww.text;
 -    const mw=bm?missWhy(g,mv,bm):null;if(mw&&(!rep||!mw.reply||cleanSAN(mw.reply)===spotSan(post,rep)))return mw.text+tryFalls(mw,F);
 +    const mw=bm?missWhy(g,mv,bm):null;if(mw&&(!rep||!mw.reply||cleanSAN(mw.reply)===spotSan(post,rep)))return mw.text;
-     if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null)||'';}catch(e){return '';}}
- function tryIdea(g,mv,at,no){try{const post=makeMove(g,mv);if(getStatus(post)==='checkmate')return 'is mate';if(!at||fxU(mv)!==at.best)return '';const rest=at.pv.slice(1),rep=rest[0]?uciToMove(post,rest[0]):null,a=sfGradePly(g,mv,at.w,at.w,null,at.best,null,null,undefined,true,{}),F=factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:rest,cpW:at.w},rep:rest[0]||null,thr:null});if(F)a.fx=F;
-     const r=reviewText(a,{pos:g,ply:{move:mv,san:toSAN(g,mv,post.board)},prev:null,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:no||1,label:effLabel(a.cls,0,0),userColor:g.turn,maxw:150});
+     if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null,g)||'';}catch(e){return '';}}

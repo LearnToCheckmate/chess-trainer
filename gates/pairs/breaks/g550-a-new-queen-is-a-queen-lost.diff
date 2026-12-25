@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2639,7 +2639,7 @@
+     const gi=moveGist(pos,mv),me=pos.turn,cap0=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),took=cap0?(SEEVAL[cap0.t]||0):0,m0=_pzMat(pos,me);let trade=null,_rk=null;const look=()=>_rk||(_rk=rankMoves(g2,2));   // asked once, and only when a capture is about to be named
+     for(const L of ((gi&&gi.left)||[])){const [tr,tc]=[8-parseInt(L.sq[1],10),FILES.indexOf(L.sq[0])];
+       const caps=replies.filter(r=>r.tr===tr&&r.tc===tc).sort((a,b)=>(SEEVAL[g2.board[a.fr][a.fc].t]||0)-(SEEVAL[g2.board[b.fr][b.fc].t]||0));
+-      const was0=L.moved&&mv.promo?1:(SEEVAL[L.t]||0);let part=null;   /* a new queen is the pawn it was; part: what is given up for something won elsewhere, said where no other capture costs him more */
++      const was0=(SEEVAL[L.t]||0);let part=null;   /* a new queen is the pawn it was; part: what is given up for something won elsewhere, said where no other capture costs him more */
+       for(const c of caps){const g3=makeMove(g2,c),back=seeSq(g3,tr,tc,me),lose=was0-back-took,by0=g2.board[c.fr][c.fc].t;if(lose<0)break;
+         if(lose===0&&!(cap0&&!back&&L.moved))continue;   // even only after more is taken there, or in another place: no word for it here, the engine's reply is asked
+         if(!theyTake(g2,c,A,m0,look))continue;

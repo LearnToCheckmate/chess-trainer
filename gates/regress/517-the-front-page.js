@@ -4,11 +4,14 @@
 // WHY [batch 18 #557 B3, WB2; jobs/a-front-page-for-the-website-2026-12-23; his question 217 (the website first), his answer 298 A (look A: dark, the app in front) and
 // 297 A (the words the stores show: "Learn chess. Understand why."); US-R330]: a stranger who gets the address meets this page before the app. It lives in site/, nothing in
 // the app links to it and it asks not to be listed, until he has an address for it.
+// SINCE WB17 (batch 18, B58; his question 335) the top is his own picture, a fort at sunset and an elephant on a chessboard, and the phone that stood there shows its screen in the first
+// section, right below. GATE 636 HOLDS THE TOP (the picture, the words on it, that nothing jumps); the lines here that read the phone in front were keyed to the picture, and are marked.
 //
 // THE FILES, in plain Node, in a second (CT_G517_ONLY=files runs these alone):
 //  TC-WB2a site/index.html is there and asks not to be listed; nothing the app serves links into site/; and the looks he did not pick are gone from the folder.
 //  TC-WB2b it asks nobody else for anything: no address of another site, no script at all, no style file, no letters from elsewhere.
-//  TC-WB2c DENOMINATOR the page shows four pictures or more, each is there, and the page with everything it shows weighs under 400 KB.
+//  TC-WB2c DENOMINATOR the page shows four pictures or more, each is there, and the page with everything it shows weighs under 400 KB, on the screen that loads the heavier of the two
+//          cuts of his picture (WB17: nobody loads both).
 //  TC-WB2d the pictures are the app's own, made by site/pictures.js: each file is the one pics/pictures.json was written with, it is as wide and tall as the page says, and the
 //          words that stood on those screens name the example players and no real person. (A test cannot read a picture, so it reads the words the script saw on the screen.
 //          An opening's name is a word of chess and not a person: gates/drive/showcase.js, realIn.) The page asks for each by its version (?v=, the first eight of its md5):
@@ -17,9 +20,11 @@
 //  TC-WB2e what the page says in numbers is what the app says: the puzzles it counts, the two minutes of a first lesson.
 //  TC-WB2p the headline and the first sentence are his words of question 297, letter for letter, in the tab too; and the review of your own games comes right after them.
 // ON A PHONE (375x812), THE SAME PHONE HELD SIDEWAYS (812x375), AN IPAD UPRIGHT (820x1180) AND A COMPUTER (1440x900):
-//  TC-WB2f nothing runs past the side of the screen, every picture is drawn, and the headline and Open the app are whole on the first screen.
+//  TC-WB2f nothing runs past the side of the screen, every picture is drawn, and the headline and Open the app are whole on the first screen. (WB17: the summary of a review stands beside the
+//          review where the page is 1000 points wide or more, and only there.)
 //  TC-WB2g the name in the tab, at the top and at the foot is the one of app-settings.json.
-//  TC-WB2h every word reads at 4.5 to 1 or better, 3 to 1 for large ones (gates/contrast.js, the app's own measure; for a ground that fades it takes the palest colour).
+//  TC-WB2h every word reads at 4.5 to 1 or better, 3 to 1 for large ones (gates/contrast.js, the app's own measure; for a ground that fades it takes the palest colour). It cannot see a photo:
+//          the words of the top are read on his picture by gate 636, point by point.
 //  TC-WB2i every link takes a tap over 44 points both ways, and is the topmost thing at its own middle.
 //  TC-WB2j the two store buttons are out of sight while they have no address, and with one they stand whole on the screen, 44 or more tall.
 //  TC-WB2q every picture of the app fills its frame down to the frame's lower edge, and a panel's frame stands on the panel's lower edge. (On the iPad the first page drawn
@@ -28,7 +33,8 @@
 // ONCE, on the phone:
 //  TC-WB2l every link answers; Privacy, Terms, Support and Delete account are among them.
 //  TC-WB2o the page asked its own address only.
-//  TC-WB2r on the smallest phone (320x568) the phone in front stands whole between the two sides, and the headline too. (Until 24 Dec its left edge stood 7 points outside.)
+//  TC-WB2r on the smallest phone (320x568) his picture stands between the two sides, from edge to edge, and the headline too. (WB17; until then it was the phone in front, whose left edge
+//          had stood 7 points outside.)
 //  TC-WB2n on a slow phone line (1.6 Mbit/s, 150 ms, a processor four times slower: gate 370's line) the largest thing on the first screen is drawn in under a second, in the
 //          best of three opens - the machine is shared, and the line is what is measured.
 //  TC-WB2m Open the app opens the app, on Home.
@@ -40,7 +46,7 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),C=require('../contrast'),W=require('../drive/showcase');
 const ROOT=L.ROOT,SITE=path.join(ROOT,'site'),PAGE=path.join(SITE,'index.html'),ONLY=process.env.CT_G517_ONLY||'';
 const HEAD='Learn chess. Understand why.',FIRST='Learn openings, solve puzzles, and see why a move in your game was a mistake.';
-const GEOS=[['w375h812','375x812'],['w812h375','812x375'],['w820h1180','820x1180'],['w1440h900','1440x900']];
+const GEOS=[['w375h812','375x812'],['w812h375','812x375'],['w820h1180','820x1180'],['w1440h900','1440x900']],WHICH=(process.env.CT_G517_GEOS||'').split(',').filter(Boolean);   // CT_G517_GEOS: some of the sizes, for a short run
 const read=(f)=>{try{return fs.readFileSync(f,'utf8');}catch(e){return '';}};const kb=(n)=>Math.round(n/102.4)/10;
 // the page's own words, tags out; a line break in a heading is a space
 const plain=(h)=>h.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<br\s*\/?>/g,' ').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
@@ -63,19 +69,20 @@ function theFiles(){
   L.say(!out.length&&!ext.length,'TC-WB2b the page asks nobody else for anything ('+(out.concat(ext).slice(0,3).join(' | ')||'no address of another site, no script, no style file, no letters from elsewhere')+')',{out,ext});
   // everything the page shows: its pictures, and what its head names (the first picture loaded early, the tab's icon)
   const pics=[...code.matchAll(/<img\b[^>]*\ssrc="([^"]+)"[^>]*>/g)].map(m=>({src:m[1],w:+(/\swidth="(\d+)"/.exec(m[0])||[0,0])[1],h:+(/\sheight="(\d+)"/.exec(m[0])||[0,0])[1],alt:(/\salt="([^"]*)"/.exec(m[0])||[0,''])[1]}));
+  const cuts=[...code.matchAll(/<source\b[^>]*\ssrcset="([^"]+)"/g)].map(m=>m[1]),top=pics.filter(p=>/^pics\/top-/.test(p.src)).map(p=>p.src);   // WB17: his picture, one of two cuts
   const bare=(f)=>f.split('?')[0],early=[...code.matchAll(/<link\b[^>]*\srel="preload"[^>]*>/g)].map(m=>(/\shref="([^"]*)"/.exec(m[0])||[0,''])[1]);
-  const files=[...new Set([...pics.map(p=>p.src),...[...code.matchAll(/<link\b[^>]*\shref="([^"#:]+)"/g)].map(m=>m[1]),...[...code.matchAll(/url\(["']?([^"')#:]+)["']?\)/g)].map(m=>m[1])].map(bare))];
-  const at=(f)=>path.resolve(SITE,f),gone=files.filter(f=>!fs.existsSync(at(f)));const size=Buffer.byteLength(h)+files.filter(f=>!gone.includes(f)).reduce((s,f)=>s+fs.statSync(at(f)).size,0);
+  const files=[...new Set([...pics.map(p=>p.src),...cuts,...[...code.matchAll(/<link\b[^>]*\shref="([^"#:]+)"/g)].map(m=>m[1]),...[...code.matchAll(/url\(["']?([^"')#:]+)["']?\)/g)].map(m=>m[1])].map(bare))];
+  const at=(f)=>path.resolve(SITE,f),gone=files.filter(f=>!fs.existsSync(at(f)));const kbOf=(f)=>gone.includes(f)?0:fs.statSync(at(f)).size,spare=cuts.concat(top).map(bare).map(kbOf).sort((a,b)=>a-b).slice(0,-1).reduce((s,n)=>s+n,0),size=Buffer.byteLength(h)+files.reduce((s,f)=>s+kbOf(f),0)-spare;
   L.say(pics.length>=4&&!gone.length&&size<400*1024,'TC-WB2c DENOMINATOR the page shows '+pics.length+' pictures, and with everything it shows ('+files.length+' files) it weighs '+kb(size)+' KB, under 400'+(gone.length?'; NOT THERE: '+gone.join(', ')+' (make them: node site/pictures.js)':''),{files,gone,size});
   let list={};try{list=JSON.parse(read(path.join(SITE,'pics','pictures.json')));}catch(e){}
-  const bad=early.filter(f=>!pics.some(p=>p.src===f)).map(f=>'the page loads '+f+' early and shows it under another address, so it comes down twice');let players=0;const builds=new Set();
-  for(const p of pics){const n=path.basename(bare(p.src)).replace(/\.\w+$/,''),e=list[n];if(gone.includes(bare(p.src)))continue;if(!/^pics\//.test(p.src)){bad.push(p.src+' is not one of the app\'s own pictures');continue;}if(!e){bad.push(n+' is not in the list');continue;}
+  const bad=early.filter(f=>!pics.some(p=>p.src===f)&&!cuts.includes(f)).map(f=>'the page loads '+f+' early and shows it under another address, so it comes down twice');let players=0;const builds=new Set();
+  for(const p of pics.filter(p=>!top.includes(p.src))){const n=path.basename(bare(p.src)).replace(/\.\w+$/,''),e=list[n];if(gone.includes(bare(p.src)))continue;if(!/^pics\//.test(p.src)){bad.push(p.src+' is not one of the app\'s own pictures');continue;}if(!e){bad.push(n+' is not in the list');continue;}
     const b=fs.readFileSync(at(bare(p.src))),s=webpSize(b),v=(/\?v=([0-9a-f]+)$/.exec(p.src)||[])[1];if(crypto.createHash('md5').update(b).digest('hex')!==e.md5)bad.push(n+' is not the file the script wrote');
     if(v!==e.md5.slice(0,8))bad.push(n+' is asked for as version '+(v||'none')+', and it is '+e.md5.slice(0,8)+' (node site/pictures.js writes it into the page)');
     if(!s||!p.w||!p.h||s.w!==p.w||s.h!==p.h)bad.push(n+' is '+(s?s.w+' by '+s.h:'not a WebP picture')+' and the page says '+p.w+' by '+p.h);
     if(p.alt.length<=10)bad.push(n+' has no words for somebody who cannot see it');
     const m=W.realIn(e.words);if(m)bad.push(n+' shows "'+m[0]+'"');if(!(e.words||'').trim())bad.push(n+' has no words in the list');if(/\bRobin\b/.test(e.words)&&/\bSam\b/.test(e.words))players++;builds.add(e.build+' '+e.bundle);}
-  L.say(!bad.length&&players>=2&&pics.length>gone.length,'TC-WB2d the pictures are the app\'s own, as the script wrote them, asked for by their versions, as large as the page says, with the example players ('+players+' of '+pics.length+' show Robin and Sam) and no real person'+(bad.length?': '+bad.slice(0,4).join('; '):''),bad);
+  L.say(!bad.length&&players>=2&&pics.length>gone.length&&top.length===1,'TC-WB2d the pictures under his own are the app\'s, as the script wrote them, asked for by their versions, as large as the page says, with the example players ('+players+' of '+(pics.length-top.length)+' show Robin and Sam) and no real person'+(bad.length?': '+bad.slice(0,4).join('; '):''),bad);
   if(builds.size)L.note('the pictures show '+[...builds].join(', ')+' (the build and bundle they were drawn from). Draw them again after a change to those screens: node site/pictures.js');
   // Home's own words under Puzzles (HM21 made them "890 puzzles, easy to hard")
   const t=plain(code),js=from[from.length-1][1];const n=(/\b(\d[\d,]*) puzzles/.exec(t)||[])[1],app=(/(\d+) puzzles, easy to hard/.exec(js)||[])[1];const two=/takes two minutes/i.test(t);
@@ -91,7 +98,7 @@ const LOOK=()=>{const vis=(e)=>{const r=e.getBoundingClientRect(),c=getComputedS
   return {sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth,sh:document.documentElement.scrollHeight,vw:innerWidth,vh:innerHeight,
     h1:h1?{...(()=>{const r=g.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};})(),lines:new Set([...g.getClientRects()].map(r=>Math.round(r.top))).size,fs:parseFloat(getComputedStyle(h1).fontSize)}:null,go:go.map(R),
     pics:[...document.images].map(i=>({src:i.getAttribute('src'),ok:i.complete&&i.naturalWidth>0,seen:vis(i)})),title:document.title,store:[...document.querySelectorAll('.store')].map(a=>({k:a.getAttribute('data-store'),href:a.getAttribute('href'),seen:vis(a)})),
-    fill:[...document.querySelectorAll('.phone,.cut')].map(f=>{const i=f.querySelector('img'),r=f.getBoundingClientRect(),q=i?i.getBoundingClientRect():{bottom:-1},pan=f.closest('.pan');return {src:i?i.getAttribute('src').replace(/^pics\/|\.webp.*$/g,''):'none',
+    fill:[...document.querySelectorAll('.cut')].filter(vis).map(f=>{const i=f.querySelector('img'),r=f.getBoundingClientRect(),q=i?i.getBoundingClientRect():{bottom:-1},pan=f.closest('.pan');return {src:i?i.getAttribute('src').replace(/^pics\/|\.webp.*$/g,''):'none',
       empty:Math.round((r.bottom-parseFloat(getComputedStyle(f).borderBottomWidth)-q.bottom)*10)/10,air:pan?Math.round((pan.getBoundingClientRect().bottom-r.bottom)*10)/10:0};}),
     foot:(document.querySelector('footer')||{textContent:''}).textContent.replace(/\s+/g,' '),name:(document.querySelector('.name')||{textContent:''}).textContent.trim(),font:h1?getComputedStyle(h1).fontFamily.split(',')[0]:''};};
 // each link brought on the screen, walked from its middle outwards for as long as it is the topmost thing
@@ -100,12 +107,14 @@ const TAPS=async()=>{const out=[];for(const a of document.querySelectorAll('a[hr
   out.push({txt:a.textContent.trim().slice(0,24),mid:mine(x,y),w:Math.round((run(-1,0)+run(1,0))*10)/10,h:Math.round((run(0,-1)+run(0,1))*10)/10});}scrollTo(0,0);return out;};
 
 L.run(async()=>{
+  const odd=WHICH.filter(k=>!GEOS.some(g=>g.includes(k)));if(odd.length){L.say(false,'TC-WB2 PRECONDITION this test does not know the size '+odd.join(', ')+' ('+GEOS.map(g=>g[0]).join(', ')+')');return;}
   const NAME=A.appName();if(!theFiles()||ONLY==='files')return;
-  for(const [geo,S] of GEOS){const b=await L.launch({geo,name:'g517-'+geo,dev:false});const url=b.url+'site/index.html';const asked=[];b.page.on('request',r=>asked.push(r.url()));
+  for(const [geo,S] of GEOS){if(WHICH.length&&!WHICH.includes(geo)&&!WHICH.includes(S))continue;const b=await L.launch({geo,name:'g517-'+geo,dev:false});const url=b.url+'site/index.html';const asked=[];b.page.on('request',r=>asked.push(r.url()));
     await b.page.goto(url,{waitUntil:'load'});await b.page.evaluate(async()=>{for(const i of document.images){i.loading='eager';}await Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));});await b.settle(300);
     const m=await b.page.evaluate(LOOK);await b.shot('557-wb2-'+geo);await b.shot('557-wb2-'+geo+'-whole',{fullPage:true});
-    L.say(m.sw<=m.cw+0.5&&m.pics.length>=4&&m.pics.every(p=>p.ok&&p.seen)&&!!m.h1&&m.h1.l>=0&&m.h1.r<=m.vw&&m.h1.t>=0&&m.h1.b<=m.vh&&m.go.length>=1&&m.go[0].l>=0&&m.go[0].r<=m.vw&&m.go[0].t>=0&&m.go[0].b<=m.vh,'TC-WB2f '+S+' nothing runs past the side ('+m.sw+' of '+m.cw+'), '+m.pics.filter(p=>p.ok&&p.seen).length+' of '+m.pics.length+' pictures are drawn, the headline ('+(m.h1?m.h1.lines+' lines of '+m.h1.fs+', in '+m.font:'none')+') ends at '+Math.round(m.h1?m.h1.b:-1)+' and Open the app at '+Math.round(m.go.length?m.go[0].b:-1)+' of '+m.vh,m);
-    const thin=m.fill.filter(f=>f.empty>0.5||Math.abs(f.air)>1);L.say(m.fill.length>=5&&!thin.length,'TC-WB2q '+S+' each of the '+m.fill.length+' pictures fills its frame, and the panels\' frames stand on the panels\' lower edge'+(thin.length?'; not: '+thin.map(f=>f.src+(f.empty>0.5?' '+f.empty+' empty under it':'')+(Math.abs(f.air)>1?' '+f.air+' above the edge':'')).join(', '):''),m.fill);
+    const hidden=m.pics.filter(p=>!p.seen).map(p=>p.src.replace(/^pics\/|\.webp.*$/g,'')).join(', '),away=+S.split('x')[0]>=1000?'':'summary';   // WB17: the summary has room beside the review from 1000 points on
+    L.say(m.sw<=m.cw+0.5&&m.pics.length>=4&&m.pics.every(p=>p.ok)&&hidden===away&&!!m.h1&&m.h1.l>=0&&m.h1.r<=m.vw&&m.h1.t>=0&&m.h1.b<=m.vh&&m.go.length>=1&&m.go[0].l>=0&&m.go[0].r<=m.vw&&m.go[0].t>=0&&m.go[0].b<=m.vh,'TC-WB2f '+S+' nothing runs past the side ('+m.sw+' of '+m.cw+'), '+m.pics.filter(p=>p.ok&&p.seen).length+' of '+m.pics.length+' pictures are drawn'+(hidden?' (not on this screen: '+hidden+')':'')+', the headline ('+(m.h1?m.h1.lines+' lines of '+m.h1.fs+', in '+m.font:'none')+') ends at '+Math.round(m.h1?m.h1.b:-1)+' and Open the app at '+Math.round(m.go.length?m.go[0].b:-1)+' of '+m.vh,m);
+    const thin=m.fill.filter(f=>f.empty>0.5||Math.abs(f.air)>1);L.say(m.fill.length>=4&&m.fill.length===m.pics.filter(p=>p.seen).length-1/* all but his own */&&!thin.length,'TC-WB2q '+S+' each of the '+m.fill.length+' pictures fills its frame, and the panels\' frames stand on the panels\' lower edge'+(thin.length?'; not: '+thin.map(f=>f.src+(f.empty>0.5?' '+f.empty+' empty under it':'')+(Math.abs(f.air)>1?' '+f.air+' above the edge':'')).join(', '):''),m.fill);
     L.say(m.title.startsWith(NAME+':')&&m.name===NAME&&m.foot.includes(NAME),'TC-WB2g '+S+' the name is "'+NAME+'" in the tab, at the top and at the foot',{title:m.title,name:m.name,foot:m.foot.slice(0,120)});
     let low=[],seen=0;await b.page.evaluate(C.COMP);for(let y=0;y<m.sh;y+=Math.round(m.vh*0.8)){await b.page.evaluate(v=>scrollTo(0,v),y);await b.settle(60);const r=await b.page.evaluate(C.LOW);seen+=r.seen;low.push(...r.low,...r.unsure);}await b.page.evaluate(()=>scrollTo(0,0));
     L.say(seen>=20&&!low.length,'TC-WB2h '+S+' every word stands out from its ground, 4.5 to 1 or better, 3 for large ones ('+seen+' readings'+(low.length?'; low: '+low.slice(0,3).map(x=>'"'+x.t+'" '+x.ratio).join(', '):'')+')',low.slice(0,6));
@@ -122,8 +131,8 @@ L.run(async()=>{
         await p.addInitScript(()=>{window.__lcp=0;window.__lcpWhat='';try{new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__lcp=e.startTime;window.__lcpWhat=(e.element?e.element.tagName.toLowerCase():'')+(e.url?' '+e.url.split('/').pop():'');}}).observe({type:'largest-contentful-paint',buffered:true});}catch(e){}});await p.goto(url,{waitUntil:'load'});await p.waitForTimeout(500);
         slow.push(await p.evaluate(()=>({first:Math.round((performance.getEntriesByName('first-contentful-paint')[0]||{startTime:-1}).startTime),lcp:Math.round(window.__lcp),what:window.__lcpWhat,load:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)})));await p.close();}
       const best=Math.min(...slow.map(s=>s.lcp));L.say(best>0&&best<1000,'TC-WB2n on a slow phone line the largest thing on the first screen ('+(slow[0].what||'?')+') is drawn in '+best+' ms, under a second (three opens: '+slow.map(s=>s.first+' first, '+s.lcp+' largest').join('; ')+')',slow);
-      {await b.page.setViewportSize({width:320,height:568});await b.settle(200);const n=await b.page.evaluate(LOOK),f=await b.page.evaluate(()=>{const e=document.querySelector('.phone'),r=e?e.getBoundingClientRect():{left:-1,right:1e9};return {l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10};});await b.shot('557-wb2-320x568');
-       L.say(f.l>=0&&f.r<=n.vw&&n.sw<=n.cw+0.5&&!!n.h1&&n.h1.l>=0&&n.h1.r<=n.vw,'TC-WB2r on the smallest phone (320x568) the phone in front stands whole, from '+f.l+' to '+f.r+' of '+n.vw+', and the headline too',{f,sw:n.sw,h1:n.h1});
+      {await b.page.setViewportSize({width:320,height:568});await b.settle(200);const n=await b.page.evaluate(LOOK),f=await b.page.evaluate(()=>{const e=document.querySelector('.art img'),r=e&&e.naturalWidth?e.getBoundingClientRect():{left:-1,right:1e9};return {l:Math.round(r.left*10)/10,r:Math.round(r.right*10)/10};});await b.shot('557-wb2-320x568');
+       L.say(f.l===0&&f.r===n.vw&&n.sw<=n.cw+0.5&&!!n.h1&&n.h1.l>=0&&n.h1.r<=n.vw,'TC-WB2r on the smallest phone (320x568) his picture stands from edge to edge, from '+f.l+' to '+f.r+' of '+n.vw+', and the headline too',{f,sw:n.sw,h1:n.h1});
        await b.page.setViewportSize({width:375,height:812});await b.settle(200);}
       errs=b.errs.slice();await b.page.evaluate(()=>{const a=[...document.querySelectorAll('a')].find(a=>/^Open the app$/.test(a.textContent.trim()));a.click();});const ok=await b.page.waitForFunction(()=>{const r=document.getElementById('root');return !!(r&&r.children.length&&!document.getElementById('boot'));},null,{timeout:30000}).then(()=>true).catch(()=>false);
       L.say(ok&&(await b.onHome()),'TC-WB2m Open the app opens the app, on Home',{url:b.page.url()});}

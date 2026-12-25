@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title data-app="{name}: Learn chess. Understand why.">Chess Trainer: Learn chess. Understand why.</title>
+<title data-app="{name}: Learn chess. Understand why.">Chess Sidekick: Learn chess. Understand why.</title>
 <meta name="description" content="Learn openings, solve puzzles, and see why a move in your game was a mistake.">
-<meta name="theme-color" content="#0b1322">
+<meta name="theme-color" content="#0a0605">
 <link rel="icon" type="image/png" href="../icon-192.png">
-<link rel="preload" as="image" href="pics/review.webp?v=9adfc0cb" fetchpriority="high">
-<!-- THE FRONT PAGE OF THE WEBSITE [WB2, batch 18 #557; jobs/a-front-page-for-the-website-2026-12-23]. Look A of his question 298 (dark, the app in front), with the words of
+<link rel="preload" as="image" href="pics/top-wide.webp?v=0812bf24" media="(min-width:560px)" fetchpriority="high">
+<link rel="preload" as="image" href="pics/top-phone.webp?v=9d48fa31" media="(max-width:559.98px)" fetchpriority="high">
+<!-- THE FRONT PAGE OF THE WEBSITE [WB2, batch 18 #557; jobs/a-front-page-for-the-website-2026-12-23]. Look A of his question 298, with the words of
      his question 297: the headline and the first sentence are the ones the stores show. The review of your own games comes right after them.
+     THE TOP IS HIS OWN PICTURE since WB17 (question 335; jobs/the-front-page-gets-his-elephant-at-the-top-2026-12-24): a fort at sunset and an elephant on a chessboard, in the colors of the
+     app icon, with no screen of the app beside it. It comes in two cuts, a wide one and the part for a phone, asked for right here in the head; its place is kept from the start, so
+     nothing jumps when it comes. On a wide screen the words stand on its dark side, on a phone and an upright iPad it stands under them. No text here names a country. Gate 636 holds the top.
+     "More in the app" (WB16) is written by: node store/texts/check.js write.
      IT IS NOT LINKED FROM THE APP AND ASKS NOT TO BE LISTED (the robots line above) until he has an address for it.
      The name comes from app-settings.json through the marks (data-app; gates/app-settings.js writes it on every build): never type it here. Gate 516 refuses a typed name.
      The pictures are the app's own screens with an example game, made by: node site/pictures.js, which also writes the ?v= behind each name: a phone that has the app keeps
@@ -18,76 +23,108 @@
      THE TWO STORE BUTTONS are out of sight until they are given an address: put href="..." on each when the app is in that store.
      Gate 517 holds all of it (gates/regress/517-the-front-page.js). -->
 <style>
-:root{color-scheme:dark;--bg:#0b1322;--panel:#14243c;--ink:#f3f7fb;--soft:#b9c9d9;--go:#9ecbf0}
+:root{color-scheme:dark;--bg:#0a0605;--panel:#1b120d;--ink:#faf4ea;--soft:#d3c4b1;--go:#e7b65f;--dark:#1b120d}
 *{box-sizing:border-box;margin:0;min-width:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 a{color:inherit}
 .in{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.hero{position:relative;overflow:hidden;background:radial-gradient(75% 60% at 74% 52%,#2a4d74 0,#172b47 48%,#0b1322 100%)}
-.floor{position:absolute;left:-40%;right:-40%;bottom:0;height:300px;background:repeating-conic-gradient(#25405f 0 25%,#142640 0 50%) 50% 0/210px 210px;transform:perspective(620px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
-.hero .in{position:relative;display:grid;gap:34px;padding-top:26px}
+/* the top: the words, and under them his picture; on a wide screen the picture fills the top and the words stand on its dark side */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--bg)}
+.hero .in{padding-top:26px}
+.art{display:block;position:relative;margin-top:18px;aspect-ratio:792/881;overflow:hidden}
+.art img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;color:transparent}
+/* a picture that does not come leaves the plain ground: no torn-paper sign, no words over the words */
+.art img::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:var(--bg)}
+/* an iPhone older than iOS 15 keeps the place by the screen's width */
+@supports not (aspect-ratio:1/1){.art{width:100%;height:111vw}}
+.art::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(var(--bg),rgba(10,6,5,.7) 4%,rgba(10,6,5,.46) 10%,rgba(10,6,5,.18) 19%,rgba(10,6,5,0) 30%),linear-gradient(0deg,var(--bg),rgba(10,6,5,0) 9%)}
 .name{font-weight:800;font-size:18px;margin-bottom:34px}
 h1{font-size:clamp(34px,10.6vw,50px);line-height:1.04;font-weight:800;letter-spacing:-.028em}
 h2{font-size:clamp(27px,7.4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
 p{margin-top:12px;color:var(--soft);max-width:36em}.lead{font-size:18px;margin-top:18px}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;margin-top:26px;border-radius:999px;background:var(--go);color:#07111e;font-size:19px;font-weight:800;text-decoration:none}
-.go:hover{background:#c4e0f7}.go:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;margin-top:26px;border-radius:999px;background:var(--go);color:var(--dark);font-size:19px;font-weight:800;text-decoration:none}
+.go:hover{background:#f2cb84}.go:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .small{font-size:15px;margin-top:14px}
-.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.stores a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1.5px solid #6d8fb0;border-radius:999px;color:#f3f7fb;font-weight:700;font-size:16px;text-decoration:none}.stores a:not([href]){display:none}
-.stage{position:relative;height:430px}
-.phone{position:absolute;display:block;left:max(0px,calc(50% - 167.4px));top:0;width:270px;height:470px;padding-top:14px;border-radius:40px;border:9px solid #04080f;background:#04080f;box-shadow:0 0 0 1.5px #5d83a8,0 0 90px rgba(120,180,235,.28);overflow:hidden}
-.phone img{display:block;width:100%;height:auto}
-.knight{position:absolute;right:-74px;bottom:-14px;width:250px}
-.knight svg{display:block;width:100%;height:auto}
+.stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.stores a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1.5px solid #a08055;border-radius:999px;color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}.stores a:not([href]){display:none}
+.floor{position:absolute;left:-40%;right:-40%;bottom:0;height:300px;background:repeating-conic-gradient(#3d2818 0 25%,#1c110a 0 50%) 50% 0/210px 210px;transform:perspective(620px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
 .panels{display:grid;gap:14px;padding-top:14px;padding-bottom:14px}
 .pan{background:var(--panel);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
 .pan>div{padding:30px 24px 26px}
-.pan .cut{display:block;margin:auto auto 0;width:min(84%,330px);aspect-ratio:5/6;max-height:330px;overflow:hidden;border-radius:26px 26px 0 0;border:8px solid #04080f;border-bottom:0;background:#04080f}
+.pan .cut{display:block;margin:auto auto 0;width:min(84%,330px);aspect-ratio:5/6;max-height:330px;overflow:hidden;border-radius:26px 26px 0 0;border:8px solid #050302;border-bottom:0;background:#050302}
 .pan .cut img{display:block;width:100%;height:auto}
-.last{position:relative;overflow:hidden;text-align:center;padding:64px 0 150px;background:linear-gradient(#0b1322,#1a3150)}.last p{margin-left:auto;margin-right:auto}.last .in{position:relative}
-footer{background:#070d18;padding:22px 0 calc(24px + env(safe-area-inset-bottom,0px))}
-footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;text-decoration:none;color:#dbe7f0}footer nav a:hover{text-decoration:underline}footer p{font-size:14px;color:#93a8bd}
+/* right below his picture the app's own screen: a game under review, down to the second player's bar. Its summary stands beside it where there is room */
+.first .cut{aspect-ratio:auto;max-height:none}.first .more{display:none}
+.list ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px 44px}.list li{padding-left:16px;border-left:3px solid var(--go);color:var(--soft)}.list b{display:block;color:var(--ink);font-size:18px}
+.last{position:relative;overflow:hidden;text-align:center;padding:64px 0 150px;background:linear-gradient(var(--bg),#24170e)}.last p{margin-left:auto;margin-right:auto}.last .in{position:relative}
+footer{background:#060302;padding:22px 0 calc(24px + env(safe-area-inset-bottom,0px))}
+footer nav{display:grid;grid-template-columns:repeat(2,max-content);gap:0 44px}footer nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;text-decoration:none;color:#e9dfd1}footer nav a:hover{text-decoration:underline}footer p{font-size:14px;color:#b3a18c}
 @media(min-width:760px){
  .in{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
- .hero .in{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;min-height:min(860px,92vh);padding-top:0;gap:20px}
- .name{position:absolute;top:34px;left:max(40px,env(safe-area-inset-left,0px));margin:0;font-size:20px}
+ .name{font-size:20px}
  h1{font-size:clamp(40px,4.7vw,68px)}h2{font-size:clamp(28px,3.1vw,44px)}p{font-size:clamp(17px,1.3vw,19px)}.lead{font-size:clamp(18px,1.55vw,22px);margin-top:24px}
  .go{min-height:64px;font-size:21px;padding:0 40px;margin-top:32px}
  .floor{height:420px;background-size:300px 300px}
- .stage{height:auto;align-self:stretch;min-height:620px}
- .phone{left:auto;right:22%;top:12%;box-sizing:content-box;width:calc(min(27vw,350px) - 18px);height:auto;aspect-ratio:375/812}
- .knight{right:-19%;bottom:7%;width:min(27vw,360px)}
  .panels{grid-template-columns:1fr 1fr;gap:20px;padding-top:20px;padding-bottom:20px}
  .wide{grid-column:1/-1;flex-direction:row;align-items:center}.wide>div{flex:1;padding:56px}.wide .cut{flex:0 0 min(400px,44%);margin:56px 56px 0 0;align-self:flex-end}
  .wide.flip{flex-direction:row-reverse}.wide.flip .cut{margin:56px 0 0 56px}
  .pan>div{padding:48px 48px 34px}.pan .cut{width:min(78%,390px);max-height:400px}
+ .first .cut{flex-basis:290px;max-height:none}
+ .list ul{grid-template-columns:1fr 1fr;margin-top:26px}.list b{font-size:20px}
  .last{padding:96px 0 220px}
- footer .in{display:flex;justify-content:space-between;align-items:center}footer p{margin:0}
+ footer .in{display:flex;justify-content:space-between;align-items:center}footer nav{display:flex;gap:0 24px}footer p{margin:0}
+}
+@media(min-width:1000px){.first .cut{margin-right:0}.first .more{display:block;flex-basis:250px;aspect-ratio:5/6;margin:56px 56px 0 20px}}
+/* an iPad held upright, and every wide screen that is nearly as tall: the words, and the picture fills what is left of the first screen */
+@media(min-width:560px) and (max-aspect-ratio:1249/1000){
+ .hero{display:flex;flex-direction:column;min-height:min(1180px,92vh)}
+ .hero .in{width:100%;padding-top:34px}
+ h1{font-size:clamp(50px,8.3vw,64px)}.lead{font-size:21px;max-width:30em}
+ .art{flex:1 0 470px;aspect-ratio:auto;margin-top:26px}
+ .art img{object-position:100% 60%}
+}
+/* a computer, an iPad or a phone held sideways: the picture fills the top, its right edge kept, under a dark veil from the left where the words stand. Under 5 to 4 the elephant would come to stand behind them */
+@media(min-width:560px) and (min-aspect-ratio:5/4){
+ .hero .in{position:relative;display:grid;align-content:center;min-height:min(860px,92vh);padding-top:0}
+ .hero .in>div{max-width:min(50%,560px)}
+ .name{position:absolute;top:34px;margin:0}
+ .art{position:absolute;z-index:-1;top:0;right:0;height:100%;margin:0;aspect-ratio:195/100;max-width:100%}
+ .art img{object-position:100% 45%}
+ .art::after{background:linear-gradient(90deg,var(--bg),rgba(10,6,5,0) 9%),linear-gradient(0deg,var(--bg),rgba(10,6,5,0) 9%),linear-gradient(90deg,rgba(10,6,5,.78),rgba(10,6,5,.62) 28%,rgba(10,6,5,.36) 44%,rgba(10,6,5,0) 60%)}
 }
 /* a phone held sideways: the button is on the first screen too */
-@media(min-width:760px) and (max-height:500px){.hero .in{align-items:start}.hero .in>div:first-child{padding-top:64px}.name{top:20px}.lead{margin-top:14px}.go{margin-top:20px;min-height:56px}}
+@media(min-width:560px) and (max-height:500px){.hero .in{align-content:start}.hero .in>div{padding-top:64px}.name{top:20px}.lead{margin-top:14px}.go{margin-top:20px;min-height:56px}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="floor" aria-hidden="true"></div><div class="in">
+<header class="hero"><div class="in">
 <div>
-<div class="name" data-app="name">Chess Trainer</div>
+<div class="name" data-app="name">Chess Sidekick</div>
 <h1>Learn chess.<br>Understand why.</h1>
 <p class="lead">Learn openings, solve puzzles, and see why a move in your game was a mistake.</p>
 <a class="go" href="../">Open the app</a>
 <p class="small">Free to start. No account needed.</p>
 <div class="stores"><a class="store" data-store="google">Google Play</a><a class="store" data-store="apple">App Store</a></div>
 </div>
-<div class="stage"><span class="knight" aria-hidden="true"><svg viewBox="0 0 240 240"><path d="M66 188C66 160 104 150 110 118C100 127 90 130 80 129C75 137 65 142 54 137C45 133 36 127 36 116C36 105 46 98 53 88C61 76 67 60 82 50C83 38 88 26 98 14C103 22 107 32 108 42C152 42 184 82 182 136C182 156 176 174 168 188Z" fill="#33557c"/><path d="M108 42C152 42 184 82 182 136C182 156 176 174 168 188L130 188C152 162 156 126 142 92C134 72 121 54 108 42Z" fill="#213d5e"/><path d="M108 42C152 42 184 82 182 136C182 156 176 174 168 188L153 188C170 158 172 118 156 88C145 67 128 50 108 42Z" fill="#172d48"/><path d="M110 118C114 107 112 97 107 91C116 95 124 108 119 124C112 148 83 160 75 188L66 188C66 160 104 150 110 118Z" fill="#2a4a6e"/><path d="M98 14C103 22 107 32 108 42C104 44 99 47 96 50C95 38 96 26 98 14Z" fill="#213d5e"/><path d="M76 81C80 74 88 73 94 76C92 83 83 86 76 81Z" fill="#0a1526"/><path d="M47 110C50 107 54 109 53 114C50 116 46 114 47 110Z" fill="#0a1526"/><path d="M57 134C62 132 67 129 71 125" fill="none" stroke="#0a1526" stroke-width="2.4" stroke-linecap="round"/><path d="M62 188L172 188C178 188 182 192 182 196C182 201 178 204 172 204L62 204C56 204 52 201 52 196C52 192 56 188 62 188Z" fill="#33557c"/><path d="M130 188L172 188C178 188 182 192 182 196C182 201 178 204 172 204L124 204C130 199 132 194 130 188Z" fill="#213d5e"/><path d="M66 204L168 204C186 206 198 212 200 224L36 224C38 212 48 206 66 204Z" fill="#33557c"/><path d="M128 204L168 204C186 206 198 212 200 224L120 224C128 218 131 212 128 204Z" fill="#213d5e"/><path d="M54 137C45 133 36 127 36 116C36 105 46 98 53 88C61 76 67 60 82 50C83 38 88 26 98 14" fill="none" stroke="#9ecbf0" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></svg></span><span class="phone"><img src="pics/review.webp?v=9adfc0cb" width="560" height="1213" fetchpriority="high" alt="The app reviewing a game: the move just played has its grade on the board, and the best replies are listed under it"></span></div>
-</div></header>
+</div>
+<picture class="art"><source media="(min-width:560px)" srcset="pics/top-wide.webp?v=0812bf24" width="1672" height="941"><img src="pics/top-phone.webp?v=9d48fa31" width="792" height="881" fetchpriority="high" alt="A fort at sunset, and in front of it an elephant on a chessboard, carved in stone"></picture>
+</header>
 <main class="in panels">
-<section class="pan wide"><div><h2>Every move explained</h2><p>Paste a game, or type your Chess.com or Lichess username and pick one. Every move gets a grade. For a mistake you see the reason and the better move.</p></div><span class="cut"><img src="pics/summary.webp?v=2c5c3e04" width="750" height="960" loading="lazy" alt="The summary of a reviewed game: the accuracy of both sides and how many moves got each grade"></span></section>
+<section class="pan wide first"><div><h2>Every move explained</h2><p>Paste a game, or type your Chess.com or Lichess username and pick one. Every move gets a grade. For a mistake you see the reason and the better move.</p></div><span class="cut"><img src="pics/review.webp?v=ae3c21e2" width="560" height="971" loading="lazy" alt="The app reviewing a game: the move just played has its grade on the board, and the best replies are listed under it"></span><span class="cut more"><img src="pics/summary.webp?v=2c5c3e04" width="750" height="960" loading="lazy" alt="The summary of a reviewed game: the accuracy of both sides and how many moves got each grade"></span></section>
 <section class="pan"><div><h2>Your mistakes become practice</h2><p>The positions you got wrong come back as exercises. And there are 890 puzzles, each with a hint.</p></div><span class="cut"><img src="pics/puzzle.webp?v=86dfa111" width="750" height="960" loading="lazy" alt="A puzzle in the app: the board, and above it what to find"></span></section>
 <section class="pan"><div><h2>Lessons you play on the board</h2><p>Watch an opening move by move, with a short note beside each move. Then play the moves yourself, and the app tells you when one is wrong.</p></div><span class="cut"><img src="pics/lesson.webp?v=971b1946" width="750" height="960" loading="lazy" alt="A lesson in the app: a move of an opening on the board, and the note that explains it"></span></section>
 <section class="pan wide flip"><div><h2>A game when you want one</h2><p>Play the computer at the strength you choose, or play a friend.</p></div><span class="cut"><img src="pics/play.webp?v=bfe2a3ca" width="750" height="960" loading="lazy" alt="A game against the computer in the app"></span></section>
+<!-- more in the app: written by "node store/texts/check.js write" from store/texts/texts.json, front; a line comes in there, not here -->
+<section class="pan wide list"><div><h2>More in the app</h2><ul>
+<li><b>First steps</b> Ten short lessons for somebody who has never played.</li>
+<li><b>3 minutes against the clock</b> How many puzzles can you solve?</li>
+<li><b>Twelve great games</b> Play through them yourself and find the winner's moves.</li>
+<li><b>Trouble spots</b> The openings that cost you the most, found in your own games, with practice.</li>
+<li><b>A board in a book or on a screen</b> Take a photo and play on from there.</li>
+</ul></div></section>
+<!-- end of more in the app -->
 </main>
 <section class="last"><div class="floor" aria-hidden="true"></div><div class="in"><h2>Your first lesson takes two minutes</h2><p>It runs in the browser, on a phone, a tablet or a computer. Put it on your Home Screen and it opens like any other app.</p><a class="go" href="../">Open the app</a></div></section>
-<footer><div class="in"><nav aria-label="About"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../support.html">Support</a><a href="../delete-account.html">Delete account</a></nav><p>© 2026 <span data-app="name">Chess Trainer</span></p></div></footer>
+<footer><div class="in"><nav aria-label="About"><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a><a href="../support.html">Support</a><a href="../delete-account.html">Delete account</a></nav><p>© 2026 <span data-app="name">Chess Sidekick</span></p></div></footer>
 </body>
 </html>

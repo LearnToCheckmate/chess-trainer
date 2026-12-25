@@ -318,7 +318,7 @@ const TILES=(b)=>b.page.evaluate(()=>{
     if(!btn)return {k,found:false};
     const r=btn.getBoundingClientRect(),br=box.getBoundingClientRect();
     const lines=(btn.innerText||'').trim().split('\n').map(x=>x.trim()).filter(Boolean);
-    return {k,found:true,glyph:(ic.innerText||'').trim(),ink:ic.getAttribute('data-ink'),
+    return {k,found:true,glyph:(ic.innerText||'').trim(),ink:ic.getAttribute('data-ink'),pic:((box.querySelector('img[data-cv]')||{}).complete&&box.querySelector('img[data-cv]').naturalWidth>0)?box.querySelector('img[data-cv]').getAttribute('data-cv'):'',
       label:lines[1]||'',sub:lines[2]||'',
       x:r1(r.left),y:r1(r.top),w:r1(r.width),h:r1(r.height),right:r1(r.right),bottom:r1(r.bottom),
       boxW:r1(br.width),boxH:r1(br.height)};});});
@@ -523,7 +523,7 @@ const SUBS_AT=(geo)=>geo==='se'?[SUBS[0],'890 puzzles','Review your games',SUBS[
 // RE-PINNED at #553 card 92 (his pick '(a) Pawn'; Amber: flags/amber-553-classic-play-tile-pawn): Classic's Play is the pawn ♟️ now, MEASURED
 // 1.11 at all four widths (se, kunal730, 390, 430) on trial t4 (d249426cfb0c) - the value Playful's same pawn read at #550, re-measured here
 // rather than carried. The other three are unchanged.
-const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'};
+const INK={learn:'1.06',puzzle:'1',analyze:'0.99',play:'1.11'},PICS={learn:'discover',puzzle:'puzzles',analyze:'review',play:'play'};
 // The coach line's middle span was nowrap with an ellipsis until batch 18 HM10 (it wraps inside the 44 now), so whether its words survived was a question
 // about the WIDTH. Measured with the fresh-store recommendation it carried until HM18, "New to chess? Lock in the endgame basics":
 // 240px of text in a 193px box at 320, and 248 in 248 at 375 - which fits with ZERO slack. Pinned both ways.
@@ -635,8 +635,12 @@ const blkB=async(geo)=>{
     geo+': TC-HM-013 and each carries its own subtitle - the only text on this screen that says what is behind a tile',t.map(x=>x.sub));
   L.say(t.every(x=>near(x.boxW,ICONBOX[geo])&&near(x.boxH,ICONBOX[geo])),
     geo+': TC-HM-014 every tile\'s icon box is '+ICONBOX[geo]+'x'+ICONBOX[geo]+' - 80x80 at full size (84 until #550 AUD-H01\'s 80pt icons), scaled with the column where Home is fitted to the window (#553) - the tiles do not grow with the phone, the gaps do',t.map(x=>x.k+':'+x.boxW+'x'+x.boxH).join(' '));
-  L.say(t.every(x=>x.ink===INK[x.k]),
-    geo+': TC-HM-015 and each glyph carries its measured ink scale (#366 y3b: the app measures the glyph on THIS device rather than trusting the font) - 📖 1.06, 🧩 1, 📈 0.99, ♟️ 1.11 (Classic, #550 item (68); the pawn since #553 card 92), identical at all four widths',t.map(x=>x.k+':'+x.ink).join(' '));
+  /* RE-KEYED batch 18 HM28 (his answer to question 333, 24 Dec 2026): each tile holds his carved picture, and the app no longer measures a glyph nobody sees. The scales are read where the pictures do not come, below */
+  L.say(t.every(x=>x.pic===PICS[x.k]&&x.ink===null),
+    geo+': TC-HM-015 each tile holds his carved picture - discover, puzzles, review, play (HM28) - and the sign under it is not measured',t.map(x=>x.k+':'+x.pic+' '+x.ink).join(' '));
+  {const o=await launch({geo,name:'home-b-signs-'+geo});await o.ctx.route(/\/icons\//,r=>r.abort());await o.open();await H.states['home'](o);const u=await TILES(o);
+  L.say(u.length===4&&u.every(x=>x.ink===INK[x.k]&&!x.pic),
+    geo+': TC-HM-015 where his pictures do not come each glyph carries its measured ink scale (#366 y3b: the app measures the glyph on THIS device rather than trusting the font) - 📖 1.06, 🧩 1, 📈 0.99, ♟️ 1.11 (Classic, #550 item (68); the pawn since #553 card 92), identical at all four widths',u.map(x=>x.k+':'+x.ink).join(' '));await o.close();}
   L.say(t.every(x=>near(x.x,W[x.k].x)&&near(x.y,W[x.k].y)&&near(x.w,W[x.k].w)&&near(x.h,W[x.k].h,1)),
     geo+': TC-HM-016 and each tile is the rect measured for THIS geometry, before any tap - '+JSON.stringify(W),{measured:t.map(x=>x.k+' '+x.x+','+x.y+' '+x.w+'x'+x.h),want:W});
   L.say(t.every(x=>x.x>=-0.5&&x.right<=vw+0.5),
@@ -695,7 +699,7 @@ const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
     ['puzzle', /0 of 8 ranks reached(?: ·| 🔥 0 best 0)? 0 solved/u,  'the puzzle roadmap'],   // batch 18 PZ25: a dot stands only between two words of one line. RE-KEYED B31, 24 Dec 2026 (PZ25's second part, the card's head): the streak and its best stand to the right of the ranks and come between them and the count in the page's words where the solved count has the next line
-    ['analyze',/Review any game, from anywhere|Analyze game/,'Game review'],   // batch 13 (Q25 B): the list's heading line is cut; its Analyze game button (an icon, its name in its text) is on both trees
+    ['analyze',/(^| )Add games /,'Game review'],   // RE-KEYED [B33, 24 Dec 2026]: the Add games row, there for every player; it was the heading (cut in batch 13) or Analyze game, which is folded away with the row for whoever has games (RV41)
     ['play',   null,                                        'the New Game setup sheet'],
   ];
   let n=23;
@@ -1299,13 +1303,13 @@ const WHERE=(b)=>b.page.evaluate(()=>{
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
   const mid=ov?document.elementFromPoint(Math.round(innerWidth/2),Math.round(innerHeight/2)):null;
   const t=((document.querySelector('#root')||document.body).innerText||'').replace(/\s+/g,' ');
-  const q=(s)=>!!document.querySelector(s);
+  const q=(s)=>!!document.querySelector(s),drawn=(s)=>[...document.querySelectorAll(s)].some(e=>e.getBoundingClientRect().width>1);
   return {home:!!ov,homeCoversMiddle:!!(ov&&mid&&ov.contains(mid)),
     lesson:q('[data-ct="lesson-note"]'),
     learn:/What do you want to learn\?/.test(t),
     puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/\d+ of \d+ ranks reached/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today'; batch 18 HM21: '0 of 8 ranks reached' (it read 'Rank 0 of 8', and this line asked for 'Rank') */
     course:q('[data-ct="fs-board"]'),   // batch 18 LS31: First steps, found by its board
-    review:/Review any game, from anywhere|Analyze game/.test(t)||q('[data-ct="rev-row1"]'),   /* batch 13 (Q25 B): the heading line is cut */
+    review:drawn('[data-ct="add-games-toggle"]')||q('[data-ct="rev-row1"]'),   /* RE-KEYED [B33, 24 Dec 2026, red on the stores earned and lessondone]: the list's page is known by its Add games row, which is there for every player, folded or open. It was known by its heading (cut in batch 13) or by "Analyze game", which is inside that row, and the row is folded for whoever has games since RV41. drawn: the page stays in the document while another screen is up, without a box */
     play:q('[data-ct="setup-sheet"]')||q('[data-ct="play-home"]'),
     look:q('[data-ct="look"]'),
     txt:t.slice(0,90)};});

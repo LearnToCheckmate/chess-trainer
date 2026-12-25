@@ -132,7 +132,7 @@
     "who-we-are",
     "contact"
    ],
-   "waits": "the operator and the email address are still empty"
+   "waits": "the company's legal name, once the company exists; until then the page names the maker"
   },
   {
    "id": "g-del-app",
@@ -251,8 +251,7 @@
    "asks": "The listing shows an email address people can write to.",
    "answer": [
     "s-reach"
-   ],
-   "waits": "the email address is still empty"
+   ]
   },
   {
    "id": "a-link",
@@ -373,7 +372,6 @@
    "answer": [
     "s-reach"
    ],
-   "waits": "the email address is still empty",
    "missing": "a link to the Support page in the app's menu, for the day the store opens."
   },
   {
@@ -387,7 +385,7 @@
    "answer": [
     "s-reach"
    ],
-   "waits": "the operator and the email address are still empty"
+   "waits": "the company's legal name, once the company exists; until then the page names the maker"
   },
   {
    "id": "a-ugc",
@@ -412,10 +410,9 @@
    "how": "read on the page itself",
    "asks": "\"Placeholder text, empty websites, and other temporary content should be scrubbed before submission.\"",
    "answer": [
-    "who-we-are",
-    "d-draft"
+    "who-we-are"
    ],
-   "waits": "the marked gaps go when you fill them in"
+   "waits": "two marked gaps are left: the state and country on the terms page, and the number of days on the refunds page. They go when you fill them in"
   },
   {
    "id": "a-del-app",

@@ -100,6 +100,7 @@ const ROWS = function(opt){
     return {sx:Math.hypot(M.a,M.b),sy:Math.hypot(M.c,M.d)};
   };
   const glyph=(e)=>{
+    const pic=e.querySelector('img[data-cv]');if(pic){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink */
     const svg=e.querySelector('svg');
     if(svg){const g0=untx(svg),k=txScale(svg),g={w:g0.w*k.sx,h:g0.h*k.sy};return {gh:+g.h.toFixed(1),gw:+g.w.toFixed(1),via:'svg',ink:inkH(e)};}
     const rg=document.createRange(); rg.selectNodeContents(e);
@@ -296,7 +297,7 @@ L.run(async()=>{
       // to the 1px ceiling; whether pictures count as icons is jobs/invariant-3-icon-size-target-set's call, not taken here.
       // Part (2) of the job (the Review more-sheet contributing no rows) no longer holds on this tree: rev-more-sheet is in
       // SCREENS and carries 2 rows at every geometry (ROW_PIN, a21), both under TC-INV-02a/02e already.
-      const HAIR_SIG='Combed back|Owl|Short back|Side part|Smooth top' /* RE-KEYED batch 18 HM21 (rows 114 and 115): Receding is Short back and Balding is Smooth top; the names sort differently, the portraits and their ink are the same */, HAIR_INK={'Side part':35,'Short back':33.75,'Smooth top':31.56,'Combed back':34.38,'Owl':37.5};
+      const HAIR_SIG='Elephant|Owl|Short back|Side part|Smooth top' /* RE-KEYED batch 18 HM28: Combed back is his carved elephant, a picture that fills its 40 */ /* RE-KEYED batch 18 HM21 (rows 114 and 115): Receding is Short back and Balding is Smooth top; the names sort differently, the portraits and their ink are the same */, HAIR_INK={'Side part':35,'Short back':33.75,'Smooth top':31.56,'Elephant':40,'Owl':37.5};
       // RE-KEYED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24): beside Share the app stands Report a problem, for everybody, with a flag where the developer's speech
       // bubble stood. The bubble (15.1 of ink in a 25.9 box) could not meet the two 1px ceilings beside the share arrow, so the row was pinned and let off them (batch 13); the flag
       // paints as tall as the arrow in a box of its height, so the row is still read against its pin and is held to both ceilings like every other row.
@@ -316,7 +317,7 @@ L.run(async()=>{
           if(isp>1.0) inkBad.push({state,sig:r.sig,isp:+isp.toFixed(2),kids:r.kids.map(k=>k.lab+' '+k.via+' '+k.ink)});
         }
         L.say(inkBad.length===0, g+': TC-INV-02g every menu-sheet control row (the coach-hair portraits excepted, pinned on the next line) PAINTS one height - INK spread within 1px',inkBad);
-        L.say(hairSeen>=1&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x) and its painted ink still reads exactly the pinned 35 / 33.75 / 31.56 / 34.38 / 37.5 within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
+        L.say(hairSeen>=1&&hairMoved.length===0, g+': TC-INV-02g the coach-hair portrait row was measured ('+hairSeen+'x) and its painted ink still reads exactly the pinned 35 / 33.75 / 31.56 / 40 (his picture) / 37.5 within 0.6px - a pin that moves either way is red',{hairSeen,hairMoved});
       }
     }
     );

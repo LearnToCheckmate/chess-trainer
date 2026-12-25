@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -23264,7 +23264,7 @@
+     [friendsOpen,null,()=>setFriendsOpen(false)],
+     [weekUp,'week',()=>setWeekOpen(false)],   // HM25: the badges and Trouble spots open over it
+     [achvOpen,null,()=>setAchvOpen(false)],
+-    [alertsOpen,'alerts-page',()=>setAlertsOpen(false)],   // ON6: a page of its own over the screen he opened it from
++    [false,'alerts-page',()=>setAlertsOpen(false)],   // ON6: a page of its own over the screen he opened it from
+     [pnAt,null,()=>pnAct.close()],[pnAt&&pnAt.id,null,()=>pnAct.see(null)],   // HM27: his list of the players' notes, and one of them
+     [spotsUp,'spots',()=>setSpotsOpen(false)],
+     [spotsUp&&!!spotGames,'spot-games',()=>setSpotGames(null)],

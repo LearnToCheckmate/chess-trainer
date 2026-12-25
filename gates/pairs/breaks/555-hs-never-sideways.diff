@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..24edfd3 100644
+index 1b32d5e..530f925 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14566,3 +14566,3 @@ function AppMain(){
-      DSK-01/02's one centred column); upright Home does not change. The height fits (homeFit, homePh) stand down here: the layout fits as drawn. */
--  const hSide=!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1000;
-+  const hSide=false&&!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1000;
+@@ -20795,3 +20795,3 @@ function AppMain(){
+      column scrolled by 75 to 95 for a new player); upright Home does not change. The height fits (homeFit, homePh) stand down here: the layout fits as drawn. */
+-  const hSide=!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1040;
++  const hSide=false&&!hLand&&vp.w>vp.h&&vp.h<=500&&vp.w<=1040;
    const hShort=hSide&&vp.h<340;   /* batch 18 HM13 (jobs/first-open-and-home-fit-sideways-2026-12-23): the smallest phone held sideways (568x320). The coach line, the padding under Home and the first-lesson card's own padding make the room there; no word changes */

@@ -1,5 +1,5 @@
 {
- "about": "What to answer in the forms of Google Play and the App Store, with the code that makes each answer true. WB9, batch 18 #557, B15. {address}, {email} and {seller} come from app-settings.json. An answer takes its proof from the sentences of the privacy page it names (store/pages/proof.tsv), or brings its own.",
+ "about": "What to answer in the forms of Google Play and the App Store, with the code that makes each answer true. WB9, batch 18 #557, B15. {nextAddress}, {email} and {seller} come from app-settings.json. An answer takes its proof from the sentences of the privacy page it names (store/pages/proof.tsv), or brings its own.",
  "typesFrom": {
   "google": "https://developer.android.com/privacy-and-security/declare-data-use",
   "apple": "https://developer.apple.com/app-store/app-privacy-details/"
@@ -7,9 +7,9 @@
  "his": [
   {
    "id": "email",
-   "ask": "The support email and the legal name of the company that sells the app. Both stores show them.",
+   "ask": "The legal name of the company that sells the app. Both stores show it. The support email is there.",
    "pick": "",
-   "where": "app-settings.json, \"email\" and \"seller\". Both stay empty until the address is yours and the company exists; the orchestrator writes them then",
+   "where": "app-settings.json, \"seller\". It stays empty until the company exists; the orchestrator writes it then",
    "covers": [
     "who-we-are",
     "del-ask",
@@ -131,6 +131,17 @@
    "when": "281 A and 292 A, 23 Dec 2026",
    "so": "Ask why on Claude is built (job SC7) and not open: you make the account and the key at Anthropic, deploy one function and try one question. Until then it is on the developer's own account only, and no question of a player leaves the phone. The photo part is done (job SC5): the phone reads a photo of a board itself, for everybody, and the photo never leaves it.",
    "covers": []
+  },
+  {
+   "id": "notes",
+   "said": "Report a problem, a button in every menu and at the foot of Home. The notes come to your account, with a picture of the screen.",
+   "when": "327 A, 24 Dec 2026",
+   "so": "Built (HM26 and HM27, batch 18). It shows to players once you have deployed the function sendNote (functions/README.md). You read the notes in the app and may hand one to Claude, without the player's address.",
+   "covers": [
+    "note-seen",
+    "note-remove",
+    "k-notes"
+   ]
   }
  ],
  "sections": [
@@ -148,10 +159,11 @@
      "id": "g-collect",
      "q": "Does your app collect or share any of the required user data types?",
      "a": "Yes",
-     "why": "An account keeps data in the cloud. Without an account nothing is collected.",
+     "why": "An account keeps data in the cloud. Without an account nothing is collected but a note the player sends himself with Report a problem.",
      "privacy": [
       "prog-what",
-      "short-free"
+      "short-free",
+      "note-when"
      ]
     },
     {
@@ -175,7 +187,7 @@
     {
      "id": "g-delurl",
      "q": "Delete account URL",
-     "a": "{address}delete-account.html",
+     "a": "{nextAddress}delete-account.html",
      "why": "The page has the steps, what is deleted, and what is kept and for how long.",
      "privacy": [
       "del-how"
@@ -263,17 +275,19 @@
      "id": "g-mail",
      "q": "Personal info: Email address",
      "a": "Yes",
-     "why": "Purpose: Account management.",
-     "detail": "From Google at sign-in. No other player sees it.",
+     "why": "Purposes: Account management, App functionality.",
+     "detail": "From Google at sign-in, and the address a player ticks when he wants an answer to a note. No other player sees it.",
      "types": [
       "Email address"
      ],
      "kinds": [
-      "identity"
+      "identity",
+      "notes"
      ],
      "privacy": [
       "id-what",
-      "id-seen"
+      "id-seen",
+      "note-what"
      ]
     },
     {
@@ -281,7 +295,7 @@
      "q": "Personal info: User IDs",
      "a": "Yes",
      "why": "Purposes: App functionality, Account management.",
-     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
+     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames. A note sent signed in has the account's ID.",
      "types": [
       "User IDs"
      ],
@@ -289,14 +303,16 @@
       "identity",
       "friends",
       "progress",
-      "counts"
+      "counts",
+      "notes"
      ],
      "privacy": [
       "id-what",
       "fr-what",
       "sync-handle",
       "sync-names",
-      "cnt-what"
+      "cnt-what",
+      "note-what"
      ]
     },
     {
@@ -502,14 +518,15 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games, games pasted into Review, names of tournaments, and a report about a player. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
+     "detail": "Notes on coach games, games pasted into Review, names of tournaments, a report about a player, and a note sent with Report a problem: the player's words, with a picture of the app's own screen unless he takes its tick out. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other user-generated content"
      ],
      "kinds": [
       "progress",
       "tournaments",
-      "reports"
+      "reports",
+      "notes"
      ],
      "privacy": [
       "sync-coachgames",
@@ -517,11 +534,14 @@
       "rep-what",
       "short-ai",
       "ask-shut",
-      "sync-pasted"
+      "sync-pasted",
+      "note-what",
+      "note-seen"
      ],
      "said": [
       "ai",
-      "chat"
+      "chat",
+      "notes"
      ]
     },
     {
@@ -564,12 +584,35 @@
      ]
     },
     {
-     "id": "g-perf",
-     "q": "App info and performance: Crash logs, Diagnostics, Other app performance data",
-     "a": "No",
-     "why": "No report leaves the device.",
+     "id": "g-crash",
+     "q": "App info and performance: Crash logs",
+     "a": "Yes",
+     "why": "Purpose: App functionality.",
+     "detail": "Only when the app has stopped with an error and the player taps Report a problem on that page: the note then has the error's text. Nothing is sent by itself.",
      "types": [
-      "Crash logs",
+      "Crash logs"
+     ],
+     "kinds": [
+      "notes"
+     ],
+     "privacy": [
+      "note-what"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const LOG_ENDPOINT = \"\";",
+       "no report goes out by itself"
+      ]
+     ]
+    },
+    {
+     "id": "g-perf",
+     "q": "App info and performance: Diagnostics, Other app performance data",
+     "a": "No",
+     "why": "The app measures nothing of the kind and sends no report by itself.",
+     "types": [
       "Diagnostics",
       "Other app performance data"
      ],
@@ -592,7 +635,7 @@
      "id": "g-ids",
      "q": "Device or other IDs",
      "a": "No",
-     "why": "The app reads no device ID and no advertising ID.",
+     "why": "The app reads no device ID and no advertising ID. To keep a flood of notes out, the server makes a code of the internet address of a sender who is signed out, with a secret of that day, and throws it away by the next morning.",
      "types": [
       "Device or other IDs"
      ],
@@ -615,7 +658,11 @@
        "const SRV_REVIEW_DEFAULT=false;",
        "nor is the notification that a review is ready, which would keep the same address"
       ]
-     ]
+     ],
+     "privacy": [
+      "note-count"
+     ],
+     "kinds": []
     }
    ]
   },
@@ -632,7 +679,7 @@
     {
      "id": "gc-privacy",
      "q": "Privacy policy URL",
-     "a": "{address}privacy.html",
+     "a": "{nextAddress}privacy.html",
      "why": "A public page, open to everyone.",
      "privacy": [
       "intro"
@@ -905,11 +952,14 @@
       "Email Address"
      ],
      "kinds": [
-      "identity"
+      "identity",
+      "notes"
      ],
      "privacy": [
-      "id-what"
-     ]
+      "id-what",
+      "note-what"
+     ],
+     "detail": "From Google at sign-in, and the address a player ticks when he wants an answer to a note."
     },
     {
      "id": "a-cno",
@@ -1121,18 +1171,29 @@
     {
      "id": "a-supp",
      "q": "User Content: Customer Support",
-     "a": "No",
-     "why": "There is no support form in the app. People write an email.",
+     "a": "Yes",
+     "why": "Purpose: App Functionality.",
      "types": [
       "Customer Support"
      ],
      "proof": [
       [
        "code",
-       "chess.jsx",
-       "const FB_CLOUD_SEND = false;",
-       "the feedback box sends nothing"
+       "functions/index.js",
+       "exports.sendNote = onCall({",
+       "where a note arrives"
       ]
+     ],
+     "detail": "A note sent with Report a problem: the player's words, the screen he was on with its picture unless he takes the tick out, and his address if he wants an answer. The error page has the same button.",
+     "kinds": [
+      "notes"
+     ],
+     "privacy": [
+      "note-what",
+      "note-seen"
+     ],
+     "said": [
+      "notes"
      ]
     },
     {
@@ -1185,7 +1246,7 @@
      "q": "Identifiers: User ID",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
+     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames. A note sent signed in has the account's ID.",
      "types": [
       "User ID"
      ],
@@ -1193,21 +1254,23 @@
       "identity",
       "friends",
       "progress",
-      "counts"
+      "counts",
+      "notes"
      ],
      "privacy": [
       "id-what",
       "fr-what",
       "sync-handle",
       "sync-names",
-      "cnt-what"
+      "cnt-what",
+      "note-what"
      ]
     },
     {
      "id": "a-did",
      "q": "Identifiers: Device ID",
      "a": "No",
-     "why": "The app reads no ID of the device.",
+     "why": "The app reads no ID of the device. The one-day code the server makes of the internet address of a sender who is signed out is thrown away by the next morning.",
      "types": [
       "Device ID"
      ],
@@ -1280,12 +1343,35 @@
      ]
     },
     {
-     "id": "a-diag",
-     "q": "Diagnostics: Crash Data, Performance Data, Other Diagnostic Data",
-     "a": "No",
-     "why": "No report leaves the device.",
+     "id": "a-crash",
+     "q": "Diagnostics: Crash Data",
+     "a": "Yes",
+     "why": "Purpose: App Functionality.",
+     "detail": "Only when the app has stopped with an error and the player taps Report a problem on that page: the note then has the error's text. Nothing is sent by itself.",
      "types": [
-      "Crash Data",
+      "Crash Data"
+     ],
+     "kinds": [
+      "notes"
+     ],
+     "privacy": [
+      "note-what"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const LOG_ENDPOINT = \"\";",
+       "no report goes out by itself"
+      ]
+     ]
+    },
+    {
+     "id": "a-diag",
+     "q": "Diagnostics: Performance Data, Other Diagnostic Data",
+     "a": "No",
+     "why": "The app measures nothing of the kind and sends no report by itself.",
+     "types": [
       "Performance Data",
       "Other Diagnostic Data"
      ],
@@ -1368,7 +1454,39 @@
      "id": "r-ugc",
      "q": "Capabilities: User-Generated Content",
      "a": "Yes",
-     "why": "Every signed-in player can see usernames and the names of tournaments, which players write. Beside a name are Report and Block.",
+     "why": "Every signed-in player can see the names of tournaments, which players write, and who has joined them. In the app a username is seen by who types it and by a player's friends. A name with a word from our list of insults is not taken. Report and Block are beside a player's name in the chat of a game, in Friends and on a friend request. Beside a tournament there is neither yet.",
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "if(!nm||rudeWord(nm)){",
+       "a tournament's name goes by the list"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "if(!h||rudeWord(h)){",
+       "and a username"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn ct=\"talk-dots\" name={oppName}",
+       "the three dots in the chat"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn name={f.name}",
+       "in Friends"
+      ],
+      [
+       "code",
+       "chess.jsx",
+       "<DotsBtn name={r.fromName}",
+       "on a friend request"
+      ]
+     ],
      "privacy": [
       "fr-seen",
       "to-where",
@@ -1536,7 +1654,7 @@
     {
      "id": "i-privacy",
      "q": "Privacy Policy URL",
-     "a": "{address}privacy.html",
+     "a": "{nextAddress}privacy.html",
      "why": "The same page as for Google.",
      "privacy": [
       "intro"
@@ -1554,7 +1672,7 @@
     {
      "id": "i-choices",
      "q": "User Privacy Choices URL (may stay empty)",
-     "a": "{address}delete-account.html",
+     "a": "{nextAddress}delete-account.html",
      "why": "What a player can remove, and how.",
      "privacy": [
       "del-how"
@@ -1564,7 +1682,7 @@
     {
      "id": "i-support",
      "q": "Support URL",
-     "a": "{address}support.html",
+     "a": "{nextAddress}support.html",
      "why": "How to reach us, and common questions. It counts only when your email is on it.",
      "privacy": [
       "s-reach"
@@ -1604,7 +1722,7 @@
      "q": "Content Rights: does the app contain third-party content?",
      "a": "Yes, and I have the rights to it",
      "why": "Puzzles from the Lichess database, which is free for everyone (CC0), and YouTube's own player for lesson videos.",
-     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and three drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {address}licenses.html has each license word for word.",
+     "detail": "The chess engine is Stockfish, under the GNU General Public License, version 3, and three drawn styles of pieces are other people's, each under a license that lets everybody use them. Our privacy page names them all under Credits, with the makers, the licenses and the way to the engine's source code. {nextAddress}licenses.html has each license word for word.",
      "proof": [
       [
        "code",
@@ -1773,7 +1891,7 @@
     {
      "id": "n-notes",
      "q": "Notes for the reviewers (both stores)",
-     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {address}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n5. Play, Upload a photo: a screenshot of any chess board, or a photo of a diagram in a book, is read on the device and set up. Scan with camera does the same with a new photo. The photo is not sent anywhere.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {address}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Continue, As White. It shows a code. On the second: Play, Online, Continue, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {address}terms.html\n- The camera is used only for a photo of a board that a player takes, and in a video call that a player starts or answers; the microphone only in a call. The rough position is used only for Play nearby, when a player turns it on.\n- Ask why, in a review, is switched on for the developer's own account only. You will not see it, with an account or without, and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {address}delete-account.html\n- Contact: {email}",
+     "a": "This is an app to learn chess: lessons, puzzles, a review of your own games, and play against the computer or other people. It is the same app as on our website, {nextAddress}\n\nMOST OF IT NEEDS NO ACCOUNT. Please try, signed out:\n1. Discover: open any opening and play its moves on the board.\n2. Puzzles: tap Start training.\n3. Review: tap Add games, paste the game below where it says \"Paste a PGN\", and tap the lightning button beside it (Analyze game). The chess engine runs on the device. A quick review takes about 20 seconds.\n[White \"Ann\"]\n[Black \"Ben\"]\n[Result \"1-0\"]\n\n1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0\n4. Play: a game against the computer at any strength, or Pass & Play for two people on one device.\n5. Play, Upload a photo: a screenshot of any chess board, or a photo of a diagram in a book, is read on the device and set up. Scan with camera does the same with a new photo. The photo is not sent anywhere.\n\nWHAT NEEDS AN ACCOUNT (Sign in with Google): online games, Quick match, Friends, Play nearby and Tournaments.\nTest account: name [ ], password [ ]. It has no two-step sign-in.\nIf you would rather not sign in, this page shows each of these parts with a picture: {nextAddress}store/forms/reviewers.html\nTo see an online game you need two devices and two accounts. On the first: Play, Online, Continue, As White. It shows a code. On the second: Play, Online, Continue, type the code, Join.\n\nGOOD TO KNOW\n- Nothing is for sale. The app says that Pro is coming, and nothing can be bought.\n- There are no ads, no analytics and no tracking.\n- Two players of a game can write to each other; only friends can video call. Before the first message the app shows its rules, with I agree. The three dots beside the other player's name, in the chat and in Friends, have Report and Block in them. A block counts at once and both ways. A message with a word from our list of insults is not sent. We read every report, and can remove messages and close accounts. All the rules: {nextAddress}terms.html\n- The camera is used only for a photo of a board that a player takes, and in a video call that a player starts or answers; the microphone only in a call. The rough position is used only for Play nearby, when a player turns it on.\n- Ask why, in a review, is switched on for the developer's own account only. You will not see it, with an account or without, and no question of a player goes to an AI service.\n- To delete an account: the round Account button at the top of Home, Delete account, Delete my account. The steps are also on {nextAddress}delete-account.html\n- Contact: {email}",
      "why": "Fill in the test account where you paste it, not here. Apple allows 4,000 bytes.",
      "privacy": [
       "short-free",

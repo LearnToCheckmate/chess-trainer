@@ -3,7 +3,7 @@
  "about": "LS35 (#557, batch 18 B11; the second app audit of 23 Dec 2026, findings B2-04, B2-05, B2-06, B2-07 and B2-17). 18 texts of lessons.js are corrected: the 16 of the audit's 86 places that LS28 had left or that were still untrue and that were not ruled to stand, the first card of Boden's Mate, and the mate of the Kieninger Trap (the Englund card's in-joke is his own words and stands). Gate 562 reads, in Node, on gate 526's own reading of every line: a side called developed with a knight or bishop at home, a price in pawns on a card, a file a card names, a pawn given or won back, a retreat, a hyphen in a piece's move, and the audit's list place by place. One situation a reader. The first break puts all 18 old texts back and must be red in every reader; the other two write an untrue sentence into a text the audit did NOT list, so they show that a reader reads the board and not the list. NOT covered: a judgement, an engine's number in words, 'long diagonal', 'must capture', 'provoke', a joke (corrected by reading; the list line alone keeps those old sentences out).",
  "gate": "gates/regress/562-lesson-notes-the-second-audits-words.js",
  "checks": [
-  "^TC-LS35-0[1-8] "
+  "^TC-LS35-(0[1-9]|10) "
  ],
  "build": "auto",
  "situations": [
@@ -14,7 +14,9 @@
   {"name": "back", "match": "^TC-LS35-05 "},
   {"name": "a retreat", "match": "^TC-LS35-06 "},
   {"name": "notation", "match": "^TC-LS35-07 "},
-  {"name": "the audit's list", "match": "^TC-LS35-08 "}
+  {"name": "the audit's list", "match": "^TC-LS35-08 "},
+  {"name": "a line of sight", "match": "^TC-LS35-09 "},
+  {"name": "a verdict in words", "match": "^TC-LS35-10 "}
  ],
  "breaks": [
   {
@@ -40,7 +42,8 @@
    "patch": "breaks/562-a-half-open-file-on-a-card-called-open.diff",
    "why": "the tree before LS43: the plan of the Bishop's Gambit plays for an open f-file, with black pawns on f7 and f4 at the end of its line; the audit's list does not have this card",
    "mustFailIn": ["a file a card names"]
-  }
+  },
+  {"name": "the-words-of-the-last-read", "patch": "breaks/562-the-words-of-the-last-read.diff", "why": "the tree before 24 Dec 2026: a bishop on g7 looks at d4 through his own knight on f6 (and the Reti's through his on f3), and five texts call equal, balanced or better for White what the app's engine sees more than half a pawn away", "mustFailIn": ["a line of sight", "a verdict in words"]}
  ],
  "timeoutSec": 300
 }

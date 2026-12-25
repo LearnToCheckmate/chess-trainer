@@ -30,7 +30,9 @@ jobs:
             !/*/
             /ios/
             /flags/
+            /icons/
             /store/icon.js
+            /store/icon-source.png
             /gates/app-settings.js
             /.github/workflows/
 

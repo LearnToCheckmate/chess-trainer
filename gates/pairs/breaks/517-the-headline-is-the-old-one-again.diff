@@ -3,7 +3,7 @@ diff --git a/site/index.html b/site/index.html
 +++ b/site/index.html
 @@ -72,5 +72,5 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
  <div>
- <div class="name" data-app="name">Chess Trainer</div>
+ <div class="name" data-app="name">Chess Sidekick</div>
 -<h1>Learn chess.<br>Understand why.</h1>
 +<h1>Learn from your own chess games</h1>
  <p class="lead">Learn openings, solve puzzles, and see why a move in your game was a mistake.</p>

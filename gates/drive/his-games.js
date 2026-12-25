@@ -18,7 +18,7 @@ let FX=null;
 function fx(){if(FX)return FX;const P=fs.readFileSync(path.join(DIR,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).map(s=>s.trim()).filter(s=>/^\[/.test(s));
   const D=JSON.parse(fs.readFileSync(path.join(DIR,'kunal-40-evals.json'),'utf8')),F=JSON.parse(fs.readFileSync(path.join(DIR,'kunal-40-facts.json'),'utf8'));
   const tag=(p,k)=>(new RegExp('\\['+k+' "([^"]*)"\\]').exec(p)||[])[1]||'';
-  const G={};for(const url of Object.keys(D.games)){const p=P[D.games[url].gi];G[url.split('/').pop()]={pgn:p,entry:D.games[url].entry,at:(tag(p,'UTCDate')||tag(p,'Date'))+' '+(tag(p,'UTCTime')||tag(p,'StartTime')),white:tag(p,'White'),black:tag(p,'Black'),res:tag(p,'Result')||'*'};}
+  const G={};for(const url of Object.keys(D.games)){const p=P[D.games[url].gi];G[url.split('/').pop()]={pgn:p,entry:D.games[url].entry,at:(tag(p,'UTCDate')||tag(p,'Date'))+' '+(tag(p,'UTCTime')||tag(p,'StartTime')),white:tag(p,'White'),black:tag(p,'Black'),res:tag(p,'Result')||'*',how:tag(p,'Termination')};}
   return FX={G,facts:F.facts};}
 const ids=()=>Object.keys(fx().G).sort((a,b)=>fx().G[a].at<fx().G[b].at?-1:1);
 const pgn=(id)=>fx().G[id].pgn;const result=(id)=>fx().G[id].res;
@@ -42,7 +42,7 @@ function review(E,id){const {G,facts}=fx(),g=G[id],e=g.entry,R=E.loadSANs(E.pars
     Object.defineProperty(a,'fx',{configurable:true,enumerable:true,get(){return S===undefined?(S=make()):S;}});});
   const uc=side(id),S={w:{moves:0,counts:{}},b:{moves:0,counts:{}},userColor:uc,book:bk};
   A.forEach((a,i)=>{const s=S[R.positions[i].turn],L=E.effLabel(a.cls,i,bk)||'';if(L&&L!=='Book')s.moves++;s.counts[L]=(s.counts[L]||0)+1;});
-  return {id,pgn:g.pgn,analysis:A,plies:R.plies,positions:R.positions,plyBase:0,headers:{White:g.white,Black:g.black,Result:g.res},summary:S,rec};}
+  return {id,pgn:g.pgn,analysis:A,plies:R.plies,positions:R.positions,plyBase:0,headers:{White:g.white,Black:g.black,Result:g.res,...(g.how?{Termination:g.how}:null)/* how it ended, as the app's own headers hold it: the take reads it (RV85) */},summary:S,rec};}
 module.exports={ids,pgn,side,result,review,label,name,DIR};
 if(require.main===module){const E=require('../engine-extract.js'),want=process.argv.slice(2);console.log('chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
   for(const id of (want.length?want:ids())){const rv=review(E,id);console.log(id+' '+rv.summary.userColor+' '+rv.headers.Result+' | '+(typeof E.takeParts==='function'?E.takeParts(rv,'').join(' | '):E.coachTake(rv)));}}
