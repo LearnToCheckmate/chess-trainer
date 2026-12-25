@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2a648e46..38ec353f 100644
+index e25a7b7..d655ebf 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -109,3 +109,3 @@ const PIECE_SETS={classic:PIECE_IMG,chessnut:PIECE_CHESSNUT,spatial:PIECE_SPATIA
+@@ -184,3 +184,3 @@ const sqFill=(col,r,c,pic)=>{const u=pic===undefined?_ACTIVE_BOARD:pic;return u?
  const pieceOf=(v)=>v==='merida'?'classic':v;
 -function pieceGone(){try{if(typeof localStorage==='undefined')return;if(localStorage.getItem('ct_pieceSet')==='merida')localStorage.setItem('ct_pieceSet','classic');}catch(e){}
 +function pieceGone(){try{if(typeof localStorage==='undefined')return;}catch(e){}
    try{const l=JSON.parse(localStorage.getItem('ct_left')||'null');if(l&&l.ct_pieceSet==='merida'){l.ct_pieceSet='classic';localStorage.setItem('ct_left',JSON.stringify(l));}}catch(e){}}
-@@ -11202,3 +11202,3 @@ function AppMain(){
+@@ -13942,3 +13942,3 @@ function AppMain(){
    const [_imgFail,setImgFail]=useState(false);
 -  const [pieceSet,setPieceSet]=useState(()=>{try{return pieceOf(localStorage.getItem('ct_pieceSet')||'classic')/* LY41 */;}catch{return 'classic';}});
 +  const [pieceSet,setPieceSet]=useState(()=>{try{return localStorage.getItem('ct_pieceSet')||'classic';}catch{return 'classic';}});
-   const fallback=_imgFail||pieceSet==='symbol';{const _np=PIECE_SETS[pieceSet]||PIECE_IMG;if(_np!==_ACTIVE_PIECES){_ACTIVE_PIECES=_np;_PIECE_EPOCH++;}}
+   const pcEff=csetOf(pieceSet)&&!csetFree(pieceSet)?'classic':pieceSet;   // HM29: the men that are drawn (the lock)
