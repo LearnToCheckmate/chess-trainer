@@ -1482,9 +1482,9 @@ const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(
    games and dels (imported games); or other:1, where the progress here and the one that arrived belong to two accounts. Pure. */
 function moveJoin(here,b,first){
   const H=here.keys,T=b.keys,puts={},games={};if(H.ct_owner&&T.ct_owner&&H.ct_owner!==T.ct_owner)return {other:1};
-  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),get=(k)=>puts[k]!==undefined?puts[k]:H[k];
+  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(H.ct_coachtier,T.ct_coachtier)},get=(k)=>puts[k]!==undefined?puts[k]:H[k];   // both: what the account's pull tells the merge too, so a coach plan comes with its own openings (AC15; AO-22 of the final read)
   Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||k==='ct_acctout'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;
-    const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm);
+    const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm,both);
     if(r!=null&&r!==h)puts[k]=r;});
   if(puts.ct_lastlesson!==undefined&&T.ct_lastlessonname)puts.ct_lastlessonname=T.ct_lastlessonname;else if(H.ct_lastlessonname!=null)delete puts.ct_lastlessonname;   // the lesson's name goes with its number
   if(puts.ct_hintprefs===undefined)delete puts.ct_hintdue;   // AO-19: which hint choices the account lacks goes with the choices
