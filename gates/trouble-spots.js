@@ -26,6 +26,10 @@
 //             its end as the app reads it (wholeRead, the light search), 1 to 3 seconds a game; --reviews takes the numbers from stored reviews and asks the engine nothing; --games prints every game
 //   --fast    (batch 18 DR20, jobs/the-moves-made-too-fast-are-counted-and-practiced-2026-12-24) nothing of the above, but the card Moves made too fast over it: the clock times in the moves, the move that
 //             cost each lost game most and how long it took, the card's words, the positions of the practice, and with --reviews what Review says of every such move (gates/too-fast.js; 2 to 6 seconds a lost game)
+//   --let     (batch 18 DR21, jobs/what-you-let-through-opens-look-twice-2026-12-24) nothing of the above, but the card What you let through over it: in how many of his games a move of his let the other side win something
+//             at once, how those games ended, by what, and every such move with the answer (gates/let-through.js); from stored reviews with --reviews, else by the light search, 1 to 2 seconds a game
+//   --week    (batch 18 HM25, jobs/your-week-on-one-page-2026-12-24) nothing of the above, but the page Your week over it, in its own words, for the week that begins on the Monday named (or the last one of the
+//             file) and with --weeks <n> the ones before it, each with the counts it stands on (gates/week.js); TZ is the phone's clock; from stored reviews with --reviews, else 3 to 6 seconds a game
 //   --again   (batch 18 DR16) after --wins: what the practice says of the first ten wins and the first ten endings, looked at deeper, for the second reader (gates/wins-again.js; a minute more)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
@@ -52,8 +56,8 @@ function engine(){const p=cp.spawn(process.execPath,[path.join(ROOT,'stockfish-1
   const send=(s)=>p.stdin.write(s+'\n'),until=(f)=>new Promise(r=>{on=(l)=>{if(f(l)){on=null;r();}};}),seen=new Map();
   return {n:0,async start(){send('uci');await until(l=>l==='uciok');send('setoption name Hash value 64');send('setoption name MultiPV value 1');send('isready');await until(l=>l==='readyok');},fresh(){send('ucinewgame');},
     ask(fen,deep){const k=fen.split(' ').slice(0,4).join(' ')+(deep?'|near':'')/* DR15: a number near a line, asked for again as deep as a review */;if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;if(deep)this.d=(this.d||0)+1;const w=fen.split(' ')[1]==='w'?1:-1;
-      return new Promise(r=>{let v=null;on=(l)=>{const m=l.startsWith('info ')?/ score (cp|mate) (-?\d+)/.exec(l):null;if(m)v=w*(m[1]==='mate'?(+m[2]>0?99900:-99900):+m[2]);
-          else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={cp:v,best:b==='(none)'?null:b};seen.set(k,o);r(o);}};
+      return new Promise(r=>{let v=null,mt=null,pv=null/* DR21: the mate's distance and the line, as the page's asker has them */;on=(l)=>{const m=l.startsWith('info ')?/ score (cp|mate) (-?\d+)/.exec(l):null;if(m){v=w*(m[1]==='mate'?(+m[2]>0?99900:-99900):+m[2]);mt=m[1]==='mate'?w*+m[2]:null;const p=/ pv (.+)$/.exec(l);if(p)pv=p[1].split(' ').slice(0,3);}
+          else if(l.startsWith('bestmove')){on=null;const b=l.split(' ')[1],o={cp:v,best:b==='(none)'?null:b,mate:mt,line:pv};seen.set(k,o);r(o);}};
         send('position fen '+fen);send('go depth '+(deep?E.SPOT_DEEP:DEPTH)+' nodes '+(deep?NODES*10:NODES));});},
     // DR13: as the app looks at a position he is asked about (sfEval1 to depth SPOT_DEEP, two lines, an empty table): {cp, best, cp2, alt}
     deep(fen){const k=fen.split(' ').slice(0,4).join(' ')+'|deep';if(seen.has(k))return Promise.resolve(seen.get(k));this.n++;const w=fen.split(' ')[1]==='w'?1:-1;send('setoption name MultiPV value 2');send('ucinewgame');
@@ -97,13 +101,15 @@ const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');
 const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
-  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]');process.exit(2);}
+  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews','--weeks'].includes(a[i-1])&&!(a[i-1]==='--week'&&/^\d{4}-\d\d-\d\d$/.test(x)));
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --let [--me <name>[,<name>]] [--reviews <file>]\n   or: TZ=<his clock> node gates/trouble-spots.js <games.pgn> --week [<Monday, 2026-10-26>] [--weeks <n>] [--me <name>[,<name>]] [--reviews <file>]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
   if(a.includes('--openings')){openingsList(T.rows);return;}
 
   if(a.includes('--fast'))return require('./too-fast')(T,rows,val('--reviews'),engine);
+  if(a.includes('--let'))return require('./let-through')(T,rows,val('--reviews'),engine);
+  if(a.includes('--week'))return require('./week')(T,rows,val('--reviews'),engine,{monday:val('--week'),n:+val('--weeks')||1,openings:OPENINGS,keep:KEEP});
   if(a.includes('--wins'))return wins(T,rows,val('--reviews'),a.includes('--games'));
   console.log('\nTHE THREE FIGURES OF QUESTION 293, asked straight (no finder, no engine)');
   const ask=(q)=>E.gamesAsk(rows,q),byId=new Map(E.spotGroups(rows,OPENINGS).G.map(g=>[g.id,g])),grp=(id)=>{const g=byId.get(id);return g?tell(E.spotTally(g.rows)):'fewer than '+E.SPOT_MIN+' games';};

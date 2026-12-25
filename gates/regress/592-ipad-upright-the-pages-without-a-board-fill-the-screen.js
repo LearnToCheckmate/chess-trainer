@@ -108,6 +108,7 @@ const SCREENS={
   signin:{open:async b=>{await H.states['home-wave'](b);},has:[/Google/],kind:'grown'},
   feedback:{dev:true,open:async b=>{await M.states['feedback-home'](b);},has:[/^Send feedback$/],kind:'grown'},
   badges:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapCt('prog-toggle',400);await b.tapText(/^Achievements$/,{wait:700});},has:[/^Achievements$/],kind:'grown',top:/^Achievements$/},
+  week:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapCt('prog-toggle',800);},has:[/^Your week$/,/^What you practiced$/,/^Best streak$/],kind:'grown',top:/^Your week$/},   // HM25 (batch 18, B38): the page that line opens
   revmore:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-more',500);},has:[/^Flip board$/,/^Menu and settings$/],kind:'grown'},
   lessonmore:{open:async b=>{await D.states['demo-m4'](b);await D.tapBtn(b,/^More for this lesson$/,600);},has:[/^Menu and settings$/],kind:'grown'},
 };
@@ -186,7 +187,7 @@ if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length
     const groups=[];for(const n of names){const s=SCREENS[n],k=s.own?'own':s.dev?'dev':'new';const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
     for(const gr of groups){const s0=SCREENS[gr.n[0]];b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
       for(const n of gr.n){let err=null,e0=b.errs.length;try{await b.open();b._ctReview=null;await SCREENS[n].open(b);await b.settle(600);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-        await look(geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;await look(g,n,await REST.stand(b,...TURNED[g]),e0);}if(also.length)await REST.stand(b,820,1180);}
+        await look(geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;const w=await REST.stand(b,...TURNED[g]);await look(g,n,/^no answer|closed|crash/i.test(w)?w:null /* the glow on Puzzles' journey beats four times, for nine seconds: nothing on the page moves by it, so it is read all the same */,e0);}if(also.length)await REST.stand(b,820,1180);}
       await b.close();}
     for(const g of [geo].concat(also))L.say((pages[g]||0)===names.length,g+': TC-LY38a DENOMINATOR '+(pages[g]||0)+' of '+names.length+' pages were read');
     L.note(geo+(also.length?' and, turned to, '+also.join(', '):'')+': '+Math.round((Date.now()-t0)/1000)+' seconds');}
