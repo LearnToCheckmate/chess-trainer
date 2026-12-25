@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9f98972e..754c6c4c 100644
+index 4d6abf3..0770e06 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6551,3 +6551,3 @@ function gamesLook(r){const id=gamesId(r);let o=GAMES_LOOK.get(id);if(o)return o
-       else for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===g.turn&&q.t===t)for(const v of pseudoMoves(g,y,x))if(v.tr===tr&&v.tc===tc&&!isInCheck(applyMove(g.board,v),g.turn))c.push(v);}
--      mv=c.length===1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
-+      mv=c.length>=1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
-     else if(castle)mv=getLegal(g).find(x=>x.castle===(castle[1]?'Q':'K'))||null;
+@@ -6819,3 +6819,3 @@ function gamesMv(g,san){const s=cleanSAN(san),m=/^([KQRBN]?)[a-h]?[1-8]?x?([a-h]
+     else for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=g.board[y][x];if(q&&q.c===g.turn&&q.t===t)for(const v of pseudoMoves(g,y,x))if(v.tr===tr&&v.tc===tc&&!isInCheck(applyMove(g.board,v),g.turn))c.push(v);}
+-    mv=c.length===1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
++    mv=c.length>=1?c[0]:c.find(v=>cleanSAN(toSAN(g,v,applyMove(g.board,v)))===s)||null;}
+   else if(castle)mv=getLegal(g).find(x=>x.castle===(castle[1]?'Q':'K'))||null;

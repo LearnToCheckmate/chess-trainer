@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index bce9d68..22da9bf 100644
+index c1bcad8..5555667 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -27175,3 +27175,3 @@ function AppMain(){
+@@ -27622,3 +27622,3 @@ function AppMain(){
                {!(few&&!A&&!B&&!Z)&&<div data-ct="spots-of" style={{fontSize:13.5,lineHeight:1.35,color:'rgba(255,255,255,.7)',padding:'0 2px'}}>{'From your '+(S.all>S.n?'last ':'')+S.n+' games'+(P.length>1?', worst first':'')+(_due>0?' \u00b7 '+spotDueTxt(_due):'')}</div>}
 -              {(A||B||Z||P.length>0)&&<div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>{A}{P.map(s=>(
 +              {(A||B||Z||P.length>0)&&<div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>{A}{B}{P.map(s=>(
                  <div key={s.id} data-ct="spot" data-spot={s.id} style={{borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',padding:12,boxShadow:SHADOW_BOX,display:'flex',flexDirection:'column',gap:10}}>
-@@ -27190,3 +27190,3 @@ function AppMain(){
-                       <span style={{fontWeight:800,fontSize:15}}>{Q.k==='again'?'Practice again':'Practice this'}</span><span data-ct="spot-practice-say" style={{fontWeight:600,fontSize:13}}>{sm}</span></button>);})()}
+@@ -27641,3 +27641,3 @@ function AppMain(){
+ </div>
 -                </div>))}{Z}{B}</div>}
 +                </div>))}{Z}</div>}
                {few?<div data-ct="spots-say" style={say}>{'Not enough games yet. A spot needs six games that went the same way, and the most you have is '+S.most+'.'}</div>

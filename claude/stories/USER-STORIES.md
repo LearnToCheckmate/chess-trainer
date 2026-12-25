@@ -3712,11 +3712,28 @@ As a player with games in the app, I am shown where I lose most in my own games,
 *Added in batch 18 (#557, builder seat B11), jobs/from-your-games-names-an-opening-however-its-moves-came-2026-12-24 (DR17), found by the build on 24 Dec 2026 while it built LS40: the Train page did not know a Colle with an early c3.*
 As a player whose games are in the app, I read one number for an opening, wherever I look.
 - From your games on Train your openings lists my openings however their moves came: a Colle with an early c3, one begun with 1.Nf3 and one in the lesson's own order are one row. (TC-DR17b, TC-DR17c)
-- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost; with more than 500 games Trouble spots looks at the newest 500, what I played before them says little about now. A tap on the row opens the lesson, and the card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
+- That row, the box Your games on the lesson's first card and Trouble spots count the same games, won, drawn and lost; with more than 500 games Trouble spots looks at the newest 500, what I played before them says little about now. A tap on the row opens my games of it on the board (US-R442), and from there the lesson, whose card says the number I tapped. (TC-DR17d, TC-DR17e, TC-DR17j)
 - A game goes under the lesson for the side I had: my Sicilian stays my Sicilian when White plays 2.c3, and where the other side chose the opening the row is "Against the French", a lesson that plays my color. An opening I have had with both colors is two rows, each with the king of my color. (TC-DR17b, TC-DR17c, TC-DR17h, TC-DR17m, TC-DR17n)
 - The page counts my own games: not those of a friend I follow, nor one set up from a position. (TC-DR17h)
 - The weak spot over the list is the first of my trouble spots, with its name and its figure there, and a tap opens its opening's lesson. Where I have no trouble spot it is the opening I score lowest in over five games or more, if that is under what I usually score with that color; otherwise the line says where to start next. (TC-DR17l, TC-DR17i)
 - With 500 games the page opens as fast as before. (TC-DR17g)
+
+### US-R442 I walk through my own openings, move by move, on the board
+*Added in batch 18 (#557, builder seat B40), jobs/your-openings-move-by-move-2026-12-24 (DR22): his yes, as drawn, to the picture on question 325, 5:11pm ET on 24 Dec 2026. The names of my openings are US-R422's, the trouble spots US-R381's.*
+As a player whose games are in the app, I see at every move of my openings what was played, how often, and how those games ended, and I go on from there.
+- The board has the full width under the top row, my side at the bottom. Under it stand one move back, a box with the moves so far, how many of my games came here and how they ended, and the other color. Then come the moves, the most played first, each with its number, its results in words and in a bar. (TC-DR22k, TC-DR22l, TC-DR22b)
+- The position counts, not the order of the moves: two orders that meet are one, however late they meet, and a game counts once. The rows add up to the count above them, and the games that ended there are said. (TC-DR22c, TC-DR22d, TC-DR22e, TC-DR22n)
+- I tap a move to go on, or I move the piece on the board. A move none of my games made stays where it was, and the page says so. (TC-DR22n)
+- The other color shows the same position with my games of that color, or the last one on the way that I had with it. A second tap brings me back. (TC-DR22o)
+- The map goes as far as three of my games go together. Under that it says so and shows the games, and a tap opens a game's review. (TC-DR22r)
+- A tap on the box shows those games in the list of Review, with the moves in a chip over the list. Back leads to the page where I left it, by the arrow and on Android. (TC-DR22p)
+- A move that leads to one of my trouble spots says so. (TC-DR22g, TC-DR22k)
+- Where the app has a lesson or a side line for the position, its button stands under the moves; the lesson's arrow leads back to the page. (TC-DR22h, TC-DR22q)
+- One or two lines say in plain words how I stood after ten moves in these games and which move the engine likes. Nothing waits for them, they have their own place, and the engine is not asked while a review runs. (TC-DR22i, TC-DR22u)
+- I come here from a row of From your games on Train your openings, at that opening, and from a card on Trouble spots, at its position. (TC-DR22f, TC-DR22k, TC-DR22s)
+- Sideways, on an iPad and on a computer the moves stand beside the board. The board never moves or changes its size, and nothing is cut. (TC-DR22l, TC-DR22m)
+- With no games and with three the page says what is so, and with 500 it is there in half a second. (TC-DR22t, TC-DR22j)
+- The page works without a connection and keeps nothing on the phone, so the next player on it finds nothing of mine there. (TC-DR22o, TC-DR22k)
 
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
@@ -3748,6 +3765,15 @@ As a player whose games turn on one move that nobody looked at twice, I practice
 - The looks come from my own reviewed games: a slip gives away 2.5 or more, a fine move costs 0.3 at the most, and a game that was lost or won anyway is left alone. A round holds as many of my own as the other rules allow, from the first round on; a ready one takes only a place that is left, and the row says "Reading your games" where that takes longer than a moment. With no reviewed game sixty-four ready ones come, each read by the engine at depth 18, and they need no connection. (TC-DR18a, TC-DR18f, TC-DR18h, TC-DR18v)
 - The ones I missed come back in the very next round, as many as it holds and the others in the one after, and a round counts as one of the day's puzzles. (TC-DR18g, TC-DR18u)
 - The board keeps its place and its full size from the first look to the last. (TC-DR18q, TC-DR18t)
+### US-R441 What I let through: why I should look twice, and where I practice it
+*Added in batch 18 (#557, builder seat B39), jobs/what-you-let-through-opens-look-twice-2026-12-24 (DR21), his answer C to question 320, take 2, at 5:09pm ET on 24 Dec 2026: a card on Trouble spots with his own numbers. The round it opens is US-R425's, the page US-R381's.*
+As a player who loses most of his games by one move, I see in how many of them that move let the other side win something at once, and the button under the number is the training for it.
+- The first card of Trouble spots, in Look twice's purple, is called What you let through. It says in how many of my games a move of mine let the other side win something at once, how those games ended, in the bar and in words, and "A piece for nothing, a mate or a fork that you did not see coming." (TC-DR21e, TC-DR21p)
+- Such a move cost me ten of a hundred chances to win or more, and the best answer to it wins at once: a piece that nothing guards, worth two pawns or more beyond what my move took; or a mate in three at the most; or a fork, a pin, a skewer, a double or a discovered attack. A plain trade, a guarded piece and a move I had no choice about do not count, and it counts whether the other side saw it or not. (TC-DR21a, TC-DR21b, TC-DR21c)
+- The numbers come out of the reading this page does of my games anyway: a stored review where there is one, else the quick look of the phone's own engine, once for each game, never beside a review or a game. Nothing on the page waits for it, and nothing under the card moves when the numbers come. (TC-DR21d, TC-DR21i, TC-DR21q, TC-DR21u)
+- A tap on the numbers opens the games behind them, each with the move and what it let through ("4...g6 let through Nxf7, a fork."), and a game opens on that move. (TC-DR21f, TC-DR21r)
+- "Look twice: ten quick looks" opens a round that takes these moves of mine first and asks "Is it safe?" about them, each position once however many of my games came to it. Its sentence says what the answer does on the board, and is true there. The ready ones take only the places that are left. Back leads to the same page. (TC-DR21g, TC-DR21h, TC-DR21t)
+- With fewer than three such games, or with no game at all, the card is a small one: Look twice, "Did they slip? Is your move safe?" and the button, which works. The row on the Puzzles page stays as it was. (TC-DR21s, TC-DR21t)
 ### US-R423 Wins that got away are counted from my own games
 *Added in batch 18 (#557, builder seat B22), jobs/wins-that-got-away-are-counted-from-your-own-games-2026-12-24 (DR15), the first screen of the picture on question 308, his yes at 11:37am ET on 24 Dec 2026: as drawn, the card that counts them and the practice where he wins them. The practice is US-R424; the page it stands on is US-R381's.*
 As a player who often had the game in hand, I see how many of those games I won, and which ones got away.
@@ -5022,3 +5048,15 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
+
+### US-R440 My week on one page says whether it gets better
+*Added in batch 18 (#557, builder seat B38), jobs/your-week-on-one-page-2026-12-24 (HM25), the picture on question 326, his yes at 5:11pm ET on 24 Dec 2026: as drawn. What it counts are US-R423's wins that got away, US-R426's level endings, US-R433's moves made too fast, US-R441's moves that let something through and US-R381's trouble spots.*
+As a player who practices to get better, I want one page a week that tells me how the week went, what improved and what still costs me games, in words my own games bear out.
+- The line Your progress on Review opens the page Your week. It shows the last whole week, Monday to Sunday by my phone's clock, beside the week before it; until I have one it shows the days so far and says so. (TC-HM25b, TC-HM25c, TC-HM25d)
+- My games: how many, how they ended, and the same of the week before. (TC-HM25a, TC-HM25p)
+- One card says what got better: the thing whose share went up most, with five games or more behind it in both weeks. One says what is still there: what cost me most games, with the button of the training made for it. (TC-HM25f, TC-HM25g, TC-HM25s)
+- With fewer than five games in either week neither card stands, and the page says how many it needs. (TC-HM25e, TC-HM25q)
+- No sentence says that something changed unless its own numbers show it: each card gives both weeks' counts. Nothing on the page is unkind. (TC-HM25f, TC-HM25g, TC-HM25h)
+- What I practiced: the seven days, how many puzzles, lessons and drills, and what comes back this week. (TC-HM25k, TC-HM25l, TC-HM25u)
+- My totals and my badges, which that line opened before, stand under the week. (TC-HM25p, TC-HM25v)
+- From Monday on the line says that my week is ready, until I have opened it. No alert, no mail, and nothing of it leaves the phone. (TC-HM25m, TC-HM25t, TC-HM25u)
