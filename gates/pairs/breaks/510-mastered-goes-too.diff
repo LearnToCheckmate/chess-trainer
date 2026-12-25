@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 408e772e..5e7aa258 100644
+index d2ed71a..aece4a8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13753,7 +13753,7 @@ function AppMain(){
-      When it arrives after all the form closes; when he has left the form before that, it is taken back. */
-   const tourDraftRef=useRef(null);
+@@ -14861,3 +14861,3 @@ function AppMain(){
    /* batch 18 LS26: LEARNED goes by itself too, fading over its last 0.3 s; it lay over the finish card, and Next lesson, until Keep going was tapped. MASTERED stays until it is tapped. */
 -  useEffect(()=>{if(celebrate&&(celebrate.kind==='bank'||celebrate.kind==='learned')&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
 +  useEffect(()=>{if(celebrate&&CELEB_MS>0){const t=setTimeout(()=>setCelebrate(null),CELEB_MS);return ()=>clearTimeout(t);}},[celebrate]);
    // #547 item (115): only the ACKNOWLEDGEMENTS and transient statuses time out; an explanation ('Move not saved (...)',
-   // 'Game created. Send ... your invite code', 'That position needs a fix', 'Could not copy the link') stays, gains a close
-   // control, and the next move on the board clears it.

@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index d2d4683..4b443b2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18483,3 +18483,3 @@
-   const _hw=(n)=>(hbig&&homeFit.z<1)?Math.max(n,Math.ceil(121/homeFit.z)/10):n;
+@@ -21340,3 +21340,3 @@ function AppMain(){
+   const _ip44=Math.max(0,Math.ceil((18-68*_hf)*10)/10);   /* batch 18 (gate 26): what the pieces at the top of a phone's Home lack of 44 where Home needs the room (HomeIntro stands 26 to 94 tall with it): the tap that makes them fall again reaches that much up into the page's empty edge, and nothing that is drawn moves */
 -  const _cl44=(hb&&!hLand&&!hSide)?Math.max(0,Math.ceil((44/(hbig?homeFit.z:1)-39)*5)/10):0;   /* batch 18 B8 (the orchestrator's look at the finished screens beside his pictures, 24 Dec 2026): on an iPad and a computer, what the coach line's 39 lacks of 44 on the glass, half of it over the line and half under. It grows into the gaps round it, so nothing else of Home moves */
 +  const _cl44=(hb&&!hLand&&!hSide)?0*Math.max(0,Math.ceil((44/(hbig?homeFit.z:1)-39)*5)/10):0;   /* batch 18 B8 (the orchestrator's look at the finished screens beside his pictures, 24 Dec 2026): on an iPad and a computer, what the coach line's 39 lacks of 44 on the glass, half of it over the line and half under. It grows into the gaps round it, so nothing else of Home moves */
    /* THE COACH'S DOOR IS ON HOME WHEREVER HOME IS [#557, batch 18 B11; gate 525 TC-LS27-04 red on the merged tree, 23 Dec 2026]. The coach line is the only way to

@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index b9a1e39..92431d5 100644
+index d2ed71a..cbe5fa2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19174,5 +19174,5 @@ function AppMain(){
-   const onBackRef=useRef('');useEffect(()=>{const C=window.CTCloud,uid=cloudUser&&cloudUser.uid;if(!uid||!syncPulled||!C||!C.gameLast||pendingJoin||ctOffline()||onBackRef.current===uid||onBackRef.current==='own')return;onBackRef.current=uid;
+@@ -20458,3 +20458,3 @@ function AppMain(){
      Promise.resolve(C.gameLast()).then(gs=>{let done=[];try{done=JSON.parse(localStorage.getItem('ct_rated')||'[]');}catch(e){}const b=onlineBack(gs,uid,Date.now(),Array.isArray(done)?done:[]),me=cloudUserRef.current;
 -      if(!b||onBackRef.current!==uid||onlineGameRef.current||!me||me.uid!==uid)return;setMyColor(b.color);onlineWatch(b.id,b.color);},()=>{if(onBackRef.current===uid)onBackRef.current='';});},[cloudUser,syncPulled,netOn,pendingJoin]);
 +      return;},()=>{if(onBackRef.current===uid)onBackRef.current='';});},[cloudUser,syncPulled,netOn,pendingJoin]);
    const resumeGame=(code)=>{setOnlineErr('');setOnlineInfo('Opening your game…');onlineJoin(code);};
-   /* PL11: the board of an online game, replayed from the moves in its record (every online game starts from the initial position); the board on

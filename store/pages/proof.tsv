@@ -154,7 +154,7 @@ game-why	code	index.html	C._gameList = async function(){	both players find their
 game-where	code	index.html	await setDoc(doc(db,'games',code), build(code)); return code;	one document for each game
 game-seen	code	firestore.rules	allow get: if signedIn() && (resource == null || isPlayerOf(resource.data) || resource.data.status == 'waiting');	the two players, and anyone with the code while it waits
 game-seen	code	firestore.rules	allow list: if false;	nobody can list the games
-game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a game with moves cannot be deleted by either player
+game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || (resource.data.get('moves', []).size() == 0 && !isTour(resource.data)));	a game with moves cannot be deleted by either player
 game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name and photo
 game-remove	code	index.html	if(Array.isArray(g.chat)&&g.chat.some(his)) upd.chat=g.chat.filter(function(m){ return !his(m); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
@@ -203,13 +203,17 @@ rep-long	code	index.html	await step('blocks', async function(){	or deleted with 
 rep-long	none	functions/index.js functions/alerts.js	collection("reports")	nothing removes a report by itself
 rep-remove	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends
 rep-remove	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
-to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at})	the record
-to-what	code	chess.jsx	const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;	a player in it
-to-why	code	chess.jsx	const ids=((sel.players)||[]).map(p=>p.uid);	the pairings are made from the list of players
-to-where	code	firestore.rules	      allow read: if signedIn();\n      allow create: if signedIn() && request.resource.data.host == me()	every signed-in player may read it
-to-long	none	chess.jsx index.html	tourLeave|tourDelete	the app has no other way out of a tournament
-to-remove	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	the ones he hosts
-to-remove	code	index.html	return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})	his place in others
+to-what	code	index.html	tx.set(ref, {v:2, name:_text(d.name,40), host:u.uid, format:'everybody', tc:d.tc, status:'open', players:[_tme(u)], ids:[u.uid]	the record, as he makes it
+to-what	code	index.html	const p={uid:u.uid,name:_text(u.displayName||'Player',80),photo:_text(u.photoURL||'',1000)};	a player in it
+to-what	code	index.html	if(n==='res') w.push('pair',[+k[0],+k[1]]);	the result of a game
+to-why	code	chess.jsx	const tourPairs=(n,r)=>{	who meets whom follows from the list of players
+to-why	code	chess.jsx	const tourTable=(t)=>{	and the table from the results
+to-where	code	firestore.rules	      function isNew() { return resource.data.get('v', 0) == 2; }\n      allow read: if signedIn();	every signed-in player may read it
+to-long	code	functions/index.js	collection("tournaments").where("status", "==", "open").limit(500).get(), old = wait.docs.filter((d) => {	nightly, once a day: one that has waited for two days goes
+to-long	code	firestore.rules	allow delete: if signedIn() && (isNew() ? resource.data.status == 'open' && resource.data.ids == [me()]	one that was started is deleted by nobody
+to-long	none	functions/index.js functions/leftovers.js	where("status", "==", "over")|where("status", "==", "live")	and by nothing of ours
+to-remove	code	chess.jsx	{n===1?'Cancel this tournament':'Leave'}</button>}	the button, before the start
+to-remove	code	index.html	'players',put(raw.players,{uid:'',name:'Deleted player',photo:''})]	his name, his photo and his ID, once it runs or is over
 near-what	code	chess.jsx	const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;	a tenth of a degree is about 11 km; rounded before it is sent
 near-what	code	chess.jsx	await nearbyOn('zip:'+nearbyArea(z));	only the area of a postcode
 near-what	code	chess.jsx	if(/^\\d{5}(-?\\d{4})?$/.test(t))return t.slice(0,3);	three digits of a US ZIP code
@@ -249,7 +253,7 @@ note-when	code	functions/index.js	if (NT.isAsk(req.data)) return {on: true};	whi
 note-when	code	chess.jsx	data-ct="problem-goes"	the line above Send that says what goes along
 note-when	code	chess.jsx	await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,	a note goes from the button Send and from nowhere else in the sheet
 note-what	code	functions/note-shape.json	"keys": ["v", "id", "uid", "kind", "note", "ctx", "fen", "ts", "build", "picture", "reply", "status"],	all that a note holds; v, id and status are the shape's own number, the note's own number and open or done
-note-what	code	chess.jsx	return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',placeName(at)	the line that goes along: version, screen, size, lesson, puzzle, move, grade, sentence, moves
+note-what	code	chess.jsx	return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',(/\/drill/.test(at)?drillTitle()	the line that goes along: version, screen, size, lesson, puzzle, move, grade, sentence, moves
 note-what	code	chess.jsx	['error',noteCut((er&&er.message&&txt.indexOf(er.message)<0	the error, from the page the app shows when it has stopped
 note-what	code	functions/index.js	req.auth && req.auth.uid ? {uid: req.auth.uid, person: personOf(req.auth)} : null	the user ID, from the sign-in and not from the note
 note-what	code	chess.jsx	const to=rep?(mail||addr.trim()):''	the address only with its tick
@@ -462,8 +466,8 @@ d-friends	code	index.html	await step('friendReqs to', function(){	received
 d-friends	code	index.html	await step('friends', function(){ return delAll(	friendships
 d-friends	code	index.html	await step('usernames', async function(){	the username
 d-friends	code	index.html	await step('blocks', async function(){	the players he blocked (ON8)
-d-tournaments	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	hosted
-d-tournaments	code	index.html	return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})	joined
+d-tournaments	code	index.html	ps.push((t.status==='open' ? C._tourLeave(d.id) :	before the start he goes from the list; the last one in it takes it along
+d-tournaments	code	index.html	'players',put(raw.players,{uid:'',name:'Deleted player',photo:''})]	afterwards the name, the photo and the ID go
 d-invites	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	invites
 d-invites	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	call details
 d-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	name and photo
@@ -478,7 +482,9 @@ d-device	code	chess.jsx	_startOver=(async()=>{if(wipe)try{await ctDeviceWipe({..
 d-device	code	chess.jsx	const CT_WIPE_KEEP=new Set([	the settings that stay
 k-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name they show
 k-games	code	index.html	upd[seat].uid=uid; try{ await updateDoc(ref, upd); }	where the database rules that are live refuse a seat without its user ID, the ID stays beside the new name (AC14); older deletions left it too
-k-games	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a played game is never deleted
+k-games	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || (resource.data.get('moves', []).size() == 0 && !isTour(resource.data)));	a played game is never deleted
+k-games	code	firestore.rules	allow delete: if signedIn() && (isNew() ? resource.data.status == 'open' && resource.data.ids == [me()]	a tournament that was started is never deleted (PL19)
+k-games	code	index.html	'players',put(raw.players,{uid:'',name:'Deleted player',photo:''})]	and shows "Deleted player" in his place
 k-counts	code	index.html	swept=(await Promise.race([C._leftovers(),	the app asks, in the middle of the deletion, and goes on after ten seconds (AC23)
 k-counts	code	functions/leftovers.js	...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),	our server removes each count under his ID
 k-counts	code	functions/index.js	where("day", "<", utcDay(Date.now() - 86400000))	those of that day: every night whatever is older than yesterday goes (SS3)

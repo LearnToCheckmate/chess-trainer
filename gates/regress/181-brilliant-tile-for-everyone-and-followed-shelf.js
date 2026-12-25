@@ -180,7 +180,7 @@ L.run(async()=>{
      await b.page.locator('[data-ct="bril-lib-go"]').click({timeout:3000}).catch(()=>{});await b.settle(1500);const d=await drill(b);const bd0=await b.board();
      L.say(!d.lib&&d.counter==='Card 1 of 2 \u25be \u2728 peterpatzer'&&d.cut!==null&&d.cut<=0.5,geo+' TC-R250i the drill\'s header names the player ("'+d.counter+'"), whole');
      const TALL=d.vh>=740;
-     L.say(TALL?/White to move\. Played by peterpatzer\. Find the brilliant move\.$/.test(d.top||''):/🎯 White to move$/.test(d.top||''),geo+' TC-R250i '+(TALL?'the goal names whose move it was':'on a phone under 740 tall the goal is the one line his own cards have')+' ("'+(d.top||'').slice(-60)+'")');
+     L.say(TALL?/White to move\. Played by peterpatzer\. Find the brilliant move\.$/.test(d.top||''):/(^|\s)White to move$/.test(d.top||''),geo+' TC-R250i '+(TALL?'the goal names whose move it was':'on a phone under 740 tall the goal is the one line his own cards have')+' ("'+(d.top||'').slice(-60)+'")');
      let solved=true;try{await b.move('e4','h7',0);await b.settle(2500);}catch(e){solved=false;}
      const d2=await drill(b);const bd1=await b.board();
      L.say(solved&&/^(🎉\s*)?peterpatzer gave up the bishop/.test(d2.msg||'')&&!/\byou\b/i.test((d2.msg||'').replace(/^🎉\s*/,'').split('.')[0]),geo+' TC-R250i Bxh7+ solves it and the explanation names the player, not "you" ("'+(d2.msg||'').slice(0,80)+'")');

@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/516-one-place-holds-the-apps-name.js - THE APP'S NAME, ADDRESS AND SELLER STAND IN ONE FILE, AND EVERY PLACE THAT SHOWS ONE TAKES IT FROM THERE. TC-WB1a..s.
+// gates/regress/516-one-place-holds-the-apps-name.js - THE APP'S NAME, ADDRESS AND SELLER STAND IN ONE FILE, AND EVERY PLACE THAT SHOWS ONE TAKES IT FROM THERE. TC-WB1a..u (r is gate 161's).
 //
 // WHY [batch 18 #557 B3, WB1; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23; his question 217 (the website, then Google Play, then the App Store) and
 // question 219, the name; he picked it on 24 Dec 2026, question 321; US-R329]: the name stood in ten places of chess.jsx and in six pages, the address in three files, so a new name would have
@@ -19,10 +19,12 @@
 //          filled with six other values, the settings line of the bundle is taken out, and what then still says the first name, today's name or the address was typed. Names that only
 //          look like it stay (TECH below, each with its reason): what his phone has stored under them, and the Firebase project, cannot be renamed. The names the app had before (GONE) are
 //          looked for in the same files.
-//  TC-WB1r THE THREE ADDRESSES are what they are today: "address" is the one the app answers at, "nextAddress" the one he bought on 24 Dec 2026, and "formerAddress" is empty; from the day of the
+//  TC-WB1u THE THREE ADDRESSES are what they are today: "address" is the one the app answers at, "nextAddress" the one he bought on 24 Dec 2026, and "formerAddress" is empty; from the day of the
 //          move on "address" is the next one and "formerAddress" today's. No other pair passes, so the two cannot swap by accident. And neither the app nor the functions hold the next one.
 //  TC-WB1s EVERY DOOR THAT HANDS OUT A LINK makes it from "address", so a link a player shares today opens today: Share the app, the invite to an online game, the link of a shared move or review
 //          (shareUrl), the link of an alert. DOORS names them; a use of the address that is on no list is red until its door is named there (a game of three minutes against a friend, when it comes).
+//  TC-WB1t NO PAGE IS A DRAFT ANY MORE (his answer 345 A of 24 Dec 2026): none of the six pages calls itself one or has a gap typed by hand (a value of app-settings.json that is still empty is
+//          marked by the element that waits for it), the terms name the law of New Jersey, United States, the refunds page its 14 days, and the menu says nothing about drafts.
 // WHAT A PERSON SEES TODAY:
 //  TC-WB1g a value that is still empty is a marked gap on each page that waits for it: its own words, class ph, the gap's yellow, and nothing made up. A place that has
 //          something true to say without its value (data-app-else: the maker, until the company exists) says that, in the page's own colour.
@@ -47,6 +49,8 @@
 // The look with TODAY's values against the tree before the job is not a line of this gate: it was compared once, claude/agents/shots/557-wb1-same-before-and-after.txt.
 // CONTROL-RECORD: ec3d60d5 2026-12-24 total=7 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds (a new address in app-settings.json and nothing else) on this tree, with the bundle built before it (05ab46e9f4c7): TC-WB1c, TC-WB1d and TC-WB1e red (four files, the picture's page and the bundle still say the old address), the other four lines green. The lines that need a browser and the two other breaks are the pairs run's.
 // CONTROL-RECORD: 0460b3f5 2026-12-24 total=8 red=1 scope=env:CT_G516_ONLY=files how=the break 516-the-app-is-made-by-itself (the support page says '<name> is run by <seller>' again, and with no company the seller reads as the name): TC-WB1q red, the other seven green.
+// CONTROL-RECORD: 7a98bf13 2026-12-25 total=10 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds, again after WB17 took the address off the shared picture: TC-WB1c, TC-WB1e and TC-WB1r red (the picture no longer says an address, so TC-WB1d stays green), the other seven green.
+// CONTROL-RECORD: f4899402 2026-12-24 total=11 red=1 scope=env:CT_G516_ONLY=files how=the break 516-a-page-is-a-draft-again (the refunds page calls itself a draft and has its gap again): TC-WB1t red; the break 516-the-invite-names-the-next-address: TC-WB1s red; 516-the-name-is-typed-by-hand-again: TC-WB1f red; each time the other ten green. And 516-the-two-addresses-are-swapped (the app would answer at the next address today): total=11 red=3, TC-WB1u red and with it TC-WB1c and TC-WB1e, the same after node gates/app-settings.js write, which refuses the pair too. The day of the move as README.md says it (two lines) leaves TC-WB1u green.
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const A=require('../app-settings'),HIS=require('../drive/his-picture');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
@@ -119,11 +123,17 @@ function theFiles(){
    L.say(n>300&&!twice.length,'TC-WB1q none of the '+n+' sentences of the pages names the app twice ("'+S.name+' is made by '+S.name+'")'+(twice.length?': '+twice.slice(0,3).join(' | '):''),twice);}
   {const before=S.formerAddress===''&&S.address===FIRST.address&&!!S.nextAddress&&S.nextAddress!==S.address,after=S.address===S.nextAddress&&S.formerAddress===FIRST.address;
    const lines=['chess.jsx','functions/index.js'].map(f=>[f,(/^const APP_SET=(\{.*\});/m.exec(fs.readFileSync(path.join(ROOT,f),'utf8'))||[])[1]||'']),holds=lines.filter(([,t])=>!t||A.NOT_IN_APP.some(k=>t.includes('"'+k+'"'))||(before&&t.split(S.email||'\n').join('').includes(A.values(S).nextDomain))).map(x=>x[0]);
-   L.say((before||after)&&!holds.length,'TC-WB1r the three addresses are not mixed up: '+(after?'the app has moved to '+S.address+' from '+S.formerAddress:'the app answers at '+S.address+' today, and goes to '+(S.nextAddress||'NOWHERE')+' later')+(before||after?'':' - THAT IS NEITHER TODAY NOR THE DAY AFTER THE MOVE')+'; the app and the functions do not hold the next one'+(holds.length?' - BUT '+holds.join(', ')+' does':''),{address:S.address,former:S.formerAddress,next:S.nextAddress,holds});}
+   L.say((before||after)&&!holds.length,'TC-WB1u the three addresses are not mixed up: '+(after?'the app has moved to '+S.address+' from '+S.formerAddress:'the app answers at '+S.address+' today, and goes to '+(S.nextAddress||'NOWHERE')+' later')+(before||after?'':' - THAT IS NEITHER TODAY NOR THE DAY AFTER THE MOVE')+'; the app and the functions do not hold the next one'+(holds.length?' - BUT '+holds.join(', ')+' does':''),{address:S.address,former:S.formerAddress,next:S.nextAddress,holds});}
   {const src={},off=[];for(const f of ['chess.jsx','functions/index.js'])src[f]=fs.readFileSync(path.join(ROOT,f),'utf8');
    for(const [k,f,re] of [...DOORS,...USES]){const n=(src[f].match(re)||[]).length;if(n!==1)off.push(k+' stands '+n+' times in '+f);src[f]=src[f].replace(re,'');}
    for(const f in src)for(const m of src[f].matchAll(/APP_SET\.address\b/g))off.push(f+' line '+(src[f].slice(0,m.index).split('\n').length)+' uses the address and is on no list: "'+src[f].slice(Math.max(0,m.index-50),m.index+40).replace(/\s+/g,' ')+'"');
    L.say(!off.length,'TC-WB1s each of the '+DOORS.length+' doors that hand out a link makes it from the address the app answers at today ('+DOORS.map(d=>d[0]).join('; ')+')'+(off.length?' - BUT: '+off.join(' | '):''),off);}
+  {const six=[...PAGES,'support.html','licenses.html'],bad=[];let read=0;
+   for(const f of six){let h='';try{h=fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){}const body=h.replace(/<!--[\s\S]*?-->|<(style|script)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<(\w+)\b[^>]*\bdata-app="[^"]*"[^>]*>[\s\S]*?<\/\1>/g,'\u00b7'),t=body.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+     if(t.length>600)read++;const d=/.{0,40}\bdrafts?\b.{0,20}/i.exec(t),gap=/\[(?:to be|in brackets)[^\]]*\]?/i.exec(t);if(d)bad.push(f+' calls itself a draft: "'+d[0].trim()+'"');if(gap||/<\w+\b[^>]*\bclass="[^"]*\bph\b/.test(body))bad.push(f+' has a gap typed by hand'+(gap?': '+gap[0]:''));
+     const fact={'terms.html':/governed by the laws of New Jersey, United States, without regard/,'refund.html':/contact us within 14 days of that charge, we will review/}[f];if(fact&&!fact.test(t))bad.push(f+' does not say his answer');}
+   if(/legal pages[^"'`<]{0,30}draft/i.test(js))bad.push('the menu calls the pages drafts');
+   L.say(read===six.length&&!bad.length,'TC-WB1t none of the '+read+' pages is a draft any more or has a gap typed by hand, the terms name the law of New Jersey, United States, the refunds page its 14 days, and the menu says nothing about drafts'+(bad.length?' - BUT: '+bad.join(' | '):''),{read,bad});}
   const g=own?finds(js.replace(own.text,''),w,false):finds(js,w,false);L.say(!g.length,'TC-WB1f nor in the bundle, once its settings line is out'+(g.length?': '+g.join(' | '):''),g);
   L.note(A.sayEmpty(S));return S;
 }

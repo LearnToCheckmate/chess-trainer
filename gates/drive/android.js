@@ -27,7 +27,7 @@ const SCREENS=[
   S('a game over',1,b=>P.states['cpu-resigned'](b)),S('two players',1,b=>P.states['pp-1'](b)),S('two players, mate',1,b=>P.states['pp-mate'](b)),
   S('a puzzle',1,b=>Z.states['train'](b)),S('a puzzle\'s hint',1,b=>Z.states['train-hint'](b)),S('a puzzle solved',1,b=>Z.states['train-solved'](b)),S('a puzzle\'s wrong move',1,b=>Z.states['train-fail'](b)),
   S('a lesson',1,b=>D.states['demo-m4'](b)),S('a lesson\'s end',1,b=>D.states['demo-end'](b)),S('a lesson\'s practice',1,b=>D.states['practice-m0'](b)),S('a lesson\'s wrong move',1,b=>D.states['practice-wrong'](b)),S('a lesson done',1,b=>D.states['practice-complete'](b)),S('a lesson\'s long note',1,b=>D.states['longnote'](b)),
-  S('Tactics',1,b=>D.states['tactics'](b)),S('Strategy',1,async b=>{await D.states['tactics'](b);await D.tapBtn(b,/^Strategy$/,600);}),S('a tactic\'s practice',1,async b=>{await D.states['tactics'](b);await b.tapCt('tactics-practice',900);}),
+  S('Tactics',1,b=>D.states['tactics'](b)),S('Strategy',1,async b=>{await D.states['tactics'](b);await D.tapBtn(b,/^Strategy$/,600);}),S('a tactic\'s practice',1,async b=>{await D.states['tactics'](b);await b.move('e4','f6',1600);await b.move('f6','d7',1200);await b.page.locator('[data-ct="tactics-practice"]').first().click({timeout:8000});await b.settle(900);} /* TS11: the button comes when the example is solved, as the last line of the bubble on a short page */),
   S('First steps',1,async b=>{await F.openCourse(b);}),S('the notation page',1,b=>tapTile(b,'Read chess notation')),
   S('a great game',1,async b=>{await H.states['discover'](b);await b.tapCt('disc-great',700);await b.page.locator('[data-ct="great-row"]').first().click();await b.page.waitForFunction(()=>/What did/.test((document.querySelector('[data-ct="pz-msg"]')||{}).textContent||''),null,{timeout:12000});await b.settle(600);}),   // LS45
   S('a review',1,b=>R.states['moves-ply31'](b)),S('a review\'s start',1,b=>R.states['moves-ply0'](b)),S('a review\'s end',1,b=>R.states['moves-last'](b)),S('its analysis board',1,b=>R.states['analysis'](b)),S('its why sheet',1,b=>R.states['why-open'](b)),
@@ -44,16 +44,25 @@ const SCREENS=[
 /* A CONTROL UNDER 44 THAT STAYS, with its reason: found by [its hook] and its words. */
 const STAY=[
   {re:/^(O-O(-O)?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?)[+#]?(!!|!|\?|\?\?|\?!|!\?)?$/,why:'a move in a row of moves: in a Coach mode game the whole row takes its tap, for the nearest move and 44 tall (TC-LY31d); in the strip of Review it is 44 tall and as wide as its letters (TC-LY34b). The words of gate 475'},
+  {re:/^\[tactics-tab-(motifs|strategy)\]/,on:/^Strategy$/,at:/^360x672$/,why:'the bubble with the lesson of an idea starts 3 points inside their tap area there, so 41 of the 44 take a tap until it is closed'},
   {re:/^\[eval-graph-dot\]/,why:'a marked point on the graph of a review, which is one target as wide as the board: a tap beside a point opens the move that stands there (RV59, gate 482). The words of gate 475'}];
 /* WHERE THE ROWS ROUND A BOARD LEAVE IT LESS THAN THE PAGE'S WIDTH: the least it may be there, measured on the tree this file was written on. A page and a screen not named here give the board all of it. */
 // {page: [{on: which screens, w: the least it may be, why}]}. The two pages are an open folding phone in Chrome, nearly as tall as wide: under a board of the whole width there would be no room for a single row.
 const SQUARE_GAME='the page is about as tall as it is wide, and the rows are at their least: 46 for the top row, 24 for each player\'s bar (one line), 44 for the buttons, the move list behind its button';
 const SQUARE_PUZZLE='the page is about as tall as it is wide, and what stands round a puzzle\'s board is its top row with the count, the one line that says what to do, and the row of buttons';
+const NOTE_LOW='the lowest page of all: the note over the board keeps three lines to read, the moves under it one line, and the row of buttons its 44',CARD_LOW='the lowest page of all: the card over the board keeps its two tabs and one line of the task, and the row of buttons its 44';
+const SQUARE_LESSON='the page is about as tall as it is wide: the note keeps three lines, the moves one, and the row of buttons its 44',SQUARE_CARD='the page is about as tall as it is wide: the card with the two tabs and the task, and the row of buttons, stand over and under the board';
 const LIMIT={
-  '673x673':[{on:/^two players/,w:531,why:SQUARE_GAME},{on:/^a game/,w:521,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:514,why:SQUARE_PUZZLE}],
-  '690x749':[{on:/^two players/,w:607,why:SQUARE_GAME},{on:/^a game/,w:597,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:590,why:SQUARE_PUZZLE}]};
+  '360x512':[{on:/^a lesson/,w:289,why:NOTE_LOW},{on:/^(Tactics|Strategy)$/,w:326,why:CARD_LOW}],
+  '375x553':[{on:/^a game, its bar at the left/,w:353,why:'he set the evaluation bar to the left of the board, where it takes 22'}],
+  '673x673':[{on:/^two players/,w:531,why:SQUARE_GAME},{on:/^a game/,w:521,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:514,why:SQUARE_PUZZLE},{on:/^a lesson/,w:428,why:SQUARE_LESSON},{on:/^(Tactics|Strategy)$/,w:487,why:SQUARE_CARD}],
+  '690x749':[{on:/^two players/,w:607,why:SQUARE_GAME},{on:/^a game/,w:597,why:SQUARE_GAME+', and 10 for the evaluation bar'},{on:/^a puzzle/,w:590,why:SQUARE_PUZZLE},{on:/^a lesson/,w:493,why:SQUARE_LESSON},{on:/^(Tactics|Strategy)$/,w:563,why:SQUARE_CARD}]};
 /* WHAT THE LAYOUT READER FINDS AND IS MEANT TO BE SO, by kind and words. */
-const MEANT=[];
+const MEANT=[
+  {re:/^the column beside the board \d+$/,on:/^a lesson/,why:'held sideways on a low page the column of a lesson holds more than the page is tall: the note, the moves and the plans. It scrolls in itself, and More below says so and brings it up (gate 48)'},
+  {re:/^overlap \| \[lesson-finish-(again|close)\] .* x \[lesson-(prev|next)-lesson\] /,on:/^a lesson done$/,why:'the card at the end of a lesson stands over the two rows of buttons, whose place it takes until it is answered or closed'},
+  {re:/^overlap \| \[lesson-bubble-note\] .* x \[lesson-bubble-more\] /,why:'the last line of a note that is longer than its box fades under the word more, which shows the whole of it'},
+  {re:/^cut \| \[tactics-strat-text\] /,on:/^Strategy$/,at:/^360x512$/,why:'the card that is read there is the white bubble; this one lies wholly under it'}];
 const CLEAR=['ct_keptgame','ct_mymistakes','ct_lastlesson','ct_daily3','ct_learnprog','ct_tacplace','ct_tacsolved','ct_firststeps','ct_lineintro'];
 async function reach(b,s){await b.page.setViewportSize({width:360,height:672});await b.open();await store(b,Object.assign({ct_welcome:'harness'},Object.fromEntries(CLEAR.map(x=>[x,null]))));await s.go(b);await b.settle(500);}
 /* THE PAGE HAS ITS SIZE AND STANDS STILL: the board's box, and how tall the page is, the same for ten frames; the app fits a page to a new size within a few. ms: wait that long instead */
@@ -88,24 +97,53 @@ function judge(s,p,m){const f={cut:m.found.concat(m.behind).filter(x=>!named(MEA
 /* A GAME STARTED ON ITS PAGE (block G). The walk reaches a screen on one page and then gives the page its size; a phone has its size from the start, and there the final read of 24 Dec 2026 saw what a
    page resized forgives (layout-home-1 and -7): a game's board 256 of 360, and one drawn smaller for a frame that then grew. start() opens the app on the page, starts a game by real taps, makes a
    move, and gives the reading of the walk with mv: where the board stood, in every painted frame in which it was in sight, one entry for each place and size. */
-const START=['w360h512','w375h553','w360h568','w393h659','w585h746','w673h673','w690h749'].map(g=>pg(L.GEOS[g].label.replace(/^\S+ /,''),g,true)).flatMap(p=>[{k:'two players',p},{k:'a game',p}]).concat({k:'two players with a clock',p:PAGES[0]});
-const REC=()=>{const M=window.__mv=[];let last='';const f=()=>{try{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>[d,d.getBoundingClientRect()]).filter(q=>q[1].width>=150).sort((a,b)=>b[1].width-a[1].width)[0];
+const START=['w360h512','w375h553','w360h568','w393h659','w585h746','w673h673','w690h749'].map(g=>pg(L.GEOS[g].label.replace(/^\S+ /,''),g,true)).flatMap(p=>[{k:'two players',p},{k:'a game',p}]).concat({k:'two players with a clock',p:PAGES[0]},{k:'a game, its bar at the left',p:pg('375x553','w375h553',true)});
+const REC=()=>{const M=window.__mv=[];let last='';const f=()=>{try{const g=!document.querySelector('[data-ct="play-ctlrow"],[data-ct="online-foot"]')?null /* the online page before its game is there: no row of a game's buttons */:[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>[d,d.getBoundingClientRect()]).filter(q=>q[1].width>=150).sort((a,b)=>b[1].width-a[1].width)[0];
     if(g){const q=g[1];let seen=0;for(const [x,y] of [[.06,.94],[.94,.94],[.5,.7]]){const h=document.elementFromPoint(q.left+q.width*x,q.top+q.height*y);if(h&&g[0].contains(h))seen++;}
       if(seen>=2){const k=[q.left,q.top,q.width].map(v=>Math.round(v*10)/10).join(' ');if(k!==last){last=k;M.push(k);}}}}catch(e){}requestAnimationFrame(f);};requestAnimationFrame(f);};
-async function start(b,x){await b.page.evaluate(()=>{try{localStorage.removeItem('ct_keptgame');}catch(e){}}).catch(()=>{});await b.page.setViewportSize({width:x.p.w,height:x.p.h});await b.open();await b.tile('Play');await b.settle(300);
-  if(x.k==='a game'){await P.tapBtn(b,/^Computer$/,300);await P.tapStart(b,900);await b.move('e2','e4',900);}
+async function start(b,x){await b.page.evaluate((left)=>{try{localStorage.removeItem('ct_keptgame');localStorage.setItem('ct_evalunder',left?'0':'1');}catch(e){}},/at the left/.test(x.k)).catch(()=>{});await b.page.setViewportSize({width:x.p.w,height:x.p.h});await b.open();await b.tile('Play');await b.settle(300);
+  if(/^a game/.test(x.k)){await P.tapBtn(b,/^Computer$/,300);await P.tapStart(b,900);await b.move('e2','e4',900);}
   else{await P.tapBtn(b,/^Pass & Play$/,250);await P.selectTime(b,x.k==='two players'?null:'5 min');await P.tapStart(b,700);await b.move('e2','e4',450);}
   const m=await read(b);m.mv=await b.page.evaluate(()=>window.__mv);return m;}
+/* AN ONLINE GAME ON ITS PAGE (block G, his answer of 24 Dec 2026: on the shortest pages its list of moves stands behind the button too, and whose move it is in the top row). The account and the other player are stand-ins:
+   he has White against example_player, 1.e4 e5 played, with a clock, or over days. window.__other(fields) is what the other side does. */
+const ONLINE=(days)=>{const me={uid:'u-me',name:'Sam Rivers'},W=[],doc={id:'g1',code:'ABCDE',status:'active',moves:['e4','e5'],chat:[],tc:days?{kind:'corr',days:3}:{kind:'live',init:600,inc:0},clk:days?null:{w:600000,b:600000},moveAt:Date.now(),turnAt:Date.now(),w:{uid:'u-me',name:'Sam Rivers',rating:1210},b:{uid:'u-them',name:'example_player',rating:1185}};
+  const tell=()=>W.forEach(cb=>cb(JSON.parse(JSON.stringify(doc))));window.__other=(d)=>{if(d.san){doc.moves=doc.moves.concat(d.san);doc.moveAt=Date.now();doc.drawBy=null;}else Object.assign(doc,d);tell();return doc.moves.join(' ');};
+  const base={ready:Promise.resolve(true),user:me,onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},load:async()=>null,save:async()=>true,gameJoin:async()=>({id:'g1',color:'w'}),gameWatch(id,cb){W.push(cb);setTimeout(tell,30);return ()=>{};},
+    gamePush:async(id,d)=>{Object.assign(doc,JSON.parse(JSON.stringify(d,(k,v)=>(v&&v.__srv)?Date.now():v)));setTimeout(tell,20);return true;},gameLeave(){},mmCancel(){},gameList:async()=>[],proWatch(cb){setTimeout(()=>cb(false),40);return ()=>{};}};
+  const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});};
+const LIVE=[['w360h512',0,1],['w375h553',0,1],['w375h553',1,1],['w375h667',1,0],['w393h659',1,0],['kunal761',1,0],['se',1,0]].map(([g,days,behind])=>({k:'an online game'+(days?' over days':''),days,behind,p:pg('',g,true)}));   // behind: the list of moves is behind its button there
+/* what the page says and where everything stands */
+const OLBOX=()=>{const r1=v=>Math.round(v*10)/10,q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.width,r.height].map(r1).join(' '):null;};
+  const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0].getBoundingClientRect(),mp=document.querySelector('[data-ct="moves-panel"]'),tu=document.querySelector('[data-ct="top-turn"]')||document.querySelector('[data-ct="moves-turn"]');
+  return {at:{board:[g.left,g.top,g.width].map(r1).join(' '),above:q('[data-ct="pbar-top"]'),below:q('[data-ct="pbar-bottom"]'),row:q('[data-ct="online-foot"]'),house:q('[data-ct="play-home"]'),menu:q('[data-ct="play-menu"]')},
+    turn:tu?tu.innerText.replace(/\s+/g,' ').trim():null,fits:!tu||[tu,...tu.children].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1),list:mp&&getComputedStyle(mp).visibility!=='hidden'&&mp.getBoundingClientRect().height>0?(mp.innerText||'').replace(/\s+/g,' ').trim():null,sheet:!!mp&&mp.getAttribute('data-sheet')==='1',
+    row:[...document.querySelectorAll('[data-ct="online-foot"] button')].map(e=>e.getAttribute('aria-label')||(e.innerText||'').trim())};};
+const same=(a,b)=>Object.keys(a.at).filter(k=>{const x=a.at[k],y=b.at[k];if(!x||!y)return x!==y;const X=x.split(' ').map(Number),Y=y.split(' ').map(Number);return X.some((v,i)=>Math.abs(v-Y[i])>0.6);}).map(k=>k+' '+a.at[k]+' > '+b.at[k]);
+/* opens the page at the invite, as a tapped alert does; gives the reading of the walk, then plays the game to its end: s is one reading for each step */
+async function online(b,x){const v=b.page.viewportSize();if(v.width!==x.p.w||v.height!==x.p.h)await b.page.setViewportSize({width:x.p.w,height:x.p.h});await b.open('index.html?g=ABCDE');await b.page.waitForSelector('[data-ct="online-actions"]',{timeout:15000});await b.settle(700);
+  const m=await read(b);m.mv=await b.page.evaluate(()=>window.__mv);const s={},at=async(k,ms)=>{if(ms)await b.settle(ms);s[k]=await b.page.evaluate(OLBOX);},other=(d)=>b.page.evaluate((d)=>window.__other(d),d);
+  const moves=()=>P.tapBtn(b,/^Moves$/,500).catch(()=>{});   // where there is no such button the lines say so
+  const tap=(re,ms)=>P.tapBtn(b,re,ms||500).catch(()=>{}),ends={result:'1-0',status:'over',endBy:'resign',resignedBy:'b'};
+  await at('mine');await moves();await at('open');await moves();await at('shut');
+  if(s.mine.row.includes('Moves')){await moves();await b.page.goBack({waitUntil:'commit',timeout:4000}).catch(()=>{});}await at('after Back',500);   // with the list in sight there is no sheet, and Back would leave the game
+  await tap(/^Offer a draw$/);await at('my offer');await other({drawBy:null,notice:{for:'w',msg:'Draw declined',t:Date.now()}});await at('my offer declined',500);await tap(/^Dismiss$/);
+  await b.move('g1','f3',900);await at('theirs');await other({san:['Nc6']});await at('mine again',700);await other({drawBy:'b'});await at('an offer',500);await other({drawBy:null});
+  await tap(/^Resign$/);await at('to resign');await tap(/^Keep playing$/,400);
+  // the other's time runs out: he claims the game; and then a rematch, asked for by each of them
+  await b.move('f1','b5',900);await other(x.days?{moveAt:Date.now()-4*864e5}:{clk:{w:590000,b:1},moveAt:Date.now()-2000});await at('their time is out',600);await tap(/^Claim win/,1500);
+  if(!await b.page.evaluate(()=>!!document.querySelector('[data-ct="online-over-actions"]')))await other(ends);await at('over',900);
+  await other({rematchBy:'b',updatedAt:Date.now()});await at('they want a rematch',500);await tap(/^Decline$/);await other({notice:null});await tap(/^Rematch$/);await at('my rematch',300);m.s=s;return m;}
 /* WHERE HE IS, for the phone that folds: the pieces of the 64 squares and the way round, the words that say where he is on that screen, and the board's box. Found by hooks older than this job. */
 const FOLDS=[
   {k:'a game',words:{moves:'[data-ct="play-moverow"]',above:'[data-ct="pbar-top"]',below:'[data-ct="pbar-bottom"]'},go:b=>P.states['cpu-4ply'](b)},
-  {k:'a lesson',words:{name:'[data-ct="top-title"]',move:'[data-lm-state="cur"]',note:'[data-ct="lesson-bubble-note"]'},go:b=>D.states['demo-m4'](b)},
-  {k:'a puzzle',words:{task:'[data-ct="pz-card"]',said:'[data-ct="pz-msg-text"]'},go:b=>Z.states['train-hint'](b)},
+  {k:'a lesson',words:{name:'[data-ct="lesson-name"]',move:'[data-lm-state="cur"]',note:'[data-ct="lesson-bubble-note"]'},go:b=>D.states['demo-m4'](b)},
+  {k:'a puzzle',words:{task:'[data-pzgoal]',said:'[data-ct="pz-msg-text"]'},go:b=>Z.states['train-hint'](b)},
   {k:'a review',words:{ply:'@[data-ct="rev-compact"]|data-ply',above:'[data-ct="pbar-top"]',below:'[data-ct="pbar-bottom"]'},go:b=>R.states['moves-ply31'](b)}];
 const HERE=(words)=>{const r1=v=>Math.round(v*10)/10;const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
   const h=s=>{let x=0;for(let i=0;i<s.length;i+=7)x=(x*31+s.charCodeAt(i))|0;return s.length+'.'+x;},q=g.getBoundingClientRect(),sq=[...g.children].slice(0,64);
   // a chess engine's score is read again and may differ by a tenth, and a clock goes on: both are left out of the words
-  const W={};for(const k in words){const [sel,at]=words[k].replace(/^@/,'').split('|');const e=[...document.querySelectorAll(sel)].find(x=>at||(x.textContent||'').trim());W[k]=!e?null:at?e.getAttribute(at):(e.textContent||'').replace(/\d+:\d\d/g,'').replace(/(^|\s|[a-z])([+\-\u2212]?\d{1,2}\.\d|[+\-\u2212]?[M#]\d+)(?=\s|$|[A-Z])/g,'$1').replace(/\s+/g,' ').trim();}
+  const W={};for(const k in words){const [sel,at]=words[k].replace(/^@/,'').split('|');const e=[...document.querySelectorAll(sel)].find(x=>at||(x.textContent||'').trim());W[k]=!e?null:at?e.getAttribute(at):(e.textContent||'').replace(/\d+:\d\d/g,'').replace(/(^|\s|[a-z])([+\-\u2212]?\d{1,2}\.\d|[+\-\u2212]?[M#]\d+)(?=\s|$|[A-Z])/g,'$1').replace(/[\u2654-\u265f]/g,'') /* the small picture in a player's bar is no word, and a bar of one line has none */.replace(/\s+/g,' ').trim();}
   return {pieces:sq.map(x=>{const i=x.querySelector('img');return i?h(i.src):'-';}).join(' '),n:sq.filter(x=>x.querySelector('img')).length,round:sq.slice(56).map(x=>(x.innerText||'').trim().slice(-1)).join(''),words:W,board:{x:r1(q.left),y:r1(q.top),w:r1(q.width),h:r1(q.height)},vw:innerWidth,vh:innerHeight};};
 const here=(b,f)=>b.page.evaluate(HERE,f.words);
-module.exports={PAGES,CLOSED,OPEN,SMALLTAB,pagesOf,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,uses,reach,page,read,judge,limit,store,START,REC,start};
+module.exports={PAGES,CLOSED,OPEN,SMALLTAB,pagesOf,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,uses,reach,page,read,judge,limit,store,START,REC,start,LIVE,ONLINE,online,same};

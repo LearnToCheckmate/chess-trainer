@@ -1,10 +1,10 @@
 {
  "job": "every-screen-fits-common-android-phones-and-back-works-2026-12-23",
- "about": "WB6, its second part (#557, batch 18 B50; the final read of 24 Dec 2026, layout-home-1, -2, -3, -7, -9 and -13). Nine breaks, each what the app did until then: a game's board capped at the height less 232 whatever stands round it; a board drawn smaller for one frame that then grows; Discover one and a half times as large on an open fold, its last row behind the tab bar; Puzzles 680 wide on a page of 601; the Alerts page no step of Back; New game drawn at three quarters of its size on a page 1007 by 433; a puzzle's board of 494 on an open fold of 690 by 749, under it a row that could stand at the top; a puzzle's message 6 points over the buttons of the top row at 360 by 512 (these two seen by this test's own walk); an open fold turned upright that keeps the column of its sideways page. Six parts of gate 515 are asked, each of the pages it belongs to. NOT covered here: the other screens of the walk, and a real phone or fold.",
+ "about": "WB6, its second part (#557, batch 18 B50; the final read of 24 Dec 2026, layout-home-1, -2, -3, -7, -9 and -13). Fourteen breaks, each what the app did until then: a game's board capped at the height less 232 whatever stands round it; the same cap for a player who has the evaluation bar at the left of the board; a board drawn smaller for one frame that then grows; Discover one and a half times as large on an open fold, its last row behind the tab bar; Puzzles 680 wide on a page of 601; the Alerts page no step of Back; New game drawn at three quarters of its size on a page 1007 by 433; a puzzle's board of 494 on an open fold of 690 by 749, under it a row that could stand at the top; a puzzle's message 6 points over the buttons of the top row at 360 by 512 (these two seen by this test's own walk); an open fold turned upright that keeps the column of its sideways page; an online game whose list of moves keeps its place over the board (309 of 360 at 360 by 512), a question that takes a line of its own there and moves the board, a game over days whose column is three lines taller on the other's turn, and Read chess notation, which ended in 'Something went wrong' when the page's size changed. Eight parts of gate 515 are asked, each of the pages it belongs to. NOT covered here: the other screens of the walk, and a real phone or fold.",
  "gate": "gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js",
  "checks": [
   "TC-WB6[a-ht] ",
-  "TC-WB6[rs] "
+  "TC-WB6[rsuvw] "
  ],
  "build": "auto",
  "situations": [
@@ -13,6 +13,13 @@
    "env": {
     "CT_G515_BLOCKS": "G",
     "CT_G515_PAGES": "^(360x512|375x553|393x659)$"
+   }
+  },
+  {
+   "name": "an-online-game-to-its-end",
+   "env": {
+    "CT_G515_BLOCKS": "G",
+    "CT_G515_ONLY": "^an online game"
    }
   },
   {
@@ -53,6 +60,14 @@
     "CT_G515_ONLY": "^a game$",
     "CT_G515_PAGES": "^(867x332|673x673)$"
    }
+  },
+  {
+   "name": "the-notation-page-as-its-size-changes",
+   "env": {
+    "CT_G515_BLOCKS": "W",
+    "CT_G515_ONLY": "^the notation page$",
+    "CT_G515_PAGES": "^(360x512|592x280|360x672)$"
+   }
   }
  ],
  "breaks": [
@@ -65,11 +80,43 @@
    ]
   },
   {
+   "name": "the-bar-at-the-left-keeps-the-old-cap",
+   "patch": "breaks/515-the-bar-at-the-left-keeps-the-old-cap.diff",
+   "why": "the rows are counted only where the evaluation bar is above the board or off, so with the bar at the left of the board a page 553 tall gives a board of 321 where 353 fit",
+   "mustFailIn": [
+    "a-game-started-on-its-page"
+   ]
+  },
+  {
    "name": "a-games-board-grows-after-its-first-frame",
    "patch": "breaks/515-a-games-board-grows-after-its-first-frame.diff",
    "why": "the size counted for a game's board is 24 under what its rows leave, so the first painted frame shows it smaller and the fit after the paint makes it larger",
    "mustFailIn": [
     "a-game-started-on-its-page"
+   ]
+  },
+  {
+   "name": "an-online-games-list-stays-in-the-column",
+   "patch": "breaks/515-an-online-games-list-stays-in-the-column.diff",
+   "why": "an online game keeps its list of moves over the board on the shortest pages too, so at 360 by 512 the board is 309 of 360 and no button puts the list away",
+   "mustFailIn": [
+    "an-online-game-to-its-end"
+   ]
+  },
+  {
+   "name": "a-question-takes-a-line-of-its-own-again",
+   "patch": "breaks/515-a-question-takes-a-line-of-its-own-again.diff",
+   "why": "'Resign this game?' stands on a line over its two buttons again, so the board and the row move when he taps Resign and once more when he keeps playing",
+   "mustFailIn": [
+    "an-online-game-to-its-end"
+   ]
+  },
+  {
+   "name": "a-game-over-days-tells-him-more-on-the-others-turn",
+   "patch": "breaks/515-a-game-over-days-tells-him-more-on-the-others-turn.diff",
+   "why": "in a game over days the three lines that say he may close the app stand under the board again on the other's turn alone, so the column is taller on that turn: the board shrinks or moves with every move (375 to 319 at 375 by 667, 41 higher on his own phone)",
+   "mustFailIn": [
+    "an-online-game-to-its-end"
    ]
   },
   {
@@ -126,6 +173,14 @@
    "why": "the band that keeps a nearly square window from switching between the two layouts holds after any change of size, so a page of 673 by 673 that was sideways a moment before keeps the column beside the board, which is then 333 of 673 and not 521",
    "mustFailIn": [
     "a-fold-turned-upright"
+   ]
+  },
+  {
+   "name": "the-notation-page-asks-at-every-draw",
+   "patch": "breaks/515-the-notation-page-asks-at-every-draw.diff",
+   "why": "Read chess notation asks whether its words are cut at every draw and not when a size has changed, so a phone that is turned, or a page whose height changes, ends in 'Something went wrong' (React's limit of nested updates)",
+   "mustFailIn": [
+    "the-notation-page-as-its-size-changes"
    ]
   }
  ],

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..a0e38b70 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1819,5 +1819,5 @@ function TourPage({me,open,view,tours,t,g,now,msg,busy,wide,name,setName,tc,setT
+   const col={width:'100%',maxWidth:460,margin:'0 auto',display:'flex',flexDirection:'column',gap:12},two=wide&&t&&t.status!=='open'&&view==='detail';
+   const say=msg&&<div data-ct="tour-msg" role="status" style={{fontSize:14,lineHeight:1.45,color:'#f0d48a',background:'rgba(224,168,58,.14)',border:'1px solid rgba(224,168,58,.4)',borderRadius:10,padding:'9px 12px'}}>{msg}</div>;
+-  if(open!==true)return(<div style={col}>{say}{open===false?<div data-ct="tour-soon" style={{...TOUR_CARD,padding:'18px 16px',textAlign:'center',fontSize:16,fontWeight:700,lineHeight:1.45,color:'#fff'}}>Tournaments open soon.</div>:<div data-ct="tour-look" role="status" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>{open===null?'Looking for tournaments\u2026':open}</div>}</div>);
++  if(open===null)return(<div style={col}>{say}{open===false?<div data-ct="tour-soon" style={{...TOUR_CARD,padding:'18px 16px',textAlign:'center',fontSize:16,fontWeight:700,lineHeight:1.45,color:'#fff'}}>Tournaments open soon.</div>:<div data-ct="tour-look" role="status" style={{...TOUR_SUB,textAlign:'center',padding:'18px 0'}}>{open===null?'Looking for tournaments\u2026':open}</div>}</div>);
+   if(view==='create')return(<div style={col}>{say}
+     <div><label htmlFor="tour-name" style={{...TOUR_LBL,display:'block'}}>NAME</label><input id="tour-name" data-ct="tour-name" value={name} onChange={e=>setName(e.target.value)} placeholder="Friday blitz" maxLength={40} autoComplete="off" style={{width:'100%',minHeight:46,boxSizing:'border-box',padding:'10px 13px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#fff',fontFamily:'inherit',fontSize:16}}/></div>

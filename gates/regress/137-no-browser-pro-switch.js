@@ -96,7 +96,7 @@ function fakeFs(seedDocs,refused){
   const snapOf=(path)=>({exists:()=>D.has(path),data:()=>D.has(path)?JSON.parse(JSON.stringify(D.get(path))):undefined,ref:{path}});
   const getDoc=async(r)=>{log.push(['get',r.path]);return snapOf(r.path);};
   const getDocs=async(q)=>{log.push(['list',q.path]);if((refused||[]).indexOf(q.path)>=0){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e;}   /* batch 18 ON4: a collection the published rules refuse */const out=[];for(const [p,v] of D){const rest=p.slice(q.path.length+1);if(!p.startsWith(q.path+'/')||rest.includes('/'))continue;
-      if(q.wh.every(w=>w.op==='=='?v[w.f]===w.v:(w.op==='array-contains'?Array.isArray(v[w.f])&&v[w.f].includes(w.v):false)))out.push(snapOf(p));}
+      if(q.wh.every(w=>w.op==='=='?v[w.f]===w.v:(w.op==='array-contains'?Array.isArray(v[w.f])&&v[w.f].includes(w.v):w.op==='in'?w.v.includes(v[w.f]):false)))out.push(snapOf(p));}
     return {forEach:(fn)=>out.forEach(fn),size:out.length};};
   const deleteDoc=async(r)=>{log.push(['delete',r.path]);D.delete(r.path);};
   const updateDoc=async(r,u)=>{if((refused||[]).includes('seat-id')&&['w','b'].some(s=>u[s]&&u[s].uid==='')){const e=new Error('Missing or insufficient permissions.');e.code='permission-denied';throw e;}   /* batch 18 AC14: the rules he has not published yet */log.push(['update',r.path,Object.keys(u).sort().join(',')]);if(!D.has(r.path))throw Object.assign(new Error('not-found'),{code:'not-found'});const v=D.get(r.path);
@@ -126,8 +126,8 @@ const FOOT={
   'nearby/u-me':{uid:'u-me',geo:'zip:sw1'},'nearby/u-op':{uid:'u-op',geo:'zip:sw1'},
   'friendReqs/R1':{from:'u-me',to:'u-a',status:'pending'},'friendReqs/R2':{from:'u-b',to:'u-me',status:'pending'},'friendReqs/R3':{from:'u-a',to:'u-b',status:'pending'},
   'friends/F1':{users:['u-me','u-c'],names:{}},'friends/F2':{users:['u-a','u-c'],names:{}},
-  'tournaments/T1':{host:'u-me',players:[{uid:'u-me',name:'Me'}]},
-  'tournaments/T2':{host:'u-op',players:[{uid:'u-op',name:'Op'},{uid:'u-me',name:'Me',photo:''}]},
+  'tournaments/T1':{host:'u-me',format:'swiss',players:[{uid:'u-me',name:'Me'}]},
+  'tournaments/T2':{host:'u-op',format:'swiss',players:[{uid:'u-op',name:'Op'},{uid:'u-me',name:'Me',photo:''}]},
   'customers/u-me/checkout_sessions/S1':{price:'p'},
   'usernames/me_plays':{uid:'u-me',at:1},'usernames/op_plays':{uid:'u-op',at:1},   /* batch 18 ON4: the @username a friend is added by; the account's own is freed with it */
   'pushTokens/u-me':{tokens:['t-me'],move:['t-me'],ask:[],at:1},'pushTokens/u-op':{tokens:['t-op'],move:['t-op'],ask:[],at:1},'games/G1/call/here_u-me':{n:1,at:1},   /* batch 18 ON6: where his alerts went, and his word that a game's screen was open; both go with the account, the other player's stays */

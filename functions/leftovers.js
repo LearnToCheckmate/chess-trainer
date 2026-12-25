@@ -45,7 +45,7 @@ const personOf = (auth) => {
 //   store.remove(col, id)     removes one document; one that is not there is no error
 //   store.removeAll(col, id)  removes one document with everything under it
 //   store.removePast(id)      removes one count, unless it is of today
-//   store.gamesOf(uid)        [{id, d}] - every game with his ID in a seat;  store.tournamentsOf(uid)  the same of the tournaments that have him as host or in the list of players
+//   store.gamesOf(uid)        [{id, d}] - every game with his ID in a seat;  store.tournamentsOf(uid)  the same of the tournaments he is in, and of the older ones that have him as host or in their list
 //   store.change(col, id, f)  in one transaction: f gets the document as it stands and answers what to write into it, or null for nothing
 //   store.notes               the store of ./notes.js: his notes and their pictures
 // FOR HIMSELF ONLY: the ID is the caller's own, and no other account can be named. One thing is read from what he sends: `notes`, the numbers of the notes this phone sent while nobody was signed in on
@@ -67,11 +67,23 @@ function gameWithout(g, uid) {
   if (Array.isArray(g.chat)) up.chat = g.chat.filter((m) => !has(m, uid));
   return up;
 }
+// PL19 (batch 18): A TOURNAMENT WITHOUT HIM (one that this app made, v 2). Before its start he goes from the list, the next in it is the host when he was, and the last one takes it along (true: remove it). Once it
+// runs, or is over, his place stays, with "Deleted player" in it, or the pairs of the others would no longer be theirs; what he had not played counts as lost from the round he left in (firestore.rules, forgets).
+function tourWithout(t, uid) {
+  const ids = Array.isArray(t.ids) ? t.ids : [], ps = Array.isArray(t.players) ? t.players : [], i = ids.indexOf(uid);
+  if (i < 0) return null;
+  if (t.status === "open") return ids.length < 2 ? true : Object.assign({ids: ids.filter((x) => x !== uid), players: ps.filter((p) => !has(p, uid))}, t.host === uid ? {host: ids.find((x) => x !== uid)} : {});
+  const up = {ids: ids.map((x) => (x === uid ? "" : x)), players: ps.map((p) => (has(p, uid) ? Object.assign({}, GONE) : p))};
+  if (t.host === uid) up.host = "";
+  if (t.status === "live" && !(t.out && typeof t.out[i] === "number")) up["out." + i] = t.round;
+  return up;
+}
 async function takeOut(store, uid) {
   const [games, tours] = await Promise.all([store.gamesOf(uid), store.tournamentsOf(uid)]);
   return Promise.allSettled([
     ...games.map((x) => (x.d.status === "waiting" ? store.removeAll("games", x.id) : store.change("games", x.id, (g) => gameWithout(g, uid)))),
-    ...tours.map((x) => (x.d.host === uid ? store.remove("tournaments", x.id)
+    ...tours.map((x) => (x.d.v === 2 ? (tourWithout(x.d, uid) === true ? store.remove("tournaments", x.id) : store.change("tournaments", x.id, (t) => { const up = tourWithout(t, uid); return up === true ? null : up; }))
+      : x.d.host === uid ? store.remove("tournaments", x.id)   // one of the older kind (it never got past its first list of pairs)
       : store.change("tournaments", x.id, (t) => ({players: (Array.isArray(t.players) ? t.players : []).filter((p) => !has(p, uid))})))),
   ]);
 }
@@ -93,4 +105,4 @@ async function clear(store, auth, data) {
   return {ok: true};
 }
 
-module.exports = {COUNTS, countOf, personOf, clear, gameWithout};
+module.exports = {COUNTS, countOf, personOf, clear, gameWithout, tourWithout};

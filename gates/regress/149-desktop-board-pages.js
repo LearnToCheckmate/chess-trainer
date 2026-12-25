@@ -111,7 +111,7 @@ L.run(async()=>{
   for(const [w,h] of BAND)ST.play('Tactics '+w+'x'+h,async()=>{const tag=w+'x'+h;
     const b=await L.launch({geo:L.geoKey(G(w,h)),name:'dsk149-tac'});await b.open();let ok=true;try{await LS.states['tactics'](b);await b.settle(1200);}catch(e){ok=false;}
     const m=await b.page.evaluate(()=>{const tb=(t)=>[...document.querySelectorAll('button')].find(x=>(x.innerText||'').trim()===t&&x.getBoundingClientRect().width>0);
-      const a=tb('Tactics')||tb('🎯 Tactics'),s=tb('Strategy')||tb('♟ Strategy');const bars=[...document.querySelectorAll('button')].filter(x=>/^(🎯 )?Tactics$|^(♟ )?Strategy$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
+      const a=tb('Tactics'),s=tb('Strategy')||tb('♟ Strategy');const bars=[...document.querySelectorAll('button')].filter(x=>/^Tactics$|^(♟ )?Strategy$/.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>0).map(x=>x.getBoundingClientRect());
       const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')).map(d=>d.getBoundingClientRect()).sort((x,y)=>y.width-x.width)[0];
       if(!bars.length||!g)return null;const row=(a||s)&&(a||s).parentElement?(a||s).parentElement.getBoundingClientRect():null;let pl=Math.min(...bars.map(x=>x.left),row?row.left:1e9),pr=Math.max(...bars.map(x=>x.right),row?row.right:0);
       /* #557 B2 (LY24 moved the Tactics/Strategy switch onto the card's first line, so the tabs' own row stopped spanning the panel - 361 of its 520 at 1280x600, the board unmoved at 70..670): the PANEL is the widest box that holds the tabs and starts right of the board (the column beside it), so the centring is read off the group itself, not off the switch */

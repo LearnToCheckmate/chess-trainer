@@ -67,10 +67,12 @@ L.run(async()=>{
       L.say(b.errs.length===0,'TC-R555sz zero app errors (c '+mode+')',b.errs.slice(0,3));await b.close();}
     L.say(r.bigN>0&&/too large to back up/.test(r.big)&&!/Could not back up/.test(r.big)&&r.failN>0&&/Could not back up|You are offline/.test(r.fail)&&!/too large to back up/.test(r.fail)&&r.quotaN>0&&/Could not back up/.test(r.quota)&&!/too large to back up/.test(r.quota),'TC-R555sz4 a save refused for its size says it is too large ('+(r.big.match(/[^.]*too large[^.]*\./)||['none'])[0]+'); a plain failure still says it could not back up ('+(r.fail.match(/(Could not back up|You are offline)[^.]*\./)||['none'])[0]+'), and so does one refused because the day\'s quota is used up ('+(r.quota.match(/(Could not back up|[^.]*too large)[^.]*\./)||['none'])[0]+')',{bigTried:r.bigN,failTried:r.failN,quotaTried:r.quotaN});}
   if(on('rest')){ // (d) [batch 17 LY5 part 3, re-keyed] the REST alone bigger than the document: nothing is sent, and it says so
-    const pad='x'.repeat(950000);
+    // RE-KEYED [batch 18 B60, for HM12]: the 950 KB are one saved coach game now. They were a text that is no list, and the app puts such a value aside before it reads the store, so there was nothing large to send.
+    const pad=[{id:'g364',at:1791000000000,pgn:'x'.repeat(950000),notes:{}}];
     const b=await L.launch({geo:'kunal761',name:'g991d',store:{ct_pool:'3',ct_gamestats:rows(2,'review','cc:r'),ct_coachgames:pad}});await b.open();await signIn(b,'ok');
-    const t=await waitText(b,/too large to back up/);const sent=await b.page.evaluate(()=>(window.__saved||[]).filter(s=>s&&s.ctProgress).length);
-    L.say(/too large to back up/.test(t)&&sent===0,'TC-R555sz5 a backup whose settings and lessons alone are about 950 KB (a padded ct_coachgames) is not sent ('+sent+' sent) and the device says it is too large',{sent});
+    const t=await waitText(b,/too large to back up/);const sent=await b.page.evaluate(()=>(window.__saved||[]).filter(s=>s&&s.ctProgress).length),held=await b.page.evaluate(()=>(localStorage.getItem('ct_coachgames')||'').length);
+    L.say(held>950000,'TC-R555sz5 PRECONDITION the long game is on this device ('+held+' characters)',{held});
+    L.say(/too large to back up/.test(t)&&sent===0,'TC-R555sz5 a backup whose settings and lessons alone are about 950 KB (one saved coach game as long as that) is not sent ('+sent+' sent) and the device says it is too large',{sent});
     L.say(b.errs.length===0,'TC-R555sz zero app errors (d)',b.errs.slice(0,3));await b.close();}
   if(on('fit')){ // (e) [batch 17 LY5 part 3] REALISTIC ROWS, COUNTED IN BYTES, AND A PARTIAL SEND. 1500 full-review rows shaped like his (a key naming
     // the players, about 150-200 bytes of tally) whose players' names are in a 3-byte script: about 1.0 MB in UTF-8 and about 0.5 MB in UTF-16
