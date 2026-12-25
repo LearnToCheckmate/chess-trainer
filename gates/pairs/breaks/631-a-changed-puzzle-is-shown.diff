@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8320fea7..54c7509a 100644
+index 28b87d06..55d01473 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -9657,5 +9657,5 @@ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.lis
+@@ -9755,5 +9755,5 @@ function runWrite(r,seen,today,rnd){const k=r.ids.length,ids=r.ids.concat((r.lis
  function runRead(s){const o=linkOpen(s);if(!o||o.kind!==LINK_RUN)return null;const t=o.t,two=(i)=>LINK_ABC.indexOf(t[i])*64+LINK_ABC.indexOf(t[i+1]),P=t.slice(4,-1).match(/.../g)||[],n=two(0),left=two(2),over=RUN_ENDS[LINK_ABC.indexOf(t[t.length-1])];
    if(t.length!==5+3*P.length||!n||n>P.length||left>RUN_MS/1000||!over||new Set(P.map(x=>x.slice(0,2))).size<P.length)return null;
 -  const by=new Map(RUN_PZ.map(p=>[runSign(p),p.id])),list=P.map(x=>by.get(x)).filter(Boolean);return list.length?{list,vs:{n,left,over}}:null;}
