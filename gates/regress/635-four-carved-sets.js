@@ -28,6 +28,8 @@
 //  TC-HM29q dragging a man and playing out a line at a processor slowed four times are as smooth as with today's men.
 //  TC-HM29z zero app errors.
 // CT_G635_ONLY=<blocks> runs some: node, plain, sheet, boards, pixels, marks, late, line, lock, bad, share, smooth. CT_G635_GEOS, CT_G635_SETS, CT_G635_ROUTES: some sizes, sets, boards. CT_G635_BASE=<bundle before> for c. CT_SW, CT_SRC: another sw.js, another chess.jsx (the controls).
+// CONTROL-RECORD: 26ccdae5 2026-12-24 total=8 red=3 scope=env:CT_G635_ONLY=node,trial:2f2078a364ea how=the break the-worker-forgets-the-set (sw.js does not keep the set the page names: TC-HM29b three times)
+// THE FIVE OTHER BREAKS OF ITS PAIRS FILE HAVE NOT BEEN RUN YET (his pause of 10:42pm ET, 24 Dec 2026): a-locked-set-shows, the-men-come-before-they-are-there, a-try-is-kept, the-squares-are-one-file-off, the-neighbors-color-looks-in.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const L=require('../lib'),P=require('../drive/play'),Z=require('../drive/puzzles'),H=require('../drive/home'),R=require('../drive/review'),LS=require('../drive/lesson'),SC=require('../drive/scan'),MG=require('../drive/map-games'),SWD=require('../drive/worker');
 const ONLY=process.env.CT_G635_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k),pick=(e,all)=>process.env[e]?process.env[e].split(','):all;
