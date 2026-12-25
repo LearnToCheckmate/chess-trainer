@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 10ddd467..25f11e91 100644
+index 933f6c69..55e4bf27 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10261,7 +10261,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+@@ -10262,7 +10262,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
    const doShare=async()=>{if(!okTo){setAsk(true);return;}try{await navigator.share({title:APP_SET.name+' feedback',text:words(),...(picOn?{files:[pic]}:null)});kept(picOn?pic.type:'');if(live.current)setSay('shared');}catch(e){/* he closed the share sheet: the note stays for another try */}};
    const doCopy=async()=>{if(!okTo){setAsk(true);return;}const t=words();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();ok=document.execCommand('copy');a.remove();}catch(x){}}
      kept('');if(live.current)setSay(ok?'copied':'nocopy');};

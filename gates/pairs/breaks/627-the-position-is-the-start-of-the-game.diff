@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 10ddd467..bdbd19bc 100644
+index 933f6c69..6beff5ba 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20829,7 +20829,7 @@ function AppMain(){
+@@ -20830,7 +20830,7 @@ function AppMain(){
       page, when nothing of the app is drawn any more: it reads the state the last good drawing had and leaves out what only the screen can tell. */
    const fbAt=(gone)=>{const at=navPlace||'',bare=NO_BOARD.test(at),up=!bare&&showBoard,op=(mode==='learn'&&openIdx!==null&&at.indexOf('/lesson')>0)?LIB[openIdx]:null;
      const h=(up&&boardGame&&boardGame.history)||[],n=h.length,own=mode==='play'||(op&&!op.fen);let fen='',mv='',gr='',num='',said='';

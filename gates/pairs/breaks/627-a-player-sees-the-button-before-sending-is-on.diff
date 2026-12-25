@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 10ddd467..4341aa83 100644
+index 933f6c69..6e4cd9b4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12996,7 +12996,7 @@ function AppMain(){
+@@ -12997,7 +12997,7 @@ function AppMain(){
    /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
    const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
    const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
