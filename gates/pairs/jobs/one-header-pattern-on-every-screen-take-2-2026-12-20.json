@@ -7,29 +7,29 @@
   "CT_G378_SKIP": "ov-signed"
  },
  "checks": [
-  "^TC-LY24[a-k]? "
+  "^TC-LY24[a-l]? "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "kunal761",
-   "match": "^TC-LY24[a-gjk]? kunal761 "
+   "match": "^TC-LY24[a-gjkl]? kunal761 "
   },
   {
    "name": "390",
-   "match": "^TC-LY24[a-gj]? 390 "
+   "match": "^TC-LY24[a-gjl]? 390 "
   },
   {
    "name": "se",
-   "match": "^TC-LY24[a-gjk]? se "
+   "match": "^TC-LY24[a-gjkl]? se "
   },
   {
    "name": "side812",
-   "match": "^TC-LY24[hi] w812h375 "
+   "match": "^TC-LY24[hil] w812h375 "
   },
   {
    "name": "side667",
-   "match": "^TC-LY24[hi] w667h375 "
+   "match": "^TC-LY24[hil] w667h375 "
   },
   {
    "name": "side812-insets",
@@ -113,6 +113,18 @@
     "kunal761",
     "se",
     "side812-insets"
+   ]
+  },
+  {
+   "name": "a-game-under-way-names-no-opening",
+   "patch": "breaks/b36-378-a-game-under-way-names-no-opening.diff",
+   "why": "the row of a game against the computer names no opening once the moves have reached one: upright it goes on saying Play, sideways the line under the row stays empty",
+   "mustFailIn": [
+    "kunal761",
+    "390",
+    "se",
+    "side812",
+    "side667"
    ]
   }
  ],

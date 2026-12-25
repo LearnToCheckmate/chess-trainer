@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index e408e579..c8000852 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -28834,3 +28834,3 @@ function AppMain(){
+           {!_engLow&&_cardsTopEl}
+-          {(_engLow||(!_engTop&&!(padUp&&(anaMode||_padCards)))) /* LY37: where the engine speaks over the opponent's bar, the graph keeps what room there is */&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&boardAtFor('rev')>=GRAPH_SLIM_MIN&&(<div data-ct="eval-graph" style={{width:'100%',height:boardAtFor('rev'),display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} base={revBase(review)} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,boardAtFor('rev')-8)/2)):Math.min(84,boardAtFor('rev')-8)}/></div>)}
++          {(_engLow||(!_engTop&&!(padUp&&(anaMode||_padCards)))) /* LY37: where the engine speaks over the opponent's bar, the graph keeps what room there is */&&evalGraph&&review&&review.analysis&&review.analysis.length>1&&boardAtFor('rev')>=GRAPH_SLIM_MIN&&!gradeWalk&&(<div data-ct="eval-graph" style={{width:'100%',height:boardAtFor('rev'),display:'flex',alignItems:'center',justifyContent:'center'}}><EvalGraph analysis={review.analysis} bookN={(review&&review.summary&&review.summary.book)||0} plies={review.plies} base={revBase(review)} ply={ply} missed={revMissed} onJump={(p)=>{setRevAuto(false);setPly(Math.max(0,Math.min(review.plies.length,p)));}} width={Math.round(boardPx)} height={graphSize==='half'?Math.max(16,Math.round(Math.min(84,boardAtFor('rev')-8)/2)):Math.min(84,boardAtFor('rev')-8)}/></div>)}
+         </div>)}

@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 74cd3c40..3fdbda77 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -18150,5 +18150,5 @@ function AppMain(){
+   /* his move (doMove hands it over). The clock starts with it; one that lands after 0:00 is too late, and what was in his hand is put down */
+   const runMove=(g,mv)=>{UI.current={sel:null,tgts:[],drag:null,dragging:false};const now=Date.now(),r=runRef.current,p=curPuzRef.current,k=puzStepRef.current;if(!r||runHeld(r)||!p||!p.run||k>=p.sol.length){repaint();return;}
+-    const r1=runDo(r,'move',now),own=!r.demo&&!welcomeOn/* PZ27 */;if(r1.over){runEnd(r1);return;}
++    const r1=runDo(r,'move',now),own=!r.demo;if(r1.over){runEnd(r1);return;}
+     const played=cleanSAN(toSAN(g,mv,applyMove(g.board,mv))),ng=makeMove(g,mv),mate=getStatus(ng)==='checkmate';
+     if(!mate&&played!==cleanSAN(p.sol[k])){if(own)pzBreakStreak();runGive(runDo(r1,'miss',now,p.id));return;}

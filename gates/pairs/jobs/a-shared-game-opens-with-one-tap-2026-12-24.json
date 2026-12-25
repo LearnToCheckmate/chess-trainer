@@ -3,7 +3,7 @@
  "about": "RV86 (batch 18, B32; his A on question 319, 'yes, as drawn'): the link that goes with a shared picture is the app's address, '#g=' and the game in letters, and it opens the game at the move that was sent on Review's own moves screen, with the badge of the link's grade, 'A friend sent you this move.' with the move's sentence in the white bubble, and Review the whole game. Gate 618's TC-RV86 lines: in Node, every game of the repository and 200 made up there and back, each letter held to the move's place worked out on its own, ten links of 24 Dec 2026 kept as they went out, and links cut, changed, empty, of another version, 20,000 letters long or no game refused; in the browser what the share list is handed with one move and with the whole review, names on and off, as White and as Black; the friend's board square by square against the sender's, the badge, the sentence, the button, the arrows, five sizes, every request off the wire, a damaged link, a game, a drill and a lesson under way, and the review it runs.",
  "gate": "gates/regress/618-a-shared-game-opens-with-one-tap.js",
  "env": {
-  "CT_G618_ONLY": "node,sheet,friend,bad,over"
+  "CT_G618_ONLY": "node,sheet,friend,reply,bad,over"
  },
  "checks": [
   "TC-RV86"
@@ -57,6 +57,14 @@
    "name": "what-he-had-is-not-put-back",
    "patch": "breaks/618-what-he-had-is-not-put-back.diff",
    "why": "Back from a friend's game leaves the board the friend's way round, so his own review comes back turned",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "the-answer-has-no-arrow",
+   "patch": "breaks/618-the-answer-has-no-arrow.diff",
+   "why": "the board of the move that was sent has no arrow, so the best answer of the other side, which the picture he chose shows in gold, is nowhere on it",
    "mustFailIn": [
     "his phone 375x761"
    ]

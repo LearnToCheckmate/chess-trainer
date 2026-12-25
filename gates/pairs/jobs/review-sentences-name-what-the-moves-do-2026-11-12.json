@@ -80,6 +80,15 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "the-take-says-one-more-than-the-count",
+   "patch": "breaks/b36-169-the-take-says-one-more-than-the-count.diff",
+   "why": "the take says one more than the count it points at: \"step through both\" over a count of 1",
+   "mustFailIn": [
+    "kunal761",
+    "se 320x568"
+   ]
   }
  ],
  "timeoutSec": 1200

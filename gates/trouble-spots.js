@@ -34,6 +34,8 @@
 //             twenty for each color (--top <n> for more), each with its games and how they ended, and a second count of the same by the app's full reader beside it; with a position, --map "1.d4 Nf6 2.Nf3 g6",
 //             all the page shows there: the count box, the rows, the games that ended there, his trouble spots on the way, the lesson; for the color that has games there, or --as white|black. Seconds, no engine;
 //             with --engine also how he stood after move 10 in those games (the light search, a second a game)
+//   --rival   (batch 18 RV88, jobs/you-and-one-opponent-2026-12-24) nothing of the above, but the page You and one opponent, in its own words, for the person he has met most in the file; --rival <n> for the n-th. No name is
+//             printed, neither his nor anybody's, unless --names asks for them; with --engine or --reviews also where those games turn (gates/one-opponent.js)
 //   --again   (batch 18 DR16) after --wins: what the practice says of the first ten wins and the first ten endings, looked at deeper, for the second reader (gates/wins-again.js; a minute more)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
@@ -123,13 +125,14 @@ const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');
 const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
-  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews','--weeks','--map','--as'].includes(a[i-1])&&!(a[i-1]==='--week'&&/^\d{4}-\d\d-\d\d$/.test(x)));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --let [--me <name>[,<name>]] [--reviews <file>]\n   or: TZ=<his clock> node gates/trouble-spots.js <games.pgn> --week [<Monday, 2026-10-26>] [--weeks <n>] [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --map ["1.d4 Nf6 2.Nf3 g6"] [--as white|black] [--top <n>] [--engine] [--me <name>[,<name>]]');process.exit(2);}
+  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews','--weeks','--map','--as'].includes(a[i-1])&&!(a[i-1]==='--rival'&&/^\d+$/.test(x))&&!(a[i-1]==='--week'&&/^\d{4}-\d\d-\d\d$/.test(x)));
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --let [--me <name>[,<name>]] [--reviews <file>]\n   or: TZ=<his clock> node gates/trouble-spots.js <games.pgn> --week [<Monday, 2026-10-26>] [--weeks <n>] [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --map ["1.d4 Nf6 2.Nf3 g6"] [--as white|black] [--top <n>] [--engine] [--me <name>[,<name>]]\n   or: node gates/trouble-spots.js <games.pgn> --rival [<n>] [--names] [--engine | --reviews <file>] [--me <name>[,<name>]]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
-  console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
+  console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+(a.includes('--rival')&&!a.includes('--names')?'his':T.me.join(', '))+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
   if(a.includes('--openings')){openingsList(T.rows);return;}
   if(a.includes('--map')){const w=val('--map'),as=/^b/i.test(val('--as')||'')?'b':/^w/i.test(val('--as')||'')?'w':null;return map(T.rows,w&&!w.startsWith('--')?E.pgnSans(w).map(E.cleanSAN):[],as,+(val('--top')||20),a.includes('--engine')?engine:null);}
 
+  if(a.includes('--rival'))return require('./one-opponent')(T,T.rows.slice().sort((x,y)=>y.at-x.at),val('--reviews'),engine,{n:+val('--rival')||1,names:a.includes('--names'),engine:a.includes('--engine'),openings:OPENINGS});   // RV88: every game of his in the file
   if(a.includes('--fast'))return require('./too-fast')(T,rows,val('--reviews'),engine);
   if(a.includes('--let'))return require('./let-through')(T,rows,val('--reviews'),engine);
   if(a.includes('--week'))return require('./week')(T,rows,val('--reviews'),engine,{monday:val('--week'),n:+val('--weeks')||1,openings:OPENINGS,keep:KEEP});

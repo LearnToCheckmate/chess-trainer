@@ -3,7 +3,7 @@
  "about": "#554 (B3). His game 815423510804 (game 29 of gates/fixtures/kunal/kunal-40.pgn) is reviewed at kunal761, pool 3, with a bounded amount of engine work: every review worker gets REVIEW_HASH_MB (64, his q10 answer B), the whole game costs at most 240 M nodes (214.5 M measured; 341.7 M at 16 MB) and its costliest position at most 81 M (72.2 M; 132.8 M at 16 MB). Node counts are deterministic at the review's depth 16 from a cleared table, so the line is load-free; wall time is printed by the gate and not graded. NOT COVERED: his phone's time; the single-worker review path (gate 294 runs the pool).",
  "gate": "gates/regress/294-a-long-endgame-review-is-bounded-by-its-work.js",
  "checks": [
-  "^TC-R535[a-d] "
+  "^(?:node )?TC-R535[a-e] "
  ],
  "build": "always",
  "situations": [
@@ -11,7 +11,8 @@
  ],
  "breaks": [
   {"name": "the-review-table-is-16-mb", "patch": "breaks/294-the-review-table-is-16-mb.diff", "why": "REVIEW_HASH_MB back to 16 (the tree before his answer B): the long endgame fills the table and the review costs 341.7 M nodes", "mustFailIn": ["kunal761 pool 3"]},
-  {"name": "the-pool-workers-are-never-given-the-table", "patch": "breaks/294-the-pool-workers-are-never-given-the-table.diff", "why": "the constant says 64 but the pool never posts it, so each worker keeps Stockfish's default 16 MB", "mustFailIn": ["kunal761 pool 3"]}
+  {"name": "the-pool-workers-are-never-given-the-table", "patch": "breaks/294-the-pool-workers-are-never-given-the-table.diff", "why": "the constant says 64 but the pool never posts it, so each worker keeps Stockfish's default 16 MB", "mustFailIn": ["kunal761 pool 3"]},
+  {"name": "a-second-look-has-no-bound", "patch": "breaks/b36-a-second-look-has-no-bound.diff", "why": "the second look is asked for its depth and no number of positions: on this game's costliest position nothing ends it (TC-R535e, #557)", "mustFailIn": ["kunal761 pool 3"]}
  ],
  "timeoutSec": 1500
 }

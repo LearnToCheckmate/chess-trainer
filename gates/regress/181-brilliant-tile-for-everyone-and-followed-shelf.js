@@ -46,6 +46,8 @@
 // CONTROL-RECORD: a685175e 2026-12-08 total=140 red=8 scope=trial:3d2f5e2bdd56 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/brilliancy-library-and-motif-coverage-2026-09-23.json, run at base 15c04624; the real tree bundle ef5b97e1c8dc passed every checked line): break followed-store-not-synced, batch 14 undone: ct_followbril is out of SYNC_KEYS, so the followed players' Brilliant moves stay on the device that kept them and a second device's shelf never has them - red: TC-R250m, TC-R250n
 // CONTROL-RECORD: a685175e 2026-12-08 total=140 red=2 scope=trial:4e7a4323987e how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/brilliancy-library-and-motif-coverage-2026-09-23.json, run at base 15c04624; the real tree bundle ef5b97e1c8dc passed every checked line): break followed-sync-id-is-the-position, the account merge keys a followed card by its position alone, so two cards from one position with different moves collapse into one when the devices merge and a move is lost - red: TC-R250l
 // CONTROL-RECORD: a685175e 2026-12-08 total=140 red=2 scope=trial:a3564ea66b09 how=#555 B2 (jobs/control-audit-exists-is-red-and-nothing-runs-it, batch 16) from the grading machine (gates/pairs/jobs/brilliancy-library-and-motif-coverage-2026-09-23.json, run at base 15c04624; the real tree bundle ef5b97e1c8dc passed every checked line): break followed-pull-not-on-the-shelf, the pull writes ct_followbril to the device but not to the running app, so the shelf shows only the device's own moves until a reload - red: TC-R250n
+// CONTROL-RECORD: 73a48e4b 2026-12-24 total=9 red=2 scope=env:CT_G181_ONLY=node how=#557 B36 (batch 18), after the final reading of the tests, in Node, no browser: gates/pairs/jobs/brilliancy-library-and-motif-coverage-2026-09-23.json, break followed-card-says-you: a followed player's card keeps the sentence that speaks to him - red: TC-R250b twice, the two cards of the Opera Game and the 868 sentences counted one by one; the code as it stands 9 of 9 in the same scope
+// CONTROL-RECORD: ec2fe216 2026-12-24 total=14 red=3 scope=trial:9da7ca592eb4 how=#557 B36 (batch 18), after the final reading of the tests, CT_G181_ONLY=tile at kunal761, one trial bundle that holds this gate's two breaks beside nine of other gates: gates/pairs/jobs/brilliancy-library-and-motif-coverage-2026-09-23.json, break the-tiles-name-is-drawn-large (the name 16 on lines of 20: 40 on two lines, which the 41 asked before let through) - red: TC-R250f; and break followed-card-says-you - red: TC-R250b twice; the code as it stands (bundle 2f5aa34143be) 18 of 18 in the same scope at both sizes
 const L=require('../lib');
 // RE-PINNED at #555 B3 (his q17 with his q13 A; jobs/lessons-the-moves-on-one-line-and-the-icon-row-under-them-as-in-game-review-2026-11-18 part (b)): the drill's
 // count is in the top row, 'Card N of M \u25be' over the drill's name ('N of M' at 340 wide and under once M has two digits). Was '\u2728 <name> \u00b7 N of M \u25be'.
@@ -87,16 +89,18 @@ L.run(async()=>{
   // search after the review, so "every shape" is now every shape with no line (the piece given, left or offered; each closing; each score; both sides) and the 78 sentences the
   // builder writes from the stored lines of his 42 games (gate 541's fixture: what is won, the piece back, a mate, an open king, still ahead). It was 1,600 with three "If Bxh7,
   // Qh5+ and you ..." endings.
+  // #557 (the reader of the tests, 24 Dec 2026): the count had fallen to a floor of 470, so a shape, a stored line or a score could go and the line stay green. Now the two halves are counted to the
+  // one: 400 shapes with no line (8 gates, 5 closings, 5 scores, 2 sides) and 468 with one (each of the 78 stored lines at its own score and at the same five); the sentence is seen first to speak to
+  // HIM in every one of them, so that 'never says you' reads a sentence that said it; and at least 250 of them are different sentences (255 on 24 Dec 2026).
   {const gates=[{gT:'b',gSq:'h7',capT:'p'},{gT:'n',gSq:'f5',arm:'hang'},{gT:'q',gSq:'b8'},{sac:9},{sac:5},{sac:3},{sac:1},{sac:0}];
    const mos=[[],['mate'],['fork'],['discovered check'],['promotion']];const evs=[2.4,-2.4,99,-99,null];
-   const bad=[];let n=0,lined=0;
-   for(const g of gates)for(const mo of mos)for(const ev of evs)for(const mc of ['w','b']){
-     const s=E.brilCardWhy({gate:g,motifs:mo,evalAfter:ev,forkT:[]},mc);const w=E.brilWhyOf(s,'peterpatzer');n++;
-     if(/\byou\b/i.test(w)||!/^peterpatzer /.test(w))bad.push(w);}
-   for(const x of require('../fixtures/541-brilliants-of-42-games.json').rows){const pos=E.fromFEN(x.fen),m=E.uciToMove(pos,x.uci);
-     const s=E.brilCardWhy({gate:x.gate,motifs:x.motifs||[],forkT:x.forkT||[],evalAfter:Math.max(-99,Math.min(99,x.score/100))},x.side,x.line,{pos,move:m});const w=E.brilWhyOf(s,'peterpatzer');n++;lined++;
-     if(/\byou\b/i.test(w)||!/^peterpatzer /.test(w))bad.push(w);}
-   L.say(n>=470&&lined===78&&bad.length===0,'node TC-R250b over all '+n+' card sentences the app can write (the piece given, left or offered; each closing; both sides; and the '+lined+' it writes from a review\'s line) the followed player\'s copy names him first and says "you" nowhere',bad.slice(0,4));}
+   const bad=[],mute=[],all=new Set();let n=0,lined=0;
+   const one=(s)=>{const w=E.brilWhyOf(s,'peterpatzer');n++;all.add(s);if(!/\byou\b/i.test(s))mute.push(s);if(/\byou\b/i.test(w)||!/^peterpatzer /.test(w))bad.push(w);};
+   for(const g of gates)for(const mo of mos)for(const ev of evs)for(const mc of ['w','b'])one(E.brilCardWhy({gate:g,motifs:mo,evalAfter:ev,forkT:[]},mc));
+   const shapes=n;
+   for(const x of require('../fixtures/541-brilliants-of-42-games.json').rows){const pos=E.fromFEN(x.fen),m=E.uciToMove(pos,x.uci);lined++;
+     for(const ev of [Math.max(-99,Math.min(99,x.score/100)),...evs])one(E.brilCardWhy({gate:x.gate,motifs:x.motifs||[],forkT:x.forkT||[],evalAfter:ev},x.side,x.line,{pos,move:m}));}
+   L.say(shapes===400&&lined===78&&n===868&&mute.length===0&&all.size>=250&&bad.length===0,'node TC-R250b over all '+n+' card sentences the app can write ('+shapes+' of the piece given, left or offered, each closing, each score, both sides; '+(n-shapes)+' written from the '+lined+' lines of reviews, '+all.size+' different ones in all; '+mute.length+' do not speak to him) the followed player\'s copy names him first and says "you" nowhere',bad.concat(mute).slice(0,4));}
   // ── node: the store ──────────────────────────────────────────────────────────────────────────────────────────────────────────
   {const a={fen:'f1',uci:'a1a2'},b={fen:'f2',uci:'a1a2'},c={fen:'f1',uci:'a1a3'};
    const m1=E.followBrilMerge([a],[b,a,c,b]);const big=E.followBrilMerge([],Array.from({length:400},(x,i)=>({fen:'p'+i,uci:'a1a2'})));
@@ -116,7 +120,7 @@ L.run(async()=>{
   const tileRead=(b)=>b.page.evaluate(()=>{const painted=(x)=>{const q=x.getBoundingClientRect();return q.width>0&&q.height>0;};
     const lab=[...document.querySelectorAll('body *')].filter(x=>(typeof __ctLeaf==='function'?__ctLeaf(x):x.children.length===0)&&painted(x)&&/^Brilliant moves$/.test((x.textContent||'').trim())&&x.closest('button'));
     const t=lab.map(x=>{const btn=x.closest('button');const r=(btn||x).getBoundingClientRect();const box=document.querySelector('[data-ct="glist-box"]');const bq=box&&box.getBoundingClientRect();
-      return {label:(x.textContent||'').trim(),n:btn?[...btn.querySelectorAll('span')].map(y=>(y.textContent||'').trim()).find(y=>/^\d+ (found|missed|famous)$/.test(y))||'':'',text:btn?(btn.innerText||'').replace(/\s+/g,' ').trim():null,t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,inBox:!!(box&&box.contains(x)),inPractice:!!x.closest('[data-ct="practice-row"]'),ink:(()=>{const q=x.getBoundingClientRect();return {h:q.height};})(),box:bq?{t:bq.top,b:bq.bottom,h:bq.height,st:box.scrollTop,sh:box.scrollHeight,ch:box.clientHeight}:null};});
+      return {label:(x.textContent||'').trim(),n:btn?[...btn.querySelectorAll('span')].map(y=>(y.textContent||'').trim()).find(y=>/^\d+ (found|missed|famous)$/.test(y))||'':'',text:btn?(btn.innerText||'').replace(/\s+/g,' ').trim():null,t:r.top,b:r.bottom,l:r.left,r:r.right,h:r.height,inBox:!!(box&&box.contains(x)),inPractice:!!x.closest('[data-ct="practice-row"]'),ink:(()=>{const q=x.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(x);const rs=[...g.getClientRects()].filter(z=>z.width>0.5);return {h:q.height,lines:new Set(rs.map(z=>Math.round(z.top))).size,fs:parseFloat(getComputedStyle(x).fontSize),out:rs.reduce((o,z)=>Math.max(o,z.right-r.right,r.left-z.left,z.bottom-r.bottom,r.top-z.top),-99)};})(),box:bq?{t:bq.top,b:bq.bottom,h:bq.height,st:box.scrollTop,sh:box.scrollHeight,ch:box.clientHeight}:null};});
     const root=document.getElementById('root');const row=document.querySelector('[data-ct="game-row"]');
     return {tiles:t,vw:innerWidth,vh:innerHeight,root:{sh:root.scrollHeight,ch:root.clientHeight},rowH:row?row.getBoundingClientRect().height:null};});
   const tapTile=async(b,label)=>{const el=b.page.locator('button',{hasText:label}).first();await el.scrollIntoViewIfNeeded({timeout:3000}).catch(()=>{});await el.click({timeout:4000}).catch(()=>{});await b.settle(800);};
@@ -128,9 +132,11 @@ L.run(async()=>{
     return {lib:!!document.querySelector('[data-ct="bril-lib"]'),counter:c?(c.innerText||'').replace(/\s+/g,' ').trim():null,cut:c?(c.scrollWidth-c.clientWidth):null,top:top?(top.innerText||'').replace(/\s+/g,' ').trim():null,msg:msg?(msg.innerText||'').replace(/\s+/g,' ').trim():null,vh:innerHeight};});
   const stored=(b,k)=>b.page.evaluate((k)=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return 'unreadable';}},k);
   const NCL=(E.BRIL_CLASSIC_CARDS||[]).length;
+  // CT_G181_ONLY=node runs the node lines alone, CT_G181_ONLY=tile adds TC-R250f (the tile with his games listed) and no other screen line. A part, never the whole gate, and it says so
+  const PART=process.env.CT_G181_ONLY||'';if(PART)L.note('181 NARROWED by CT_G181_ONLY='+PART+': the node lines'+(PART==='tile'?' and TC-R250f':'')+' only - the other screen lines did NOT run');if(PART==='node')return;
   for(const geo of GEOS){
     // 1. q2: a new player - no card of his own, no games - sees the tile, it says Famous, and it opens the famous shelf and its drill
-    {const b=await L.launch(L.geoOpts({geo,name:'b181-new-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3'}}));await b.open();
+    if(!PART){const b=await L.launch(L.geoOpts({geo,name:'b181-new-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3'}}));await b.open();
      await b.tile('Review').catch(()=>{});await b.settle(1200);const t=await tileRead(b);const f=t.tiles.filter(x=>/ famous$/.test(x.n));
      L.say(t.tiles.length===1&&f.length===1&&!f[0].inBox,geo+' TC-R250d a player with no brilliant move of his own and no games sees ONE Brilliant tile on Review, reading "Brilliant moves" and how many famous ones there are ('+JSON.stringify(t.tiles.map(x=>x.label+', '+x.n))+')',t.tiles);
      L.say(f.length===1&&f[0].n===NCL+' famous'&&(f[0].text||'').replace(/^(✨ )?Brilliant moves /,'')===NCL+' famous '+NCL+' from famous games · can you find them?'&&f[0].h>=44&&f[0].l>=0&&f[0].r<=t.vw+0.5&&f[0].b<=t.vh,geo+' TC-R250d the tile says what it holds ("'+(f[0]&&f[0].text)+'"; since batch 13 Q25 B the sentence is kept for a screen reader, not painted, and under 360 wide the card drops its icon square), is a full tap target ('+(f[0]&&Math.round(f[0].h))+'px) and on screen');
@@ -147,10 +153,10 @@ L.run(async()=>{
      const b=await L.launch(L.geoOpts({geo,dev:false,name:'b181-games-'+geo,store:st}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1500);
      const t=await tileRead(b);const f=t.tiles.find(x=>/ famous$/.test(x.n));
      // batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B, FB-03): the tile is a PRACTICE CARD
-     // in the row under the PGN box, not a row of the games box - the job moved it; this line followed. Its name is at most two painted lines (the
-     // label's own box at most 41px tall; RE-KEYED batch 18 DR10: it had the row to itself and one line until Practice your mistakes stands beside it at
-     // zero cards too), the card a full tap target, above the games box and outside it.
-     L.say(t.tiles.length===1&&!!f&&!f.inBox&&f.inPractice&&f.ink.h<=41&&f.h>=44&&!!f.box&&f.b<=f.box.t+0.5&&f.box.st===0,geo+' TC-R250f with his games listed the Famous tile is a practice card above the games box (not in it), its name at most two lines and the card a full tap target ('+(f&&Math.round(f.h))+'px, its name '+(f&&Math.round(f.ink.h))+'px, box '+(f&&f.box&&Math.round(f.box.t)+'-'+Math.round(f.box.b))+')',f);
+     // in the row under the PGN box, not a row of the games box - the job moved it; this line followed. RE-KEYED batch 18 DR10: it had the row to itself and one line until Practice mistakes
+     // stands beside it at zero cards too. #557 (the reader of the tests, 24 Dec 2026): 41px let through a name of any size on two lines; its painted lines are counted now, at the most two
+     // of the 14.5 that DR12 drew (29), at 12 points or more, every word a pixel or more inside the card. The card is a full tap target, above the games box and outside it.
+     L.say(t.tiles.length===1&&!!f&&!f.inBox&&f.inPractice&&f.ink.lines>=1&&f.ink.lines<=2&&f.ink.h<=29.5&&f.ink.out<=-1&&f.ink.fs>=12&&f.h>=44&&!!f.box&&f.b<=f.box.t+0.5&&f.box.st===0,geo+' TC-R250f with his games listed the Famous tile is a practice card above the games box (not in it), its name whole inside it on at most two lines and the card a full tap target ('+(f&&Math.round(f.h))+'px, its name '+(f&&f.ink.lines+' of '+f.ink.h.toFixed(1)+'px at '+f.ink.fs+', '+(-f.ink.out).toFixed(1)+' inside the card')+', box '+(f&&f.box&&Math.round(f.box.t)+'-'+Math.round(f.box.b))+')',f);
      // #553 B1 RE-PIN [jobs/the-review-list-scrolls-the-whole-page-or-the-list-under-a-fixed-top-decided-on-the-desk-with-pictures-first-2026-11-22,
      // his card-69 pick 'whole-page']: the page scrolls as one now, so 'the page does not scroll' is gone; the games box holds every game it
      // renders (no scroller of its own) and starts above the tab bar with the tile in.
@@ -159,7 +165,7 @@ L.run(async()=>{
      L.say(l.lib&&l.heads.some(h=>/^From famous games/i.test(h)),geo+' TC-R250f tapping it opens the library ('+JSON.stringify(l.heads)+')');
      L.say(b.errs.length===0,geo+' TC-R250f zero app errors',b.errs.slice(0,3));await b.close();}
     // 3. q2: once a card is his, the tile is his usual one, in its usual place; with the library switched off and no card, there is no tile
-    {const b=await L.launch(L.geoOpts({geo,name:'b181-own-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3',ct_mybrilliancies:[ownCard('FT01')]}}));await b.open();
+    if(!PART){const b=await L.launch(L.geoOpts({geo,name:'b181-own-'+geo,store:{ct_bril_reset_v1:'1',ct_pool:'3',ct_mybrilliancies:[ownCard('FT01')]}}));await b.open();
      await b.tile('Review').catch(()=>{});await b.settle(1200);const t=await tileRead(b);
      L.say(t.tiles.length===1&&t.tiles[0].label==='Brilliant moves'&&t.tiles[0].n==='1 found'&&/1 brilliant move you found/.test(t.tiles[0].text||''),geo+' TC-R250g with one brilliant move of his own the tile counts it ("'+(t.tiles[0]&&t.tiles[0].text)+'")');
      await b.close();
@@ -168,7 +174,7 @@ L.run(async()=>{
      L.say(t2.tiles.length===0,geo+' TC-R250g with the library switched off (ct_bril_lib 0) a player with no card of his own has no Brilliant tile, as before ('+t2.tiles.length+')');
      await c.close();}
     // 4. q4: the followed player's shelf - labelled by him, only for accounts still followed and still not his, practised as his deck, never his
-    {const store={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer','cc:myother'],ct_acctmine:{'cc:peterpatzer':false},ct_followbril:[FOL[0],FOL[1],FOL[2],MINE_FOL]};
+    if(!PART){const store={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer','cc:myother'],ct_acctmine:{'cc:peterpatzer':false},ct_followbril:[FOL[0],FOL[1],FOL[2],MINE_FOL]};
      const b=await L.launch(L.geoOpts({geo,name:'b181-fol-'+geo,store}));await b.open();await b.tile('Review').catch(()=>{});await b.settle(1200);
      const t=await tileRead(b);const f=t.tiles.find(x=>/ famous$/.test(x.n));
      L.say(!!f&&/ · 2 from players you follow · /.test(f.text||''),geo+' TC-R250h the tile counts the followed players\' moves too ("'+(f&&f.text)+'")');
@@ -191,7 +197,7 @@ L.run(async()=>{
     // 6. batch 14: the followed players' Brilliant moves FOLLOW THE ACCOUNT. Device 1 backs its card up; a second device, holding a card
     // of its own, takes the account's at sign-in and keeps its own, the library's followed shelf counts both with no reload, and device 2's
     // next backup carries both. Pinned to the cards themselves (their position and move), not to a count the app computes.
-    if(process.env.CT_G181_SYNC!=='0'){const acct={};const base={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer'],ct_acctmine:{'cc:peterpatzer':false}};
+    if(!PART&&process.env.CT_G181_SYNC!=='0'){const acct={};const base={ct_bril_reset_v1:'1',ct_pool:'3',ct_acctask_swept:'1',ct_accts:['cc:peterpatzer'],ct_acctmine:{'cc:peterpatzer':false}};
      const key=(c)=>c&&(c.fen+'|'+c.uci);const K0=key(FOL[0]),K1=key(FOL[1]);
      const b=await L.launch(L.geoOpts({geo,name:'b181-sync1-'+geo,store:Object.assign({},base,{ct_followbril:[FOL[0]]})}));await b.open();
      await signIn(b,null,'gate-uid-181');let p1=null;for(let i=0;i<24;i++){await b.settle(500);p1=lastProg(await saves(b));if(p1&&p1.ct_followbril)break;}
@@ -211,7 +217,7 @@ L.run(async()=>{
      L.say(b2.errs.length===0,geo+' TC-R250m zero app errors on device 2',b2.errs.slice(0,3));await b2.close();}
   }
   // 5. q4 end to end, on his phone: a real review of a followed player's game keeps that player's moves for the shelf, and none for him
-  if(GEOS.indexOf('kunal761')>=0&&process.env.CT_G181_E2E!=='0'){
+  if(!PART&&GEOS.indexOf('kunal761')>=0&&process.env.CT_G181_E2E!=='0'){
     const st=Object.assign({},R.SEED,{ct_pool:'3',ct_bril_reset_v1:'1',ct_acctmine:{'cc:jfiddler1112':false}});
     const b=await L.launch({geo:'kunal761',name:'b181-e2e',store:st});await b.open();let ok=true;
     try{await b.tile('Review');await b.settle(1200);await b.tapText(/DukeKarlCountIsouard99/,{wait:1500});await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await b.settle(10000);}catch(e){ok=false;}

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..f6d6976 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8326,3 +8326,3 @@ function rivalOpen(g){const x=gmapNo(0,g.way[0]),p=spotPawns(-g.mid),b=(/^three/
+ /* o: {rows (newest first), playing, a(k): how he stood after move 10 in that game, or undefined; w, l: what wholeRead and letRead said, by a game's key} */
+-function rivalTurn(o){const R=o.rows;if(R.length<RIVAL_SAY)return null;if(o.playing)return {k:'playing',say:'This waits until your game with them is over.'};
++function rivalTurn(o){const R=o.rows;if(R.length<RIVAL_SAY)return null;if(o.playing&&!o.a)return {k:'playing',say:'This waits until your game with them is over.'};
+   const G=[...rivalBy(R.filter(r=>r.side==='b'),0).map(g=>({...g,side:'b',way:[g.san]})),...rivalBy(R.filter(r=>r.side==='w'),0).flatMap(f=>rivalBy(f.rows,1).map(g=>({...g,side:'w',way:[f.san,g.san]})))].filter(g=>g.n>=RIVAL_SAY);

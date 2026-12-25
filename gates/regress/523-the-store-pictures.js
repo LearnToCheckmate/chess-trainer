@@ -16,8 +16,11 @@
 //  TC-WB10l a picture that does not come stops the command with the picture's name and the exit code 1: store/pictures.js, site/pictures.js and store/forms/draw.js, each run
 //           here with a page that answers nothing in place of the browser's (that is what a screen which never comes to rest does), after one second in place of the minute.
 //  TC-WB10m the minute is each picture's own: three pictures that together take longer than the limit are not stopped, and nothing is stopped after the last one.
-//  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
-//           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
+//  TC-WB10d pictures kept in store/pictures/: each is the file the list names, as large as its set says, with no see-through, light enough, made for today's name, and no real
+//           person's name stood on its screen. NONE KEPT IS A CHECK, NOT A NOTE [#557 B36, 24 Dec 2026]: it was said in a note, so a store page with no pictures at all was green. The
+//           day they are due is the day "seller", the company, is filled in app-settings.json, and not "package", which stands since 8:17pm ET on 24 Dec 2026: nothing goes to a store
+//           before the company exists, and the pictures are never committed (.gitignore), so until then a checkout without them is right. While "seller" is empty none are due, and a file
+//           that lies there without the list is a red; from the day it is filled, none kept is a red. Those this run makes are checked by j.
 // THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives other lines than WB11's store/words.json; without any, e and f are red with
 // the reason and the icons and the banner, which need no line, are made and read all the same). In parts for a short run: CT_G523_ONLY=files,phone,ipad,icons,banner,review, one or more; j reads
 // whatever the parts have made:
@@ -38,6 +41,7 @@
 // decides when it looks at a picture is the store's.
 // CONTROL-RECORD: 126a6279 2026-12-24 total=4 red=1 scope=env:CT_G523_ONLY=files how=the break 523-the-banner-has-a-headline-of-its-own (the command types a headline in place of reading the front page's): TC-WB10c red, the other three green; and the break 523-a-set-says-the-wrong-size: TC-WB10a red, the other three green. The lines that run the command, and the third break, are the pairs run's.
 // CONTROL-RECORD: 722a2356 2026-12-24 total=6 red=2 scope=env:CT_G523_ONLY=files how=the break 523-one-minute-for-the-whole-command (the minute is begun once and never again): TC-WB10l names "ipad, opening the app" in place of the puzzle and TC-WB10m stops at the first of three pictures that all come; the other four green.
+// CONTROL-RECORD: 73a48e4b 2026-12-24 total=7 red=1 scope=env:CT_G523_ONLY=files how=#557 B36 (batch 18), after the final reading of the tests: gates/pairs/jobs/store-pictures-made-by-script-2026-12-23.json, break the-company-is-there-and-no-pictures-are-kept: app-settings.json names the company and store/pictures/ holds nothing - red: TC-WB10d; the tree as it stands 7 of 7 in the same scope
 // CONTROL-RECORD: 7a98bf13 2026-12-25 total=6 red=1 scope=env:CT_G523_ONLY=files how=the break 523-the-banner-has-a-headline-of-its-own, again since the banner is his own picture (WB17): TC-WB10c red, the other five green; and 523-a-set-says-the-wrong-size: TC-WB10a red, the other five green.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),W=require('../drive/showcase'),I=require('../../store/icon');
 const ROOT=L.ROOT,STORE=path.join(ROOT,'store'),ONLY=process.env.CT_G523_ONLY||'',PARTS=['files','phone','ipad','icons','banner','review'],on=(k)=>!ONLY||ONLY.split(',').includes(k),WORDS=path.resolve(process.env.CT_G523_WORDS||path.join(STORE,'words.json'));
@@ -68,7 +72,8 @@ function theFiles(NAME){
   stuck();
   // what is kept in the tree
   let list=null;try{list=JSON.parse(read(path.join(STORE,'pictures','list.json')));}catch(e){}
-  if(!list||!Object.keys(list).length){L.note('TC-WB10d NOT CHECKED: no pictures are kept in store/pictures/ (they are made when the name and the icon are final: node store/pictures.js). The command is run below.');return {Z,lines,head};}
+  if(!list||!Object.keys(list).length){let S=null;try{S=JSON.parse(read(path.join(ROOT,'app-settings.json')));}catch(e){}const due=!S||S.seller!=='';let left=[];try{left=fs.readdirSync(path.join(STORE,'pictures'));}catch(e){}
+    L.say(!due&&!left.length,'TC-WB10d no pictures are kept in store/pictures/, and '+(due?'THEY ARE DUE: '+(S?'"seller" in app-settings.json is filled ('+S.seller+'), so the app can go to the stores':'app-settings.json does not say who sells the app')+' - run node store/pictures.js':'none are due: nothing goes to a store before the company exists ("seller" in app-settings.json is empty)')+(left.length?' - BUT '+left.length+' files lie there with no list: '+left.slice(0,3).join(', '):''),{seller:S&&S.seller,left:left.slice(0,8)});return {Z,lines,head};}
   L.say(...checkList(path.join(STORE,'pictures'),list,Z,NAME,'TC-WB10d the '+Object.keys(list).length+' pictures kept in store/pictures/'));
   return {Z,lines,head};
 }
