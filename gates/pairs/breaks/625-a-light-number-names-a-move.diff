@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7680,7 +7680,7 @@
+   try{for(let i=0;i<R.plies.length;i++){const g=P[i],mv=R.plies[i].move,s=g.turn===me?getStatus(P[i+1]):'';if((s!=='playing'&&s!=='check')||getLegal(g).length<2)continue;
+       let z=await at(i+1);if(!z.best)continue;const old=!z.line;   // old: a review from before its lines were kept. What the answer itself shows is read, and its line asked for only where the move cost enough
+       let L=known(z)?z.line.slice(0,3):[z.best],k=letKind(g,mv,L,mates(z)),c=k||old||getLegal(P[i+1]).some(m=>letFree(P[i+1],m,lookGot(g,mv)))?await cost(i):0;if(c<LET_NEAR)continue;
+-      if(!old){c=await cost(i,true);z=await at(i+1,true);if(c<LET_COST||!z.best)continue;const M=await line(i,true),d=letKind(g,mv,M,mates(z));if(d||k==='mate'||M[0]!==L[0]){L=M;k=d;}}   // the same answer in both, and the piece falls at once only in the line of the first: it stands. An engine that sees a pinned queen cannot run takes it when it likes
++      if(!old){}   // the same answer in both, and the piece falls at once only in the line of the first: it stands. An engine that sees a pinned queen cannot run takes it when it likes
+       else if(!k&&c>=LET_COST){L=await line(i);k=letKind(g,mv,L,mates(z));}
+       if(k&&c>=LET_COST)out.push([i,k,Math.round(c*10)/10,_mvUci(mv),L,mates(z),toFEN(g).split(' ').slice(0,4).join(' ')]);}
+   }catch(x){if(x===AWAY_STOP)return null;throw x;}
