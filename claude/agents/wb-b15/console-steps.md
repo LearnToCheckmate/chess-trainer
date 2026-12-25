@@ -28,7 +28,8 @@ He writes from the email address of the account; the page promises 30 days. In t
    `call`, delete `signal` and `here_UID`. A game whose `status` is waiting is deleted whole.
 5. Delete the document UID in `mm`, `nearby`, `pushTokens` and `ownerGrants`, and in `customers` (Delete document takes along what lies under it).
 6. In `_limits` delete `UID`, `UID_scan`, `UID_ask`, `UID_alerts`, `UID_asks`, `UID_streak`, `UID_review` and `UID_review_deepest`.
-7. With the filter: `friendReqs` where `from` is UID and where `to` is UID, `friends` where `users` contains UID, `usernames` where `uid` is UID, `blocks` where `by` is UID: delete them.
+7. With the filter: `friendReqs` where `from` is UID and where `to` is UID, `friends` where `users` contains UID, `usernames` where `uid` is UID, `blocks` where `by` is UID, `feedback` where `uid` is UID: delete them.
+   In Storage delete the folder `feedback/UID`: the pictures that went with his notes.
    `tournaments` where `host` is UID: delete them; in the others take his entry out of `players`.
 8. `users`, the document UID: delete it now. A phone of his that opens the app after this signs itself out.
 9. Authentication, his account, the three dots: Delete account. Last, because the address leads to the UID only while it is there.

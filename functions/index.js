@@ -597,8 +597,8 @@ const noteStore = {
   endDay: (day) => _fs().runTransaction(async (tx) => { const b = await tx.get(_book()); if (b.exists && b.data().day !== day) tx.delete(_book()); }),
 };
 const _noteErr = (what, e) => { if (e && e.code && e.message && !(e instanceof Error)) return _herr(e); logger.error(what, (e && e.code) || "no code"); return new HttpsError("internal", "That did not work. Try again in a moment."); };
-// One request at a time in an instance and two instances at most: what a stranger can make it cost in a day is in README.md.
-exports.sendNote = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, concurrency: 1, cpu: "gcf_gen1", timeoutSeconds: 30, memory: "512MiB"}, async (req) => {
+// One instance, one request at a time, a third of a processor: enough for two hundred notes an hour, and what a stranger can make it cost in a day stays small (README.md).
+exports.sendNote = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 1, concurrency: 1, cpu: "gcf_gen1", timeoutSeconds: 30, memory: "512MiB"}, async (req) => {
   if (NT.isAsk(req.data)) return {on: true};
   const who = Object.assign(NT.caller(req.rawRequest), req.auth && req.auth.uid ? {uid: req.auth.uid, person: personOf(req.auth)} : null);
   try {
@@ -607,7 +607,7 @@ exports.sendNote = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2
     return {ok: true, out: r.out};
   } catch (e) { throw _noteErr("sendNote", e); }
 });
-exports.notePicture = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
+exports.notePicture = onCall({cors: ORIGINS, region: "us-central1", maxInstances: 2, concurrency: 1, cpu: "gcf_gen1", timeoutSeconds: 30, memory: "512MiB"}, async (req) => {
   if (!req.auth || !req.auth.uid) throw new HttpsError("unauthenticated", "unauthenticated");
   if (!(await isOwner(req.auth.uid))) throw new HttpsError("permission-denied", "This account does not read the notes.");
   try { return await NT.picture(noteStore, req.data); } catch (e) { throw _noteErr("notePicture", e); }
