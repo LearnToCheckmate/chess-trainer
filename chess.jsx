@@ -27454,7 +27454,7 @@ function AppMain(){
           <div aria-hidden="true" style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:600,textAlign:'center',visibility:'hidden'}}>{'\u00a0'}</div>
           <div data-ct="pz-goal-slot" style={{position:'relative',width:'100%',background:pzOErr?'rgba(236,154,144,.08)':'rgba(110,168,254,.1)',border:'1px solid '+(pzOErr?'rgba(236,154,144,.25)':'rgba(110,168,254,.3)'),borderRadius:12,padding:(!wide&&vp.h<700)?'9px 12px':'12px 14px',boxSizing:'border-box'}}>
             <div aria-hidden="true" style={{visibility:'hidden'}}>
-              <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,marginBottom:6}}>{'\ud83c\udfaf Black to move: win the position'}</div>{/* the longest goal _lichessObj writes, so the stand-in wraps where the real one does (two lines at 320 wide) */}
+              <div style={{fontSize:'clamp(15px,3.8vw,17px)',fontWeight:800,marginBottom:6}}>Black to move: win the position</div>{/* the longest goal _lichessObj writes, so the stand-in wraps where the real one does (two lines at 320 wide) */}
               <div style={{display:'flex',gap:6}}><span style={{fontSize:'clamp(12.5px,2.1vw,12.5px)',fontWeight:700,border:'1px solid transparent',borderRadius:20,padding:'2px 9px'}}>{'\u00a0'}</span></div>
             </div>
             {(pzOErr||pzOLoading)&&(<div role={pzOErr?'alert':'status'} className="scroll" style={{position:'absolute',inset:0,padding:(!wide&&vp.h<700)?'7px 12px':'10px 14px',overflowY:'auto',display:'flex',alignItems:'center',fontSize:'clamp(13.5px,2.3vw,13.5px)',fontWeight:600,lineHeight:1.4,color:pzOErr?'#ec9a90':'rgba(255,255,255,.62)'}}>{pzOErr||'Loading the daily puzzle\u2026'}</div>)}
