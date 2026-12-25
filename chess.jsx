@@ -27600,9 +27600,11 @@ function AppMain(){
           const seg=(on,lbl,onClick,ct)=>(<button data-ct={ct} aria-pressed={on?'true':'false'} onClick={onClick} style={{flex:'1 1 0',minHeight:36,padding:'0 10px',border:'none',borderRadius:8,cursor:'pointer',fontSize:14,fontWeight:800,background:on?'rgba(var(--acr),.28)':'transparent',color:on?'#fff':'rgba(255,255,255,.7)'}}>{lbl}</button>);
           const setKey=(k)=>{setRevListKey(k);try{localStorage.setItem('ct_revlist',k?'key':'all');}catch(e){}};
           return(<div data-ct="rev-list" data-mode={revListKey?'key':'all'} style={{flex:'1 1 0',minHeight:154 /* LY40: it is where the moves are now, so in a low window (600 to 700 tall) it keeps three rows and the graph over it gives way */,display:'flex',flexDirection:'column',gap:6,marginTop:2}}>
- {!linkUp&&<div data-ct="rev-list-switch" role="group" aria-label="Moves to list" style={{flexShrink:0,display:'flex',gap:4,padding:3,borderRadius:11,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.08)'}}>
+ {!linkUp&&(()=>{const sw=(<div data-ct="rev-list-switch" role="group" aria-label="Moves to list" style={{flex:'1 1 0',minWidth:0,display:'flex',gap:4,padding:3,borderRadius:11,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.08)'}}>
               {seg(!revListKey,'All moves',()=>setKey(false),'rev-list-all')}{seg(revListKey,'Key moments ('+keyPlies.length+')',()=>setKey(true),'rev-list-key')}
-            </div>}
+            </div>);/* RV56 on a wide window: LY40 took the one-line strip out of this column, and the chip 'Brilliant 1 of 3' with its arrow stood beside that; its place is the head of the list. The head keeps its 44 whether the
+                chip is there or not, so nothing under it moves; a column too narrow for both gives the whole head to the chip while a grade is walked, as WB6 does at 568x320 */
+              const both=sideW>=400,_wk=_walkEl(!both);return(<div data-ct="rev-list-head" style={{flexShrink:0,display:'flex',alignItems:'center',gap:6,height:44}}>{(both||!_wk)&&sw}{_wk}</div>);})()}
             <div data-ct="rev-list-rows" className="scroll" style={{flex:'1 1 0',minHeight:0,overflowY:'auto',overflowX:'hidden',borderRadius:12,background:'rgba(0,0,0,.3)',border:'1px solid rgba(255,255,255,.08)',padding:'4px 0'}}>
               {idx.length===0&&<div data-ct="rev-list-empty" style={{padding:'10px 12px',fontSize:14,color:'rgba(255,255,255,.7)'}}>No key moments in this game: every move was a known opening move or a good one.</div>}
               {idx.map(i=>{const a0=review.analysis[i]||{};const c=effCls(a0.cls,i,_bk)||{};const isKey=keys.has(i);const isCur=ply===i+1;const mv=revMover(review,i);const note=isKey&&revListNotes?(revListNotes[i]||''):'';

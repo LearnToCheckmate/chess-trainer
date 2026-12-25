@@ -12,7 +12,9 @@
 //   C.layers(source)                -> {pages:[[layer, name]], sheets:[...], card:[over a page, over a sheet]} read off chess.jsx: a page made later is counted by itself
 const btn=async(b,re)=>{await b.page.evaluate((s)=>{const r=new RegExp(s),e=[...document.querySelectorAll('button')].filter(x=>r.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1).pop();if(!e)throw new Error('no button that says '+s);
     document.querySelectorAll('[data-calls]').forEach(x=>x.removeAttribute('data-calls'));e.scrollIntoView({block:'center'});e.setAttribute('data-calls','1');},re.source);await b.settle(120);await b.page.locator('[data-calls="1"]').last().click({timeout:6000});await b.settle(600);};
-const play=(re)=>async(b)=>{await b.home().catch(()=>{});await b.tile('Play');await b.settle(500);await btn(b,re);},menu=async(b)=>{await b.home().catch(()=>{});await b.tile('Discover');await b.settle(400);await b.tapCt('top-menu',450);};
+/* on a low phone the search for an opponent stands under the board and the page is scrolled to it: up to the house first, as a finger would, or the driver finds no way home and loads the page again, which ends the search */
+const home=async(b)=>{await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="play-home"]')].pop();if(e&&e.getBoundingClientRect().top<0)e.scrollIntoView({block:'center'});}).catch(()=>{});await b.home().catch(()=>{});};
+const play=(re)=>async(b)=>{await home(b);await b.tile('Play');await b.settle(500);await btn(b,re);},menu=async(b)=>{await home(b);await b.tile('Discover');await b.settle(400);await b.tapCt('top-menu',450);};
 const PAGES=[{k:'the list of tournaments',mark:'tour-page',go:play(/Tournaments$/)},{k:'Friends',mark:'friends-top',go:play(/Friends$/)},{k:'Play nearby',mark:'nearby-top',go:play(/Play nearby$/)},
   {k:'Alerts',mark:'alerts-page',on:{ct_alertson:'1'},go:async(b)=>{await menu(b);await b.tapCt('menu-alerts',600);}}];
 const MENU={k:'the menu',mark:'menu-sheet',go:menu};

@@ -136,7 +136,7 @@ const READ=(MS)=>{const vw=innerWidth,vh=innerHeight;const M={};for(const k in M
       accent:(()=>{const c=getComputedStyle(e).color;const ac=(()=>{const t=document.createElement('span');t.style.color='var(--ac2)';(e.parentElement||document.body).appendChild(t);   /* in the button's own place: the skin's --ac2 is set on the app's root, not on body */const v=getComputedStyle(t).color;t.remove();return v;})();
         return c===ac||sh.some(x=>x.fill===ac||x.stroke===ac);})(),
       pressed:e.getAttribute('aria-pressed')==='true',
-      here:e.getAttribute('data-ct')==='side-move'&&e.getAttribute('data-cur')==='1',   /* the move that is on the board, in the list of moves beside it (a wide screen): its mark is the list's own, as in Review */
+      here:e.getAttribute('data-ct')==='side-move',   /* a move in the list of moves beside the board (a wide screen): the one that is on the board is marked and Black's are written in the second blue, the list's own look, as in Review */
     };
     let mean=Object.keys(M).filter(k=>M[k].test(n));
     // 'Back' alone is also a screen's corner back (Tactics, Review); it is the MOVE 'Back' only beside its partner 'Forward' in one row

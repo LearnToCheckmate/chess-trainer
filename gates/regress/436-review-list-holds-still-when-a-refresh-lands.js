@@ -75,7 +75,7 @@ const api=(g)=>({url:'https://www.chess.com/game/live/'+Math.floor(g.date/1000),
 async function stub(b,st){
   await b.ctx.addInitScript(()=>{try{const n=Date.now.bind(Date);Date.now=()=>n()+(+localStorage.getItem('g436_skew')||0);
     // the PGNs read through: a String.replace called on a whole stored game (its text starts with the first tag)
-    window.__g436pgn=0;const rp=String.prototype.replace;String.prototype.replace=function(a,c){if(this.length>200&&this.charCodeAt(0)===91&&this.startsWith('[Event ')){if(!window.__g436pgn++)window.__g436at=document.querySelectorAll('[data-ct="game-row"]').length;}return rp.call(this,a,c);};}catch(e){}});
+    window.__g436pgn=0;const rp=String.prototype.replace;String.prototype.replace=function(a,c){if(this.length>200&&this.charCodeAt(0)===91&&this.startsWith('[Event ')){window.__g436pgn++;if(!document.querySelector('[data-ct="game-row"]'))(window.__g436early=window.__g436early||new Set()).add(String(this));}return rp.call(this,a,c);};}catch(e){}});
   await b.ctx.route(/api\.chess\.com/,(route)=>{const u=route.request().url();const who=((u.match(/player\/([^/]+)\//)||[])[1]||'').toLowerCase();st.hits.push(who);st.asked.push(who+' '+(u.split('/games/')[1]||'?'));
     const answer=()=>{st.answered++;if(st.fail===true||st.fail===who)return route.fulfill({status:503,contentType:'application/json',body:'{}'}).catch(()=>{});
       if(/\/games\/archives$/.test(u))return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({archives:['2026/08','2026/09'].map(m=>'https://api.chess.com/pub/player/'+who+'/games/'+m)})}).catch(()=>{});
@@ -185,9 +185,9 @@ L.run(async()=>{
       L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,T+'z zero app errors (block B)',b.errs.slice(0,3));await b.close();}
   }
   if(ONLY.includes('C')){skew=0;const T='375x761 TC-SP3-';const st=newSt();const b=await L.launch(L.geoOpts({geo:'kunal761',dev:false,name:'g436c',store:STORE()}));await stub(b,st);await b.open();await b.settle(2500);
-    const cnt=()=>b.page.evaluate(()=>window.__g436pgn);const n0=await cnt();await b.tile('Review');const up=await rowsUp(b);await waitFor(b,()=>st.answered>=4,12000);await b.settle(2000);const n1=await cnt(),at=await b.page.evaluate(()=>window.__g436at);
+    const cnt=()=>b.page.evaluate(()=>window.__g436pgn);const n0=await cnt();await b.tile('Review');const up=await rowsUp(b);await waitFor(b,()=>st.answered>=4,12000);await b.settle(2000);const n1=await cnt(),early=await b.page.evaluate(()=>window.__g436early?window.__g436early.size:0);
     /* the third box over the list counts his trouble spots since batch 18 (question 309, his answer of 24 Dec): the games are read for it behind the list that stands, a few milliseconds at a time, and kept */
-    L.say(!!up&&st.answered>=4&&n0===0&&n1>0&&at>=4,T+'i opening Review and a refresh of both accounts that brings nothing read no stored game through before the list stands: at the first read of a whole PGN '+at+' of its cards were there ('+(n1-n0)+' reads behind it, '+(MINE.length+FOLL.length)+' games stored, '+st.answered+' answers)',{n0,n1,at,answered:st.answered});
+    L.say(!!up&&st.answered>=4&&n0===0&&n1>0&&early<=1,T+'i opening Review and a refresh of both accounts that brings nothing: before the list stands no stored game is read through but one ('+early+'), the newest from before this week, for the line Your week is ready (HM25); the rest is read behind it ('+(n1-n0)+' reads, '+(MINE.length+FOLL.length)+' games stored, '+st.answered+' answers)',{n0,n1,early,answered:st.answered});
     await b.home();await b.settle(400);await b.tile('Review');const up2=await rowsUp(b);await b.settle(2500);const n1b=await cnt();
     L.say(!!up2&&n1b===n1,T+'i opened a second time it reads none of them again ('+n1+' reads, then '+n1b+')',{n1,n1b});
     // Home's coach line (its mortar board) opens the coach's sheet, whose 'Train your openings' row opens the page the figures are for (gates 248 and 425's way in)
