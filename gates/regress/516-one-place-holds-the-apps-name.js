@@ -22,7 +22,8 @@
 //  TC-WB1u THE THREE ADDRESSES are what they are today: "address" is the one the app answers at, "nextAddress" the one he bought on 24 Dec 2026, and "formerAddress" is empty; from the day of the
 //          move on "address" is the next one and "formerAddress" today's. No other pair passes, so the two cannot swap by accident. And neither the app nor the functions hold the next one.
 //  TC-WB1s EVERY DOOR THAT HANDS OUT A LINK makes it from "address", so a link a player shares today opens today: Share the app, the invite to an online game, the link of a shared move or review
-//          (shareUrl), the link of an alert. DOORS names them; a use of the address that is on no list is red until its door is named there (a game of three minutes against a friend, when it comes).
+//          (shareUrl), three minutes of puzzles against a friend (PZ27, added on 24 Dec 2026 when this line had gone red for it), the link of an alert. DOORS names them; a use of the address that is on no
+//          list is red until its door is named there.
 //  TC-WB1t NO PAGE IS A DRAFT ANY MORE (his answer 345 A of 24 Dec 2026): none of the six pages calls itself one or has a gap typed by hand (a value of app-settings.json that is still empty is
 //          marked by the element that waits for it), the terms name the law of New Jersey, United States, the refunds page its 14 days, and the menu says nothing about drafts.
 // WHAT A PERSON SEES TODAY:
@@ -68,10 +69,10 @@ function finds(text,words,html){let t=text;for(const [re] of TECH)t=t.replace(re
   for(const [what,re] of words)for(const s of html?[t,t.replace(/<!--[\s\S]*?-->/g,' ').replace(/<[^>]*>/g,'')]:[t]){const m=re.exec(s);if(m){const ln=s.slice(0,m.index).split('\n').length;out.push((s===t?'line '+ln+' ':'')+what+': "'+s.slice(Math.max(0,m.index-26),m.index+m[0].length+18).replace(/\s+/g,' ').trim()+'"');break;}}
   return out;}
 const GONE=['Chess Mahal','Chess Understood'];   // the names of 24 Dec 2026 that he took back, beside the first one
-// the doors: what each is called, its file, and the words by which it takes the address; USES: the two places that read the address and hand out nothing
+// the doors: what each is called, its file, and the words by which it takes the address; USES: the places that read the address and hand out nothing
 const DOORS=[['Share the app, in the menu','chess.jsx',/ct="menu-share"[^\n]*?const url=APP_SET\.address;/g],['the invite to an online game','chess.jsx',/const link=APP_SET\.address\+'\?g='/g],
-  ['the link of a shared move or review','chess.jsx',/const shareUrl=(?:(?!\n  const )[\s\S])*?return APP_SET\.address\+\(t\?'#g='\+t:''\);/g],['the link of an alert','functions/index.js',/link: APP_SET\.address \+ "\?review="/g]];
-const USES=[['the way over to a new address','chess.jsx',/const to=APP_SET\.address,from=APP_SET\.formerAddress;/g],['its remark','chess.jsx',/and APP_SET\.address, which ends in a slash/g],['who may call the functions','functions/index.js',/const ORIGINS = \[APP_SET\.address, APP_SET\.formerAddress\]/g]];
+  ['the link of a shared move or review','chess.jsx',/const shareUrl=(?:(?!\n  const )[\s\S])*?return APP_SET\.address\+\(t\?'#g='\+t:''\);/g],['the link of three minutes against a friend (PZ27)','chess.jsx',/url=APP_SET\.address\+'#g='\+c\.t,no=/g],['the link of an alert','functions/index.js',/link: APP_SET\.address \+ "\?review="/g]];
+const USES=[['how many puzzles fit in that link','chess.jsx',/RUN_ROOM=Math\.floor\(\(399-APP_SET\.address\.length-3-10\)\/3\)/g],['the way over to a new address','chess.jsx',/const to=APP_SET\.address,from=APP_SET\.formerAddress;/g],['its remark','chess.jsx',/and APP_SET\.address, which ends in a slash/g],['who may call the functions','functions/index.js',/const ORIGINS = \[APP_SET\.address, APP_SET\.formerAddress\]/g]];
 function wordsFor(S){const w=[['the first name',nameRe(FIRST.name)],['the first address',addrRe(FIRST.address)]];const notes=[];
   const lessons=fs.readFileSync(path.join(ROOT,'lessons.js'),'utf8');
   if(S.name!==FIRST.name){if(nameRe(S.name).test(lessons))notes.push('the name "'+S.name+'" is an ordinary word of the lessons, so it is not searched for; the first name and the address are');else w.push(['the name',nameRe(S.name)]);}
