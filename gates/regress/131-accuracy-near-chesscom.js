@@ -17,6 +17,7 @@
 //  e        a side whose moves lost nothing reads the top, and one whose every move lost next to nothing still reads 95 or more; the engine's own move costs nothing.
 //  f        a move made worse never raises its side's number: every move of the 388 sides, one at a time, by a pawn and by a queen - a book move too, where the book then ends at it.
 //  g        the number on the summary (upright and turned) is gameAcc over the stored engine numbers: a review stored before shows it, and nothing is searched.
+//  i        a side whose every move was the only legal one shows "-", not 99.5% (it has no move the number could be worked out from).
 //  h        the server's own grader (functions/review-core.gen.js) on the same stored numbers gives the same accuracy.
 // KNOW ITS LIMIT: the fixture's evaluations were recorded on build #550; RV52 (a forced reply, a doubtful score) has changed a few since. chess.com's formula is not published, so the
 //   distance is measured and not explained; the furthest side (chess.com 62.3) has one Miss and two Inaccuracies by our grades.
@@ -92,6 +93,12 @@ L.run(async()=>{
     L.say(!!up1&&up1.w===want.w&&up1.b===want.b,'TC-RV66g game '+gi+': the summary reads White '+(up1&&up1.w)+' and Black '+(up1&&up1.b)+', the formula on the stored numbers '+want.w+' and '+want.b,{up1,want});
     L.say(!!turned&&turned.w===want.w&&turned.b===want.b,'TC-RV66g game '+gi+': and the same on the phone turned ('+(turned&&turned.w)+' and '+(turned&&turned.b)+')',turned);
     L.say(!!srv&&srv.w===want.w&&srv.b===want.b,'TC-RV66h game '+gi+': the server\'s grader on the same numbers gives '+(srv&&srv.w)+' and '+(srv&&srv.b),srv);}
+  // i: a side whose every move was the only legal one [the second reader's finding 14, 24 Dec 2026]: Black's three king moves here; it read 99.5%
+  {const pgn='[White "A"]\n[Black "B"]\n[Result "1-0"]\n[SetUp "1"]\n[FEN "7k/8/5K2/8/8/8/8/6R1 b - - 0 1"]\n\n1... Kh7 2. Rh1+ Kg8 3. Rh2 Kf8 4. Rh8# 1-0',st=E.pgnStart(pgn),res=E.loadSANs(E.parsePGN(pgn),st.game),n=res.plies.length,u=res.plies.map(p=>'abcdefgh'[p.move.fc]+(8-p.move.fr)+'abcdefgh'[p.move.tc]+(8-p.move.tr));
+    const only=res.positions.slice(0,n).filter((q,i)=>q.turn==='b'&&E.getLegal(q).length===1).length,e={evW:[99700,99700,99800,99800,99900,99900,99950],ev2W:Array(n+1).fill(null),bU:u,aU:Array(n).fill(null),pvU:res.positions.map((q,i)=>u.slice(i)),thU:{},ag:{i:[],p:{}},det:1};let got=null,eng=null;
+    try{await b.page.evaluate(([k,e])=>{localStorage.setItem('ct_evalcache',JSON.stringify({[k]:Object.assign({},e,{at:Date.now()})}));},[E.evalCacheKeyOf(res.plies,st.fen),e]);await RV.importPgn(b,pgn,60000);
+      got=await b.page.evaluate(()=>{const o={};for(const s of ['w','b']){const e=[...document.querySelectorAll('[data-ct="rev-acc-'+s+'"]')].find(q=>q.getBoundingClientRect().width>0);o[s]=e?(e.innerText||'').replace(/\s+/g,''):null;}return o;});eng=await b.page.evaluate(()=>window.__ctReview&&window.__ctReview.engine&&window.__ctReview.engine.path);}catch(x){L.note('the forced side: '+String(x).slice(0,160));}
+    L.say(n===6&&only===3&&eng==='cache'&&!!got&&got.b==='-'&&/^\d+(\.\d)?%$/.test(got.w||''),'TC-RV66i a side whose every move was the only legal one has no accuracy: Black "'+(got&&got.b)+'", White "'+(got&&got.w)+'" ('+only+' of Black\'s moves had no other)',{got,eng,n});}
   L.say(b.errs.length===0,'TC-RV66 zero app errors',b.errs.slice(0,3));
   await b.close();
 },'131-accuracy-near-chesscom');
