@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9fdc176..b1f9866 100644
+index 1d5204f..ddad541 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -2780,3 +2780,3 @@ function replyWhy(g2,r,sc,base,pv,was,took,p0){
+@@ -2781,3 +2781,3 @@ function replyWhy(g2,r,sc,base,pv,was,took,p0){
         names the capture first and the fork after it ("taking your knight, a fork"); a pawn capture keeps its fork wording. */
 -    const _tb=(took&&r.tr===took.tr&&r.tc===took.tc)?(SEEVAL[took.t]||0):0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
 +    const _tb=0,_net=_tb?((SEEVAL[(cap||{}).t]||0)-seeSq(g3,r.tr,r.tc,g3.turn)-_tb):9;   /* PZ22: a take-back, and what is left of it for them */
-     const _new=!!p0&&!!cap&&/=/.test(String(was||''))&&!(p0.board[r.tr][r.tc]&&p0.board[r.tr][r.tc].c===cap.c),_off=!!p0&&!!cap&&(_new||((SEEVAL[cap.t]||0)>=3&&!!_backFor(p0,g2,r,SEEVAL[cap.t],_tb).off));
+     const _new=!!p0&&!!cap&&/=/.test(String(was||''))&&!(p0.board[r.tr][r.tc]&&p0.board[r.tr][r.tc].c===cap.c),_B=!!p0&&!!cap&&!_new&&(SEEVAL[cap.t]||0)>=3?_backFor(p0,g2,r,SEEVAL[cap.t],_tb):null,_off=_new||!!(_B&&_B.off),_all=_new||(_off&&(_B.dear||SEEVAL[cap.t]-_tb-_B.v<1));   /* _off: it is not 'won', a part of it comes back at once; _all: he takes as dear a man himself, or nothing is lost in the end: it is not told as taken either */
