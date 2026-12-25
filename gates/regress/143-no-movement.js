@@ -44,7 +44,7 @@ async function openReview(b,tag){
   L.say(ok,tag+': TC-R219 PRECONDITION the Opera Game is reviewed and on ply 4');return ok;
 }
 // (A) one real scaled window
-// CT_G143_ONLY=<1063x1361,960x971,...> reads some of the scaled windows alone (its pairs and probes; a part, never the whole gate)
+// CT_G143_ONLY=<1063x1381,960x971,...> reads some of the scaled windows alone (its pairs and probes; a part, never the whole gate)
 const ONLY143=(process.env.CT_G143_ONLY||'').split(',').filter(Boolean);
 async function scaled(w,h,sc,opts){if(ONLY143.length&&!ONLY143.includes(w+'x'+h))return;
   const tag=w+'x'+h+' @'+sc;
@@ -157,7 +157,7 @@ L.run(async()=>{
   await scaled(1230,1511,1.25,{frac:true,cap:820});
   await scaled(1230,1512,1.25,{frac:false,cap:820});
   await scaled(960,971,1.5,{frac:true,cap:664,capId:'f',taps:1});   // MOV-02: 667.03 is what the window allows (666 at 960x970); the defect left 651.03
-  await scaled(1063,1361,1.5,{frac:true,cap:1063,graph:true});   // [#557 B36] the graph on, in a scaled window: the board is the window's width and leaves it 46
+  await scaled(1063,1381,1.5,{frac:true,cap:1063,graph:true});   // [#557 B36] the graph on, in a scaled window: the board is the window's width and leaves it 32
   if(ONLY143.length){L.note('143 NARROWED (CT_G143_ONLY='+ONLY143.join(',')+'): those scaled windows only - the sideways screens did not run');return;}
   await sideways({w:1440,h:780,safe:'',label:'1440x780'});
   await sideways({w:761,h:375,safe:'',label:'761x375'});

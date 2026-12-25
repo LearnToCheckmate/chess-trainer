@@ -30,6 +30,7 @@
 //  TC-RV53g on screen, upright, narrow and sideways: the take reads the same, whole once opened, and the move it names is graded Mistake on its own screen.
 //  TC-RV53h zero app errors.
 // CONTROL-RECORD: b131c050 2026-12-23 total=20 red=12 scope=env:CT_G444_NODE_ONLY=1 how=RV53 (#557, seat B12): the rule before put back (the break 444-the-largest-change-of-score-again, CT_SRC md5 ca08768cd51b: the largest raw loss of any move) - TC-RV53a all seven takes, b (7 of 48 takes name a move graded Excellent, Good or Brilliant), c, d's partly read game, and f twice. The stalemate lines stay green there and are held by the break 444-the-stalemate-is-not-said, d's rule by 444-any-lost-position-is-game-deciding (5 red of 19 before the partly read game's line)
+// CONTROL-RECORD: 463b8339 2026-12-24 total=21 red=2 scope=env:CT_G444_NODE_ONLY=1 how=#557 B36 (batch 18), after the final reading of the tests, in Node, no browser: gates/pairs/jobs/coachs-take-picks-the-real-toughest-moment-2026-12-23.json, break any-lost-position-is-game-deciding: every move after which that side is losing is said to have turned an even game into a losing one - red: TC-RV53d twice, of the slips a take opens with (2 of 9) and of every slip (98 of 157 sentences); the code as it stands 21 of 21 in the same scope
 const L=require('../lib');
 const E=require('../engine-extract.js');
 const RV=require('../drive/review');

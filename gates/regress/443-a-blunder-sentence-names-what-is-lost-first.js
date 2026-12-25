@@ -36,8 +36,8 @@ function played(g,ucis){let cur=g,net=0;const me=g.turn,took=[],left=new Set();c
     if(cur.turn!==me)left.add(m.fr*8+m.fc);at.push({k,net,cap:!!x});cur=E.makeMove(cur,m);}
   return {took,at};}
 // what a move lost along the line, counted to where the line settles: two quiet moves in a row after the reply and its answer
-// and what the whole line nets, to its last capture
-function endNet(p){let n=0;for(const s of p.at)if(s.cap)n=s.net;return n;}
+// and what the whole line nets from g; where the recorded line stops on a capture, with what the side to move then wins by taking back
+function endNet(g,ucis){let cur=g,net=0,end=0;for(const u of ucis||[]){const m=E.uciToMove(cur,u);if(!m)break;const x=cur.board[m.tr][m.tc]||(m.epCap?{t:'p'}:null),s=cur.turn===g.turn?1:-1;net+=s*((x?V[x.t]:0)+(m.promo?V[m.promo]-1:0));cur=E.makeMove(cur,m);end=x?s*swap(cur,m.tr,m.tc):0;}return net-end;}
 function lostBy(p,gain){let last=0,net=0;for(const s of p.at){if(s.cap){last=s.k;net=s.net;}else if(s.k-last>=2)break;}return net-gain;}
 // ── the audit's slips, each to the letter: what is lost first, then the better move ─────────────────────────────────────────────────────────────────────────────────────────
 const PINS=[
@@ -138,10 +138,10 @@ L.run(async()=>{
   for(const {r,q} of chances){const why=[],b=r.best;
     if(!b||E.toSAN(r.pos,b,E.applyMove(r.pos.board,b)).replace(/[+#]$/,'')!==q[3])why.push('the engine\'s best move is another');
     if(q[7]){ck.takes++;const x=b&&(r.pos.board[b.tr][b.tc]||(b.epCap?{t:'p',c:r.pos.turn==='w'?'b':'w'}:null));if(!x||x.t!==NM[q[7]]||(x.c==='w'?'White':'Black')!==q[6]||x.c===r.pos.turn)why.push('no '+q[7]+' of theirs stands there');}
-    if(q[5]){ck.wins++;const st=lineTakes(r.pos,r.bestUcis),net=endNet(played(r.pos,r.bestUcis)),[a,g]=q[5].split(' for ');nets.push(net);
+    if(q[5]){ck.wins++;const st=lineTakes(r.pos,r.bestUcis),net=endNet(r.pos,r.bestUcis),[a,g]=q[5].split(' for ');nets.push(net);
       const named=q[5]==='material'||(a==='a piece'?st.some(z=>/^[nb]$/.test(z[0])&&!z[1]):st.some(z=>(z[0]===bag(a)||(/queen$/.test(a)&&/^p{0,2}q$/.test(z[0])))&&z[1]===(g?bag(g):'')));
       if(!named)why.push('no capture of the engine\'s line leaves it '+q[5]+' ('+st.map(z=>z.join('/')||'-').join(' ')+')');if(net<1)why.push('the engine\'s line ends '+net+' up');}
-    const after=played(r.post,r.ucis),took=r.cap?V[r.cap.t]:0,loss=Math.min(lostBy(after,took),endNet(after)-took);if(!r.mate&&loss>=1&&loss>=gotOf(r)){tied++;   // lost where the line settles and at its end: a pawn that the same line wins back is no loss to name
+    const took=r.cap?V[r.cap.t]:0,loss=Math.min(lostBy(played(r.post,r.ucis),took),endNet(r.post,r.ucis)-took);if(!r.mate&&loss>=1&&loss>=gotOf(r)){tied++;   // lost where the line settles and at its end: a pawn that the same line wins back is no loss to name
 if(!LOST.test(r.line)&&!WON.test(r.line))why.push('it lost '+loss+' itself, and that is not under the board');}
     if(why.length)cbad.push({g:r.src,ply:r.nm,line:r.line,more:r.more,why});}
   L.say(chances.length>floor(19)&&cbad.length===0,'TC-RV51j every Miss that opens with what it missed names the engine\'s best move and what it really takes or wins, and the loss with it where the move itself lost as much ('+cbad.length+' of '+chances.length+' do not; '+ck.takes+' take, '+ck.wins+' win, their lines ending '+nets.sort((x,y)=>x-y).join(' ')+' up, '+tied+' lost as much themselves)',cbad.slice(0,6));

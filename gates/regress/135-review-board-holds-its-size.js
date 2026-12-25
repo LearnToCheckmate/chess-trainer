@@ -40,7 +40,7 @@ async function tapAndWatch(b){
 }
 // WHERE A GRAPH HAS TO BE [#557 B36, 24 Dec 2026]: graph says it for this window, true or false. Since LY37 the graph of a window shaped like an upright iPad stands over the board, in the room the board
 // leaves it, and the line took either - a graph, or a room under 24 - so a graph gone from his phone, or from a window with room for it, passed. The room is what the board leaves: none at the five
-// heights the shaking was seen at, so one taller window is read too (1063x1361, the board its width), where the graph has to be on while the board holds.
+// heights the shaking was seen at, so one taller window is read too (1063x1381: the board its width, 32 left over it), where the graph has to be on while the board holds.
 async function column(b,tag,taps,graph){
   const before=(await sample(b,400));const w0=before[before.length-1];
   const gr=await b.page.evaluate(()=>{const s=document.querySelector('[data-pad="up"] [data-ct="rev-graph-top"]');return {on:!!document.querySelector('[data-ct="eval-graph"]'),slot:s?Math.round(s.getBoundingClientRect().height*10)/10:null};});   /* RE-KEYED [#557 LY37, B20; his A on question 282, gate 591]: a window of an upright iPad's shape has the graph over the board, in the room the board leaves it, and none where that room is under 24 (the app's GRAPH_SLIM_MIN): the board comes first. It was asked to be on */
@@ -56,8 +56,8 @@ async function column(b,tag,taps,graph){
   }
   return {w0,min:Math.min(w0,...seen)};
 }
-// CT_G135_HEIGHTS=<1361,...> reads those heights after 1063x1134 and nothing else (its pairs; a part, never the whole gate)
-const PART=process.env.CT_G135_HEIGHTS||'',HEIGHTS=PART?PART.split(',').map(Number):[1132,1133,1135,1267,1361];
+// CT_G135_HEIGHTS=<1381,...> reads those heights after 1063x1134 and nothing else (its pairs; a part, never the whole gate)
+const PART=process.env.CT_G135_HEIGHTS||'',HEIGHTS=PART?PART.split(',').map(Number):[1132,1133,1135,1267,1381];
 L.run(async()=>{if(PART)L.note('135 NARROWED (CT_G135_HEIGHTS='+PART+'): 1063x1134 and those heights - TC-R211c and the phone did NOT run');
   const geo={w:1063,h:1134,safe:'',label:'1063x1134 (a 1063x1267 window at 150%)'};
   {const b=await L.launch({geo:L.geoKey(geo),dpr:1.5,name:'rev-hold-1063',store:{ct_pool:'3',ct_evalgraph:'1'}});await b.open();
@@ -68,7 +68,7 @@ L.run(async()=>{if(PART)L.note('135 NARROWED (CT_G135_HEIGHTS='+PART+'): 1063x11
     const main=await column(b,'1063x1134 @1.5',4,false);
     const res={};
     for(const h of HEIGHTS){await b.page.setViewportSize({width:1063,height:h});await b.settle(1500);
-      res[h]=await column(b,'1063x'+h+' @1.5',h===1132?1:2,h===1361);}
+      res[h]=await column(b,'1063x'+h+' @1.5',h===1132?1:2,h===1381);}
     // TC-R211c: a taller page never gets a smaller board. At 1132 the board is steady on both bundles; the band above it must not dip under.
     if(!PART)for(const h of [1133,1135])L.say(res[h].min>=res[1132].min-0.5,'TC-R211c at 1063x'+h+' the board never dips under the 1063x1132 board ('+res[h].min+' vs '+res[1132].min+')',{h,min:res[h].min,ref:res[1132].min});
     if(!PART)L.say(main.min>=res[1132].min-0.5,'TC-R211c at 1063x1134 the board never dips under the 1063x1132 board ('+main.min+' vs '+res[1132].min+')',{min:main.min,ref:res[1132].min});
