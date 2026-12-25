@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 69ff91f..e938073 100644
+index 8022880..83ad82d 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -23607,3 +23607,3 @@ function AppMain(){
+@@ -23926,3 +23926,3 @@ function AppMain(){
          return(<TopRow ct="top-row" full title={_hT2} style={{marginBottom:8,marginTop:TOP_Y-(_edge?2:8) /* #550 FMT-A-06: the row at TOP_Y on every screen (the root pads 8 here, 2 on an edge to edge screen) */}}
--          back={_bk?<TopBack ct="top-back" onClick={_bk}/>:(_rvBk?<TopBack ct="rev-list-back" label="Back to your analysis" onClick={_rvBk}/>:null)}
-+          back={_bk?<TopBack ct="top-back" onClick={_bk}/>:null}
+-          back={_bk?<TopBack ct="top-back" onClick={_bk}/>:(gmapList&&_glistOn&&!homeScreen)?<TopBack ct="rev-list-back" label="Back to your openings" onClick={gmapReturn}/>/* DR22 */:(_rvBk?<TopBack ct="rev-list-back" label="Back to your analysis" onClick={_rvBk}/>:null)}
++          back={_bk?<TopBack ct="top-back" onClick={_bk}/>:(gmapList&&_glistOn&&!homeScreen)?<TopBack ct="rev-list-back" label="Back to your openings" onClick={gmapReturn}/>/* DR22 */:null}
            menu={lessonFocus?null:<TopMenu ct="top-menu" onClick={()=>setMenuOpen(true)}/>}/>);})()}
-@@ -24604,2 +24604,3 @@ function AppMain(){
+@@ -24924,2 +24924,3 @@ function AppMain(){
                the top row already says Game review - so three game cards show above the tab bar on his phone. */}
 +          {lastReview&&!review&&(<button onClick={()=>{setReview(lastReview);setReviewView('summary');}} style={{alignSelf:'flex-start',display:'inline-flex',alignItems:'center',gap:7,padding:'8px 13px',borderRadius:10,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.4)',color:'var(--ac2)',cursor:'pointer',fontSize:'clamp(15px,3.6vw,17px)',fontWeight:700,boxShadow:SHADOW_BTN}}>‹ Back to your analysis</button>)}
            {(()=>{const P=progOf();if(!P.has)return null;const ready=weekIs();return(

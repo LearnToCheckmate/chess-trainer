@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 4d6abf3..d1de1ae 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -26319,7 +26319,7 @@
-                     const k=Q.done.filter(Boolean).length,sm=Q.k==='due'?(n===1?'1 is back today':n+' are back today'):Q.k==='on'?k+' of '+n+' done':Q.k==='again'?(n===1?'It is done':'All '+n+' done'):(n===1?'1 position':n+' positions');
-                     return(<button type="button" data-ct="spot-practice" data-k={Q.k} data-n={n} onClick={()=>startSpot(s.id)} aria-label={(Q.k==='again'?'Practice again':'Practice this')+': '+s.name+', '+sm} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,flexWrap:'wrap',width:'100%',minHeight:46,boxSizing:'border-box',margin:0,padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',lineHeight:1.2,cursor:'pointer'}}>
-                       <span style={{fontWeight:800,fontSize:15}}>{Q.k==='again'?'Practice again':'Practice this'}</span><span data-ct="spot-practice-say" style={{fontWeight:600,fontSize:13}}>{sm}</span></button>);})()}
+@@ -27383,3 +27383,3 @@ function AppMain(){
+ </div>
 -                </div>))}{Z}{B}</div>}
 +                </div>))}{B}{Z}</div>}
                {few?<div data-ct="spots-say" style={say}>{'Not enough games yet. A spot needs six games that went the same way, and the most you have is '+S.most+'.'}</div>
-               :!P.length&&!S.need&&<div data-ct="spots-say" style={say}>No trouble spots. Nothing you play often goes much worse than the rest.</div>}
-               {S.mended.length>0&&<div style={{display:'flex',flexDirection:'column',gap:4}}>{S.mended.map(m=>(<div key={m.id} data-ct="spot-mended" data-spot={m.id} style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.8)',padding:'0 2px'}}><span style={{color:'#86d99a',fontWeight:800}}>{'\u2713 Mended: '+m.name+'.'}</span>{' Your last '+SPOT_LAST+' games there are back at your usual score.'}</div>))}</div>/* DR14: it has made room for the next */}

@@ -64,6 +64,9 @@ such tools are installed and changed with on 31 March 2027, and the paths writte
   are deleted." instead of "Your account and its data are deleted.".
 - It answers only once `users/{his ID}` is gone, and leaves the counts of the day itself. Otherwise anybody could set his own daily limits back to nothing by
   calling it.
+- It also takes him out of games and tournaments that stand in other players' names (the final read's AO-14, batch 18): wherever his ID still is in a seat or in a list of players. The app does
+  that first, with a player's rights; a changed app of another player could make it refuse for good. The other player keeps the game, with "Deleted player" in the seat. Where the function
+  is not deployed the app says how many are left.
 - Stripe's own customer is not touched. `delete-account.html` and `privacy.html` say what stays and for how long; their lines are true before and after the deploy.
 
 To deploy (Kunal, in the one console sitting, OP16): `firebase deploy --only functions:accountLeftovers,functions:nightly` (the next part says what the second one is), or
@@ -159,7 +162,9 @@ has done the steps below. Files:
 
 - `alerts.js` - who is sent an alert, its words and the daily caps (60 alerts to one account, 20 challenges and requests caused by one account, 20,000
   for the whole project, one streak alert to one account in one of its days). It talks to the cloud through a store, so gates 582 and 583 run it with
-  stand-ins and never ask a real push service.
+  stand-ins and never ask a real push service. Nothing that a stranger or a blocked player writes reaches a lock screen (the final read's AO-16): "Your move" goes only between friends or
+  for a game in the receiver's own list, never past a block; a friend is called by the name in the friendship and anybody else "Your opponent"; a request says the sender's @username; a
+  move is printed only when it has the form of one.
 - `index.js` - `alertGame` (every write of `games/{code}`), `alertRequest` (a new `friendReqs/{id}`) and `alertStreak` (every quarter of an hour, by Cloud
   Scheduler), all behind the parameter `ALERTS`, which is `off`.
 - In the app: the Alerts page and the flag `ALERTS_DEFAULT` (chess.jsx, false), the bridge and `CT_VAPID_KEY` (index.html), and what a push shows (sw.js).

@@ -1,19 +1,50 @@
 {
  "job": "his-own-account-stays-in-the-list-on-both-phones-2026-12-23",
- "about": "AC18 (#557, batch 18 B1; the final read's ACCOUNT2-5): when two phones' lists of followed accounts add up to more than eight, his own account stays on both. Gate 574 runs the app's own merge (syncMerge, syncMetaMerge, acctsCut, acctsKeepOwn out of chess.jsx, in node) on two stand-in phones and a stand-in account, pulls alternating until two change nothing, each case with either phone first: the reader's five and five with nobody answered about, with his yes recorded, with a no to one friend, with his name in no box; two phones with different names in their boxes; a removal he made himself; and 400 generated pairs of phones in both orders. NOT COVERED: the screens (RV70's gate 527), the merge of his answers themselves (AC15, gate 530), a ninth name typed on a full phone (refused before anything is stored, RV70), his yes not yet in the account when the other phone cuts with his name in neither box, and an account he was never asked about whose name is in no box.",
+ "about": "AC18 (#557, batch 18 B1; the final read's ACCOUNT2-5): when two phones' lists of followed accounts add up to more than eight, his own account stays on both. Gate 574 runs the app's own merge (syncMerge, syncMetaMerge, acctsCut, acctsKeepOwn out of chess.jsx, in node) on two stand-in phones and a stand-in account, pulls alternating until two change nothing, each case with either phone first: the reader's five and five with nobody answered about, with his yes recorded, with a no to one friend, with his name in no box; two phones with different names in their boxes; a removal he made himself; and 400 generated pairs of phones in both orders. NOT COVERED: the screens (RV70's gate 527), the merge of his answers themselves (AC15, gate 530), a ninth name typed on a full phone (refused before anything is stored, RV70), his yes not yet in the account when the other phone cuts with his name in neither box, and an account he was never asked about whose name is in no box. And (B44, the final read's AO-11) the account put out is named to him however long ago it was followed.",
  "gate": "gates/regress/574-his-own-account-stays-in-the-list-on-both-phones.js",
- "checks": ["TC-AC18"],
+ "checks": [
+  "TC-AC18"
+ ],
  "build": "never",
  "situations": [
-  {"name": "node", "match": "^TC-AC18"}
+  {
+   "name": "node",
+   "match": "^TC-AC18"
+  }
  ],
  "breaks": [
-  {"name": "the-cut-knows-two-kinds-again", "patch": "breaks/574-the-cut-knows-two-kinds-again.diff",
-   "why": "the cut ranks an account he has said is his with the ones he has not been asked about, as before the fix: followed first, his own is put out where no box holds its name", "mustFailIn": ["node"]},
-  {"name": "a-phone-does-not-keep-the-name-in-its-box", "patch": "breaks/574-a-phone-does-not-keep-the-name-in-its-box.diff",
-   "why": "the phone whose own box holds the name lets another phone's count take it off: with nobody answered about, his own account is gone from both phones", "mustFailIn": ["node"]},
-  {"name": "a-brought-back-account-is-ranked-with-the-rest", "patch": "breaks/574-a-brought-back-account-is-ranked-with-the-rest.diff",
-   "why": "an account a phone brought back is not ranked with the box names on the other phones: two phones with different names in their boxes put each other's out for ever", "mustFailIn": ["node"]}
+  {
+   "name": "the-cut-knows-two-kinds-again",
+   "patch": "breaks/574-the-cut-knows-two-kinds-again.diff",
+   "why": "the cut ranks an account he has said is his with the ones he has not been asked about, as before the fix: followed first, his own is put out where no box holds its name",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-phone-does-not-keep-the-name-in-its-box",
+   "patch": "breaks/574-a-phone-does-not-keep-the-name-in-its-box.diff",
+   "why": "the phone whose own box holds the name lets another phone's count take it off: with nobody answered about, his own account is gone from both phones",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "a-brought-back-account-is-ranked-with-the-rest",
+   "patch": "breaks/574-a-brought-back-account-is-ranked-with-the-rest.diff",
+   "why": "an account a phone brought back is not ranked with the box names on the other phones: two phones with different names in their boxes put each other's out for ever",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-count-marks-at-the-follow",
+   "patch": "breaks/574-the-count-marks-at-the-follow.diff",
+   "why": "the mark of the account that the count puts out lies one after it was followed: for an old one the same pull throws it away, and nobody names it to him",
+   "mustFailIn": [
+    "node"
+   ]
+  }
  ],
  "timeoutSec": 300
 }

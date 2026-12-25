@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index c1bcad8..7202cd9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7360,3 +7360,3 @@ function gmapHits(rows,side,pos){const out=[];let P=null;
+     if(!i&&L.all.length===16&&r.sans.length>16&&gmapCould(L.bones||(L.bones=gmapBones(L.all[15])),P||(P=gmapBones(pos)))){i=gamesFar(r).indexOf(pos)+1;if(i)i+=16;}
+-    if(i)out.push({r,i});}
++    if(i&&(!out.length||r.sans.slice(0,i).join(' ')===out[0].r.sans.slice(0,out[0].i).join(' ')))out.push({r,i});}
+   return out;}

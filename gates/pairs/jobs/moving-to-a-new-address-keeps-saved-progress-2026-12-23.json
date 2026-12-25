@@ -1,6 +1,6 @@
 {
  "job": "moving-to-a-new-address-keeps-saved-progress-2026-12-23",
- "about": "WB4 (batch 18, B12): one tap at the old address brings every saved value and game to the new one, a second visit writes nothing over what is newer, a hand over that breaks off loses nothing, and with no new address set nothing of it is there. Gate 514's TC-WB4 lines: in node the join itself (block J: chess.jsx's own moveRead and moveJoin through gates/engine-extract.js) on an empty address, on a second visit, on another account's progress, on a store that is not whole, and on two lists of followed accounts that add up to nine; and at his phone 375x761, between two local addresses in real Chromium: today's settings, the tap, the second visit, the broken ones. NOT IN THIS FILE, said rather than implied: the file way of the Home Screen icon (block F), the sheet at three sizes (block G), the settings tool (block S, which reads no bundle), Safari, a real icon, a real new address and a sign-in there. THE BROWSER SITUATIONS HAVE NOT BEEN RUN BY THEIR SEAT (no core was free on 24 Dec): which of them each break reddens is the old seat's reading of the code; the node situation was tried, break by break.",
+ "about": "WB4 (batch 18, B12): one tap at the old address brings every saved value and game to the new one, a second visit writes nothing over what is newer, a hand over that breaks off loses nothing, and with no new address set nothing of it is there. Gate 514's TC-WB4 lines: in node the join itself (block J: chess.jsx's own moveRead and moveJoin through gates/engine-extract.js) on an empty address, on a second visit, on another account's progress, on a store that is not whole, and on two lists of followed accounts that add up to nine; and at his phone 375x761, between two local addresses in real Chromium: today's settings, the tap, the second visit, the broken ones. NOT IN THIS FILE, said rather than implied: the file way of the Home Screen icon (block F), the sheet at three sizes (block G), the settings tool (block S, which reads no bundle), Safari, a real icon, a real new address and a sign-in there. THE BROWSER SITUATIONS HAVE NOT BEEN RUN BY THEIR SEAT (no core was free on 24 Dec): which of them each break reddens is the old seat's reading of the code; the node situation was tried, break by break. And (B44, the final read's AO-22) a coach plan comes with its own openings.",
  "gate": "gates/regress/514-moving-to-a-new-address-keeps-progress.js",
  "env": {
   "CT_G514_ONLY": "J,N,T,V,B"
@@ -98,6 +98,14 @@
     "the join in node",
     "the tap at the old address",
     "broken off, damaged, a stranger, another account, no room"
+   ]
+  },
+  {
+   "name": "the-plan-comes-with-the-others-openings",
+   "patch": "breaks/514-the-plan-comes-with-the-others-openings.diff",
+   "why": "the join is not told which coach plan stands: the tiers of one address come with the openings of the other",
+   "mustFailIn": [
+    "the join in node"
    ]
   }
  ],

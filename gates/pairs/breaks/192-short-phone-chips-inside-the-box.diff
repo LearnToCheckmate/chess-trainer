@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 555d268..a202395 100644
+index 4d6abf3..a4387bc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21520,3 +21520,3 @@ function AppMain(){
-                   where they open at the top of the games box (below), as since #550 q45, so the fixed page still fits. */}
+@@ -25012,3 +25012,3 @@ function AppMain(){
+                   {_chip(true,<span aria-label={'Your games at '+_atName(0)+'. Take this filter off'} style={{display:'inline-flex',alignItems:'center',gap:10}}><span data-ct="gf-at-name">{_F.at.sans.length?_atName(k):'As '+gmapName(_F.at.side)}</span><span aria-hidden="true">{'\u2715'}</span></span>,'gf-at',()=>setGFil(f=>({...f,at:null})),null)}</div>);})()}
 -              {_gfPanel}{/* #553 B1 (card 69, Amber: flags/amber-553-review-list-page-scrolls): above the search box at every size now - the short
 +              {!_gfIn&&_gfPanel}{/* #553 B1 (card 69, Amber: flags/amber-553-review-list-page-scrolls): above the search box at every size now - the short
                    phone opened them inside the games box only so the fixed page fitted, and the page scrolls now */}
-@@ -21619,3 +21619,3 @@ function AppMain(){
+@@ -25111,3 +25111,3 @@ function AppMain(){
                    is: it was already the right assertion, and this build does not touch it. */}
 -              <div ref={glistRef} data-ct="glist-box" style={{display:'flex',flexDirection:'column',gap:10}}>{/* #553 B1: no height cap and no scroller of its own - the page scrolls (card 69) */}
 +              <div ref={glistRef} data-ct="glist-box" style={{display:'flex',flexDirection:'column',gap:10}}>{_gfIn&&_gfPanel}{/* #553 B1: no height cap and no scroller of its own - the page scrolls (card 69) */}
