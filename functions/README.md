@@ -66,7 +66,8 @@ such tools are installed and changed with on 31 March 2027, and the paths writte
   are deleted." instead of "Your account and its data are deleted.".
 - It answers only once `users/{his ID}` is gone, and leaves the counts of the day itself. Otherwise anybody could set his own daily limits back to nothing by
   calling it.
-- It also takes him out of games and tournaments that stand in other players' names (the final read's AO-14, batch 18): wherever his ID still is in a seat or in a list of players. The app does
+- It also takes him out of games and tournaments that stand in other players' names (the final read's AO-14, batch 18): wherever his ID still is in a seat or in a list of players. In a
+  tournament that runs or is over his place stays, as "Deleted player", because the others' table is made from it (PL19); from one that has not started he goes. The app does
   that first, with a player's rights; a changed app of another player could make it refuse for good. The other player keeps the game, with "Deleted player" in the seat. Where the function
   is not deployed the app says how many are left.
 - Stripe's own customer is not touched. `delete-account.html` and `privacy.html` say what stays and for how long; their lines are true before and after the deploy.
@@ -77,7 +78,7 @@ the two names behind the others of the sitting's command, after a comma. How to 
 
 ## What goes by itself once a day (nightly) - NOT LIVE - batch 18, the final read
 
-At half past eight UTC, in the same command as `accountLeftovers`, above. Two things:
+At half past eight UTC, in the same command as `accountLeftovers`, above. Four things: the notes of the next part once they are twelve months old, and these three.
 
 - **Play nearby.** Who turns it on stands there for 14 days. After that the app shows him to nobody, and his own phone removes his name and his area the next
   time he opens the app. Of a player who never comes back only our server may remove them (`firestore.rules`): every entry older than 14 days goes
@@ -86,6 +87,7 @@ At half past eight UTC, in the same command as `accountLeftovers`, above. Two th
   whether or not the account still stands. So `accountLeftovers` leaves the count of the day itself: a changed app could otherwise delete what it has here, make
   it again and begin the day's limits anew (gate 617). The twenty questions of Ask why are counted by person and not by account: under a code made from the
   number of the Google or Apple account behind the sign-in (`personOf`, `leftovers.js`), because an account that is deleted and made again gets a new ID.
+- **Tournaments nobody started** (PL19). The app shows one that waits for players for a day; two days after it was made it goes. One that was started stays, with its table.
 
 **What it costs: 0 dollars a month.** It is one short run a night, 30 a month, of two million free ones. It reads and removes only what is past its time, and 50,000 readings
 and 20,000 removals a day are free; past that, 100,000 old entries cost about 4 cents. Its clock is Google's Cloud Scheduler (if the tool asks whether it may switch that on, the
@@ -98,6 +100,19 @@ goes when its player next opens the app, signs out or deletes his account. A pas
 **It goes up together with `accountLeftovers`, not after it.** That one leaves the numbers of the day itself, and the privacy page says that those go within three days: `nightly` is what
 does it. While neither is up, the page's next sentence holds ("If the server does not answer, they stay until you write to us."). Once it is up, `privacy.html` can also say that Play nearby
 ends by itself after 14 days: today it promises only what is so without it.
+
+## Tournaments need no function of ours - NOT LIVE until the rules are published - batch 18 PL19
+
+jobs/a-tournament-that-works-2026-12-24 (his answer to question 338, 24 Dec 2026: "Build them now, one kind: everybody plays everybody."). The server's half is `firestore.rules` alone, the part
+`tournaments` and the words about a tournament's game in `games`. They go up with the sitting's own line, `firebase deploy --only firestore:rules`, after the app has landed. Until then the app says
+"Tournaments open soon." and writes nothing; it asks the database each time the page opens (`_open/tournaments`, which only the new rules answer), so nothing has to land a second time.
+
+Why no function: who meets whom follows from the closed list of players, by the same sums in the app and in the rules, so there is nothing for a server to draw. A result is a copy of what stands in the
+game, and the rules look at that game before they take it. The next round opens with the last result, written by whichever player's phone is there. Gate 634 plays whole tournaments on the rules.
+Three functions know of them and are not needed for them: `accountLeftovers`, `nightly` (above) and `alertGame` ("Your tournament game is ready", below).
+
+What a tournament of eight costs, 28 games, counted by gate 634: 382 readings and 165 writings on the eight phones together, without the moves, and 112 readings by the rules. A day's free allowance is
+50,000 readings and 20,000 writings.
 
 ## The notes players send (sendNote, notePicture) - NOT LIVE - batch 18 HM26 and HM27
 
@@ -214,7 +229,7 @@ has done the steps below. Files:
   stand-ins and never ask a real push service. Nothing that a stranger or a blocked player writes reaches a lock screen (the final read's AO-16): "Your move" goes only between friends or
   for a game in the receiver's own list, never past a block; a friend is called by the name in the friendship and anybody else "Your opponent"; a request says the sender's @username; a
   move is printed only when it has the form of one.
-- `index.js` - `alertGame` (every write of `games/{code}`), `alertRequest` (a new `friendReqs/{id}`) and `alertStreak` (every quarter of an hour, by Cloud
+- `index.js` - `alertGame` (every write of `games/{code}`; also when a tournament's opponent has opened the round's game and waits in it, PL19: it goes with the kind "challenges"), `alertRequest` (a new `friendReqs/{id}`) and `alertStreak` (every quarter of an hour, by Cloud
   Scheduler), all behind the parameter `ALERTS`, which is `off`.
 - In the app: the Alerts page and the flag `ALERTS_DEFAULT` (chess.jsx, false), the bridge and `CT_VAPID_KEY` (index.html), and what a push shows (sw.js).
 - What works on which phone, the calls a month and the words nobody picked: `claude/agents/ON6-alerts-557.md`.

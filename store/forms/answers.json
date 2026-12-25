@@ -1454,7 +1454,7 @@
      "id": "r-ugc",
      "q": "Capabilities: User-Generated Content",
      "a": "Yes",
-     "why": "Every signed-in player can see usernames and the names of tournaments, which players write. Beside a name are Report and Block.",
+     "why": "Every signed-in player can see usernames and the names of tournaments, which players write. Beside a player's name are Report and Block, beside a tournament's name Report and Hide.",
      "privacy": [
       "fr-seen",
       "to-where",
