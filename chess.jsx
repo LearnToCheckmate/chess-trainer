@@ -2645,7 +2645,8 @@ function wrongWhy(pos,mv,A){
         if(!theyTake(g2,c,A,m0,look))continue;
         const cs=toSAN(g2,c,applyMove(g2.board,c)),by=sameReply(was,g2,c,cs),how=by?(': '+by+' takes back'):(' ('+cs+')');
         if(lose===0){trade=trade||{kind:'trades',piece:L.t,sq:L.sq,reply:cs,by,text:'only trades '+(L.t===cap0.t?(PNAME[L.t]+'s'):('the '+PNAME[L.t]+' for a '+PNAME[cap0.t]))};break;}
-        const B=_backFor(pos,g2,c,was0,took);if(B.off&&!(B.draw&&took+back>=3)){   /* what is given up for as much as this is told as it is, also where the checks then draw */
+        const B=_backFor(pos,g2,c,was0,took),told=took+back>=3&&(B.draw||!(B.dear||was0-took-B.v<=lose/2));   /* a price that is named already ('gives up the queen for a knight') stays, also where checks then draw, unless he takes as dear a man or half of the rest comes back too */
+        if(B.off&&!told){
           if(B.t&&was0-took-B.v>=1&&!part)part={kind:L.moved?'hangs':'drops',piece:L.t,sq:L.sq,reply:cs,by,text:'gives up the '+PNAME[L.t]+' for '+_matWords((cap0?[cap0.t]:[]).concat(B.t))+how};continue;}
         const free=back===(SEEVAL[by0]||0);if(back>=3&&!free)continue;   // a longer exchange ('Qxg2+ hangs the queen': a queen for a queen, and then the rook that takes back): no short name for it, the engine's reply is asked
         const got=(cap0?[cap0.t]:[]).concat(free&&back?[by0]:[]);   // all that comes back for it: what the move took, and the man that takes when it can be taken for nothing in its turn
