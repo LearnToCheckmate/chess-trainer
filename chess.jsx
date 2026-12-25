@@ -247,7 +247,7 @@ function onlineHand(clock,noLine){
       return mine(og)-(K.sent!=null?Math.max(0,ran(K.sent)-free(K)):0);},   // and mine goes on while my move waits here
     busy:(og)=>holds(og)&&K.sent!=null&&behind(og),   // a move of mine is on its way, and this copy of the record does not have it
     // my move goes out
-    send(C,og,push){const t=now(),was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
+    send(C,og,push){const t=push.moveAt||now()/* the one moment of the tap, which his clock was read at too */,was=K,k={...K,g:og.rematches||0,n:len(push),left:push.clk?push.clk[K.me]:null,sent:t,had:null,over:undefined,done:false};
       k.at=push.moveAt=t+Math.max(0,K.ahead);K=k;
       return Promise.resolve(C.gamePush(og.id,push,onlineAt(og))).then((r)=>{const a=now(),long=a-t,give=k.left==null?0:Math.min(long,free(k)),left=k.left==null?null:Math.max(1,k.left-(long-give));
           if(K===k)K={...k,sent:null,had:a,gone:k.gone+give,left};
