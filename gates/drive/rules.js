@@ -17,7 +17,8 @@
 // math.floor/ceil/abs, request.time toMillis() year() month() day(). A word it does not know STOPS IT with the line's number: it never guesses.
 // A FIELD THAT IS NOT THERE IS AN ERROR, and an error refuses. Whether a true on the other side of || saves it is said in two ways by people who use it, so every request
 // is answered both ways: ok is the strict answer (an error refuses at once), lenient the other. A gate asks that the two agree, so none of our rules stands on that point.
-// looks: how many documents get() and exists() read; the service allows ten for one request.
+// looks: how many documents get() and exists() read; the service allows ten for one request. steps: how many expressions were worked out (every one but a plain name or value); the service stops at 1000, by a
+// count of its own that is not told, so a gate keeps well under it. X.mostSteps, X.mostOf: the largest seen through forBridge, X.last: the last answer whole. [PL19]
 // A QUERY (X.list) IS ALLOWED ONLY WHEN WHAT IT ASKS FOR PROVES THE RULE, as the service has it ("rules are not filters"): the list lines are asked about a document that has the
 // fields the query names, with their values, and no others. There the lenient reading counts: where('to','==',me) proves "from is me or to is me".
 // WHAT THIS IS NOT: the service. It orders nothing, knows no quota and no index. The emulator is still the last word, and rules-test/ is written for it.
@@ -26,6 +27,7 @@ const no=(m)=>{throw new Refused(m);};
 class RSet{constructor(a){this.a=[];for(const x of a)if(!this.a.some(y=>eq(x,y)))this.a.push(x);}}
 class RDiff{constructor(n,o){this.n=n;this.o=o;}}
 class RTime{constructor(ms){this.ms=ms;}}
+const val=(v)=>v&&typeof v==='object'&&typeof v.__ts==='number'?new RTime(v.__ts):v;   // [PL19, batch 18 B56] a server's time inside a document, as gates/drive/bridge.js keeps it, is a timestamp to a rule
 const isMap=(x)=>!!x&&typeof x==='object'&&!Array.isArray(x)&&!(x instanceof RSet)&&!(x instanceof RDiff)&&!(x instanceof RTime);
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function eq(a,b){if(a===b)return true;if(a instanceof RSet&&b instanceof RSet)return a.a.length===b.a.length&&a.a.every(x=>b.a.some(y=>eq(x,y)));if(a instanceof RTime&&b instanceof RTime)return a.ms===b.ms;
@@ -70,20 +72,20 @@ function method(o,m,a,where){const list=(x)=>x instanceof RSet?x.a:Array.isArray
     if(m==='affectedKeys')return new RSet([...add,...gone,...ch]);if(m==='addedKeys')return new RSet(add);if(m==='removedKeys')return new RSet(gone);if(m==='changedKeys')return new RSet(ch);if(m==='unchangedKeys')return new RSet(n.filter(k=>has(o.o,k)&&eq(o.n[k],o.o[k])));}
   if(Array.isArray(o)||o instanceof RSet){const s=list(o);if(m==='size')return s.length;if(m==='hasOnly')return s.every(x=>list(a[0]).some(y=>eq(x,y)));if(m==='hasAll')return list(a[0]).every(x=>s.some(y=>eq(x,y)));if(m==='hasAny')return list(a[0]).some(x=>s.some(y=>eq(x,y)));
     if(m==='removeAll'&&Array.isArray(o))return s.filter(x=>!list(a[0]).some(y=>eq(x,y)));if(m==='concat'&&Array.isArray(o))return s.concat(list(a[0]));if(m==='toSet')return new RSet(s);if(m==='join'&&Array.isArray(o))return s.join(a[0]);}
-  if(isMap(o)){if(m==='get'){let v=o;for(const k of Array.isArray(a[0])?a[0]:[a[0]]){if(!isMap(v)||!has(v,k))return a[1];v=v[k];}return v;}if(m==='keys')return Object.keys(o);if(m==='values')return Object.values(o);if(m==='size')return Object.keys(o).length;if(m==='diff')return isMap(a[0])?new RDiff(o,a[0]):no(where+'diff() wants a map');}
+  if(isMap(o)){if(m==='get'){let v=o;for(const k of Array.isArray(a[0])?a[0]:[a[0]]){if(!isMap(v)||!has(v,k))return a[1];v=v[k];}return val(v);}if(m==='keys')return Object.keys(o);if(m==='values')return Object.values(o);if(m==='size')return Object.keys(o).length;if(m==='diff')return isMap(a[0])?new RDiff(o,a[0]):no(where+'diff() wants a map');}
   if(o===null||o===undefined)no(where+m+'() of nothing');no(where+'no '+m+'() there');}
 function load(src){const top=parse(src);
   // run(e, S): the value of an expression; S {vars, fns: the functions in reach, outer: the scope around, X: the request}
   const look=(S,n)=>{for(let s=S;s;s=s.outer)if(has(s.vars,n))return s.vars[n];return undefined;},known=(S,n)=>{for(let s=S;s;s=s.outer)if(has(s.vars,n))return true;return false;},func=(S,n)=>{for(let s=S;s;s=s.outer)if(s.fns&&has(s.fns,n))return [s.fns[n],s];return null;};
-  function run(e,S){const X=S.X;switch(e.t){
+  function run(e,S){const X=S.X;if(e.t!=='val'&&e.t!=='name')X.steps++;switch(e.t){
     case 'val':return e.v;case 'list':return e.a.map(x=>run(x,S));case 'map':return Object.fromEntries(e.a.map(([k,x])=>[k,run(x,S)]));
     case 'name':if(known(S,e.n))return look(S,e.n);if(e.n==='math')return MATH;throw new Error('rules.js: "'+e.n+'" is not known, line '+e.line);
     case 'path':return e.seg.map(x=>{const v=run(x,S);return typeof v==='string'?v:no('a path of something that is no text');}).join('/');
     case 'un':{const v=run(e.e,S);if(e.op==='!')return typeof v==='boolean'?!v:no('! of no yes or no');return typeof v==='number'?-v:no('- of no number');}
     case 'if':{const c=run(e.c,S);if(typeof c!=='boolean')no('? of no yes or no');return run(c?e.a:e.b,S);}
     case 'is':{const f=TYPES[e.ty];if(!f)throw new Error('rules.js: the type "'+e.ty+'" is not known');return f(run(e.e,S));}
-    case 'dot':{const o=run(e.o,S);if(o===null||o===undefined)no('.'+e.n+' of nothing, line '+e.line);if(isMap(o)&&has(o,e.n))return o[e.n];return no('no '+e.n+' there, line '+e.line);}
-    case 'idx':{const o=run(e.o,S),k=run(e.k,S);if(Array.isArray(o))return typeof k==='number'&&k>=0&&k<o.length?o[k]:no('nothing at ['+k+']');if(isMap(o)&&has(o,k))return o[k];return no('nothing at ['+k+']');}
+    case 'dot':{const o=run(e.o,S);if(o===null||o===undefined)no('.'+e.n+' of nothing, line '+e.line);if(isMap(o)&&has(o,e.n))return val(o[e.n]);return no('no '+e.n+' there, line '+e.line);}
+    case 'idx':{const o=run(e.o,S),k=run(e.k,S);if(Array.isArray(o))return typeof k==='number'&&k>=0&&k<o.length?val(o[k]):no('nothing at ['+k+']');if(isMap(o)&&has(o,k))return val(o[k]);return no('nothing at ['+k+']');}
     case 'meth':{const o=run(e.o,S);if(o===MATH){if(!has(MATH,e.m))throw new Error('rules.js: math.'+e.m+' is not known, line '+e.line);return MATH[e.m](run(e.a[0],S));}return method(o,e.m,e.a.map(x=>run(x,S)),'line '+e.line+': ');}
     case 'call':{if(e.f==='get'||e.f==='exists'){const p=run(e.a[0],S).replace(/^databases\/[^/]*\/documents\//,'');X.looks.add(p);const d=X.docs.has(p)?X.docs.get(p):null;if(e.f==='exists')return d!==null;return d===null?no('get() of a document that is not there: '+p):{data:d,id:p.split('/').pop()};}
       const f=func(S,e.f);if(f){const [d,home]=f,vars={};if(d.a.length!==e.a.length)throw new Error('rules.js: '+e.f+'() wants '+d.a.length+' values, line '+e.line);d.a.forEach((n,i)=>{vars[n]=run(e.a[i],S);});const In={vars,outer:home,X};for(const [n,x] of d.lets)vars[n]=run(x,In);return run(d.e,In);}
@@ -97,16 +99,16 @@ function load(src){const top=parse(src);
   // every allow line that speaks for this path, with the names its path gives
   const lines=(B,seg,S,out)=>{const vars={};let i=0;for(const s of B.pat){if(s.all){vars[s.v]=seg.slice(i).join('/');i=seg.length;break;}if(i>=seg.length)return;if(s.s!==undefined){if(s.s!==seg[i])return;}else vars[s.v]=seg[i];i++;}
     const In={vars,fns:B.fns,outer:S,X:S.X};if(i===seg.length)for(const a of B.allow)out.push([a,In]);if(i<seg.length)for(const k of B.kids)lines(k,seg.slice(i),In,out);else for(const k of B.kids)if(k.pat.length===1&&k.pat[0].all)lines(k,[],In,out);};
-  const once=(q,lenient)=>{const X={docs:q.docs||new Map(),looks:new Set(),lenient},data=(d)=>d===null||d===undefined?null:{data:d,id:q.path.split('/').pop()};let why='no line allows it';
+  const once=(q,lenient)=>{const X={docs:q.docs||new Map(),looks:new Set(),lenient,steps:0},data=(d)=>d===null||d===undefined?null:{data:d,id:q.path.split('/').pop()};let why='no line allows it';
     const S={vars:{request:{auth:q.uid?{uid:q.uid,token:{}}:null,resource:data(q.next),time:new RTime(q.now||Date.now()),method:q.op},resource:data(q.cur)},fns:{},outer:null,X},out=[];
     for(const B of top)lines(B,['databases','(default)','documents',...q.path.split('/')],S,out);
-    for(const [a,In] of out){if(a.ops.indexOf(q.op)<0)continue;try{const v=run(a.e,In);if(v===true)return {ok:true,looks:X.looks.size,why:'line '+a.line};}catch(e){if(!(e instanceof Refused))throw e;why=e.message;}}
-    return {ok:false,looks:X.looks.size,why};};
-  const ask=(q)=>{const s=once(q,false),l=once(q,true);return {ok:s.ok,lenient:l.ok,looks:Math.max(s.looks,l.looks),why:s.why};};
+    for(const [a,In] of out){if(a.ops.indexOf(q.op)<0)continue;try{const v=run(a.e,In);if(v===true)return {ok:true,looks:X.looks.size,steps:X.steps,why:'line '+a.line};}catch(e){if(!(e instanceof Refused))throw e;why=e.message;}}
+    return {ok:false,looks:X.looks.size,steps:X.steps,why};};
+  const ask=(q)=>{const s=once(q,false),l=once(q,true);return {ok:s.ok,lenient:l.ok,looks:Math.max(s.looks,l.looks),steps:Math.max(s.steps,l.steps),why:s.why};};
   // odd: requests the two readings of an error answer differently; most: the most documents one request looked at
-  const X={ask,odd:[],most:0,
+  const X={ask,odd:[],most:0,mostSteps:0,
     list:(q)=>{const d={};for(const w of q.wh||[])d[w.f]=w.op==='array-contains'?[w.v]:w.op==='in'?w.v[0]:w.v;return ask({op:'list',path:q.path+'/(any)',uid:q.uid,cur:d,next:null,docs:q.docs,now:q.now}).lenient;},
-    forBridge:(o)=>(op,path,cur,next,uid,docs)=>{const r=ask({op,path,cur,next,uid:uid&&uid!=='(signed out)'?uid:null,docs,now:o&&o.now?o.now():undefined});if(r.ok!==r.lenient)X.odd.push(op+' '+path+': '+r.why);X.most=Math.max(X.most,r.looks);return r.ok;}};
+    forBridge:(o)=>(op,path,cur,next,uid,docs)=>{const r=ask({op,path,cur,next,uid:uid&&uid!=='(signed out)'?uid:null,docs,now:o&&o.now?o.now():undefined});if(r.ok!==r.lenient)X.odd.push(op+' '+path+': '+r.why);X.most=Math.max(X.most,r.looks);if(r.steps>X.mostSteps){X.mostSteps=r.steps;X.mostOf=op+' '+path;}X.last=r;return r.ok;}};
   return X;}
 // ── the rules' own test file, on this ──
 async function emulatorTests(file,text){const fs=require('fs'),path=require('path'),X=load(text),B=require('./bridge');let S=null;const ask=X.forBridge(),tests=[],hooks={before:[],after:[],beforeEach:[]};

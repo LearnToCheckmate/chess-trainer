@@ -73,7 +73,7 @@ function store(seed,opt){const lists=(opt&&opt.lists)||null;const docs=new Map(O
       else if(v&&v.__op==='remove')base[k]=(Array.isArray(base[k])?base[k]:[]).filter(e=>!v.items.some(it=>JSON.stringify(it)===JSON.stringify(e)));
       else if(v!==undefined)base[k]=clone(v);}return base;};
   const match=(q,from)=>{const out=[];for(const [p,v] of (from||docs)){if(p.indexOf(q.path+'/')!==0||p.slice(q.path.length+1).indexOf('/')>=0)continue;
-      if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}return out.sort();};
+      if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}out.sort();return q.top?out.slice(0,q.top):out;};
   // one commit: every write is prepared first and nothing is applied unless all can be, as a transaction (or a lone write) is
   const commit=(who,ops,tx)=>{const plan=[];for(const o of ops){const cur=docs.has(o.path)?docs.get(o.path):null;
       if(o.k==='delete'){allow('delete',o.path,cur,null,who);if(cur)plan.push({op:'delete',path:o.path});}
@@ -110,7 +110,8 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const how=(o)=>o&&o.mergeFields?'update':!!(o&&o.merge);   // a set with mergeFields replaces what each of those names holds, as an update does
   const storeMod={getFirestore:()=>({standin:true}),
     doc:(a,...p)=>{const pth=((a&&a.coll)?[a.path]:[]).concat(p).join('/');return {path:pth,id:idOf(pth)};},collection:(a,...p)=>({path:p.join('/'),coll:true,wh:[]}),
-    where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w)}),
+    where:(f,op,v)=>({f,op,v}),limit:(n)=>({top:n}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w.filter(x=>x.f)),top:(w.find(x=>x.top)||c).top}),   // limit [PL19]: the first n by their names, as the service answers a query that asks for no order
+   
     arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),serverTimestamp:()=>({__op:'now'}),
     getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
     getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}if(!S.mayList(q,who))throw fail('permission-denied','Missing or insufficient permissions.');return qsnap(S.match(q),S.docs,false);},
