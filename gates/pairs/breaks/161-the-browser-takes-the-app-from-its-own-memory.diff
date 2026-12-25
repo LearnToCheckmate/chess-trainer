@@ -1,9 +1,8 @@
 diff --git a/sw.js b/sw.js
-index e219bc8a..db096aac 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -45,3 +45,3 @@ const AGE = 'cache-control', ASK = 'no-cache';
+@@ -47,3 +47,3 @@
  const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 -const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
 +const fresh = (r) => r;
- const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
+ const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);

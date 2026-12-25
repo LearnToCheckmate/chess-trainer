@@ -4029,6 +4029,7 @@ As the owner, I change the name, the address, the seller, the support email or t
 - A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1r, TC-WB1s)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
 - The picture a shared link shows carries the app's own name and address. (TC-WB1d, TC-WB1o)
+- A phone or a computer that has opened the app before takes the new name and the new icon for its Home Screen after the next build it opens. An icon that stands on a Home Screen already keeps its name: that is the phone's. (TC-WB1r)
 - With today's values nothing on a screen is different from before.
 ### US-R330 A front page for the website, in the look and with the words I picked
 *Added in batch 18 (#557, builder seat B3), jobs/a-front-page-for-the-website-2026-12-23 (WB2): his question 217 of 19 Dec 2026 (the website first), his answer 298 A (look A: dark, with the app in front) and 297 A (the words the stores show). It lives in site/, the app does not link to it, and it asks not to be listed, until he has an address for it.*
@@ -4204,7 +4205,9 @@ As a player, signed in or not, I give the app a screenshot, a printed diagram or
 - The board stands the way my picture shows it. Which side is at the bottom comes from the pieces; where they do not tell, I am asked. (TC-SC5d, TC-SC5i, TC-SC5n)
 - My picture goes nowhere. The app fetches the reader once, at my first scan and not before; after that a scan makes no request and works with no connection. A first scan with no connection tells me so in one line, and one that comes in after I left New game opens nothing over what I am doing. (TC-SC5a, TC-SC5f, TC-SC5j, TC-SC5o, TC-SC5p, TC-SC5t)
 - On pieces it has never seen the reader gets at least 99 of 100 squares right on screenshots and 97 on photos of a screen and on printed diagrams. A reader that has not been measured so is not let in. (TC-SC5b, TC-SC5c)
-- What it cannot read it says plainly: wooden boards cannot be read yet. Then I can set the board up by hand. (TC-SC5m)
+- What it cannot read it says plainly: wooden boards cannot be read yet. Then I can set the board up by hand. A picture with no board in it, a grey wall say, gives me no made up position. (TC-SC5m, TC-SC5u)
+- A photo that lies on its side or upside down, as a phone held flat over a book stores it, is read like the upright one. (TC-SC5v)
+- Held sideways, my picture and its buttons keep clear of the phone's two side strips. (TC-SC5r, TC-SC5w)
 ### US-R386 I can ask why a move was good or bad and get an answer, if I say that I am 18 or older
 *Added in batch 18 (#557, builder seat B15), jobs/ask-why-runs-on-claude-for-players-of-18-and-over-2026-12-23 (SC7), his own idea of 3:50pm ET and his answer A to question 292 of Wed 23 Dec 2026, with its picture: Claude in place of Gemini, for players who say they are 18 or older. Built and not open: no player sees Ask why until the function is deployed and has answered (his steps: claude/agents/sc7/his-steps.md). Not done on the day it was built, because no build run may ask Claude: the twenty questions about his stored games, each read against the engine, and what a real question costs. The tool for both is claude/agents/sc7/twenty.js.*
 As a player I ask a question of my own about a move in my review, and I know who answers it and what goes there.
@@ -4720,6 +4723,7 @@ As a player, I can end all contact with another player, and tell the people who 
 - The players I blocked are at the end of Friends, with Unblock. A block I make without a connection counts here at once and reaches my account later. (TC-ON8h, TC-ON8o, TC-ON8t, TC-ON8w)
 - Before I write to anybody for the first time the rules of the chat come up: I agree once, for all my phones, or I go on reading. (TC-ON8q, TC-ON8u)
 - A message with a word of the list is not sent; it stays in the box and a line says why. A harmless word that holds such a word inside it goes through. (TC-ON8n, TC-ON8r)
+- A username and a tournament's name, which other players read, go by the same list: "This name has a word that is not allowed here." The app does not take or suggest such a name for me either. (TC-ON8y)
 - Only friends can call each other. A stranger from Quick match has a chat and no video button, and his call does not ring. (TC-ON8v, TC-PL-068)
 - When I delete my account the players I blocked go with it. (TC-ON8m)
 - Taken along from the final read of the batch: two players who tap Quick match in the same moment get one game (ACCOUNT3-6, TC-ON8j); a game nobody played cannot be written with me in it as its loser (the rules' half of ACCOUNT3-5, TC-ON8k).

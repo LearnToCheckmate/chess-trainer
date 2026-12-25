@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16084,3 +16084,3 @@
+      his, or has not been asked about yet (acctNotMine), is never suggested. */
+-  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]&&!rudeWord(h)/* SS9 */){seen[h]=1;out.push({src,h});}};
++  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]){seen[h]=1;out.push({src,h});}};
+     const site=(k,box)=>{const own=String(box||'').trim();if(own&&!acctNotMine(acctId(k,own))){add(k,own);return;}
