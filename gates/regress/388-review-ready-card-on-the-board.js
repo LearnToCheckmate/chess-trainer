@@ -39,6 +39,7 @@
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=12 scope=trial:46467c2338b5 how=pairs break card-goes-by-itself (the card puts itself away after 3 s): rr5 red in all four situations
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=4 scope=trial:6f212fc89702 how=pairs break buttons-under-44 (Open the review and Later 36 tall): rr2 red in all four situations
 // CONTROL-RECORD: 2b3c5213 2026-12-25 total=6 red=3 scope=env:CT_G388_BLOCKS=clock,trial:c8882632ac11 how=#557 the final read (batch 18, B45): gates/pairs/breaks/388-the-card-lies-over-a-game-with-a-clock.diff - red: TC-R557rr9 (the card is up while his clock runs, and the steps after it are not reached); the real bundle 6 of 6
+// CONTROL-RECORD: a4e59275 2026-12-25 total=6 red=3 scope=env:CT_G388_BLOCKS=home,trial:ac462416494c how=#557 (batch 18, B45): the tree 70457bb1, before the mend, which is what gates/pairs/breaks/388-the-summary-stands-in-front-of-home.diff brings back - red: TC-R557rr10 (the summary stands in front of Home behind the card, after Later none of the four tiles is under his finger, and Review cannot be tapped); the real bundle 6 of 6
 // HOW TO RUN A PART: CT_G388_BLOCKS=card, clock or home (all by default); CT_G388_GEOS for the card's sizes.
 const L=require('../lib');const RV=require('../drive/review');const D=require('../drive/lesson'),K=require('../drive/kept');
 const BLOCKS=(process.env.CT_G388_BLOCKS||'card,clock,home').split(',');
