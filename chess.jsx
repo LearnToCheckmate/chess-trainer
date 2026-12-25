@@ -11137,7 +11137,7 @@ function SupportSheet({vw,vh,onClose}){
       <div data-ct="support-why" style={{fontSize:15,lineHeight:'21px',color:'rgba(255,255,255,.94)',marginBottom:low?12:16}}>If it helps your chess, you can help pay for it. It changes nothing in the app: this is just a thank you.</div>
       <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:10}}>{SUPPORT_PAY.slice(0,3).map((p,i)=>amount(p,{minHeight:52,fontSize:20,...(i===1?{background:'var(--acf)',color:'var(--acInk,#0b0d10)',borderColor:'transparent'}:null)}))}</div>
       {amount(SUPPORT_PAY[3],{minHeight:46,marginTop:10,fontSize:15})}
-      <div data-ct="support-foot" role="status" style={{marginTop:low?9:12,fontSize:12.5,lineHeight:'17px',textAlign:'center',color:off?'#ffe7a8':'rgba(255,255,255,.66)'}}>{off?'You are offline. The page of Stripe needs a connection.':'You pay once, on the page of Stripe. It is not a gift to a charity, so it is not tax deductible.'}</div>
+      <div data-ct="support-foot" role="status" style={{marginTop:low?9:12,fontSize:12.5,lineHeight:'17px',textAlign:'center',textWrap:'balance',color:off?'#ffe7a8':'rgba(255,255,255,.66)'}}>{off?'You are offline. The page of Stripe needs a connection.':'You pay once, on the page of Stripe. It is not a gift to a charity, so it is not tax deductible.'}</div>
     </div></div>);}
 /* `on` (#555 B2 job 78, his A on question 138): a toggle that is on, drawn WITHOUT the accent - a lighter face, white ink - because card 70's
    set keeps blue for Play alone; aria-pressed says it is on. `hot` keeps the accent tint where no answer has moved it. */
@@ -20691,7 +20691,7 @@ function AppMain(){
     analyze:()=>{setHomeScreen(false);setMode('analyze');},play:()=>{setHomeScreen(false);setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};
   useEffect(()=>{try{const u=new URL(window.location.href),w=u.searchParams.get('open');if(w===null)return;u.searchParams.delete('open');navRef.current.url=u.pathname+u.search;window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);
     const k={play:'play',puzzles:'puzzle',review:'analyze',discover:'learn'}[w];if(k&&!pendingJoin&&!u.searchParams.get('review'))homeGo[k]();
-    if(SUPPORT_ON&&!pendingJoin&&w==='support')setSupportOpen(true);if(SUPPORT_ON&&w==='thanks')toastRef.current('Thank you for supporting '+APP_SET.name+'.','ok',8000);}catch(e){}},[]);   /* AC25: his tap on the line at the foot of the website, and the way back from Stripe. Nothing is kept of either */
+    if(SUPPORT_ON&&!pendingJoin&&w==='support')setSupportOpen(true);if(SUPPORT_ON&&w==='thanks')toastRef.current('Thank you for supporting '+APP_SET.name+'.','thanks',8000);}catch(e){}},[]);   /* AC25: his tap on the line at the foot of the website, and the way back from Stripe. Nothing is kept of either */
   /* ON6 (ALERTS): A TAP ON AN ALERT. With the app closed the tap opens it at ?g=<code> - the invite link's own road, just above: his seat in the game, or the free seat of a challenge - or
      at ?friends=1, which opens Friends, where the request waits. With the app open the worker tells it instead (a message of kind 'alert', sw.js) and the same is done from wherever he
      is: the steps of the online card's Go to the game (the game in hand is kept), then the game is joined unless it is the one already here. A live game whose clock is running is not
@@ -29053,7 +29053,7 @@ function AppMain(){
           <button onClick={()=>{setLessonMore(false);setMenuOpen(true);}} style={{width:'100%',minHeight:44 /* batch 18 LY31: was 39, the one row of this sheet under 44 */,padding:'11px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.2)',color:'#eee',fontSize:13,cursor:'pointer'}}>Menu and settings</button>
         </div>
       </div>)}
-      {toasts.length>0&&<div style={{position:'fixed',left:'50%',transform:'translateX(-50%)',bottom:'calc(72px + env(safe-area-inset-bottom))',zIndex:9999,display:'flex',flexDirection:'column',gap:6,pointerEvents:'none'}}>{toasts.map(t=><div key={t.id} style={{background:t.kind==='err'?'#5b1f24':t.kind==='ok'?'#1f4d2e':'#2a2a33',color:'#f4f0e6',border:'1px solid rgba(212,175,55,.45)',borderRadius:10,padding:'8px 14px',fontSize:13,maxWidth:'82vw',boxShadow:'0 4px 14px rgba(0,0,0,.5)',textAlign:'center'}}>{t.msg}</div>)}</div>}
+      {toasts.length>0&&<div style={{position:'fixed',left:'50%',transform:'translateX(-50%)',bottom:'calc(72px + env(safe-area-inset-bottom))',zIndex:9999,display:'flex',flexDirection:'column',gap:6,pointerEvents:'none'}}>{toasts.map(t=><div key={t.id} style={{background:t.kind==='err'?'#5b1f24':(t.kind==='ok'||t.kind==='thanks')?'#1f4d2e':'#2a2a33',color:'#f4f0e6',border:'1px solid rgba(212,175,55,.45)',borderRadius:10,padding:'8px 14px',fontSize:13,maxWidth:'82vw',boxShadow:'0 4px 14px rgba(0,0,0,.5)',textAlign:'center',...(t.kind==='thanks'?{width:'max-content',boxSizing:'border-box',alignSelf:'center'}:null) /* AC25: his one line of thanks stands on one line where the screen has the width */}}>{t.msg}</div>)}</div>}
     </div>
   );
 }
