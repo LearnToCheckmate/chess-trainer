@@ -20,15 +20,17 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long the app may tak
 // there is not asked for again, what did not arrive is asked for at the next open, and a file that fails stops nothing.
 // WB14 (#557 batch 18, B54): of the icon the install keeps the one size the app uses by itself (an alert, the foot of a shared picture) and the alert's small sign. The large ones and the Home
 // Screen's are his picture now and weigh 200 KB together; a phone asks for them only when the app is put on a Home Screen, which needs a connection anyway.
+// THEY ARE ASKED FOR AGAIN BEHIND A NEW BUILD, like the pages of text (batch 18, SS4 of the final read; gate 161 TC-WB1r). The manifest is the name a phone takes for its Home Screen, and a phone that had
+// opened the app once kept the old one for good, for this worker does not change with it. (A picture that changes has another address besides: the mark behind it, WB14.)
 const ASSETS = ['./manifest.webmanifest','./icon-192.png','./badge-96.png'];
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
 // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
 const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
 // #557 WB3 (batch 18, B15) and HM15 (jobs/legal-links-open-with-no-network-2026-12-23): the pages of text open with no network. Behind a new build they are
-// asked for again (keepPages), so a kept page is never older than the app beside it.
+// asked for again (keepPages), so a kept page is no older than the app beside it but for the moment that takes.
 const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
 // #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:
-// behind the app, so the page opens with no network, and asked for again behind a new build, so a kept one is never older than the app beside it.
+// behind the app, so the page opens with no network, and asked for again behind a new build, as they are.
 const GAMES = './great-games.js';
 // #557 HM28 (batch 18, B53; story US-R448, gate 632): his carved icons are files of their own (chess.jsx, CARVED, names the same ones; the gate holds the two lists and the folder together). They are kept like the
 // engine: behind the app and before the engine, so they are there with no connection, and never asked for again under the same name. A picture that changes gets a new number at the end of its name.
@@ -49,8 +51,12 @@ const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']])
 const AGE = 'cache-control', ASK = 'no-cache';
 const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
-const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
-const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
+const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);
+// Where the line went while they came in, the old ones stayed beside the new app until another build came (batch 18, the final read; gate 161 TC-WB12s). So LATE stands in the store until each is in, with the number
+// of openings that have asked for them; the fifth is the last, for a phone with no room, or a page that is gone.
+const LATE = './pages-late';
+const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
+const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});
 let resting = null;   // one round at a time
 const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));
@@ -120,7 +126,7 @@ async function openApp(e) {
   const r = await Promise.race([got, new Promise((ok) => setTimeout(ok, FRESH_WAIT_MS))]);
   if (r && typeof r === 'object') held = r;
   if (r === 'new') { const next = (await sets()).filter((x) => x.whole).pop(); if (next && next.k !== now) { await caches.delete(now); now = next.k; } }
-  if (r === 'new' || whole.length > 1) later(keepPages());
+  if (r === 'new' || whole.length > 1) later(keepPages(1)); else if (r === 'same') later(latePages());   // an opening with no connection is not one that has asked
   return fromSet(SET[0]);
 }
 

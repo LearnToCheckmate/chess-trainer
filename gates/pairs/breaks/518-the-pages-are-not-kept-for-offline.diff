@@ -1,9 +1,8 @@
 diff --git a/sw.js b/sw.js
-index 580bdac..dd05325 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -26,3 +26,3 @@ const ENGINE = ['./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm
- // asked for again (keepPages), so a kept page is never older than the app beside it.
+@@ -28,3 +28,3 @@
+ // asked for again (keepPages), so a kept page is no older than the app beside it but for the moment that takes.
 -const PAGES = ['./support.html','./privacy.html','./terms.html','./refund.html','./delete-account.html','./licenses.html'];
 +const PAGES = [];
  // #557 LS45 (batch 18, B25): the great games are a file of their own, which the app asks for when their page is opened (chess.jsx, greatLoad). It is kept like the pages of text:

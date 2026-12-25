@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17089,3 +17089,3 @@
+   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
+-    const h=handleNorm(want);if(!h||rudeWord(h)){setHandleErr({msg:h?RUDE_NAME:HANDLE_RULE});return;}
++    const h=handleNorm(want);if(!h){setHandleErr({msg:HANDLE_RULE});return;}
+     if(h===myHandle){setHandleEdit(null);setHandleErr(null);return;}
+@@ -23431,3 +23431,3 @@
+         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
+-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}const as=JSON.stringify([nm,tourFmt,tourWhen]),last=tourDraftRef.current,startAt=last&&last.as===as?last.start:tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
++        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const as=JSON.stringify([nm,tourFmt,tourWhen]),last=tourDraftRef.current,startAt=last&&last.as===as?last.start:tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+           /* a tournament that stands is not his to change (firestore.rules, AO-15), so a second tap writes the very same one, its start too; with another name, format or time the first try is taken back and this is another tournament */

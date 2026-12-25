@@ -1623,6 +1623,9 @@ function rudeWord(text){const flat=String(text||'').toLowerCase().normalize('NFD
   for(const w of toks.concat('')){if(w.length===1){run+=w;continue;}if(run.length>2)all.push(run);run='';if(w)all.push(w);}   // f u c k is one word
   for(const w of all)for(const x of [w,w.replace(/[013457@$!]/g,c=>RUDE_AS[c])])for(const y of [x,x.replace(/(.)\1{2,}/g,'$1$1'),x.replace(/(.)\1{2,}/g,'$1')])if(RUDE_WORDS.has(y)||y.indexOf(RUDE_IN)>=0||RUDE_START.some(s=>y.indexOf(s)===0))return w;
   const line=' '+toks.join(' ')+' ';for(const s of RUDE_SAYINGS)if(line.indexOf(' '+s+' ')>=0)return s;return '';}
+/* SS9 (batch 18, the final read; gate 570 TC-ON8y): A NAME THAT OTHER PLAYERS READ GOES BY THE SAME LIST: a username he types (handleSave), one the app would take for him or suggest (handleSources), and a
+   tournament's name (doCreate), which every signed-in player sees. Only the chat asked the list. */
+const RUDE_NAME='This name has a word that is not allowed here.';
 /* HIS BLOCKS, as this device has them: ct_blocks, {account: {n: the name he knew, at, up: 1 once his account has it}}. They count here at once, without a connection too, and also before the
    rules that hold them for everybody are published. blocksJoin: the account's own list (there) is his; one that had arrived and is not there any more was taken back on his other phone; one
    that has not arrived yet stays and is sent again (send). */
@@ -11047,11 +11050,17 @@ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatW
    A reading is 64 answers AS THE PICTURE SHOWS THEM (row by row from its top left) with how sure the reader is of each. scanLocalFens gives the two
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
-   picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
+   picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN (scanKnown), or there are fewer than SCAN_MEN: the reader gives
+   each side its one king whatever it sees, so out of a grey wall it reads two bare kings, with 0.70 (SS11 of the final read, gate 580 TC-SC5u). Drawn pieces, also of
    the sets it has never seen, are named with 0.70 and more, the pieces of real boards with 0.39 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
-   scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
+   scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame.
+   A PICTURE THAT LIES ON ITS SIDE (SS8 of the final read, TC-SC5v): a phone held flat over a book can store the photo a quarter turn off, or upside down. The pieces are then named with 0.79 at the most,
+   which was often enough for a wrong position (48 made pictures of the sets that may be tuned on, each read in its three wrong ways; as they lie none is under 0.85). So a reading less sure than SCAN_CLEAR is made again with the frame's corners taken from the next one on, up to four times, and the surest is taken (scanFindRead).
+   Four looks are four chances for a board it cannot read: the pieces of real boards, named with 0.39 at the most as they lie, reach 0.57 in the surest of the other three ways (figures.json), so a turned reading
+   counts from SCAN_TURNED on. One that is surest turned and does not reach that is no reading at all, for as it lies it would be a wrong one.
+   scanUpright turns the picture itself with its corners, k quarter turns against the clock, where the player is still to look at it. sideStrips: how wide the phone's two side strips are, held sideways. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_KNOWN=0.6;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_TURNED=0.75,SCAN_MEN=3,SCAN_CLEAR=0.85;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
@@ -11067,7 +11076,15 @@ function scanLocalFens(cells,sure){
   const one=(turn)=>{const g=[],u=[];let n=0;for(let r=0;r<8;r++){const row=[];for(let c=0;c<8;c++){const i=turn?63-(r*8+c):r*8+c;row.push(cells[i]||null);const m=!(sure[i]>=SCAN_SURE);u.push(m);if(m)n++;}g.push(row);}
     return {fen:scanPlacement(g)+' w '+scanRights(g)+' - 0 1',unsure:n?u:null,marked:n};};
   return {w:one(false),b:one(true)};}
-function scanPoor(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<2||!(s/n>=SCAN_KNOWN);}
+function scanKnown(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<SCAN_MEN?0:s/n;}
+function scanPoor(known,turned){return !(known>=(turned?SCAN_TURNED:SCAN_KNOWN));}
+function scanUpright(pic,corners,k){let {g,w,h,cv}=pic,cs=corners.slice(k).concat(corners.slice(0,k));
+  for(;k>0;k--){const n=new Float32Array(w*h),to=document.createElement('canvas');for(let y=0;y<h;y++)for(let x=0;x<w;x++)n[(w-1-x)*h+y]=g[y*w+x];
+    to.width=h;to.height=w;const cx=to.getContext('2d');cx.translate(0,w);cx.rotate(-Math.PI/2);cx.drawImage(cv,0,0);const W=w;cs=cs.map(p=>[p[1],W-p[0]]);g=n;cv=to;w=h;h=W;}
+  return {g,w,h,cv,corners:cs};}
+let _strips=null;
+function sideStrips(w,h){if(_strips&&_strips.w===w&&_strips.h===h&&(_strips.l||_strips.r||Date.now()-_strips.t<1000)/* none: asked again a second later, for a phone that is just being turned */)return _strips;let l=0,r=0;try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;visibility:hidden;pointer-events:none;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)';
+    document.body.appendChild(d);const q=d.getBoundingClientRect();d.remove();if(q.width>0){l=Math.max(0,q.left);r=Math.max(0,w-q.right);}}catch(e){}return _strips={w,h,l,r,t:Date.now()};}
 function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
   const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;let g=0,h=0;
   if(!((Math.abs(sx)<1e-12&&Math.abs(sy)<1e-12)||Math.abs(den)<1e-12)){g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den;}
@@ -11950,7 +11967,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         const c3=Math.max(176,Math.min(wmax,R-TT_BELOW.phone-ln-_cr));setCap(c3);   /* so the board is the size it was */
         const want=Math.floor(BOARD_AT-6-(upTop-sc));   /* the box, then 6, then the board at the target - batch 17 LY19: 226 from the top of the page (the screen's top in the Home Screen app), not from the top bar, which sits under the status bar there */
         const minUp=TT_BELOW.phone-ACT_H-8-10+ln,maxUp=R-c3-6-8-ACT_H-_cr;
-        const _u=Math.max(minUp,Math.min(want,maxUp)),_lw=padU&&!nf&&_u<PAD_LOW;setUpLow(_lw);setUpH(_u+(_lw?6:0));const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
+        const _u=Math.max(minUp,Math.min(want,maxUp)),_lw=padU&&(!nf||wmax>=700)&&_u<PAD_LOW;setUpLow(_lw);setUpH(_u+(_lw?6:0));const _rh=padU?padRowOf(maxUp-_u):44;setRowPx(_rh);   /* LY37: on an upright iPad the two rows take what is left under the board first, 52 at most; the board does not move for them */
         /* TS11: the room left under the count row, down to the home bar's strip and the page's own 8. From the Home Screen icon the app paints his whole screen (812) while the window still says 761
            (index.html's __ctFullH): those 51 are at the foot, under the rows, so they count here - 70 there against 19 in a browser tab. The board's own sums do not need them. */
         setFootH(Math.max(0,maxUp-_u-2*(_rh-44)+((window.__ctFullH>0)?Math.max(0,Math.round(window.__ctFullH-window.innerHeight)):0)));setBelowH(0);return;}
@@ -12133,7 +12150,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     /* #555 B2 job 3 (b), his q4 (Desk 152 A, 9 Dec 2026): upright, the card's header holds the Tactics/Strategy switch (it left the top row,
        which is now Back, Previous, 'Motif N of 13' over the motif's name, Next, Menu, as the drills have it); Tactics keeps its level chip */
     const _tight=land&&(Math.min(520,lvp.w-LB-12-16)<300);   /* batch 18 TS3: a sideways column under 300 (568x320: 236) - the chips' sides 7, not 10, so Tactics, Strategy and the level fit the card's first line */
-    const pairTop=padU&&!tFold&&upH>0&&upH<PAD_PAIR;   /* the two tabs in the top row: see PAD_PAIR. Not where Previous, the count and Next stand there (tFold: a low window) */
+    const pairTop=padU&&upH>0&&upH<PAD_PAIR&&(!tFold||window.innerWidth>=700);   /* the two tabs in the top row: see PAD_PAIR. In Safari, whose bars leave a shorter iPad about 70 points less, Previous, the count and Next stand there as well (tFold); from 700 wide the row holds both */
     const _swB=(k,lbl)=>(<button key={k} type="button" data-ct={'tactics-tab-'+k} className="ct-hit44" aria-pressed={tab===k} onClick={()=>setTab(k)} style={{height:pairTop?38:28,padding:pairTop?'0 20px':_tight?'0 7px':'0 10px',boxSizing:'border-box',borderRadius:pairTop?19:14,background:tab===k?'rgba(var(--acr),.22)':'rgba(255,255,255,.06)',border:tab===k?'1px solid var(--ac)':'1px solid rgba(255,255,255,.14)',color:tab===k?'var(--ac2)':'rgba(255,255,255,.8)',fontWeight:800,fontSize:pairTop?17:13.5,cursor:'pointer',fontFamily:'inherit',flexShrink:0}}>{lbl}</button>);
     const _hd=(t,c,hide)=>(<div data-ct="tactics-head" style={{position:'relative',zIndex:1 /* batch 18 LY31: the tabs' 44 tap area reaches over the first lines of the text under them, which paints after them when it fades (a mask) */,display:'flex',alignItems:'center',gap:(vwT<=300?4:6),marginBottom:_tb?3:4 /* a short box: see _tb */,...(_tight?{flexWrap:'wrap',rowGap:4,flexShrink:0}:null) /* batch 18 TS3: in a sideways column under 300 a long level ('Medium', 74 wide) takes the line under the switch, at the right, rather than run past the card */,...(hide?{visibility:'hidden'}:null)}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}<span style={{flex:1}}/>{c?<span data-ct="tactics-level" style={{..._chip,...(_tight?{padding:'2px 7px',marginLeft:'auto'}:null)}}>{c}</span>:null}</div>);
     const vwT=(typeof window!=='undefined'&&window.innerWidth)||375;
@@ -12270,7 +12287,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
     const _say=_mvB(false);return(<div style={{width:'100%',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{mPickEl}{sPickEl}
       <div data-ct="tactics-bar" style={{display:'flex',alignItems:'center',gap:((vwT<=340&&_tShort)?2:6) /* #555 job 3 (b): at 320 the count and the name get the room the gaps gave */,height:TOP_SZ,padding:'0 '+((vwT<=340&&_tShort)?4:TOP_EDGE)+'px' /* batch 18 LY24's short-phone part: the 4 and the 2 were for the count in this bar; with the count row under the buttons the bar is Back, the title, the menu at TOP_EDGE as every top row (gate 378 TC-LY24a at 320x568) */,boxSizing:'border-box',width:'100vw',marginLeft:'calc(50% - 50vw)',position:'sticky',top:0,zIndex:5}}>
         <TopBack ct="tactics-back" onClick={onBack}/>
-        {_tShort?_tNav:(<>{pairTop?<div data-ct="tactics-pair" style={{position:'absolute',left:'50%',top:0,height:TOP_SZ,transform:'translateX(-50%)',display:'flex',alignItems:'center',gap:8}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}</div>:<div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div>}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (700 tall and over) the bar is the one header - Back, the title in the one title's face, the menu - and Previous, the count over the motif's name and Next are the count row under the buttons (tactics-count-row). Under 700 tall they stay here: the row would cost the board (a question for him, as Puzzles') */}
+        {_tShort?<>{pairTop&&<div data-ct="tactics-pair" style={{flex:'0 0 auto',height:TOP_SZ,display:'flex',alignItems:'center',gap:8,margin:'0 8px 0 4px'}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}</div>}{_tNav}</>:(<>{pairTop?<div data-ct="tactics-pair" style={{position:'absolute',left:'50%',top:0,height:TOP_SZ,transform:'translateX(-50%)',display:'flex',alignItems:'center',gap:8}}>{_swB('motifs','Tactics')}{_swB('strategy','Strategy')}</div>:<div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div>}<span aria-hidden="true" style={{flex:'1 1 auto'}}/></>)/* batch 18 LY24 (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his picture A2): upright with the room (700 tall and over) the bar is the one header - Back, the title in the one title's face, the menu - and Previous, the count over the motif's name and Next are the count row under the buttons (tactics-count-row). Under 700 tall they stay here: the row would cost the board (a question for him, as Puzzles') */}
         {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
       </div>
       {/* #555 B2 one board height: the card box is above the board (upH, see fit), the board at 226, the row right under it */}
@@ -17084,7 +17101,7 @@ function AppMain(){
      handleSources is THE SUGGESTION ORDER, his: the chess.com username if the app holds one, else the Lichess username, else the Google
      first name. A site's name is the one in his own import box, or else a followed account of that site; an account he has said is not
      his, or has not been asked about yet (acctNotMine), is never suggested. */
-  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]){seen[h]=1;out.push({src,h});}};
+  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]&&!rudeWord(h)/* SS9 */){seen[h]=1;out.push({src,h});}};
     const site=(k,box)=>{const own=String(box||'').trim();if(own&&!acctNotMine(acctId(k,own))){add(k,own);return;}
       const id=(ccAccts||[]).find(x=>typeof x==='string'&&x.indexOf(k+':')===0&&!acctNotMine(x));if(id)add(k,id.slice(k.length+1));};
     site('cc',chessUser);site('li',lichessUser);
@@ -17126,7 +17143,7 @@ function AppMain(){
   const HANDLE_RULE='A username is 3 to 20 letters, digits or _ (underscore).';
   /* Change: claim the typed username. Taken, it says so and offers the same name with digits (the first one free). */
   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
-    const h=handleNorm(want);if(!h){setHandleErr({msg:HANDLE_RULE});return;}
+    const h=handleNorm(want);if(!h||rudeWord(h)){setHandleErr({msg:h?RUDE_NAME:HANDLE_RULE});return;}
     if(h===myHandle){setHandleEdit(null);setHandleErr(null);return;}
     if(needNet('friends',()=>handleSave(want)))return;
     setHandleBusy(true);setHandleErr(null);
@@ -17168,7 +17185,7 @@ function AppMain(){
   useEffect(()=>{if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();},[nearbyOpen,netOn,cloudUser&&cloudUser.uid]);
   useEffect(()=>{if(!cloudUser)return;const t=setTimeout(async()=>{const C=window.CTCloud,r=nearbyRef.current,n=r.n;if(!C||!C.nearbyMine||ctOffline())return;
     try{const m=await netWait(C.nearbyMine());if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();}catch(e){}},netMs(12000));return ()=>clearTimeout(t);},[cloudUser&&cloudUser.uid]);
-  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
+  useEffect(()=>{const dr=tourDraftRef.current;if(!dr||(tourOpen&&tourView==='create'))return;tourDraftRef.current=null;setTourBusy(false);const C=window.CTCloud;if(dr.late&&C&&C.tourDrop)try{C.tourDrop(dr.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);   /* SS7: he left the form with a try still on its way */
   useEffect(()=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.nearbyList||!cloudUser||!nearbyGeo||!nearbyOpen){return;}let unsub=null;try{unsub=C.nearbyList(nearbyGeo,list=>{const me=cloudUser&&cloudUser.uid;const cutoff=Date.now()-NEARBY_MS;setNearbyData((list||[]).filter(x=>x&&x.uid!==me&&!blocksRef.current[x.uid]/* ON8 */&&(!x.at||x.at>cutoff)));});}catch(e){}return()=>{try{unsub&&unsub();}catch(e){}};},[cloudUser,nearbyGeo,nearbyOpen]);
   useEffect(()=>{try{localStorage.setItem('ct_ccuser',chessUser);}catch{}},[chessUser]);
   useEffect(()=>{try{localStorage.setItem('ct_liuser',lichessUser);}catch{}},[lichessUser]);
@@ -20164,7 +20181,7 @@ function AppMain(){
         const k=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
         const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d'); cx.drawImage(img,0,0,w,h);
         const g=R.grey(cx.getImageData(0,0,w,h).data,w,h); const F=R.find(g,w,h);
-        scanPicRef.current={g,w,h};
+        scanPicRef.current={g,w,h,cv};
         setScanBusy(false); setScanMsg('');
         setScanFind({src:cv.toDataURL('image/jpeg',0.86),w,h,corners:F.corners.map(p=>[p[0],p[1]]),found:!!F.found,moved:false,stage:'frame',busy:false,drag:null,alt:null});
       }).catch((e)=>{
@@ -20181,16 +20198,20 @@ function AppMain(){
   const scanFindDone=(a,flip)=>{scanFindClose();landScan(a.fen,flip,a.unsure);};
   /* Read the board: the 64 squares inside the frame as it stands. The reading takes a few tenths of a second and holds the page while it runs, so the
      screen says Reading first and the reading starts a moment later. A reading that is not one stays here with the plain sentence and the offer to set
-     the board up by hand; one whose side the reader can tell goes to Check the board; otherwise the side is asked here, with the picture in view. */
+     the board up by hand; one whose side the reader can tell goes to Check the board; otherwise the side is asked here, with the picture in view - stood
+     upright, where it lay on its side (SS8), for the question is about its bottom. Between two readings the page is free, so Close is heard. */
   const scanFindRead=()=>{const f=scanFind,pic=scanPicRef.current,R=(typeof window!=='undefined')?window.CTBoardReader:null;if(!f||!pic||!R||f.busy)return;
-    const corners=f.corners.map(p=>p.slice());
+    const corners=f.corners.map(p=>p.slice());let best=null;
     setScanFind(c=>c?{...c,busy:true}:c);
-    setTimeout(()=>{let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners);}catch(e){out=null;}
-      const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null;
-      if(!out||scanPoor(cells,out.top)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
-      const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
+    const read=(k)=>setTimeout(()=>{if(scanPicRef.current!==pic)return;let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners.slice(k).concat(corners.slice(0,k)));}catch(e){out=null;}
+      const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null,known=out?scanKnown(cells,out.top):0;if(out&&(!best||known>best.known))best={out,cells,known,k};
+      if(k<3&&!(best&&best.known>=SCAN_CLEAR)){read(k+1);return;}
+      if(!best||scanPoor(best.known,best.k>0)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
+      const alt=scanLocalFens(best.cells,best.out.sure);let d=null;try{d=R.side(best.out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
-      setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
+      let up=null;if(best.k)try{up=scanUpright(pic,corners,best.k);up={pic:up,to:{src:up.cv.toDataURL('image/jpeg',0.86),w:up.w,h:up.h,corners:up.corners}};scanPicRef.current=up.pic;}catch(e){up=null;}
+      setScanFind(c=>c?{...c,busy:false,stage:'side',alt,...(up?up.to:null)}:c);},k?0:40);
+    read(0);};
   /* SS7 (batch 18, the final read; gate 518 TC-WB3w, x): WHAT THE PAGE SAYS IS WHAT IS SO, on a line that hangs too. The account's files keep a write and send it when the line is back. So after
      'Could not turn on' the entry that is still on its way is taken back behind itself, or he would stand on the list with that sentence before him. And a Stop that nobody answers says that it is
      not done yet, and that it is done when it is. */
@@ -23468,10 +23489,12 @@ function AppMain(){
         const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
         const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
-          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
+        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}const as=JSON.stringify([nm,tourFmt,tourWhen]),last=tourDraftRef.current,startAt=last&&last.as===as?last.start:tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+          /* a tournament that stands is not his to change (firestore.rules, AO-15), so a second tap writes the very same one, its start too; with another name, format or time the first try is taken back and this is another tournament */
+          if(last&&last.as!==as){tourDraftRef.current=null;if(last.late)try{C.tourDrop(last.id).catch(()=>{});}catch(e){}}
+          const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false,as,start:startAt}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourBusy(false);setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
           try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
-            setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
+            if(tourDraftRef.current===dr/* else the first try has arrived, or he has left */)setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}if(!tourDraftRef.current||tourDraftRef.current===dr)setTourBusy(false);};
         const doJoin=async(t)=>{const C=window.CTCloud;if(!C||!me||needNet('tourney',()=>doJoin(t)))return;setTourMsg('');try{await netWait(C.tourJoin(t.id,me));}catch(e){setTourMsg('Could not join. Check your connection and try again.');}};
         const sel=tourSel?tours.find(x=>x.id===tourSel):null,_rounds=sel?tourRounds(sel):[];
         const nameOf=(uid)=>{if(!uid)return 'Bye';const p=((sel&&sel.players)||[]).find(x=>x&&x.uid===uid);return p?(p.name||'Player'):'?';};
@@ -24742,7 +24765,7 @@ function AppMain(){
           Sideways (the app's own `wide`) the picture stands on the left and the title, the line and the buttons in one column on its right. */
         const sf=scanFind;const SF_TITLE=40,SF_LINE=54,SF_UNDER=SF_LINE+6+44;
         const SF_SIDE=!!wide,SF_PANEL=Math.max(280,Math.min(360,Math.round(vp.w*0.4))),SF_GAP=16;
-        const aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-48-22):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
+        const SF_ST=SF_SIDE?sideStrips(vp.w,vp.h):null,aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-Math.max(48+22,SF_ST.l+SF_ST.r+44)/* SS10 (batch 18, the final read; gate 580 TC-SC5w): 48 stood here for the two sides, and a picture wider than it is high lay 12 points under the phone's strip, the button under the other one */):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
         const k=Math.min(aw/sf.w,ah/sf.h),dw=Math.max(1,Math.floor(sf.w*k)),dh=Math.max(1,Math.floor(sf.h*k));
         const P=sf.corners.map(c=>[c[0]*dw/sf.w,c[1]*dh/sf.h]);const at=scanQuad(P);
         const lines=[];for(let i=0;i<=8;i++){lines.push([at(i/8,0),at(i/8,1),i===0||i===8],[at(0,i/8),at(1,i/8),i===0||i===8]);}
