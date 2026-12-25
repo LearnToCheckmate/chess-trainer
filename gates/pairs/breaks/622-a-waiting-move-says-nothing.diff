@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 8258ca7..8f87ab1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -241,5 +241,5 @@ function onlineHand(clock,noLine){
+     look(C,og,posOf){const t=now();if(K&&!dead()){if(K.awake&&t-K.awake>ONLINE_ASLEEP_MS)K.hole=[K.awake,t];K.awake=t;}
+       if(!C||og.result!=null||og.status!=='active'||!holds(og))return false;
+-      if(K.sent!=null)return t-K.sent>ONLINE_WAIT_MS;
++      if(K.sent!=null)return false;
+       if(behind(og)||t<wait)return false;
+       if(K.over===undefined){const g=posOf(og);K.over=g?onlineOver(g):null;}

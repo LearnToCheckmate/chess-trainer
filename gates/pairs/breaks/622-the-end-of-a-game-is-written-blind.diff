@@ -1,0 +1,13 @@
+diff --git a/index.html b/index.html
+index 93eb1122..bf5f0866 100644
+--- a/index.html
++++ b/index.html
+@@ -515,7 +515,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         _gu=function(){ try{u1();}catch(e){} try{u2();}catch(e){} }; return _gu; };
+       C._gamePush  = function(id,d,at){ const g={},c={}; let nc=0,ng=0; Object.keys(d||{}).forEach(function(k){ if(_RTCK.indexOf(k)>=0){ c[k]=d[k]; nc++; } else { g[k]=d[k]; ng++; } });
+         const ps=[]; if(nc) ps.push(setDoc(doc(db,'games',id,'call','signal'), c, {mergeFields:Object.keys(c)}));
+-        if(ng||!nc){ if(typeof g.moveAt==='number') _ownAt=g.moveAt; ps.push(g.result!=null||(at&&at.ask) ? _gameEnd(id,g,at) : updateDoc(doc(db,'games',id), _stamp(g))); }
++        if(ng||!nc){ if(typeof g.moveAt==='number') _ownAt=g.moveAt; ps.push((at&&at.ask) ? _gameEnd(id,g,at) : updateDoc(doc(db,'games',id), _stamp(g))); }
+         return Promise.all(ps); };
+       C._gameChat  = function(id,m){ return updateDoc(doc(db,'games',id), {chat:arrayUnion(m)}); };
+       /* ON5 (batch 18), TEMPORARY: the two pieces the move delay readout needs from the cloud. Neither runs unless the developer switch is

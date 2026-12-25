@@ -94,6 +94,16 @@ test('games: chat is append-only under your own uid', async () => {
   await assertSucceeds(updateDoc(doc(as('u-a'), 'games/G1'), {chat: arrayUnion({uid: 'u-a', name: 'A', text: 'hi', t: 1})}));
   await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {chat: arrayUnion({uid: 'u-b', name: 'B', text: 'I resign', t: 2})}));
   await assertFails(updateDoc(doc(as('u-x'), 'games/G1'), {chat: arrayUnion({uid: 'u-x', name: 'X', text: 'spam', t: 3})}));
+  // AO-18 (batch 18, the final read): no line comes out, neither the other's nor one's own, but with the seat, when the account is deleted; and "Deleted player" is not given another name again
+  const a1 = {uid: 'u-a', name: 'A', text: 'hi', t: 1}, b1 = {uid: 'u-b', name: 'B', text: 'you idiot', t: 2};
+  for (const gone of [{uid: 'u-b', name: 'Deleted player', photo: ''}, {uid: '', name: 'Deleted player', photo: ''}]) {   // as the live app leaves its seat, and as this one does
+    await seed((db) => setDoc(doc(db, 'games/G1'), game({chat: [a1, b1]})));
+    for (const chat of [[a1], [b1], []]) await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {chat}));
+    await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {chat: [a1], b: {uid: 'u-b', name: 'Bert', photo: ''}}));
+    await assertFails(updateDoc(doc(as('u-a'), 'games/G1'), {chat: [a1], b: gone}));                                   // the other player's seat
+    await assertSucceeds(updateDoc(doc(as('u-b'), 'games/G1'), {chat: [a1], b: gone, updatedAt: 3}));
+    await assertFails(updateDoc(doc(as('u-b'), 'games/G1'), {b: {uid: 'u-b', name: 'B', photo: ''}}));
+  }
 });
 test('games: seats cannot be swapped and a player may rewrite only their own seat', async () => {
   await seed((db) => setDoc(doc(db, 'games/G1'), game()));
@@ -154,14 +164,25 @@ test('mm: own entry only; waiting entries listable; another entry may be marked 
 // ── tournaments (SEC-07)
 test('tournaments: host creates and runs; others only add or remove their own entry', async () => {
   await seed((db) => setDoc(doc(db, 'tournaments/T1'), {name: 'T', host: 'u-a', status: 'upcoming', players: [A], createdAt: 1}));
-  await assertFails(addDoc(collection(as('u-x'), 'tournaments'), {name: 'T', host: 'u-a', players: []}));
-  await assertSucceeds(addDoc(collection(as('u-x'), 'tournaments'), {name: 'T', host: 'u-x', players: [{uid: 'u-x', name: 'X'}]}));
+  const made = {name: 'T', format: 'swiss', tc: {init: 300, inc: 0}, startAt: 5, status: 'upcoming'};   // as the app makes one (AO-15: the rules look at its form now)
+  await assertFails(addDoc(collection(as('u-x'), 'tournaments'), {...made, host: 'u-a', players: []}));
+  await assertSucceeds(addDoc(collection(as('u-x'), 'tournaments'), {...made, host: 'u-x', players: [{uid: 'u-x', name: 'X'}]}));
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {status: 'live'}));
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayUnion({uid: 'u-b', name: 'B'})}));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayUnion({uid: 'u-x', name: 'X', photo: ''}), updatedAt: 2}));
   await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayRemove(A)}));
   await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T1'), {players: arrayRemove({uid: 'u-x', name: 'X', photo: ''}), updatedAt: 3}));
   await assertSucceeds(updateDoc(doc(as('u-a'), 'tournaments/T1'), {status: 'live', schedule: []}));
+  // batch 18 B44 (the final read's AO-14): whoever leaves takes out his own entry however often the host has written it, and from a list of any length; nobody else's goes with it
+  const X = {uid: 'u-x', name: 'X', photo: ''}, many = [...Array(300)].map((_, i) => ({uid: 'u-' + i, name: 'N'}));
+  await seed((db) => setDoc(doc(db, 'tournaments/T2'), {name: 'T', host: 'u-a', status: 'upcoming', players: [A, X, X, {uid: 'u-x', name: 'Y'}], createdAt: 1}));
+  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: []}));
+  await assertFails(updateDoc(doc(as('u-b'), 'tournaments/T2'), {players: arrayRemove(X)}));
+  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: arrayRemove(X), updatedAt: 2}));
+  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T2'), {players: arrayRemove({uid: 'u-x', name: 'Y'}), updatedAt: 3}));
+  await seed((db) => setDoc(doc(db, 'tournaments/T3'), {name: 'T', host: 'u-a', status: 'upcoming', players: many.concat([X]), createdAt: 1}));
+  await assertSucceeds(updateDoc(doc(as('u-x'), 'tournaments/T3'), {players: arrayRemove(X), updatedAt: 2}));
+  await assertFails(updateDoc(doc(as('u-x'), 'tournaments/T3'), {players: arrayUnion(X), updatedAt: 3}));
 });
 
 // ── friends (SEC-08)
@@ -267,6 +288,17 @@ test('nearby: your own entry only', async () => {
   await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
   await assertFails(deleteDoc(doc(as('u-x'), 'nearby/u-a')));
 });
+// SS6 (batch 18, the final read): opened again the app reads its player's own entry, so that Stop is there, and Stop removes it; an entry always has its time, or it would never end
+test('nearby: his own entry can be read and removed, there or not, and always carries its time', async () => {
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1'}));
+  await assertFails(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 'never'}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'nearby/u-a'), {uid: 'u-a', name: 'A', geo: 'zip:sw1', at: 1}));
+  await assertSucceeds(getDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertFails(getDoc(doc(as(null), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));
+  await assertSucceeds(deleteDoc(doc(as('u-a'), 'nearby/u-a')));   // two taps on Stop, or two phones
+});
 
 // ── customers (SEC-09)
 test('customers: no client ever writes a subscription; checkout sessions are the owner\'s', async () => {
@@ -356,7 +388,14 @@ test('a block leaves the game the two are in: moves, the clock, a draw offer, re
 });
 test('games: a game begins with no move and no result, and the note after a refused draw is one of the app\'s two', async () => {
   await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', result: '1-0', status: 'active'})));
+  // batch 18 B44 (the final read's AO-16): with somebody else in the other seat only while they wait in Quick match's queue
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
+  await seed((db) => setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'matched', gameId: 'X', t: 1}));
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
+  await seed((db) => setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}));
   await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', moves: ['e4']})));
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', chat: {}})));                        // AO-14: a record in the place of a list has a size too
+  await assertFails(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1', moves: {}})));
   await assertSucceeds(setDoc(doc(as('u-a'), 'games/N1'), game({code: 'N1'})));
   await assertFails(updateDoc(doc(as('u-a'), 'games/N1'), {notice: {for: 'b', msg: 'any words at all', t: 1}}));
   await assertSucceeds(updateDoc(doc(as('u-a'), 'games/N1'), {notice: {for: 'b', msg: 'Rematch declined', t: 1}}));
@@ -364,6 +403,66 @@ test('games: a game begins with no move and no result, and the note after a refu
     await setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}); });
   await assertFails(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'OLD', matchedAt: 1}));   // a finished game is no Quick match
   await assertSucceeds(updateDoc(doc(as('u-a'), 'mm/u-b'), {status: 'matched', gameId: 'N1', matchedAt: 1}));
+});
+// batch 18 B44, the final read's AO-16 (gate 582): what a move may be. A sentence went in as one, past the chat's checks and past a block
+test('games: a move has the form of a move', async () => {
+  const at = async (moves) => { await seed((db) => setDoc(doc(db, 'games/G1'), game({moves: ['e4', 'e5']}))); return updateDoc(doc(as('u-a'), 'games/G1'), {moves, moveAt: 2, updatedAt: 2}); };
+  for (const m of ['Nf3', 'd4', 'exd6', 'O-O', 'O-O-O+', 'e8=Q#', 'fxg8=N', 'Nbd7', 'R1e2', 'Qh4xe1+', 'Bb5+']) await assertSucceeds(at(['e4', 'e5', m]));
+  for (const m of ['you idiot!!!', 'I know where you live', '', 'e9', 'Qh4 idiot', 5, null, {a: 1}, ['e4']]) await assertFails(at(['e4', 'e5', m]));
+  await assertFails(at({a: 1, b: 2, c: 3}));
+});
+// batch 18, the final read's AO-E and AO-Q (gate 622): a result stands, the moves only get longer, and a loss on time is the loss of the player whose move it is. Every write below is one the app makes, the one
+// that is live today (main 135b2e43) too, which writes blind: from a phone whose line was gone, or that has just woken up
+test('games: a result stands, a move is only ever added, and a loss on time is for the player whose move it is', async () => {
+  const up = (me, d) => updateDoc(doc(as(me), 'games/G1'), d), put = (o) => seed((db) => setDoc(doc(db, 'games/G1'), game(o)));
+  const flag = (r) => ({result: r, status: 'over', endBy: 'time', autoEnded: true, updatedAt: 9});
+  // White to move: White's loss on time is written by either phone, and by both; Black's is not
+  await put({moves: ['e4', 'e5']});
+  await assertFails(up('u-a', flag('1-0')));                                                                  // White's phone wakes up: "Black's clock is empty", though Black has moved
+  await assertSucceeds(up('u-b', flag('0-1')));
+  await assertSucceeds(up('u-a', flag('0-1')));                                                               // the other phone writes the same
+  // ... it stands: a mate from a dead line, a move, another result, a resignation, a list of moves without the last
+  await assertFails(up('u-a', {moves: ['e4', 'e5', 'Qh5'], moveAt: 9, clk: null, drawBy: null, result: '1-0', status: 'over', endBy: 'mate'}));
+  await assertFails(up('u-a', {moves: ['e4', 'e5', 'Nf3'], moveAt: 9, clk: null, drawBy: null}));
+  await assertFails(up('u-a', flag('1-0')));
+  await assertFails(up('u-b', {result: '1-0', status: 'over', endBy: 'resign', resignedBy: 'b', drawBy: null}));
+  await assertFails(up('u-a', {result: null}));
+  await assertFails(up('u-a', {moves: []}));
+  // ... and what goes on in a finished game goes on: a message, a rematch asked for, taken back, taken up
+  await assertSucceeds(up('u-a', {chat: arrayUnion({uid: 'u-a', name: 'A', text: 'gg', t: 1})}));
+  await assertSucceeds(up('u-a', {rematchBy: 'w', notice: null}));
+  await assertSucceeds(up('u-a', {rematchBy: null}));
+  await assertSucceeds(up('u-b', {moves: [], result: null, status: 'active', drawBy: null, rematchBy: null, notice: null, endBy: null, resignedBy: null, moveAt: 10}));
+  // a move is added; one that arrives a second time does not take the answer to it away
+  await put({moves: ['e4']});
+  await assertSucceeds(up('u-b', {moves: ['e4', 'e5'], moveAt: 5, drawBy: null}));
+  await assertFails(up('u-a', {moves: ['e4'], moveAt: 4, drawBy: null}));
+  // the live app writes the loss on time together with the late move; a draw on time, a mate, a resignation and a draw agreed are written as ever
+  await assertSucceeds(up('u-a', {moves: ['e4', 'e5', 'Nf3'], moveAt: 9, drawBy: null, result: '0-1', status: 'over', endBy: 'time'}));
+  for (const [moves, me, d] of [[['e4'], 'u-a', flag('1/2-1/2')], [['f3', 'e5', 'g4'], 'u-b', {moves: ['f3', 'e5', 'g4', 'Qh4#'], result: '0-1', status: 'over', endBy: 'mate'}],
+    [['e4'], 'u-a', {result: '0-1', status: 'over', endBy: 'resign', resignedBy: 'w', drawBy: null}], [['e4'], 'u-b', {result: '1/2-1/2', status: 'over', endBy: 'draw', drawBy: null}],
+    [['e4', 'e5'], 'u-b', {result: '0-1', status: 'over'}]]) { await put({moves}); await assertSucceeds(up(me, d)); }   // the last: a game over days claimed by the live app, which does not say how it ended
+});
+// batch 18, the final read's AO-15 (gate 622 TC-PL18ae): what the other player's app draws is of the kind it takes it for. A record in the place of a name or a move stopped that app
+test('games and tournaments: a name is a text, a move reads like one, a list is a list, and what is odd already does not stop the other player', async () => {
+  const up = (me, d) => updateDoc(doc(as(me), 'games/G1'), d), put = (o) => seed((db) => setDoc(doc(db, 'games/G1'), game(o))), rec = {a: 1}, two = {moves: ['e4', 'e5']};
+  await put(two);
+  for (const d of [{w: {...A, name: rec}}, {w: {...A, photo: rec}}, {w: {...A, rating: 'high'}}, {moves: ['e4', 'e5', rec]}, {moves: ['e4', 'e5', null]}, {moves: ['e4', 'e5', 'you idiot']}, {moves: ['e4', 'e5', 'Nf3', 'Nc6']}, {moves: 'e4 e5 Nf3'},
+    {result: rec}, {result: 'you lose'}, {result: '0-1', status: 'over', endBy: rec}, {drawBy: rec}, {rematchBy: 'x'}, {status: 5}, {clk: 'x'}, {clk: {w: 'x', b: 1}}, {tc: {label: 'you idiot'}}]) await assertFails(up('u-a', d));
+  await assertSucceeds(up('u-a', {w: {...A, name: 'Emma', rating: 812, rgames: 3}}));
+  for (const san of ['Nf3', 'O-O', 'O-O-O+', 'exd8=Q#', 'R1a3', 'Qh4e1', 'Nbxd7+']) { await put(two); await assertSucceeds(up('u-a', {moves: ['e4', 'e5', san], moveAt: 9, drawBy: null, srv: {of: 9, at: 1}})); }
+  // a game that has a record in it already is still resigned, and the seat in it still given up
+  await put({moves: ['e4', rec], w: {uid: 'u-a', name: rec}, tc: {label: rec}});
+  await assertSucceeds(up('u-b', {result: '1-0', status: 'over', endBy: 'resign', resignedBy: 'b', drawBy: null}));
+  await assertSucceeds(up('u-b', {b: {uid: '', name: 'Deleted player', photo: ''}}));
+  await seed((db) => setDoc(doc(db, 'mm/u-b'), {uid: 'u-b', name: 'B', photo: '', tc: null, status: 'waiting', t: 1}));   // the other one looks for a game (AO-16)
+  for (const o of [{w: {uid: 'u-a', name: rec}}, {b: {uid: 'u-b', name: rec}}, {chat: {}}, {moves: {}}, {tc: 'x'}, {tc: {label: rec}}, {clk: 5}]) await assertFails(setDoc(doc(as('u-a'), 'games/K1'), game({code: 'K1', ...o})));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'games/K1'), game({code: 'K1', tc: {kind: 'corr', days: 3, label: '3 days'}})));
+  const t = {name: 'Friday', host: 'u-a', format: 'swiss', tc: {init: 300, inc: 0}, startAt: 5, status: 'upcoming', players: [A], createdAt: 1, updatedAt: 1};
+  for (const o of [{status: 5}, {name: rec}, {format: rec}, {startAt: 'x'}, {players: 'x'}, {players: [{...A, name: rec}]}]) await assertFails(setDoc(doc(as('u-a'), 'tournaments/K1'), {...t, ...o}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'tournaments/K1'), t));
+  for (const d of [{name: rec}, {name: 'Another'}, {status: 5}, {players: [A, B]}, {host: 'u-b'}, {rounds: ['x']}]) await assertFails(updateDoc(doc(as('u-a'), 'tournaments/K1'), d));
+  await assertSucceeds(updateDoc(doc(as('u-a'), 'tournaments/K1'), {status: 'live', rounds: '[]', startedAt: 6, updatedAt: 6}));
 });
 test('reports: five a day under your own name, in the app\'s shape, and nobody reads one', async () => {
   const day = (t) => { const d = new Date(t); return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate(); };
@@ -388,23 +487,47 @@ test('an unknown collection is denied', async () => {
   await assertFails(getDoc(doc(as('u-a'), 'anything/x')));
 });
 
-// ── feedback (#554 item 99, jobs/feedback-relay-to-a-dead-file): a signed-in player may only CREATE a note, under their own uid, in the
-// shape index.html's CTCloud.fbDoc builds; nobody reads, lists, changes or deletes one from the app. Written, not run here (no emulator).
-test('feedback: create only, own uid, the app\'s shape', async () => {
-  const ok = {uid: 'u-a', note: 'the board jumped', ctx: 'build=#554 · screen=home', ts: 1, build: '#554', picture: null, status: 'open'};
-  await assertSucceeds(setDoc(doc(as('u-a'), 'feedback/u-a-1-abc'), ok));
-  await assertSucceeds(setDoc(doc(as('u-a'), 'feedback/u-a-2-abc'), Object.assign({}, ok, {picture: 'feedback/u-a/u-a-2-abc.png'})));
-  await assertFails(setDoc(doc(as(null), 'feedback/x-1'), ok));                                              // signed out
-  await assertFails(setDoc(doc(as('u-b'), 'feedback/u-b-1-abc'), ok));                                       // another player's uid
-  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-b-1-abc'), ok));                                       // an id that is not the writer's
-  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-a-3-abc'), Object.assign({}, ok, {extra: 1})));        // a key the app never sends
-  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-a-4-abc'), Object.assign({}, ok, {note: ''})));         // an empty note
-  await assertFails(setDoc(doc(as('u-a'), 'feedback/u-a-5-abc'), Object.assign({}, ok, {picture: 'feedback/u-b/x.png'})));   // another's folder
-  await seed((db) => setDoc(doc(db, 'feedback/u-a-9-abc'), ok));
-  await assertFails(getDoc(doc(as('u-a'), 'feedback/u-a-9-abc')));
-  await assertFails(getDocs(collection(as('u-a'), 'feedback')));
-  await assertFails(updateDoc(doc(as('u-a'), 'feedback/u-a-9-abc'), {note: 'changed'}));
-  await assertFails(deleteDoc(doc(as('u-a'), 'feedback/u-a-9-abc')));
+// ── feedback (HM27, batch 18; jobs/his-list-of-the-players-notes-2026-12-24): the notes players send. Every one comes through our function sendNote, which these rules do not stop, so from the app nobody
+// creates one; his account alone (users/{uid}.dev is true) reads them and sets one to done; nobody changes or deletes one.
+const noteOf = (uid, o) => Object.assign({v: 2, id: 'abcdefghij0123456789', uid, kind: 'broken', note: 'the board jumped', ctx: 'build=#557 · screen=review', fen: '', ts: Date.now(), build: '#557', picture: null,
+  reply: '', status: 'open'}, o || {});
+const NOTE_ONE = 'feedback/abcdefghij0123456789', NOTE_OUT = 'feedback/zzzzzzzzzz0123456789', NOTE_554 = 'feedback/u-a-1-abc';
+test('feedback: nobody writes one from the app, signed in or not, whatever it says', async () => {
+  await seed((db) => setDoc(doc(db, 'users/u-him'), {dev: true}));
+  for (const u of ['u-a', 'u-him', null]) {
+    for (const uid of ['u-a', 'u-him', '', 'u-b']) await assertFails(setDoc(doc(as(u), NOTE_ONE), noteOf(uid)));
+    await assertFails(setDoc(doc(as(u), 'feedback/' + (u || 'x') + '-1790000000000-abc'), {uid: u || '', note: 'n', ctx: 'c', ts: 1, build: '#554', picture: null, status: 'open'}));   // the shape of #554
+    await assertFails(addDoc(collection(as(u), 'feedback'), noteOf(u || '')));
+  }
+});
+test('feedback: his account alone reads the notes and sets one to done', async () => {
+  await seed(async (db) => { await setDoc(doc(db, 'users/u-him'), {dev: true}); await setDoc(doc(db, 'users/u-a'), {theme: 1}); await setDoc(doc(db, 'users/u-text'), {dev: 'true'}); await setDoc(doc(db, 'users/u-one'), {dev: 1});
+    await setDoc(doc(db, NOTE_ONE), noteOf('u-a')); await setDoc(doc(db, NOTE_OUT), noteOf('')); await setDoc(doc(db, NOTE_554), {uid: 'u-a', note: 'n', ctx: 'c', ts: 1, build: '#554', picture: null, status: 'open'}); });
+  for (const p of [NOTE_ONE, NOTE_OUT, NOTE_554]) {
+    await assertSucceeds(getDoc(doc(as('u-him'), p)));
+    for (const u of ['u-a', 'u-b', 'u-text', 'u-one', null]) {                                                             // the sender, a player with no document, a mark that is a text or a 1, nobody
+      await assertFails(getDoc(doc(as(u), p)));
+      for (const d of [{status: 'done'}, {note: 'changed'}, {uid: u || ''}]) await assertFails(updateDoc(doc(as(u), p), d));
+      await assertFails(deleteDoc(doc(as(u), p)));
+    }
+    await assertSucceeds(updateDoc(doc(as('u-him'), p), {status: 'done'}));
+    await assertSucceeds(updateDoc(doc(as('u-him'), p), {status: 'open'}));
+    for (const d of [{status: 'lost'}, {status: null}, {note: 'changed'}, {status: 'done', note: 'changed'}, {reply: 'x@example.com'}, {extra: 1}, {picture: deleteField()}]) if (p !== NOTE_554 || !d.picture) await assertFails(updateDoc(doc(as('u-him'), p), d));
+    await assertFails(deleteDoc(doc(as('u-him'), p)));
+  }
+  await assertSucceeds(getDocs(collection(as('u-him'), 'feedback')));
+  await assertSucceeds(getDocs(query(collection(as('u-him'), 'feedback'), where('status', '==', 'open'))));
+  for (const u of ['u-a', 'u-b', 'u-text', 'u-one', null]) {
+    await assertFails(getDocs(collection(as(u), 'feedback')));
+    await assertFails(getDocs(query(collection(as(u), 'feedback'), where('uid', '==', u || ''))));
+  }
+});
+test('feedback: a player cannot make himself the one who reads them', async () => {
+  await assertFails(setDoc(doc(as('u-a'), 'users/u-a'), {dev: true}));
+  await assertSucceeds(setDoc(doc(as('u-a'), 'users/u-a'), {theme: 1}));
+  await assertFails(updateDoc(doc(as('u-a'), 'users/u-a'), {dev: true}));
+  await seed((db) => setDoc(doc(db, NOTE_ONE), noteOf('u-b')));
+  await assertFails(getDoc(doc(as('u-a'), NOTE_ONE)));
 });
 
 // ── reviewJobs (#555 B2, job 51; NOT LIVE): only the Cloud Functions write a job (admin rights); the owner may read his own, nobody else

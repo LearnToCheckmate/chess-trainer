@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index cdd26b8..33f7c4e 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -179,5 +179,5 @@ const onlineAt=(og)=>({n:(og.moves||[]).length,g:og.rematches||0});   // the pos
+    _gameJoin). And a game in which one of the two never made a move leaves both ratings as they are. */
+ const REMATCH_MS=5*60000;
+-const onlineAsks=(og,now)=>og.rematchBy&&now-(og.updatedAt||now)<REMATCH_MS?og.rematchBy:null;   // the color that asks for another game, or null
++const onlineAsks=(og,now)=>og.rematchBy||null;   // the color that asks for another game, or null
+ const onlineCounts=(og)=>(og.moves||[]).length>1;
+ /* AO-10 (the final read): THE WAY BACK INTO A GAME THE APP WAS CLOSED IN. The online game lived in the page alone: opened again, Home had not a word of it while its clock ran, and one that had ended meanwhile was

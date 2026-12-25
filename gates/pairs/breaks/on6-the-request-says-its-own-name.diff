@@ -1,0 +1,9 @@
+diff --git a/functions/alerts.js b/functions/alerts.js
+index e37bb1ec..1420a21f 100644
+--- a/functions/alerts.js
++++ b/functions/alerts.js
+@@ -173,3 +173,3 @@ async function onRequest(store, id, req, on) {
+   if (!(await store.underLimit(countOf("asks", from), ASK_PER_DAY))) return {sent: 0, why: "cap-from"};
+-  const w = requestWords(await store.username(from));
++  const w = {title: (firstName(req.fromName) || "A player") + " sent you a friend request", body: "Tap to accept or decline."};
+   return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "request"}, tag: "req", ttl: 7 * 86400}, d);

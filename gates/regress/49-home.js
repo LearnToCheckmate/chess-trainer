@@ -695,7 +695,7 @@ const blkD=async()=>{
   const NAV=[
     ['learn',  /What do you want to learn\?/,               'Discover'],
     ['puzzle', /0 of 8 ranks reached(?: ·| 🔥 0 best 0)? 0 solved/u,  'the puzzle roadmap'],   // batch 18 PZ25: a dot stands only between two words of one line. RE-KEYED B31, 24 Dec 2026 (PZ25's second part, the card's head): the streak and its best stand to the right of the ranks and come between them and the count in the page's words where the solved count has the next line
-    ['analyze',/Review any game, from anywhere|Analyze game/,'Game review'],   // batch 13 (Q25 B): the list's heading line is cut; its Analyze game button (an icon, its name in its text) is on both trees
+    ['analyze',/(^| )Add games /,'Game review'],   // RE-KEYED [B33, 24 Dec 2026]: the Add games row, there for every player; it was the heading (cut in batch 13) or Analyze game, which is folded away with the row for whoever has games (RV41)
     ['play',   null,                                        'the New Game setup sheet'],
   ];
   let n=23;
@@ -772,8 +772,8 @@ const blkE=async(geo)=>{
       geo+': TC-HM-031 on a fresh store Home carries ONE daily goal - one "Today n of 3" and no strip, no "/5", no XP',s);
     L.say(!!d&&!d.many&&d.n===3&&d.marks.join('|')==='||'&&d.labels.join('|')==='Lesson|Puzzle|Puzzle'&&d.head==='🔥 Start a streak'&&d.count==='Today 0 of 3'&&d.next==='Next ›',
       geo+': TC-HM-032 and the Today card reads "🔥 Start a streak", "Today 0 of 3", three empty dots labelled Lesson, Puzzle, Puzzle, and "Next ›" (the mockup 77Z8gWxqwyobzVQ6iyGFPG; a streak of 0 is not printed as "0-day")',d);
-    L.say(!!d&&d.sub==='Any one of these counts for your streak',
-      geo+': TC-HM-033 and its third line is "Any one of these counts for your streak" while anything is outstanding (#550 a31: any one lesson or puzzle keeps the streak and the three are a bonus)',d&&d.sub);
+    L.say(!!d&&d.sub==='A lesson, puzzle or drill counts for your streak',
+      geo+': TC-HM-033 and its third line is "A lesson, puzzle or drill counts for your streak" while anything is outstanding (#550 a31: any one keeps the streak and the three are a bonus; RE-KEYED batch 18 HM24, his question 323: the drills count too)',d&&d.sub);
     // RE-KEYED [batch 18 LS27]: at 320 a new player's Home has the Coach button instead of the line. These three lines read the button there, and the line itself in the earned state below, where 320 has it.
     if(NOLINE(geo,true)){const k=await b.page.evaluate(()=>{const col=document.querySelector('[data-ct="home-col"]')||document,tx=(x)=>(x.innerText||'').replace(/\s+/g,' ').trim(),r1=(n)=>Math.round(n*10)/10,bs=[...col.querySelectorAll('button')].filter(x=>x.getBoundingClientRect().height>0);
         const e=bs.find(x=>/^Your coach\b/.test(x.getAttribute('aria-label')||'')),r=e&&e.getBoundingClientRect(),h=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);   // by its name: with the developer's buttons beside it the cap stands alone
@@ -868,8 +868,8 @@ const blkE=async(geo)=>{
     const pageDay=await b.page.evaluate(()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');});
     L.say(pageDay===TODAY,geo+': TC-HM-042 PRECONDITION the page\'s own date is the day the seeded stores carry ('+pageDay+' vs '+TODAY+'), so a run crossing midnight still seeds "today"',{pageDay,TODAY,NOW0:NOW0.toISOString(),pinned:await b.page.evaluate(()=>window.__ctHmDay||null)});
     const d=await DAILY3(b);
-    L.say(!!d&&d.marks.join('|')==='✓|✓|'&&d.count==='Today 2 of 3'&&d.next==='Next ›'&&d.sub==='Any one of these counts for your streak',
-      geo+': TC-HM-042 one lesson and one puzzle done ticks the first two dots and leaves the third, counts "Today 2 of 3", still offers "Next ›" and still says "Any one of these counts for your streak"',d);
+    L.say(!!d&&d.marks.join('|')==='✓|✓|'&&d.count==='Today 2 of 3'&&d.next==='Next ›'&&d.sub==='A lesson, puzzle or drill counts for your streak',
+      geo+': TC-HM-042 one lesson and one puzzle done ticks the first two dots and leaves the third, counts "Today 2 of 3", still offers "Next ›" and still says "A lesson, puzzle or drill counts for your streak"',d);
     await b.close();
   }
   {
@@ -897,8 +897,8 @@ const blkE=async(geo)=>{
              'chesstrainer.progress.v1':{solved:{g0:1},streak:1,best:1,xp:60,online:0,onlineIds:{}}}});
     await b.open();await SEEDED(b);
     const c=await COACHLINE(b),dead=await DEAD(b);
-    L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Keep your streak: do a lesson or puzzle today'&&c.spans[2]==='dismiss',
-      geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Keep your streak: do a lesson or puzzle today" (#550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
+    L.say(!!c&&c.spans[0]==='⚠️'&&c.spans[1]==='Keep your streak: a lesson, puzzle or drill today'&&c.spans[2]==='dismiss',
+      geo+': TC-HM-045 with yesterday\'s streak unextended the coach line becomes the warning - ⚠️, "Keep your streak: a lesson, puzzle or drill today" (batch 18 HM24: was "do a lesson or puzzle today"; #550: was "do your Daily 3 today", and Home has no card called Daily 3 now; a31: any one keeps it), and the affordance changes from "open" to "dismiss"',c&&c.spans);
     L.say(!!dead&&!dead.riskHeading&&!dead.riskBody&&!dead.riskDismiss,
       geo+': TC-HM-046 the coach line is the only warning: the full at-risk banner, out of the code since batch 18 HM20 (nothing ever drew it), is absent in the state it was written for - no "<n>-day streak at risk" heading, no "Do one lesson or puzzle today to keep it going", no ✕ Dismiss button',dead);
     await b.close();
@@ -1214,7 +1214,7 @@ const HOME_ROSTER=[
   {id:'home-look',     kind:'sheet'                }, // the Look and feel picker, [data-ct="look"], drawn over Home
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                }, // 🎬 the preview gallery (dev)
-  {id:'home-feedback', kind:'sheet'                }, // 💬 the feedback sheet
+  {id:'home-problem',  kind:'sheet'                }, // Report a problem's sheet (RE-KEYED batch 18 HM26: it was the developer's 💬, home-feedback)
   {id:'intro',         kind:'sheet'                }, // the animated title block: it carries an onclick and does not navigate
 ];
 // THE EARNED ROSTER. Same loop, same kinds, same assertions - a roster and a seed, which is what the job asked
@@ -1235,7 +1235,7 @@ const HOME_ROSTER_EARNED=[
   {id:'home-look',     kind:'sheet'                },
   // stylerow LEFT Home at #555 (B2, AUD-H06, his answer 'one'): the style is chosen inside Look and feel, so Home has one look button
   {id:'home-preview',  kind:'sheet'                },
-  {id:'home-feedback', kind:'sheet'                },
+  {id:'home-problem',  kind:'sheet'                },
   {id:'intro',         kind:'sheet'                },
 ];
 // THE EARNED SEED IS THE ONE BLOCK E ALREADY USES, deliberately, so this block introduces no new fixture to
@@ -1299,13 +1299,13 @@ const WHERE=(b)=>b.page.evaluate(()=>{
   const ov=[...document.querySelectorAll('div')].find(d=>d.style.position==='fixed'&&d.style.zIndex==='500');
   const mid=ov?document.elementFromPoint(Math.round(innerWidth/2),Math.round(innerHeight/2)):null;
   const t=((document.querySelector('#root')||document.body).innerText||'').replace(/\s+/g,' ');
-  const q=(s)=>!!document.querySelector(s);
+  const q=(s)=>!!document.querySelector(s),drawn=(s)=>[...document.querySelectorAll(s)].some(e=>e.getBoundingClientRect().width>1);
   return {home:!!ov,homeCoversMiddle:!!(ov&&mid&&ov.contains(mid)),
     lesson:q('[data-ct="lesson-note"]'),
     learn:/What do you want to learn\?/.test(t),
     puzzle:/📅 (Today|Puzzle goal|Daily goal)/.test(t)&&/\d+ of \d+ ranks reached/.test(t),   /* #550 TXT-26: 'Daily goal' on Puzzles reads 'Puzzle goal'; batch 18 PZ16: 'Today'; batch 18 HM21: '0 of 8 ranks reached' (it read 'Rank 0 of 8', and this line asked for 'Rank') */
     course:q('[data-ct="fs-board"]'),   // batch 18 LS31: First steps, found by its board
-    review:/Review any game, from anywhere|Analyze game/.test(t)||q('[data-ct="rev-row1"]'),   /* batch 13 (Q25 B): the heading line is cut */
+    review:drawn('[data-ct="add-games-toggle"]')||q('[data-ct="rev-row1"]'),   /* RE-KEYED [B33, 24 Dec 2026, red on the stores earned and lessondone]: the list's page is known by its Add games row, which is there for every player, folded or open. It was known by its heading (cut in batch 13) or by "Analyze game", which is inside that row, and the row is folded for whoever has games since RV41. drawn: the page stays in the document while another screen is up, without a box */
     play:q('[data-ct="setup-sheet"]')||q('[data-ct="play-home"]'),
     look:q('[data-ct="look"]'),
     txt:t.slice(0,90)};});

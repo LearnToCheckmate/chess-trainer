@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 57f2263a..ec93fc3d 100644
+index 309f4f4..84f8d1b 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11722,5 +11722,5 @@ function AppMain(){
-     const legal=(pm)=>getLegal(g).find(x=>x.fr===pm.fr&&x.fc===pm.fc&&x.tr===pm.tr&&x.tc===pm.tc&&(!x.promo||x.promo==='q'));
+@@ -16454,3 +16454,3 @@ function AppMain(){
      if(!front){   /* PZ18: a move that comes while he is on a puzzle, a lesson, a review or in another game is heard, and is on the board when he is back in Play; it used to be laid over the puzzle */
 -      if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);if(pmv){setOnLater(onlineRatedKey(onlineGame)+':'+moves.length);onlineMove(pmv);}else repaint();}   /* answered: no card for this move; else the card comes */
 +      if(mine&&(over||(myColor&&g.turn===myColor))){onPreRef.current=null;if(opponent==='online')setPreMv(null);const pmv=over?null:legal(mine);repaint();}   /* answered: no card for this move; else the card comes */
        return;}
-     setGame(g);setLastMv(last);setPlayHist(hist);

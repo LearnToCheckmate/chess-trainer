@@ -1,0 +1,10 @@
+diff --git a/chess.jsx b/chess.jsx
+index b9a1e39..34dd425 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19163,5 +19163,4 @@ function AppMain(){
+   const onlineLeave=()=>{const C=window.CTCloud,_og=onlineGameRef.current,_mc=myColorRef.current;if(C){C.gameLeave();C.mmCancel();}onlineTakeBack(C,_og,_mc,(id,color)=>{if(onlineGameRef.current)return;setMyColor(color);onHand.begin(id);onlineWatch(id,color);setOnNew(id);});setMmSearching(false);setOnlineGame(null);setMyColor(null);setOnlineErr('');setOnlineInfo('');fullReset(undefined,{keep:1});};
+   const onlineQuickMatch=async()=>{const C=window.CTCloud;if(!cloudUser||!C){setOnlineErr('Sign in first: open ☰ menu → Account.');return;}if(needNet('online',()=>onlineQuickMatch()))return;setOnlineErr('');setOnlineInfo('');setMmSearching(true);mmOffRef.current=false;onBackRef.current='own';try{await netWait(C.mmFind(timeCtrlRef.current||null,(m)=>{if(!m||!m.id)return;setMmSearching(false);
+-      if(mmOffRef.current){C.gamePush(m.id,{result:m.color==='w'?'0-1':'1-0',status:'over',endBy:'resign',resignedBy:m.color}).catch(()=>{});return;}   /* AO-8: he is in a game with a friend: nobody waits for him in this one (no move in it, so it is not rated) */
+       setOnlineErr('');setMyColor(m.color);onHand.begin(m.id);onlineWatch(m.id,m.color);
+       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and

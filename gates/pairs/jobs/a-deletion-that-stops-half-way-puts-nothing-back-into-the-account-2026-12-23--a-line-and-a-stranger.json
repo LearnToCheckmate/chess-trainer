@@ -1,0 +1,53 @@
+{
+ "job": "a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-6 and AO-14, in node: index.html's own deletion on firestore.rules, with a line that goes at each of its questions in turn and is back a moment later, and with games and tournaments that a changed client has made so that they refuse him. NOT COVERED: Google's own database, and rules-test/firestore.rules.test.js on its emulator.",
+ "gate": "gates/regress/596-a-deletion-that-stops-half-way-puts-nothing-back-into-the-account.js",
+ "env": {
+  "CT_G596_ONLY": "node"
+ },
+ "checks": [
+  "^node TC-AC19a[abc] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "a-line-that-drops",
+   "match": "^node TC-AC19aa "
+  },
+  {
+   "name": "a-stranger",
+   "match": "^node TC-AC19ab "
+  },
+  {
+   "name": "the-rules",
+   "match": "^node TC-AC19ac "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "an-empty-memory-is-the-accounts-answer",
+   "patch": "breaks/596-an-empty-memory-is-the-accounts-answer.diff",
+   "why": "a list out of the phone's memory, which is empty, is taken for the account's, and the last step follows",
+   "mustFailIn": [
+    "a-line-that-drops"
+   ]
+  },
+  {
+   "name": "a-stranger-holds-him",
+   "patch": "breaks/596-a-stranger-holds-him.diff",
+   "why": "a refusal of one game or tournament ends the deletion",
+   "mustFailIn": [
+    "a-stranger"
+   ]
+  },
+  {
+   "name": "a-game-whose-chat-is-no-list",
+   "patch": "breaks/596-a-game-whose-chat-is-no-list.diff",
+   "why": "the rules let a game be made whose chat is a record or a text",
+   "mustFailIn": [
+    "the-rules"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

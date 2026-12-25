@@ -50,6 +50,7 @@ DustyStormyBridge80
 earlyambermeadow2546
 EarlyColdFalcon
 Fair_Gambit
+fern37
 fernhil6
 Flat_Tower
 FlatLake
@@ -189,6 +190,7 @@ DukeKarl
 DukeKarlCountIsouard99
 Else
 Eve
+example-player
 example_player
 Finn
 Friend
@@ -243,6 +245,9 @@ Reader
 Robin
 Rook_Lift
 Sam
+Sam Rivers
+sam_rivers
+sample-opponent
 Scholar
 Set_up
 Shorty
@@ -260,6 +265,8 @@ x
 y
 Zoe
 Zoe Lindqvist
+Zed Quillon
+Yolanda Vrooom
 Castles Late
 Example player
 hisname

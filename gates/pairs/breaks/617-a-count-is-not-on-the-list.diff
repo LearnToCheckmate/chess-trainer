@@ -1,12 +1,7 @@
 diff --git a/functions/index.js b/functions/index.js
-index e69d274..6426be6 100644
 --- a/functions/index.js
 +++ b/functions/index.js
-@@ -404,6 +404,7 @@ exports.askWhy = onCall(
-     const a = ASK.cleanAsk(req.data);
-     if (a.err) throw new HttpsError("invalid-argument", a.err);
-     if (!(await underLimit(countOf("ask", uid), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
+@@ -410,2 +410,3 @@
+     if (!(await underLimit(countOf("ask", personOf(req.auth)), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
 +    if (!(await underLimit(uid + "_long", ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
      if (!(await underLimit("all_ask", ASK_PER_DAY_ALL))) {
-       logger.warn("askWhy: the whole app has asked its " + ASK_PER_DAY_ALL + " questions of today");
-       throw new HttpsError("resource-exhausted", ASK_SAY.all);

@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 58ba351..0a8d3e1 100644
+index 309f4f4d..dbd4c897 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -17599,3 +17599,3 @@ function AppMain(){
-   const planStep=(op,only)=>{const one=only!==undefined,own=one?!only:lineDays(op.name).length<1,v=own?null:(op.vars||[]).find(x=>one?x.name===only:lineDays(op.name+'§'+x.name).length<1)||null;return {v,learn:own?!lplRead()[op.name]:!!v&&!linSeen(op.name+'§'+v.name)};};
--  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);setMode('learn');selectOpening(idx);
-+  const coachRun=(idx,only)=>{const op=LIB[idx];if(!op)return;const st=planStep(op,only);setCoachOpen(false);setHomeScreen(false);selectOpening(idx);
-     if(st.learn){if(st.v)pickVariation(st.v);return;}
+@@ -16507,7 +16507,7 @@ function AppMain(){
+   /* LS27's twin (batch 18, B42; the final read's lessons-1): OPENING A LESSON GOES TO IT, WHOEVER OPENS IT. Two rows of the coach's page, 'Continue where you left off' and "Coach's pick", opened
+      the lesson and stayed where he was: he saw Puzzles or Review again, and with a game in progress the lesson's pieces stood on the board of his game. LS27 had mended the same in coachRun alone,
+      so it stands here now, once, for every caller there is and will be. Gate 525. */
+-  const selectOpening=(idx,o)=>{setCoachOpen(false);setHomeScreen(false);setMode('learn');if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
++  const selectOpening=(idx,o)=>{setCoachOpen(false);setHomeScreen(false);if(!_libReady){libWantRef.current=idx;setLibWait(true);libLoad().then(()=>{if(libWantRef.current!==idx)return;libLeave();selectOpening(idx,o);});return;}   /* batch 17 SP1: a tap before the library has arrived waits for it (#557 SP4: unless he has gone elsewhere since) */
+     setBankOffer(false);
+     const op=LIB[idx];
+     if(!op)return;

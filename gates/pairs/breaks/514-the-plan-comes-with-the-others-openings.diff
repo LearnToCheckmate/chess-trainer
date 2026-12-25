@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index f440c7dc..68a2fd97 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1490,3 +1490,3 @@ function moveJoin(here,b,first){
+   const H=here.keys,T=b.keys,puts={},games={};if(H.ct_owner&&T.ct_owner&&H.ct_owner!==T.ct_owner)return {other:1};
+-  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:planSide(H.ct_coachtier,T.ct_coachtier)},get=(k)=>puts[k]!==undefined?puts[k]:H[k];   // both: what the account's pull tells the merge too, so a coach plan comes with its own openings (AC15; AO-22 of the final read)
++  const lm=syncMetaRead(H[SYNC_META]),cm=syncMetaRead(T[SYNC_META]),mm=syncMetaMerge(lm,cm),both={plan:0},get=(k)=>puts[k]!==undefined?puts[k]:H[k];   // both: what the account's pull tells the merge too, so a coach plan comes with its own openings (AC15; AO-22 of the final read)
+   Object.keys(T).forEach(k=>{if(!moveKey(k)||k===SYNC_META||k==='ct_accts'||k==='ct_acctout'||typeof T[k]!=='string')return;const h=H[k],t=storeFit(k,T[k]);if(t==null||t===h)return;

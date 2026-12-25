@@ -1,11 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index c1c7bb6a..beea6a4a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7995,5 +7995,5 @@ function AppMain(){
+@@ -14677,7 +14677,7 @@ function AppMain(){
    const flipRef=useRef(flip); flipRef.current=flip;
    const modeRef=useRef(mode); modeRef.current=mode;
--  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(null);if(revFlipPendRef.current!=null){setFlip(revFlipPendRef.current);revFlipPendRef.current=null;}}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
-+  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(null);}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
+   useEffect(()=>{if(revReady&&revReady.over&&review&&review.pgn===revReady.pgn)setRevReady(null);},[review,revReady]);   /* RV72: a card over another review goes when its own is opened some other way */
+-  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(r=>r&&r.over?r:null);if(revFlipPendRef.current!=null&&!(review&&review.fromLink)/* RV86: it waits for his own review, not for a friend's game */){setFlip(revFlipPendRef.current);revFlipPendRef.current=null;}}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
++  useEffect(()=>{if(mode==='analyze'&&!homeScreen){setRevReady(r=>r&&r.over?r:null);}},[mode,homeScreen]);   /* PZ11: the finished review's own way round, applied when he opens it */   /* #553: the ready banner goes once he is on Review (opened it himself or by its Open) */
    /* #557 LY22 (batch 18, B6; jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20, his picture 1b 'Yes, as drawn', Sat 19 Dec):
       the "Your review is ready" card sits over the MIDDLE OF THE BOARD on the screen he is on (the top row stays clear), and stays until he taps
+      Open the review or Later. rrAt is that board's painted centre and size, read off the board itself (the main board, a tactics or a puzzle

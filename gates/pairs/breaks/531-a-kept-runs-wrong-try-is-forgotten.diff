@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 5d7f021..ec3801f 100644
+index 69ff91f..a5dc886 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13551,5 +13551,5 @@ function AppMain(){
-     bumpDaily('lesson');
+@@ -18854,3 +18854,3 @@ function AppMain(){
      const _lf=lessonFin(op.name);setBankOffer(false);
 -    const rep={...learnRepRef.current}; learnRepRef.current={hints:false,miss:false};if(rep.was)rep.miss=true;   /* LS29: the wrong try of a kept run that he went on with */
 +    const rep={...learnRepRef.current}; learnRepRef.current={hints:false,miss:false};   /* LS29: the wrong try of a kept run that he went on with */
      const key=learnKeyRef.current||op.name;
-     const st0=lessonStats(op);

@@ -21,10 +21,10 @@
 //   b  the row: Share a picture stands in More beside Copy this game, 44 or more tall, its words on one line, and More does not scroll on his phone, on the narrowest (320x568) or in a computer's window
 //   c  the sheet: both buttons, the switch and the cross, each 44 or more and taking its tap, every word 12 or more and none cut, inside the screen; the board does not move
 //   d  Add names is off every time the sheet opens
-//   e  the phone's share list is given ONE PNG file of 1080 by 1350, inside the tap, with the app's name, its address and the grade and the move in words
+//   e  the phone's share list is given ONE PNG file of 1080 by 1350, inside the tap, with the app's name, its address (with the game behind the #, RV86) and the grade and the move in words
 //   f  nothing is sent or fetched while a picture is made
 //   g  the words in it: the grade's word and the move as the bubble has them, the line of why whole and with no 'You', the name and the foot line; each 36 pixels or more,
-//      inside the picture, painted, none over another or over the board
+//      inside the picture, painted, none over another or over the board. Beside the name stands the app's icon, his own picture (WB14, B54: it was Home's queen until 24 Dec 2026)
 //   h  the board square by square: on each of the 64 squares the very picture the screen has there, the screen's two colours, ink where a piece stands and nowhere else,
 //      his way round (turned when he was Black)
 //   i  the move's square is framed in the grade's colour and carries its sign
@@ -75,7 +75,7 @@ function parse(draw){const T=(draw||[]).filter(o=>o.op==='t').map(o=>{const l=o.
     for(const t of onB){if(!(t.px>board.S*0.68&&t.px<board.S*0.86))continue;grid[Math.floor((t.y-board.y)/board.S)][Math.floor((t.x-board.x)/board.S)]='sign:'+t.t;signs++;}}
   const badge=board?onB.find(t=>t.wt>=900&&!(t.px>board.S*0.68)):null;   // the grade's sign on the board, drawn heaviest
   const graph=R.find(o=>o.a===1&&o.w>500&&o.h>=50&&o.h<=260&&near(hex(o.fill),[29,31,37],2))||null;
-  return {T,off,onB,board,grid,pics,signs,badge,graph,logo:(draw||[]).filter(o=>o.op==='i'&&!inB(o.x+o.w/2,o.y+o.h/2)).length};}
+  const marks=(draw||[]).filter(o=>o.op==='i'&&!inB(o.x+o.w/2,o.y+o.h/2));return {T,off,onB,board,grid,pics,signs,badge,graph,logo:marks.length,mark:marks[0]||null};}
 // what is wrong with the words of one picture: [] when every text is 12 points or more, inside the picture, painted, and none stands over another or over the board
 function faults(P,pic,o){o=o||{};const bad=[],T=P.T,off=P.off;if(!T.length)return ['no text was drawn'];
   for(const t of T)if(!(t.px>=MINPX))bad.push('"'+t.t+'" is '+t.px+' px, under '+r1(MINPX));
@@ -153,7 +153,7 @@ function nodeBlock(){const P='node TC-RV80a ';let src='';try{src=fs.readFileSync
   let X=null;try{X=new Function('document','window','PIECE_SETS','effLabel','atob',[decl('UNI'),decl('HL_SEL'),decl('GRAPH_FILL'),decl('GRAPH_MARK'),decl('GRADE_INK'),ln.slice(a,end(z)).join('\n'),'return {sharePicture,shareResult,SHARE_FS};'].join('\n'))({createElement:()=>({width:0,height:0,getContext:()=>CTX})},{},{classic:{}},(c)=>c&&c.label,(s)=>Buffer.from(s,'base64').toString('binary'));}catch(e){L.say(false,P+'the drawing runs in Node: '+String(e).slice(0,200));return;}
   const LAD=[['Brilliant','#22d3ee','!!'],['Great','#5d93e8','!'],['Best','#6fd66f','\u2605'],['Excellent','#9fcf6f','\u2713'],['Good','#c9d06a','\u00b7'],['Book','#9aa6b2','\u2261'],['Inaccuracy','#f0cf5e','?!'],['Miss','#f08a5d','\u00d7'],['Mistake','#f0a24e','?'],['Blunder','#ec5c4e','??']];
   const start=()=>{const B=[],back=['r','n','b','q','k','b','n','r'];for(let r=0;r<8;r++){B.push([]);for(let c=0;c<8;c++)B[r].push(r===0?{t:back[c],c:'b'}:r===1?{t:'p',c:'b'}:r===6?{t:'p',c:'w'}:r===7?{t:back[c],c:'w'}:null);}return B;};
-  const base={app:'Chess Trainer',light:'#dbe7f0',dark:'#587fa0',accent:'#8fc4ec',names:null},WIDE='W'.repeat(9)+' '+Array.from({length:14},()=>'mmmmmmmmm').join(' ');
+  const NAME=require('../app-settings').appName(),base={app:NAME,light:'#dbe7f0',dark:'#587fa0',accent:'#8fc4ec',names:null},WIDE='W'.repeat(9)+' '+Array.from({length:14},()=>'mmmmmmmmm').join(' ');
   const mv=(o)=>Object.assign({},base,{kind:'move',cls:{label:'Brilliant',c:'#22d3ee',i:'!!'},moveTxt:'16. Qb8+',why:'White gives up the queen on b8. It is mate in two: 16.Qb8+ Nxb8 17.Rd8 mate.',board:start(),flip:false,last:{fr:6,fc:4,tr:4,tc:4}},o);
   const rv=(o)=>Object.assign({},base,{kind:'review',res:{short:'1-0',words:'White won by checkmate'},opening:'Philidor Defense',acc:{w:'98.1%',b:'71.3%'},counts:LAD.map(([label,c,i],k)=>({label,c,i,w:k%3,b:(k*7)%11})),analysis:Array.from({length:33},(_,i)=>({evalAfter:Math.sin(i/3)*4,cls:{label:LAD[i%10][0]}})),bookN:4},o);
   const MODELS=[['a move',mv({})],['a move with no line of why',mv({why:''})],['the longest move and grade with 150 of the widest letters of why',mv({cls:{label:'Inaccuracy',c:'#f0cf5e',i:'?!'},moveTxt:'128\u2026 Qa1xb2#',why:WIDE})],
@@ -162,8 +162,8 @@ function nodeBlock(){const P='node TC-RV80a ';let src='';try{src=fs.readFileSync
   for(const wide of [false,true])for(const [nm,M] of MODELS){let P1=null,err=null;try{CTX=mk(wide);X.sharePicture(M,{glyphs:true});P1=parse(CTX.ops);}catch(e){err=String(e).slice(0,160);}
     const bad=err?[err]:faults(P1,null);if(P1&&M.kind==='move'){const B=P1.board;if(!B||B.size<512||B.x<SHARE_PAD_MIN||B.r>PW-SHARE_PAD_MIN||B.b>PH-120)bad.push('the board is '+(B?B.size+' wide at '+r1(B.x)+','+r1(B.y):'missing'));}
     L.say(!bad.length,P+nm+(wide?', every letter 0.66 em wide':'')+': '+(P1?P1.T.length:0)+' texts, each '+X.SHARE_FS+' px or more, inside the picture, none over another'+(M.kind==='move'&&P1&&P1.board?', the board '+P1.board.size+' wide and clear of them':''),bad.slice(0,6));}
-  CTX=mk(false);X.sharePicture(mv({app:'Chess Mahal'}),{glyphs:true});const T=CTX.ops.filter(o=>o.op==='t').map(o=>o.t);
-  L.say(T.includes('Chess Mahal')&&!T.some(t=>/Trainer/.test(t))&&T.includes('Brilliant')&&T.includes('16. Qb8+'),P+'the name at the foot is the model\'s, written as text beside the grade and the move',T.filter(t=>t.length>2).slice(0,12));
+  CTX=mk(false);X.sharePicture(mv({app:OTHER.name}),{glyphs:true});const T=CTX.ops.filter(o=>o.op==='t').map(o=>o.t);
+  L.say(T.includes(OTHER.name)&&!T.some(t=>t.includes(NAME))&&T.includes('Brilliant')&&T.includes('16. Qb8+'),P+'the name at the foot is the model\'s, written as text beside the grade and the move',T.filter(t=>t.length>2).slice(0,12));
   const res=(R,last,live)=>X.shareResult({headers:{Result:R},plies:[{san:last}],meta:live?{live:{}}:null});
   const r=[res('1-0','Rd8#'),res('0-1','Qh4'),res('1/2-1/2','Kg2'),res('*','e4',true),res('*','e4')].map(x=>x.short+'|'+x.words);
   L.say(r.join(' / ')==='1-0|White won by checkmate / 0-1|Black won / \u00bd-\u00bd|Draw / |In progress / |',P+'the result in figures and words: '+r.join(' / '));}
@@ -242,13 +242,18 @@ L.run(async()=>{
     // ── e to j: the picture of 16.Qb8+ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     const A=await tap(b,/^Share this move$/,'files',{keep:cn+'-move'}),C=A.calls[0],F=C&&C.files&&C.files[0],T=A.P.off.map(t=>t.t);
     L.say(A.calls.length===1&&!!C&&C.inTap===true&&C.active===true&&C.files.length===1&&!!F&&F.isFile&&F.type==='image/png'&&/\.png$/.test(F.name)&&F.size>20000&&A.pic.ok&&A.pic.w===PW&&A.pic.h===PH,P+'e a tap on Share this move hands the share list one file while the tap is still being handled ('+(C?C.ms+' ms after it':'no call')+'): '+(F?F.name+', '+F.type+', '+F.size+' bytes':'no file')+', a PNG of '+A.pic.w+' by '+A.pic.h,C||A.pic);
-    L.say(!!C&&!!SET&&C.title===SET.name&&C.url===SET.address&&/^https:\/\/.+\/$/.test(C.url||'')&&C.keys.join(',')==='files,text,title,url'&&!!s0&&!!s0.badge&&typeof C.text==='string'&&C.text.length<=60,P+'e with it go the app\'s name ("'+(C&&C.title)+'"), its address ('+(C&&C.url)+') and "'+(C&&C.text)+'", and nothing else',C&&C.keys);
+    L.say(!!C&&!!SET&&C.title===SET.name&&String(C.url).split('#')[0]===SET.address&&/^https:\/\/.+\/$/.test(SET.address)&&/^g=[\w-]{9,}$/.test(String(C.url).split('#')[1]||'')/* batch 18 RV86, jobs/a-shared-game-opens-with-one-tap-2026-12-24: the game stands behind the # of the app's address; gate 618 reads what it holds */&&C.keys.join(',')==='files,text,title,url'&&!!s0&&!!s0.badge&&typeof C.text==='string'&&C.text.length<=60,P+'e with it go the app\'s name ("'+(C&&C.title)+'"), its address with the game behind it ('+(C&&C.url)+') and "'+(C&&C.text)+'", and nothing else',C&&C.keys);
     if(c.full)L.say(heard>0&&A.reqs.length===0,P+'f nothing was asked of the network while the picture was made and handed over (the page\'s own '+heard+' requests before it were heard)',A.reqs.slice(0,4));
     const names=[RV.OWN_NAME,RV.OPP_NAME],leak=noName(A,names);
     if(c.full){const head=s0&&s0.head,grade=s0&&s0.grade,i0=T.indexOf(head),i1=SET?T.indexOf(SET.name):-1,why=i0>=0&&i1>i0?words(T.slice(i0+1,i1).join(' ')):null,fb=faults(A.P,A.pic);
       L.say(!!head&&/^16\. Qb8\+$/.test(head)&&!!grade&&T.includes(grade)&&i0>=0&&!!C&&C.text===grade+': '+head,P+'g it says the grade\'s word and the move as the bubble on the screen has them: "'+grade+'" and "'+head+'"',T.slice(0,6));
       L.say(!!why&&why.length>=12&&/^(White|Black)\b/.test(why)&&!/\byou(r)?\b/i.test(why)&&!!s0.why&&/\bYou\b/.test(s0.why),P+'g then the review\'s own line with the side\'s name, never "You": "'+why+'" (the bubble, to him: "'+(s0&&s0.why)+'")');
       L.say(!!SET&&T.includes(SET.name)&&T.indexOf('Review your own games, free')===i1+1&&A.P.logo===1,P+'g at the foot the app\'s name as its settings have it ("'+(SET&&SET.name)+'"), "Review your own games, free" and one mark beside them',T.slice(-3));
+      // WB14 (batch 18, B54): the mark is the app's icon, his own picture, where Home's queen stood: six places of it in the picture against the same six of the file the app loads
+      const mk=A.P.mark,at6=[[0.21,0.42],[0.5,0.62],[0.5,0.2],[0.5,0.9],[0.08,0.5],[0.92,0.5]],icon=mk?await b.page.evaluate(async([sz,at])=>{const i=new Image();i.src='./icon-192.png';await i.decode();const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.drawImage(i,0,0,sz,sz);
+          return at.map(([u,v])=>{const d=g.getImageData(Math.round(u*sz)-2,Math.round(v*sz)-2,5,5).data,s=[0,0,0];for(let k=0;k<100;k+=4)for(let q=0;q<3;q++)s[q]+=d[k+q]/25;return s.map(Math.round);});},[Math.round(mk.w),at6]).catch(()=>[]):[];
+      const drawn=mk?at6.map(([u,v])=>{const s=[0,0,0];for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const p=A.pic.at(Math.round(mk.x+u*mk.w)+x,Math.round(mk.y+v*mk.h)+y);for(let q=0;q<3;q++)s[q]+=p[q]/25;}return s.map(Math.round);}):[];
+      L.say(!!mk&&Math.abs(mk.w-mk.h)<0.5&&mk.w>=80&&icon.length===6&&drawn.every((c,i)=>near(c,icon[i],28))&&icon[0][1]>90&&icon[4][1]<30,P+'g the mark is the app\'s icon, '+(mk?Math.round(mk.w)+' wide':'not there')+': an ear, the trunk, the crown, the foot and the red on both sides are what they are in icon-192.png (WB14)',{drawn,icon});
       L.say(!fb.length&&A.P.T.length>=20,P+'g all '+A.P.T.length+' texts are '+r1(MINPX)+' px or more (12 points when the picture is 375 wide; the smallest is '+Math.min(...A.P.T.map(t=>t.px))+'), inside the picture, painted, and none stands over another or over the board',fb.slice(0,6));
       const bf=boardFaults(A.P,A.pic,s0),B=A.P.board,np=s0?s0.sq.filter(x=>x!=='.').length:0,gc=s0&&s0.badge&&s0.badge.c;
       const wash=s0?s0.ov.map((o,i)=>o.some(x=>!x.img&&near(x.c,gc,3)&&Math.abs(x.a-0.3)<0.06)?i:-1).filter(i=>i>=0):[],red=s0?s0.ov.map((o,i)=>o.some(x=>!x.img&&x.c&&x.c[0]>x.c[1]+100&&x.a>0.5)?i:-1).filter(i=>i>=0):[];   // the move's two squares, washed in the grade's colour; the king in check, on red
@@ -322,7 +327,7 @@ L.run(async()=>{
     {const tr=otherBundle();L.say(tr.ok,P+'n DENOMINATOR a second bundle was built from this tree with six other values ("'+OTHER.name+'", '+OTHER.address+')',tr.ok?undefined:tr.log);
       if(tr.ok){const b=await L.launch({geo:'kunal761',app:tr.out,store:store(),name:'g584-other'});await b.ctx.addInitScript(INIT);await b.open();try{await RV.openOwn(b,'wonW',{as:'opera'});await RV.startReview(b);await RV.goPly(b,31);await b.settle(500);}catch(e){L.note(P+' '+String(e).slice(0,160));}
         const X=await tap(b,/^Share this move$/,'files',{keep:'kunal761-other-name'}),C=X.calls[0],T=X.P.off.map(t=>t.t),fb=faults(X.P,X.pic),first=SET?T.concat(C?[C.title,C.url,C.files[0]&&C.files[0].name]:[]).filter(t=>String(t).includes(SET.name)||String(t).includes(SET.address)||/chess-trainer/.test(String(t))):['?'];
-        L.say(T.includes(OTHER.name)&&!!C&&C.title===OTHER.name&&C.url===OTHER.address&&!!C.files[0]&&C.files[0].name==='zugzwang-kiosk-club-16-Qb8.png'&&!first.length&&!fb.length,P+'n built from the other values the picture says "'+OTHER.name+'" at its foot, whole, and goes out as '+(C&&C.files[0]&&C.files[0].name)+' with that name and '+(C&&C.url)+'; the first name and address are nowhere in it',{first,faults:fb.slice(0,4),foot:T.slice(-2)});
+        L.say(T.includes(OTHER.name)&&!!C&&C.title===OTHER.name&&String(C.url).split('#')[0]===OTHER.address&&/^g=/.test(String(C.url).split('#')[1]||'')&&!!C.files[0]&&C.files[0].name==='zugzwang-kiosk-club-16-Qb8.png'&&!first.length&&!fb.length,P+'n built from the other values the picture says "'+OTHER.name+'" at its foot, whole, and goes out as '+(C&&C.files[0]&&C.files[0].name)+' with that name and '+(C&&C.url)+'; the first name and address are nowhere in it',{first,faults:fb.slice(0,4),foot:T.slice(-2)});
         L.say(b.errs.length===0,P+'r zero app errors under the other name',b.errs.slice(0,3));await b.close();}
       try{fs.rmSync(tr.dir,{recursive:true,force:true});fs.rmSync(tr.out+'.site',{recursive:true,force:true});}catch(e){}}}
 },'G584');

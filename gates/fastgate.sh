@@ -594,7 +594,8 @@ first_line(){ printf '%s' "${1%%"$NL_525"*}"; }
 # chess-tracker.template.html and .nojekyll. Those are covered by a different mechanism, not by this block: a path this
 # script does not recognise falls through to the default arm and the verdict is FULL (exit 2), which antagonist B of
 # #509 measured by touching manifest.webmanifest and icon-192.png, and #546 measured for all eight by calling classify()
-# itself: every one answers FORCE (chess-tracker.template.html by its own arm, the other seven by the default). So the guarantee is "a served file either matches
+# itself: every one answers FORCE (chess-tracker.template.html by its own arm, the other seven by the default). [WB14, #557: sw.js precaches the manifest,
+# icon-192.png and badge-96.png since the new icon; its other sizes at the root are served as well and answer FORCE by the default, like these.] So the guarantee is "a served file either matches
 # by blob id here or forces FULL", and this list is the subset named for a better diagnosis, not the served surface.
 SHIPPED="app.js lessons.js sw.js stockfish-18-lite-single.js index.html privacy.html terms.html refund.html delete-account.html chess-tracker.html"
 BUNDLEDIFF=""     # any served file other than app.js whose blob moved -> always FULL
@@ -2002,6 +2003,14 @@ classify(){   # classify <repo-relative-path>  ->  "FORCE <reason>"  or  "RECORD
     # Gate 81 also DECLARES the read to lib.js's observer (it reads through git, which the observer cannot see), so gates.sh's
     # obs_records reddens gate 81 if this arm is ever taken out.
     gates/gatelog-exceptions.tsv)                   echo "FORCE a register gate 81 reads as a VERDICT INPUT (TC-SUITE-372: a stale or unsourced row is red) - #549 item (71) A5-R3" ;;
+    # FIVE FOLDERS THAT TESTS OF BATCH 18 OPEN [#557, the reader's tests-7]: the lessons of First steps (gates 544 and 545, through
+    # drive/first-steps.js), his steps for Ask why (571), what the store apps read (572), his steps at the console (617) and the photo reader's
+    # list of sets (518, 580). Without this arm they are records, and gates.sh reddens each of the seven for reading a file that a records
+    # commit could change in seconds. They change seldom; no close-out writes there.
+    claude/agents/first-steps/*|claude/agents/sc7/*|claude/agents/wb13/*|claude/agents/wb-b15/*|gates/board-reader/*) echo "FORCE gates 518, 544, 545, 571, 572, 580 and 617 read these - batch 18, #557" ;;
+    # gates/names-out.tsv [batch 18, #557]: a row of it opens gates/records-gate.sh's FROZEN rule for one archived log, so it may not arrive
+    # on this tier in seconds: it pays the full suite, where it is read.
+    gates/names-out.tsv)                            echo "FORCE a GUARD REGISTER: a row opens the records door for one edit of an archived log - batch 18 QA52" ;;
     claude/*|gates/logs/*|gates/*.tsv)              echo "RECORDS" ;;
     # CLAUDE.md IS NOT A RECORD OF WHAT HAPPENED, IT IS THE PUSH BAR ITSELF, AND #509's CROSS-READ IS WHY THIS
     # ARM EXISTS. The root-.md arm below gave CLAUDE.md the NOSHRINK ratchet, which is a LINE COUNT - and

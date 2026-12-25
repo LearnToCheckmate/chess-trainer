@@ -1,13 +1,11 @@
 diff --git a/functions/index.js b/functions/index.js
-index e69d274..c8cf916 100644
+index 3f88a05..bf3558f 100644
 --- a/functions/index.js
 +++ b/functions/index.js
-@@ -565,7 +565,7 @@ exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC",
- const leftStore = {
-   inUse: async (uid) => (await _fs().collection("users").doc(uid).get()).exists === true,
-   remove: (col, id) => _fs().collection(col).doc(id).delete(),
+@@ -634,5 +634,5 @@ const leftStore = {
+     if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);
+   }),
 -  removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
 +  removeAll: (col, id) => _fs().collection(col).doc(id).delete(),
- };
- exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
-   try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
+   notes: noteStore,
+   // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field; a player of a tournament stands in a list of records, which no query reaches, so those

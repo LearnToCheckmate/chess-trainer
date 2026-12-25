@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7736,7 +7736,7 @@
+ const WEEK_GAIN=1.5;
+ const WEEK_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+ const WEEK_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+-const weekMon=(t,k)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+7*(k||0)).getTime();};   // midnight before the Monday of that moment's week, k weeks on
++const weekMon=(t,k)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()+7*(k||0)).getTime();};   // midnight before the Monday of that moment's week, k weeks on
+ const weekDay=(mon,i)=>{const d=new Date(mon);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);};   // the day i days after it
+ const weekDate=(d)=>WEEK_DAYS[(d.getDay()+6)%7]+' '+d.getDate()+' '+WEEK_MONTHS[d.getMonth()];   // Monday 26 October
+ const weekKey=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');   // as the app writes a day (dstr)

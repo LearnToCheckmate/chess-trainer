@@ -1,14 +1,14 @@
 {
  "job": "level-endings-are-played-again-2026-12-24",
- "about": "DR19 (#557, batch 18, B37; found by the final read of 24 Dec 2026), THE OTHER SIDE BEGINS: gate 609's page lines u and v, in a browser with the app's own engine. The practice opens, by the button on Trouble spots, on an ending where the other side has the move: the app makes it, and it does so too when he taps Hint, opens the menu or turns the phone in the second before. Until this mend it never began there (Black is thinking, for good). v: such an ending done on an earlier visit is looked back at, and nobody moves in it. The rest of the practice is in --practice.json and gate 609's lines p to r.",
+ "about": "DR19 (#557, batch 18, B37; found by the final read of 24 Dec 2026), THE OTHER SIDE BEGINS: gate 609's page lines u and v, in a browser with the app's own engine. The practice opens, by the button on Trouble spots, on an ending where the other side has the move: the app makes it, and it does so too when he taps Hint, opens the menu or turns the phone in the second before. Until this mend it never began there (Black is thinking, for good). v: such an ending done on an earlier visit is looked back at, and nobody moves in it. The rest of the practice is in --practice.json and gate 609's lines p to r. w: where no engine answers, the ending is offered again.",
  "gate": "gates/regress/609-level-endings-are-counted-from-your-own-games.js",
  "env": {
   "CT_G609_ONLY": "page",
-  "CT_G609_PARTS": "u,v",
+  "CT_G609_PARTS": "u,v,w",
   "CT_G609_GEOS": "kunal761"
  },
  "checks": [
-  "^TC-DR19[uv] "
+  "^TC-DR19[uvw] "
  ],
  "build": "auto",
  "situations": [
@@ -19,6 +19,10 @@
   {
    "name": "one done before",
    "match": "^TC-DR19v "
+  },
+  {
+   "name": "no engine to begin",
+   "match": "^TC-DR19w "
   }
  ],
  "breaks": [
@@ -36,6 +40,14 @@
    "why": "the app moves in an ending he did days ago and only looks back at, and asks its question again",
    "mustFailIn": [
     "one done before"
+   ]
+  },
+  {
+   "name": "try-that-again-on-a-board-that-takes-no-move",
+   "patch": "breaks/609-try-that-again-on-a-board-that-takes-no-move.diff",
+   "why": "with no engine the bubble says Try that again although he has made no move and can make none",
+   "mustFailIn": [
+    "no engine to begin"
    ]
   }
  ]

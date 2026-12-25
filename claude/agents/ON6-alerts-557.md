@@ -41,6 +41,10 @@ The app's manifest already says `"display": "standalone"`, which an iPhone needs
 - **Who is sent what** (functions/alerts.js): the other player of a game over days whose move list grew; the friend a new game was made for (the
   Friends list's Challenge now writes that friend on the game, as `invite`, when the alerts are on), only when the two are friends; the player a new
   friend request is addressed to.
+- **Whose words stand on his lock screen** (the final read's AO-16, seat B44, 24 Dec 2026): nobody's but the app's. A game's document, a request and a move are written by the other
+  player's app, and a changed one could write any sentence there. So: a move is told only when the two are friends or when his own app has the game in his list; nothing is told when one of
+  the two has blocked the other; a friend is called by the first word of the name in the friendship, anybody else "Your opponent"; a request says the sender's @username, which our rules
+  keep, or "A player"; a move is printed when it has the form of one (firestore.rules asks for the same form), otherwise "Sam has moved."; a clock's label only when it reads like 10 min or 3+1.
 - **Nothing for a screen in front of him**: while a game over days is the board in front and the app is being looked at, the app writes
   `games/{code}/call/here_<uid>` with the number of moves it shows, again at each move, and deletes it on leaving. The function reads it. A screen that
   was closed without saying so costs a wait of 6 seconds and the alert is still sent, so none is lost. The rules let only that player write it: the
@@ -58,7 +62,9 @@ The app's manifest already says `"display": "standalone"`, which an iPhone needs
 | where | words | why |
 |---|---|---|
 | a move that ends the game | "Game over" / "Sam played 34...Qh4#. Checkmate." or "... The game is a draw." | "Your move" would be false there |
-| a friend request | "Sam Carter sent you a friend request" / "Tap to accept or decline." | the job gives no words for a request |
+| a friend request | "@sam_carter sent you a friend request" / "Tap to accept or decline."; "A player sent you a friend request" where he has no username | the job gives no words for a request; the name was the one the sender's app wrote (AO-16) |
+| a move in a game with somebody who is no friend | "Your move" / "Your opponent played 14...Nf6. You have 3 days left." | the name in the seat is the other app's word (AO-16) |
+| a move that is not written as one | "Your move" / "Sam has moved. You have 3 days left." | it could be any text (AO-16) |
 | a challenge with a live clock or none | "A 3+1 game. You play Black." / "A game with no clock. You play Black." | the picture shows a game over days only |
 | a phone signed out without a connection, at its next alert | "Alerts are off on this phone" / "Sign in and turn them on again under Menu, Alerts." | an iPhone must be shown something; the alert itself is not shown |
 | the page, a switch that cannot be turned on | "On an iPhone or iPad, alerts work once the app is on your Home Screen. In Safari, tap Share, then Add to Home Screen, and open the app from there." / "This browser cannot show alerts." / "Alerts are not allowed for this app. Allow notifications for it in your phone's settings, then turn the switch on again." / "That did not go through. Check your connection and try again." / "Alerts are not ready yet. Try again later." | the page says why |
@@ -72,13 +78,13 @@ One of his picture's own lines deserves a look: "A friend has moved / In an onli
 
 What one player is assumed to cause in a day: 40 writes of online game documents (his moves and chat in live games; each calls `alertGame` once, which
 returns at once for a live game), 2 moves against him in games over days (2 alerts), and a challenge or a request every tenth day. An alert costs one
-call, about 4 document reads and 2 counter writes; the open screen's word costs about 5 small writes a day for a player who looks at his day games.
+call, about 7 document reads (since AO-16 the friendship and the two possible blocks are asked as well; about 4 before) and 2 counter writes; the open screen's word costs about 5 small writes a day for a player who looks at his day games.
 
 | players | function calls a month | alerts a month | reads a month | writes a month |
 |---|---|---|---|---|
-| 10 | about 12,600 | about 630 | about 2,500 | about 2,800 |
-| 100 | about 126,000 | about 6,300 | about 25,000 | about 28,000 |
-| 1,000 | about 1,260,000 | about 63,000 | about 252,000 | about 276,000 |
+| 10 | about 12,600 | about 630 | about 4,400 | about 2,800 |
+| 100 | about 126,000 | about 6,300 | about 44,000 | about 28,000 |
+| 1,000 | about 1,260,000 | about 63,000 | about 441,000 | about 276,000 |
 
 Sending through FCM is free. The functions' free allowance is 2 million calls a month and the database's is 50,000 reads and 20,000 writes a day, as
 I hold them (not read again on 23 Dec), so 1,000 players stay inside it on these assumptions. The number that matters most is the 40: a player with

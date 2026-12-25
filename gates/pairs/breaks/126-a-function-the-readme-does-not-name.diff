@@ -1,0 +1,11 @@
+diff --git a/functions/README.md b/functions/README.md
+index ddddc6b..e58cc14 100644
+--- a/functions/README.md
++++ b/functions/README.md
+@@ -28,5 +28,5 @@ the deploy itself: that is his.
+ | `nightly` | no | goes up on Node 24 in the same command as `accountLeftovers`. One short run a night, 0 dollars a month; the app works without it, and what is past its time then goes later (its own part, below) |
+ | `sendNote`, `notePicture` | no | go up on Node 24 with the steps under The notes players send, below. From that day players see Report a problem, without a new version of the app |
+-| `alertGame`, `alertRequest`, `alertStreak`, `alertNote` | no | go up on Node 24 with the steps under Alerts, below |
++| `alertGame`, `alertRequest`, `alertNote` | no | go up on Node 24 with the steps under Alerts, below |
+ | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |
+ | `feedbackRelay` | not known. The app calls it at no address (`LOG_ENDPOINT` in chess.jsx is empty) | waits: no command names it. If the list shows it, it keeps its old Node until its next change, and nobody misses it meanwhile |

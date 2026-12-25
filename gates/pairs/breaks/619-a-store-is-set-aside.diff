@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index dd49b246..d445abf3 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -62,3 +62,3 @@ const STORE_KIND={
+   ct_syncmeta:skRec({t:skObj,s:skMap(skObj)}),
+-  'chesstrainer.progress.v1':skRec({solved:skObj,onlineIds:skObj,streak:skNum,streakAt:skNum,best:skNum,xp:skNum,online:skNum})};
++  'chesstrainer.progress.v1':skRec({solved:skList(skStr),onlineIds:skObj,streak:skNum,streakAt:skNum,best:skNum,xp:skNum,online:skNum})};
+ // a stored text against its kind: the same text when nothing is wrong (or the key has no kind, or holds nothing), the text of what is good in it, or null

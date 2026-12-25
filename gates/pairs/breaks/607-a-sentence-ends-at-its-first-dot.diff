@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 8ea4973..81f2d04 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -7378,7 +7378,7 @@
-     if(!rep)return '';const m=Math.abs(out.w)>=90000,his=post.turn==='w'?out.w:-out.w;return replyWhy(post,rep,m?{mate:(his>0?1:-1)*Math.max(1,Math.round((100000-Math.abs(out.w))/100)),cp:null}:{cp:his,mate:null},at?tryPawns(at.w,side):null,out.pv,trySan(post),x?{t:x.t,tr:mv.tr,tc:mv.tc}:null)||'';}catch(e){return '';}}
- function tryIdea(g,mv,at,no){try{const post=makeMove(g,mv);if(getStatus(post)==='checkmate')return 'is mate';if(!at||fxU(mv)!==at.best)return '';const rest=at.pv.slice(1),rep=rest[0]?uciToMove(post,rest[0]):null,a=sfGradePly(g,mv,at.w,at.w,null,at.best,null,null,undefined,true,{}),F=factSheet(g,mv,{pre:{pv:at.pv,cpW:at.w},post:{pv:rest,cpW:at.w},rep:rest[0]||null,thr:null});if(F)a.fx=F;
+@@ -7686,3 +7686,3 @@ function tryIdea(g,mv,at,no){try{const post=makeMove(g,mv);if(getStatus(post)===
      const r=reviewText(a,{pos:g,ply:{move:mv,san:toSAN(g,mv,post.board)},prev:null,next:rep?{bestMove:rep}:null,nextPly:null,nextPos:post,moveNo:no||1,label:effLabel(a.cls,0,0),userColor:g.turn,maxw:150});
 -    const m=/(?:^|\. )It (.+?)\.(?= |$)/.exec(((r&&r.line)||'').replace(/\b\d+\.+(?=[A-Za-z])|\.\.\.(?=[A-Za-z])/g,''));return m?m[1]:'';}catch(e){return '';}}   // the sentence ends at a dot that ends one; before a move the number goes, and the three dots of a move of Black's
 +    const m=/(?:^|\. )It ([^.]+)\./.exec(((r&&r.line)||'').replace(/\b\d+\.+(?=[A-Za-z])/g,''));return m?m[1]:'';}catch(e){return '';}}   // the sentence ends at a dot that ends one; before a move the number goes, and the three dots of a move of Black's
  const TRY_DRAW={stalemate:'Stalemate: there is no move left, and that is a draw.',repetition:'The same position came up three times, and that is a draw.',material:'Too few pieces are left to give mate, and that is a draw.',dead:'Nobody can give mate any more, and that is a draw.',fifty:'Fifty moves without a capture or a pawn move: that is a draw.',moves:'Still level after '+TRY_HOLD+' more moves.'};
- function tryLost(end,san,ago,why,kind){if(end.k==='drawn')return {head:'\u2717 Not won.',a:TRY_DRAW[end.by]};const past=ago>0;
-   return {head:'\u2717 '+san+(kind==='endings'?(past?' lost it':' loses it'):(past?' let the win go':' lets the win go'))+(past?', '+(ago===1?'one move':ago+' moves')+' ago':'')+'.',a:why?'It '+why+'.':''};}

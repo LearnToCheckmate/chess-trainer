@@ -10,6 +10,8 @@
 //        -> {ok, lenient, looks, why}
 //   X.forBridge({now}) -> the function gates/drive/bridge.js's store asks before each write and each read of one document: index.html's own bridge on the real rules
 //   await R.emulatorTests('rules-test/firestore.rules.test.js', text) -> the rules' own test file, written for the emulator, run on this: [{name, ok, why}]
+//   STORAGE.RULES TOO [HM27, batch 18 B48, gate 628]: R.load(fs.readFileSync('storage.rules','utf8')).ask({file:true,op,path:'feedback/u1/x.png',uid,cur:null|{size,contentType},next:{size,contentType},now}):
+//        the same reader; a file is its size and its kind, and its path is what stands after the bucket's name
 //
 // THE LANGUAGE, as far as our file uses it (Google's reference of the rules language, held from before; no page of theirs opens from this machine): match with {name} and
 // {name=**}, functions with let, allow, || && ! ?: == != < <= > >= in is + - * / %, a[b], maps and lists, paths with $(...), get(), exists(), data.get(k, default),
@@ -97,9 +99,9 @@ function load(src){const top=parse(src);
   // every allow line that speaks for this path, with the names its path gives
   const lines=(B,seg,S,out)=>{const vars={};let i=0;for(const s of B.pat){if(s.all){vars[s.v]=seg.slice(i).join('/');i=seg.length;break;}if(i>=seg.length)return;if(s.s!==undefined){if(s.s!==seg[i])return;}else vars[s.v]=seg[i];i++;}
     const In={vars,fns:B.fns,outer:S,X:S.X};if(i===seg.length)for(const a of B.allow)out.push([a,In]);if(i<seg.length)for(const k of B.kids)lines(k,seg.slice(i),In,out);else for(const k of B.kids)if(k.pat.length===1&&k.pat[0].all)lines(k,[],In,out);};
-  const once=(q,lenient)=>{const X={docs:q.docs||new Map(),looks:new Set(),lenient},data=(d)=>d===null||d===undefined?null:{data:d,id:q.path.split('/').pop()};let why='no line allows it';
+  const once=(q,lenient)=>{const X={docs:q.docs||new Map(),looks:new Set(),lenient},data=(d)=>d===null||d===undefined?null:q.file?d:{data:d,id:q.path.split('/').pop()};let why='no line allows it';
     const S={vars:{request:{auth:q.uid?{uid:q.uid,token:{}}:null,resource:data(q.next),time:new RTime(q.now||Date.now()),method:q.op},resource:data(q.cur)},fns:{},outer:null,X},out=[];
-    for(const B of top)lines(B,['databases','(default)','documents',...q.path.split('/')],S,out);
+    for(const B of top)lines(B,(q.file?['b','the-bucket','o']:['databases','(default)','documents']).concat(q.path.split('/')),S,out);
     for(const [a,In] of out){if(a.ops.indexOf(q.op)<0)continue;try{const v=run(a.e,In);if(v===true)return {ok:true,looks:X.looks.size,why:'line '+a.line};}catch(e){if(!(e instanceof Refused))throw e;why=e.message;}}
     return {ok:false,looks:X.looks.size,why};};
   const ask=(q)=>{const s=once(q,false),l=once(q,true);return {ok:s.ok,lenient:l.ok,looks:Math.max(s.looks,l.looks),why:s.why};};
@@ -113,7 +115,7 @@ async function emulatorTests(file,text){const fs=require('fs'),path=require('pat
   const DEL={__op:'delete'},db=(uid,off)=>({uid,off}),idOf=(p)=>p.split('/').pop();
   const check=(d,op,p,cur,next)=>{if(!d.off&&!ask(op,p,cur,next,d.uid,S.docs))throw Object.assign(new Error('Missing or insufficient permissions.'),{code:'permission-denied'});},cur=(p)=>S.docs.has(p)?S.docs.get(p):null;
   const clean=(o)=>{const x={};for(const k of Object.keys(o))if(!(o[k]&&o[k].__op==='delete'))x[k]=o[k];return x;},drop=(o,d)=>{for(const k of Object.keys(d))if(d[k]&&d[k].__op==='delete')delete o[k];return o;};
-  const plan=(w)=>{const c=cur(w.p);if(w.k==='delete')return {op:'delete',p:w.p,c,n:null};if(w.k==='update'&&!c)throw Object.assign(new Error('not found'),{code:'not-found'});const n=drop(S.merged(c,clean(w.d),w.k==='update'||!!(w.o&&(w.o.merge||w.o.mergeFields))),w.d);return {op:c?'update':'create',p:w.p,c,n};};
+  const plan=(w)=>{const c=cur(w.p);if(w.k==='delete')return {op:'delete',p:w.p,c,n:null};if(w.k==='update'&&!c)throw Object.assign(new Error('not found'),{code:'not-found'});const n=drop(S.merged(c,clean(w.d),w.k==='update'||(w.o&&w.o.mergeFields)?'update':!!(w.o&&w.o.merge)),w.d);return {op:c?'update':'create',p:w.p,c,n};};
   const commit=async(d,ws)=>{const ps=ws.map(plan);for(const x of ps)check(d,x.op,x.p,x.c,x.n);for(const x of ps){if(x.op==='delete')S.docs.delete(x.p);else S.docs.set(x.p,JSON.parse(JSON.stringify(x.n)));}};
   const snap=(p,d)=>({id:idOf(p),ref:{path:p,db:d},exists:()=>S.docs.has(p),data:()=>S.docs.has(p)?JSON.parse(JSON.stringify(S.docs.get(p))):undefined}),get=async(r)=>{check(r.db,'get',r.path,cur(r.path),null);return snap(r.path,r.db);};
   const sdk={doc:(d,...p)=>{const c=d&&d.path?d:null,x=(c?[c.path]:[]).concat(p).join('/');return {path:x,id:idOf(x),db:c?c.db:d};},collection:(d,...p)=>({path:p.join('/'),coll:true,wh:[],db:d}),where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({...c,wh:c.wh.concat(w)}),

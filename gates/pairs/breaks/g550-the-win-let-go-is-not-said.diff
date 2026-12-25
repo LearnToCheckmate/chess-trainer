@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index c21d0050..e84d6762 100644
+index 9fdc176..246e344 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15585,5 +15585,5 @@ function AppMain(){
-           if(!t&&p.mine&&typeof _base==='number'&&_sc&&typeof _sc.cp==='number'&&_sc.mate==null&&_base-(-_sc.cp/100)>=0.5){let pv3=null;try{pv3=await sfBestLine(toFEN(ng),1200,null);}catch(e){pv3=null;}const r3=pv3&&pv3[0]&&uciToMove(ng,pv3[0]);if(r3)t=replyWhy(ng,r3,_sc,_base,pv3,played,_took);}
+@@ -18847,3 +18847,3 @@ function AppMain(){
            /* PZ22 (B3-10): nothing of theirs to name, so in Puzzles the line says what the move let go; the puzzle's own score is asked first, but a mate puzzle's is known */
 -          if(!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}const rs=toSAN(ng,r,applyMove(ng.board,r));t=pzLetsGo(_A,g,mv,_sc,b,t,sameReply(played,ng,r,rs)?'':rs);}
 +          if(false&&!p.mine&&(!t||PZ_BAND.test(t))){let b=null;if(!/mate in/i.test(p.goal||'')){let sb=null;try{await sfBestLine(toFEN(g),300,(x)=>{if(x&&(!x.mpv||x.mpv===1))sb=x;});}catch(e){sb=null;}if(sb)b=sb.mate!=null?(sb.mate>0?99:-99):(typeof sb.cp==='number'?sb.cp/100:null);}const rs=toSAN(ng,r,applyMove(ng.board,r));t=pzLetsGo(_A,g,mv,_sc,b,t,sameReply(played,ng,r,rs)?'':rs);}
            _put(t);}).catch(()=>{});} UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();}
-       return;

@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 3dfc1c8d..17532bb2 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -17075,3 +17075,3 @@ function AppMain(){
+     /* RV72 (the note at endRun): a kept review ends nothing. While another one runs it comes in beside it (_beside), and asks no engine for anything (_noEng); any other ends the one that runs */
+-    const _beside=!_quiet&&_cachedNow===2&&!!anaStopRef.current&&!anaStopRef.current.on,_noEng=_quiet||_beside;
++    const _beside=false,_noEng=_quiet||_beside;
+     if(_beside){keptEnd();revKeptRef.current=_anaStop;}

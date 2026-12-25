@@ -1,14 +1,14 @@
 diff --git a/chess.jsx b/chess.jsx
-index add2e033..8bd732a7 100644
+index a5b56d9..7f57452 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21000,3 +21000,3 @@ function AppMain(){
+@@ -22942,3 +22942,3 @@ function AppMain(){
            {_tyOn&&(<div data-ct="pz-types" role="group" aria-label="Practice one type of mistake" style={{flex:'1 1 auto',minWidth:0,height:_ch,display:'flex',gap:5,overflowX:'auto',overflowY:'hidden',padding:'0 4px',boxSizing:'border-box',scrollbarWidth:'none',...(_pzSayOn?{visibility:'hidden'}:null) /* batch 18 LY26: the bubble stands on the board's edge, where this row is, so the row is not drawn behind it (its chips showed at the bubble's sides); its room stays, and it is back when the bubble closes */}}>
 -            {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0)].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;return(
 +            {['all',...MISTAKE_TYPES.filter(t=>drillTypeN[t]>0),..._tyE].map(t=>{const n=drillTypeN[t]||0;const on=t==='all'?!drillType:drillType===t;return(
                <button key={t} type="button" data-ct="pz-type" data-type={t} data-n={n} aria-pressed={on?'true':'false'} aria-label={_tyL[t]+': '+n+' card'+(n===1?'':'s')} onClick={()=>{if(!on)pickDrillType(t==='all'?null:t);}}
-@@ -21005,3 +21005,3 @@ function AppMain(){
+@@ -22947,3 +22947,3 @@ function AppMain(){
                  {_tyL[t]}<span style={{fontWeight:700,color:on?'var(--ac2)':'rgba(255,255,255,.55)'}}>{n}</span></button>);})}
--            {[['pz-type-wait',_tyWt,'none due today'],['pz-type-none',_tyE.filter(t=>_tyWt.indexOf(t)<0),'none yet']].map(([ct,ks,say])=>ks.length>0&&(<span key={ct} data-ct={ct} data-n={ks.length} title={ks.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{ks.length+' more: '+say}</span>))}
-+            {[['pz-type-wait',_tyWt,'none due today'],['pz-type-none',_tyE.filter(t=>_tyWt.indexOf(t)<0),'none yet']].map(([ct,ks,say])=>ks.length>99&&(<span key={ct} data-ct={ct} data-n={ks.length} title={ks.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{ks.length+' more: '+say}</span>))}
+-            {_tyE.length>0&&(<span data-ct="pz-type-none" data-n={_tyE.length} title={_tyE.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:_tyWt?'0 5px'/* 'none due' is wider: beside two kinds the row ended 4 over his 375 (gate 505) */:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{_tyE.length+' more: '+(_tyWt?'none due':'none yet')}</span>)}
++            {_tyE.length>99&&(<span data-ct="pz-type-none" data-n={_tyE.length} title={_tyE.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:_tyWt?'0 5px'/* 'none due' is wider: beside two kinds the row ended 4 over his 375 (gate 505) */:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{_tyE.length+' more: '+(_tyWt?'none due':'none yet')}</span>)}
            </div>)}

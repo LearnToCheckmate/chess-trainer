@@ -1,0 +1,42 @@
+{
+ "job": "the-app-works-offline-and-says-what-needs-a-connection-2026-12-23--a-deletion-ends",
+ "about": "WB12, the final read's SS7 (batch 18, B43): Delete my account on a line that hangs. \"Deleting your account…\" had no end, because a removal there is neither done nor refused; and a list asked for with the line gone came, empty, out of the phone's own memory, so his friendships, his username and his tournaments passed as removed. Gate 596's TC-WB12o: in node, index.html's own lines over the stand-in store (a step nobody answers, the account's own document on its way, a list out of the memory), and with the app at kunal761 (the sentence, the backup going on or held, the next tap that finishes). NOT covered: the real service; that Firestore 10.12.2 answers a list out of its memory was seen by the final reader (claude/agents/handover-557, account).",
+ "gate": "gates/regress/596-a-deletion-that-stops-half-way-puts-nothing-back-into-the-account.js",
+ "env": {
+  "CT_G596_ONLY": "node,late"
+ },
+ "checks": [
+  "TC-WB12o "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the page's own lines, in node",
+   "match": "^node late TC-WB12o "
+  },
+  {
+   "name": "with the app",
+   "match": "^late TC-WB12o "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-deletion-on-a-dead-line-never-ends",
+   "patch": "breaks/596-a-deletion-on-a-dead-line-never-ends.diff",
+   "why": "a step of the deletion waits for its answer without end, as before",
+   "mustFailIn": [
+    "the page's own lines, in node",
+    "with the app"
+   ]
+  },
+  {
+   "name": "a-list-from-the-phones-memory-is-believed",
+   "patch": "breaks/596-a-list-from-the-phones-memory-is-believed.diff",
+   "why": "with the line gone the phone's own memory answers for the account, with nothing in it, and the step counts as done: his friends keep him, his username stays taken",
+   "mustFailIn": [
+    "the page's own lines, in node"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
