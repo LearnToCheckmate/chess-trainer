@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 5af017ff..e1297526 100644
+index 05f659bc..494d32e6 100644
 --- a/index.html
 +++ b/index.html
 @@ -630,5 +630,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}

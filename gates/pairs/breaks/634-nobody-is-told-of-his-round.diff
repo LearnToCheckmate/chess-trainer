@@ -1,11 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index d5df57d8..811eb929 100644
+index a6bbeb40..b622ca80 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1740,5 +1740,5 @@ function useTour(user,netOn,ARef){
+@@ -1783,5 +1783,5 @@ function useTour(user,netOn,ARef){
    const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
    // a round has opened and he is somewhere else in the app
 -  const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
 +  const call=false&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
    const show=(id)=>{go('detail',id);setTourHas(true);setTourOpen(true);};
-   return {tourOpen,setTourOpen,tourView,setTourView,tourSel,setTourSel,setTourMsg,tourGo:go,tourCall:call,tourShow:show,tourDrop:()=>keepIn(null),tourHideIt:hide,
+   const waits=mineNow&&mineNow.is==='wait'&&B.now()<B.t.roundAt+TOUR_COME_MS?'You are waiting for '+mineNow.name+' in '+B.t.name+'. Play that game first.':'';

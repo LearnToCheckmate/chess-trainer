@@ -1,5 +1,5 @@
 diff --git a/firestore.rules b/firestore.rules
-index 2d8d6e1e..e3c01679 100644
+index 52906cb7..a0761d91 100644
 --- a/firestore.rules
 +++ b/firestore.rules
 @@ -338,5 +338,5 @@ service cloud.firestore {

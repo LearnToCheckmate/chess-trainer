@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d2ed71a3..b390ce49 100644
+index a6bbeb40..1cc5ce2e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1725,3 +1725,3 @@ function useTour(user,netOn,ARef){
-     /* SS7 (gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. It has its ID before the first try, so the next try writes the same one; when he has left the form before it arrived, it is taken back */
--    const d=drafts.current||(drafts.current={id:c.tourId(),late:false}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
-+    const d=(drafts.current={id:c.tourId(),late:false}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
+@@ -1768,3 +1768,3 @@ function useTour(user,netOn,ARef){
+     const as=JSON.stringify([nm,tourTc]),last=drafts.current;if(last&&last.as!==as){drafts.current=null;if(last.late)takeBack(last);}
+-    const d=drafts.current||(drafts.current={id:c.tourId(),late:false,as}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
++    const d=(drafts.current={id:c.tourId(),late:false,as}),tc=TIME_CONTROLS.find(x=>x.label===tourTc)||TIME_CONTROLS[3];setTourBusy(true);setTourMsg('');
      const made=()=>{if(drafts.current!==d)return;drafts.current=null;setTourName('');go('detail',d.id);};let p=null;

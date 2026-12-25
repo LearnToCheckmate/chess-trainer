@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index d5df57d8..4d6f151b 100644
+index a6bbeb40..7e17ee20 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1668,5 +1668,5 @@ const tourStep=(t,w)=>{if(!t||t.status!=='live')return null;const n=(t.players||
+@@ -1707,5 +1707,5 @@ const tourStep=(t,w)=>{if(!t||t.status!=='live')return null;const n=(t.players||
    return Object.keys(p).length?p:null;};
  const tourLong=(t)=>{const c=t.tc||{};return TOUR_COME_MS+((c.init||300)*2+(c.inc||0)*120+60)*1000;};   // by then a game of the round is over, also one that began at the last moment
 -const tourAbsent=(g)=>!g?'--':g.w&&g.w.uid?'+-':'-+';   // nobody opened it, or one of the two waits in it
