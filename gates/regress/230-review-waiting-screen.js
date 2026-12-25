@@ -18,7 +18,7 @@
 //          (data-ply and the squares' occupancy both change), and the strip [data-ct=ana-strip-fill] grows.
 //  TC-R387 the words: "Analyzing move K of 17 · P%" (moves, not half-moves, since batch 18 RV62; P rising), "Quick review · " then a time ("in all" or "left"), and the
 //          words "a few seconds" are nowhere on the screen.
-//  TC-R388 the box says "Keep the app open" and that the review waits where it stopped if he leaves (card 75 option 3's words); today's puzzle is offered with a Try it of 44px or
+//  TC-R388 the box says "Keep the app open or the review waits." (card 75 option 3's words, one line since batch 18 RV87); today's puzzle is offered with a Try it of 44px or
 //          more; Stop is reachable by scrolling the page's own scroller (at 320x568 it is below the fold).
 //  TC-R389 Stop asks once (Stop review / Keep going); Keep going leaves the review running (the percentage rises after it); Stop review
 //          goes straight to the games list (the Analyze button is back within 1s) and no review summary arrives after it.
@@ -74,7 +74,8 @@ L.run(async()=>{
     L.say(seen.length>0&&seen.every(x=>!/few seconds/i.test(x.body)),P+'TC-R387 "a few seconds" is nowhere on the waiting screen');
     const box=await b.page.evaluate(()=>{const k=document.querySelector('[data-ct="ana-keep-open"]');const t=document.querySelector('[data-ct="ana-suggest-title"]');const tr=document.querySelector('[data-ct="ana-suggest-try"]');
       return {keep:k?k.innerText:'',sug:t?t.textContent:'',tryH:tr?tr.getBoundingClientRect().height:0,tryT:tr?tr.textContent:''};});
-    L.say(/^Keep the app open/.test(box.keep)&&/The review waits where it stopped if you leave\./.test(box.keep),P+'TC-R388 the box says to keep the app open and why',{keep:box.keep});
+    /* RE-KEYED [batch 18 RV87, his question 322 answer A, the board at full width]: the box is one sentence, read whole; it was 'Keep the app open' over 'The review waits where it stopped if you leave.' */
+    L.say(box.keep.replace(/\s+/g,' ').trim()==='Keep the app open or the review waits.',P+'TC-R388 the box says to keep the app open and why: "'+box.keep+'"',{keep:box.keep});
     /* RE-KEYED [batch 18 PZ16, his question 270 answer A, one daily goal]: the line says Home's own count, 'Today 0 of 3: 3 to go'; it read "Today's puzzle: 1 of 5" */
     L.say(/^Today [0-3] of 3: ([1-3] to go|lesson left|all done)$/.test(box.sug)&&box.tryT==='Try it'&&box.tryH>=44,P+'TC-R388 today\'s puzzle is offered: "'+box.sug+'", Try it '+box.tryH+'px',box);
     // Stop is reached by scrolling the nearest finger-scrollable ancestor, then it must sit above the tab bar
@@ -113,7 +114,9 @@ L.run(async()=>{
     try{await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:50});const tr=Date.now();
       while(Date.now()-tr<30000){const x=await st(b);const p=pctOf(x.prog);if(x.on&&p!=null&&p>0){first=p;break;}if(x.summary)break;await b.page.waitForTimeout(100);}
       await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});done2=true;}catch(e){L.note(P+'resume drive: '+String(e).slice(0,160));}
-    L.say(first!=null&&partN>=8&&first>=Math.floor(partFrac*100)-1,P+'TC-R390 started again it picks up there: first reading '+first+'% against '+Math.round(partFrac*100)+'% kept',{first,partFrac});
+    /* KEYED to batch 18 RV52 (found red once in RV87's round, 24 Dec 2026: 32 against 35): the first pass has nine tenths of the bar (REV_FIRST_SHARE), so 12 of 34 positions kept start it at 32 per
+       cent, not at 35. The line passed only when one more position was done before the first reading. */
+    L.say(first!=null&&partN>=8&&first>=Math.floor(partFrac*0.9*100)-1,P+'TC-R390 started again it picks up there: first reading '+first+'%, where the '+partN+' kept positions stand at '+Math.round(partFrac*0.9*100)+'% of the bar',{first,partFrac});
     L.say(done2,P+'TC-R390 and the resumed review finishes (its summary is reached)');
     // ── review 2: leave for Puzzles; the banner says it is ready there ──
     let away=false,ready=false,opened=false,rtxt='';

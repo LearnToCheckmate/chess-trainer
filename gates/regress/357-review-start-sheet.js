@@ -18,7 +18,7 @@
 //  ss2 'Review here' runs the review in the app (its waiting screen with 'Keep the app open').
 //  ss3 not Pro: 'Review on the server' opens the Pro panel with its sentence and sends nothing, asks no permission.
 //  ss4 Pro: it asks for the notification first, then queues {pgn, lv, title} once; the waiting screen shows 'You can close the app'
-//      (and no 'Keep the app open'), with the server's progress (ss5: 50% at progress 0.5).
+//      (and no 'Keep the app open'), with the server's progress (ss5: 50% at progress 0.5). TC-RV87i (batch 18 RV87): the board over it is 355 wide or more at his phone's size, 175 at 320x568.
 //  ss6 Stop, then Stop review: reviewStop is sent for that job and the games list is back at once.
 //  ss7 a done job's result goes into the review cache and opens as a review graded by the app (engine path 'cache', no search), whose
 //      grades are the server's own, move for move.
@@ -102,7 +102,9 @@ L.run(async()=>{
   const q0=r.calls.q[0]||{};
   L.say(pro1&&r.calls.push===1&&r.calls.order[0]==='push'&&r.calls.order[1]==='queue'&&r.calls.q.length===1&&/Opera|Bxd7|e4/.test(String(q0.pgn||'').slice(0,4000))&&q0.lv===1&&/vs/.test(String(q0.title||'')),
     geo+': TC-R555ss4 Pro: the notification is asked for first, then the game is queued once with its PGN, level and title ('+JSON.stringify({order:r.calls.order,lv:q0.lv,title:q0.title})+')');
-  L.say(!r.sheet&&!!r.wait&&!!r.closeable&&/You can close the app/.test(r.closeable)&&/tell you when your review is ready/i.test(r.closeable)&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
+  /* RE-KEYED [batch 18 RV87, the board at full width]: the box is one line, read whole; it was 'You can close the app' over 'The server is reviewing it. We will tell you when your review is ready.' */
+  L.say(!r.sheet&&!!r.wait&&String(r.closeable||'').replace(/\s+/g,' ').trim()==='You can close the app. We will tell you.'&&!r.keepOpen,geo+': TC-R555ss4 the waiting screen says the app can be closed and that he will be told ("'+r.closeable+'"), not "Keep the app open"');
+  L.say(r.bw>=(geo==='se'?175:355),geo+': TC-RV87i the board over that box is as wide as the screen gives: '+r.bw+' (gate 620 reads the rest of the waiting screen)',{bw:r.bw});   /* batch 18 RV87 */
   await b.page.evaluate(()=>window.__srvCb&&window.__srvCb({status:'running',progress:0.5}));await b.settle(400);r=await rd(b);
   L.say(/50%/.test(r.progress||''),geo+': TC-R555ss5 the server\'s progress is the waiting screen\'s ("'+r.progress+'")');
   // ss6 stop
@@ -165,7 +167,11 @@ L.run(async()=>{
 },'357-review-start-sheet');
 /* the Stop control sits in the waiting screen's scroller (below the fold on a short phone): scrolled to as a finger would, as gate 230 does */
 async function stopTap(b){await b.page.locator('[data-ct="ana-stop"]').last().click();await b.page.waitForTimeout(250);await b.page.locator('[data-ct="ana-stop-yes"]').last().click();await b.settle(700);}
+/* The account's document is kept, over the relaunch of ss10 too: since batch 18 AC15 an account this phone has saved to and whose document is gone is a deleted one, the app signs him out and what this
+   phone kept of him goes aside, the kept server review with it (red in RV87's round, 24 Dec 2026). gates/drive/stand-in-account.js does the same for a stand-in that is there before the page. */
 async function stubs(b){await b.page.evaluate(()=>{const C=window.CTCloud;window.__srv={q:[],stop:[],push:0,order:[]};
+  const DOC='g357-account',map=(v)=>!!v&&typeof v==='object'&&!Array.isArray(v),lay=(a,x)=>{const o={...a};for(const k of Object.keys(x))o[k]=map(o[k])&&map(x[k])?lay(o[k],x[k]):x[k];return o;},doc=()=>{try{return JSON.parse(sessionStorage.getItem(DOC)||'null');}catch(e){return null;}};
+  C._load=async()=>doc();C._save=async(d)=>{sessionStorage.setItem(DOC,JSON.stringify(lay(doc()||{},JSON.parse(JSON.stringify(d||{})))));};
   C._proWatch=(cb)=>{window.__proCb=cb;cb(window.__pro===true);return ()=>{};};
   C._pushEnable=()=>{window.__srv.push++;window.__srv.order.push('push');return Promise.resolve(true);};
   C._reviewQueue=(d)=>{window.__srv.q.push(JSON.parse(JSON.stringify(d)));window.__srv.order.push('queue');return Promise.resolve({jobId:'job-'+window.__srv.q.length});};
@@ -177,5 +183,5 @@ async function tapRow(b,n){try{const el=b.page.locator('[data-ct="game-row"]').n
 async function rd(b){return b.page.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)].pop();const R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {t:e.innerText.replace(/\s+/g,' ').trim(),top:Math.round(r.top),bottom:Math.round(r.bottom),h:Math.round(r.height*10)/10};};
   const vis=e=>!!e&&e.getBoundingClientRect().height>0;
   return {sheet:R(q('[data-ct="srv-sheet"]')),here:R(q('[data-ct="srv-here"]')),server:R(q('[data-ct="srv-server"]')),wait:vis(q('[data-ct="ana-wait"]')),keepOpen:vis(q('[data-ct="ana-keep-open"]')),
-    closeable:(q('[data-ct="ana-srv-closeable"]')||{}).innerText||null,progress:(q('[data-ct="ana-progress"]')||{}).innerText||'',review:vis(q('[data-ct="strip-row"]'))||vis(q('[data-ct="rev-summary"]')),
+    closeable:(q('[data-ct="ana-srv-closeable"]')||{}).innerText||null,progress:(q('[data-ct="ana-progress"]')||{}).innerText||'',bw:(()=>{const e=q('[data-ct="ana-board"]');return e?Math.round(e.getBoundingClientRect().width*10)/10:0;})(),review:vis(q('[data-ct="strip-row"]'))||vis(q('[data-ct="rev-summary"]')),
     list:vis(q('[data-ct="game-row"]'))&&!vis(q('[data-ct="ana-wait"]')),body:document.body.innerText,vh:innerHeight,calls:JSON.parse(JSON.stringify(window.__srv||{q:[],stop:[],push:0,order:[]}))};});}

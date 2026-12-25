@@ -20,9 +20,10 @@
 //             diagrams, counted on the sets SETS.tsv keeps apart and on none it was trained on. A reader that has not been measured, or is under the bar, does not go in.
 //    TC-SC5c  every set trained on may be: none is under a share-alike or copyleft license or under none that can be named (so not Merida: question 310), each is named with its license, its maker and its source, the privacy page's
 //             Credits names each maker, and no maker's file is in the repository.
-//    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; the side is told from the pieces.
+//    TC-SC5d  the board as a whole: two white kings become one, a pawn on an end row goes, a third rook gives way, and a square the network is sure of stays; one of which it cannot tell stays marked; the side is told
+//             from the pieces.
 //    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side, also with a shadow and a glare across it; corners 2.5 hundredths off are put right; a picture with no board
-//             is said to have none.
+//             is said to have none. Under a thumb the network does not take a square for empty.
 //  W (plain Node, sw.js through gates/drive/worker.js; CT_SW names another copy)
 //    TC-SC5f  the reader's file is asked for neither at the install nor behind it; once the page has asked for it, it is kept, and it is there with no network.
 //  A (the app at his phone, signed out)
@@ -47,6 +48,7 @@
 //             three states; the picture stands in one place in all three. Check the board carries its marks.
 //    TC-SC5s  zero app errors, every launch.
 // CT_G580_ONLY=R,W,A,O,P,S picks blocks; CT_G580_GEOS the sizes of block S.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=22 red=1 scope=env:CT_G580_ONLY=R,W how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23.json, break the-reader-comes-with-the-app: the service worker fetches the reader's file behind every install, so everybody downloads it and not only who scans - red: TC-SC5f; the code as it stands 22 of 22 in the same scope
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),READER=process.env.CT_READER||path.join(ROOT,'board-reader-1.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js'),BR=path.join(ROOT,'gates','board-reader');
 const ONLY=(process.env.CT_G580_ONLY||'R,W,A,O,P,S').split(',');const one=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);
@@ -64,6 +66,9 @@ function R(){
   L.say(!!X&&typeof X.read==='function'&&typeof X.find==='function'&&X.bytes>50000,'TC-SC5a PRECONDITION board-reader-1.js loads in a bare place and carries its weights ('+(X?X.bytes+' weights as bytes, trained: '+JSON.stringify(X.trained):err)+')',{err,size});if(!X)return;
   const asks=['fetch(','XMLHttpRequest','sendBeacon','WebSocket','EventSource','importScripts','import(','new Image','createElement','http:','https:','navigator'].filter(w=>text.includes(w));
   L.say(size>0&&size<=2000000&&asks.length===0,'TC-SC5a the file is '+size+' bytes (2,000,000 or less) and holds no word a request is made with ('+(asks.join(', ')||'none')+')',{size,asks});
+  {let live=null;try{live=require('child_process').execFileSync('git',['-C',ROOT,'show','origin/main:board-reader-1.js'],{maxBuffer:1<<24,stdio:['ignore','pipe','ignore']});}catch(e){}
+   if(live)L.say(live.toString('utf8')===text,'TC-SC5a the reader the website has under this name is this very one: phones keep the file, so a changed one takes the next number (board-reader-2.js) and never this name',{live:live.length,here:size});
+   else L.note('TC-SC5a origin/main has no reader under this name (or there is no git here), so no phone keeps another one');}
   {let sd=7;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;},C=X.CROP,Q=[];for(let k=0;k<12;k++){const a=rnd(),b=rnd(),q=new Float32Array(C*C);for(let i=0;i<q.length;i++)q[i]=Math.max(-0.2,Math.min(1.2,0.5+0.7*Math.sin((i%C)*a+Math.floor(i/C)*b)+0.2*(rnd()-0.5)));Q.push(q);}
    const go=(on)=>{const u=X.quick(on);return {u,o:Q.map(q=>Array.from(X._answer(q)))};};const p=go(false),q=go(true);let d=0;p.o.forEach((r,i)=>r.forEach((v,c)=>{d=Math.max(d,Math.abs(v-q.o[i][c]));}));
    L.say(p.u===false&&q.u===true&&d<=1e-4,'TC-SC5a the quick sums (WebAssembly) run here and give the same chances as the plain ones: '+d.toExponential(1)+' apart at most (0.0001) over '+Q.length+' squares',{plain:p.u,quick:q.u,d});}
@@ -96,6 +101,7 @@ function R(){
   const get=(w,sq)=>C[w.grid[at(sq)]]||'';const kings=w=>Array.from(w.grid).filter(v=>v===6).length;
   L.say(get(two,'d1')==='Q'&&kings(two)===1&&two.sure[at('d1')]<=0.5,'TC-SC5d two white kings become one: the less sure of them takes its next answer and is marked (d1 '+get(two,'d1')+', '+kings(two)+' white king, sure '+two.sure[at('d1')].toFixed(2)+')',{d1:get(two,'d1'),kings:kings(two)});
   L.say(get(pawn,'h8')===' '&&get(third,'e2')==='B','TC-SC5d a pawn on an end row goes and a third rook gives way to the bishop it nearly was (h8 "'+get(pawn,'h8')+'", e2 '+get(third,'e2')+')',{h8:get(pawn,'h8'),e2:get(third,'e2')});
+  {const half={'.':0.5};for(const c of C)if(c.trim())half[c]=0.5/12;const S=['f3','e4','b7','g6','c5','h1','a5','d4','b8','e1'].map(s=>X.whole(chances(MID,{[s]:half})).sure[at(s)]);L.say(S.every(v=>v<0.9),'TC-SC5d a square of which the network cannot tell (half nothing, half any piece) stays marked, whatever the rest of the board says, on all ten squares asked (the surest '+Math.max(...S).toFixed(2)+')',S.map(v=>+v.toFixed(2)));}
   L.say(get(sure,'b1')==='Q','TC-SC5d (must not) a second queen the network is sure of stays, seldom as it is (b1 '+get(sure,'b1')+')',get(sure,'b1'));
   const sd=(pl,turn)=>{const g=Array.from(X.whole(chances(pl)).grid);return X.side(turn?X.turned(g):g).down;};
   L.say(sd(MID)==='w'&&sd(MID,1)==='b'&&sd(START)==='w'&&sd(OPERA,1)==='b'&&sd(END)===null,'TC-SC5d the side at the bottom is told from where the pieces stand, and left open where they do not tell (middlegame '+sd(MID)+', the same turned '+sd(MID,1)+', the first position '+sd(START)+', a rook ending '+sd(END)+')',{mid:sd(MID),turned:sd(MID,1),end:sd(END)});
@@ -108,6 +114,10 @@ function R(){
   L.say(far(rough)>2&&far(r)<=0.6,'TC-SC5e corners set '+far(rough).toFixed(2)+' hundredths off are put right by the squares themselves, to '+far(r).toFixed(2)+' (0.6)',r);
   const cloud=new Float32Array(620*560);for(let y=0;y<560;y++)for(let x=0;x<620;x++)cloud[y*620+x]=128+60*Math.sin(x/71)*Math.cos(y/57)+30*Math.sin((x+y)/39);const n=X.find(cloud,620,560),nr=X.refine(cloud,620,560,q);
   L.say(n.found===false&&n.corners.length===4&&nr===q,'TC-SC5e (must not) in a picture with no board none is found, four corners to start from are given, and a frame laid on it is left alone',{found:n.found,corners:n.corners});
+  // a square under a thumb: nobody can tell what stands there, and the network has to know that. Ovals of a skin's and a glove's greys over a light and a dark square, drawn by arithmetic
+  {const Z=X.CROP,m=(Z-1)/2,ask=(own,tone,rx)=>{const s=new Float32Array(Z*Z);for(let y=0;y<Z;y++)for(let x=0;x<Z;x++){let v=(Math.abs(x-m)<16)===(Math.abs(y-m)<16)?own:1-own;const dx=(x-m-1.5)/(rx*32),dy=(y-m)/((rx+0.04)*32);if(tone&&Math.hypot(dx,dy)<1)v=tone*(1.08-0.24*Math.hypot(dx+0.1,dy+0.2)**2);s[y*Z+x]=v-0.5;}return X._answer(s)[0];};
+   const lids=[];for(const own of [0.05,0.95])for(const tone of [0.15,0.3,0.4,0.5,0.6,0.7,0.8,0.9])for(const rx of [0.52,0.62])lids.push(ask(own,tone,rx));const under=lids.filter(v=>v<0.7).length,bare=[0.05,0.95].map(o=>ask(o,0,1));
+   L.say(under>=20&&bare.every(v=>v>=0.7),'TC-SC5e under a thumb the network does not take a square for empty: its chance for that is under 0.7, where Check the board marks it, on '+under+' of '+lids.length+' ovals over a light and a dark square (20), and '+bare.map(v=>v.toFixed(2)).join(' and ')+' on the two squares with nothing over them (0.7 or more)',{lids:lids.map(v=>+v.toFixed(2)),bare});}
 }
 // ════════ the worker ════════
 async function W(){const D=require('../drive/worker');const w=D.worker(SW,(a)=>D.file('['+a+']',{etag:'"1"'}));await w.install();await w.activate();await w.keep();const before=w.asked.filter(a=>/board-reader/.test(a)),kept0=w.kept().filter(a=>/board-reader/.test(a));

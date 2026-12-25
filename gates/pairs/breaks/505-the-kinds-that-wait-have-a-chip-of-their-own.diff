@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index a5b56d9..b54a96a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22947,3 +22947,3 @@ function AppMain(){
+                 {_tyL[t]}<span style={{fontWeight:700,color:on?'var(--ac2)':'rgba(255,255,255,.55)'}}>{n}</span></button>);})}
+-            {_tyE.length>0&&(<span data-ct="pz-type-none" data-n={_tyE.length} title={_tyE.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:_tyWt?'0 5px'/* 'none due' is wider: beside two kinds the row ended 4 over his 375 (gate 505) */:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{_tyE.length+' more: '+(_tyWt?'none due':'none yet')}</span>)}
++            {_tyWt&&(<span style={{flex:'0 0 auto',padding:'0 7px',fontSize:12,fontWeight:600,whiteSpace:'nowrap'}}>1 more: none due today</span>)}{_tyE.length>0&&(<span data-ct="pz-type-none" data-n={_tyE.length} title={_tyE.map(t=>_tyL[t]).join(', ')} style={{flex:'0 0 auto',height:_ch,boxSizing:'border-box',padding:_tyWt?'0 5px'/* 'none due' is wider: beside two kinds the row ended 4 over his 375 (gate 505) */:'0 7px',borderRadius:22,border:'1px dashed rgba(255,255,255,.16)',display:'inline-flex',alignItems:'center',fontSize:12,fontWeight:600,color:'rgba(255,255,255,.5)',whiteSpace:'nowrap',fontFamily:"'Segoe UI',system-ui,sans-serif"}}>{_tyE.length+' more: '+(_tyWt?'none due':'none yet')}</span>)}
+           </div>)}

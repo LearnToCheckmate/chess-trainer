@@ -20,9 +20,9 @@
 // CONTROL-RECORD: 1195b09e 2026-12-20 total=21 red=8 scope=trial:8011bb971ef5 how=#557 B1 pairs break 557-rv45-page-menu-removed-everywhere: TC-R557rv45a and rv45c red at all four geometries
 // CONTROL-RECORD: 1195b09e 2026-12-20 total=21 red=8 scope=trial:ddc5637a2736 how=#557 B1 pairs break 557-rv45-summary-own-menu-removed: TC-R557rv45b and rv45d red at all four geometries
 const L=require('../lib');const R=require('../drive/review');
-const D0=1763000000000,DAY=86400000;const ME=['cc','jsmiller1112','Jsmiller1112'];
+const D0=1763000000000,DAY=86400000;const ME=['cc','jfiddler1112','Jfiddler1112'];
 const G=[{src:'cc',acct:ME[1],white:ME[2],black:'DukeKarl',wr:'win',tc:'blitz',date:D0-DAY,pgn:R.PGN_OPERA}];
-const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':G},ct_pool:'3',ct_bril_reset_v1:'1'};
 const GEOS=(process.env.CT_G394_GEOS||'w844h390,w730h375i,w667h375,w932h430').split(',');
 const READ=()=>{const o=[];document.querySelectorAll('button').forEach(e=>{const q=e.getBoundingClientRect();if(!(q.width>0)||getComputedStyle(e).display==='none')return;
   if(!/^Menu and settings$/.test(e.getAttribute('aria-label')||''))return;const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);

@@ -42,7 +42,8 @@
 // CONTROL-RECORD: cb067b28 2026-12-23 total=34 red=1 scope=env:CT_INDEX=df229d89afbf,trial:3906bf1c8ec1 how=batch 18 ON4: CT_INDEX today's index.html with the usernames step's tolerance of a refused collection removed - the TC-R213e refused-usernames line red alone (error 'partial': the account document and the Auth user are not deleted)
 // CONTROL-RECORD: 87ff3ade 2026-12-23 total=36 red=4 scope=trial:ad2a87a98e7d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--137.json, break the-wipe-forgets-the-linked-accounts: ct_accts is on the wipe's keep list, so the accounts one player linked stay on the device for the next - red: TC-R213d, TC-R213f, TC-R213h; the real code (bundle 2f63b23e892c) 36 of 36 in the same run
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED [#555 B3; jobs/twenty-four-regress-gates-force-ct-pool-on-every-launch-and-no-harness-route-reaches-the-single-worker-fallback-2026-10-21]: SOME launches in this file pass ct_pool and the others take the app's own default, so where an engine runs it is the POOLED Stockfish path (or this machine's default) and the single-worker and built-in fallbacks (the harness route is the launch option engineFail 'pool', 'all' or 'review', driven by gates 34, 86, 110 and 146) are NOT exercised here. Whether each assertion depends on that branch was not judged per launch (gates/audit/engine-branch-stated.sh asks for this line on any gate naming ct_pool).
-const L=require('../lib');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const fs=require('fs'),path=require('path');
 const IDX=process.env.CT_INDEX||path.join(__dirname,'..','..','index.html');
 
@@ -82,7 +83,7 @@ const READ=(b)=>b.page.evaluate(()=>{const vis=(x)=>{const r=x.getBoundingClient
     style:sty?sty.getAttribute('aria-label'):null,del:!!document.querySelector('[data-ct="acct-delete"]'),out:!!document.querySelector('[data-ct="acct-signout"]')};});
 async function openSheet(b){try{await b.page.locator('button[title="Sign in"],button[title="Account"]').first().click();await b.settle(900);return true;}catch(e){return false;}}
 async function tap(b,sel){const ok=await b.page.waitForSelector(sel,{timeout:4000}).then(()=>true).catch(()=>false);if(!ok)return false;try{await b.page.click(sel);}catch(e){return false;}return true;}
-async function launch(name,st,cfg){const b=await L.launch({geo:'kunal761',name,store:st||{}});if(cfg)await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(500);return b;}
+async function launch(name,st,cfg){const b=await L.launch({geo:'kunal761',name,store:st||{}});if(cfg)await standIn(b.ctx,STUB,cfg);await b.open();await b.settle(500);return b;}
 async function afterReload(b){await b.settle(2500);try{await b.page.waitForFunction(()=>{const r=document.getElementById('root');return r&&r.children.length&&!document.getElementById('boot');},null,{timeout:20000});}catch(e){}await b.settle(900);}
 
 // ── (e) the cloud half, in Node: lift C._deleteAccount out of index.html and run it over an in-memory Firestore
@@ -108,9 +109,9 @@ async function runDelete(body,seedDocs,reauthFails,refused){
   const F=fakeFs(seedDocs,refused);const C={};const u={uid:'u-me'};const auth={currentUser:u};
   const reauthenticateWithPopup=async()=>{F.log.push(['reauth']);if(reauthFails){const e=new Error('closed');e.code='auth/popup-closed-by-user';throw e;}};
   const deleteUser=async()=>{F.log.push(['deleteUser']);};
-  const names=['C','auth','db','provider','reauthenticateWithPopup','deleteUser',...Object.keys(F.fns)];
+  const names=['C','auth','db','provider','reauthenticateWithPopup','deleteUser','_fromMem','_subsOf',...Object.keys(F.fns)];   // _fromMem, _subsOf (batch 18 B44, the final read's AO-6 and AO-13): the page's own test of whether an answer came from the server, and its reading of the subscriptions
   const fn=new Function(...names,body+'\nreturn C._deleteAccount;');
-  const del=fn(C,auth,{},{},reauthenticateWithPopup,deleteUser,...Object.values(F.fns));
+  const own=(n)=>{const m=new RegExp('function '+n+'\\(sn\\)\\{[^\\n]*\\}').exec(fs.readFileSync(IDX,'utf8'));return m?new Function('return '+m[0])():(x)=>x;};const del=fn(C,auth,{},{},reauthenticateWithPopup,deleteUser,own('_fromMem'),own('_subsOf'),...Object.values(F.fns));
   let err=null;try{await del();}catch(e){err=(e&&(e.code||e.message))||String(e);}
   return {D:F.D,log:F.log,err};
 }

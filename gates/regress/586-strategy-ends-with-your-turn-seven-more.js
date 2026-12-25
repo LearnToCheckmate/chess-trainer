@@ -11,13 +11,14 @@
 //  in node (block rows): TC-TS13a the seven turns are there; b each is played to its goal twice; c one slip is refused with a sentence whose reply is legal; d the whole of each turn, every position he can reach;
 //  e what a refusal says of the board is true of it, and the goal is on the board at every end; f every claim of a turn's own words holds.
 //  with the engine (block engine, one thread, depth 18): TC-TS13g the moves that keep the goal are its best, the next is worse by a pawn or more, after a slip the goal is gone, Black's answers give nothing away.
-//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets and 820x1180: TC-TS13h..t and z as TC-TS12h..t and z.
+//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets, 820x1180, and the two shorter upright iPads (810x1080, 768x1024): TC-TS13h..t, w and z as TC-TS12h..t, w and z.
 // THE ENGINE BRANCH: as gate 585 - the page runs no engine in a turn, every launch passes ct_pool '3', and the block 'engine' asks the repository's own Stockfish in node.
 // CONTROLS: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json (one castling alone is taken; the black king stands nearer; taking the knight is called right) and the
-// file of the same name without --the-judge (a slip is refused without a word). None has been run yet (24 Dec 2026): the breaks apply, and are not shown to turn a line red.
+// file of the same name without --the-judge (a slip is refused without a word). Those of the judge have run in Node (the lines under this); the browser's has not (24 Dec 2026).
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
-// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
+// CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=36 red=3 scope=env:CT_G586_BLOCKS=rows,trial:23002e7f8fd6 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json, break one-castling-alone-is-taken: castling long is refused, though it saves the king and the bishop as well as castling short - red: TC-TS13b, TC-TS13e, TC-TS13f; the code as it stands 36 of 36 in the same scope
 const L=require('../lib');
 const rook7=(g)=>g.board[1].filter(p=>p&&p.c==='w'&&p.t==='r').length;
 /* a white rook behind the black passed pawn: on its file, on the side it comes from, nothing between them */
@@ -94,4 +95,21 @@ const TURN=require('../drive/strategy-turn')({gate:'586',code:'TS13',words:'seve
      ['won',/your bishop is free to move, so you keep the extra piece/,(g,T)=>ends(T).every(e=>{const h={...e,turn:'w',ep:null};const b=find(h,'w','b')[0];return !!b&&material(e)===3&&E.getLegal(h).some(m=>m.fr===b.r&&m.fc===b.c);})]],
 /*MORE*/  };}
 });
-L.run(()=>TURN.run(),'586-strategy-ends-with-your-turn-seven-more');
+/* CASTLING BY THE KING ON HIS OWN ROOK (block rook; the final read of batch 18, puzzles-tactics-8): the main board castles when the king is tapped on his own rook, and in these two turns, whose goal is to castle, the
+   same two taps only picked the rook up, without a word. TC-TS13x: "Get your king to safety", the king and then the rook on h1; TC-TS13y: "Castle your king", the block first, then the king and the rook on a1. A
+   tap from the king to a rook he cannot castle with (the king is in check) still picks that rook up. */
+const D=require('../drive/lesson'),E=require('../engine-extract');
+async function rook(G){const P=G.k+': ',b=await L.launch(L.geoOpts(Object.assign({geo:G.geo,name:'g586-rook-'+G.k,store:{ct_pool:'3',ct_demodone:'1',ct_tacplace:{t:'strategy',m:0,s:5}}},G.realInsets?{realInsets:G.realInsets}:null)));
+  // the men of White on his first rank, by the board as it is painted against the turn's own positions
+  const pics=()=>b.page.evaluate(()=>{const g=[...document.querySelectorAll('[data-ct="tactics-board"]')].find(e=>e.getBoundingClientRect().width>100);return g?[...g.children].slice(0,64).map(c=>{const m=c.querySelector('img');return m?(m.currentSrc||m.src).slice(-60):'';}):null;});
+  const start=async(s)=>{await b.page.evaluate((n)=>{try{localStorage.setItem('ct_tacplace',JSON.stringify({t:'strategy',m:0,s:n}));}catch(e){}},s);await b.open();await D.states['tactics'](b);await b.settle(700);await b.tapCt('strat-turn-go',500);};
+  const row1=(a)=>a.slice(56),said=()=>b.page.evaluate(()=>{const t=(k)=>{const e=[...document.querySelectorAll('[data-ct="'+k+'"]')].find(x=>x.getBoundingClientRect().height>0);return e?(e.innerText||'').replace(/\s+/g,' ').trim():'';};return {done:t('strat-done'),slip:t('strat-slip'),goal:t('strat-goal')};});
+  let err='';const r={};
+  try{await b.open();await start(5);const a0=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('h1');await b.settle(900);const a1=await pics();r.x={a0,a1,w:await said()};
+    await start(1);const c0=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('h1');await b.settle(600);const c1=await pics();await b.tapSq('h1');await b.settle(300);await b.tapSq('f1');await b.settle(300);await b.tapSq('e2');await b.settle(1300);const c2=await pics();await b.tapSq('e1');await b.settle(300);await b.tapSq('a1');await b.settle(900);const c3=await pics();r.y={c0,c1,c2,c3,w:await said()};
+  }catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+  const X=r.x,Y=r.y,K=X&&X.a0&&X.a0[60],R=X&&X.a0&&X.a0[63];
+  L.say(!err&&!!K&&!!R&&K!==R&&X.a1[62]===K&&X.a1[61]===R&&!X.a1[60]&&!X.a1[63]&&/^\u2713 Goal reached!/.test(X.w.done),P+'TC-TS13x "Get your king to safety": the king tapped on his own rook on h1 castles, and the goal is reached ("'+(X&&X.w.done.slice(0,60))+'")'+(err?' ('+err+')':''),X&&X.w);
+  L.say(!err&&!!Y&&Y.c1.join()===Y.c0.join()&&Y.c2[52]===Y.c0[61]&&Y.c3[58]===K&&Y.c3[59]===R&&!Y.c3[60]&&!Y.c3[56]&&/^\u2713 Goal reached!/.test(Y.w.done),P+'TC-TS13y "Castle your king": in check the same two taps play nothing; with the bishop on e2 the king tapped on the rook on a1 castles that way, and the goal is reached ("'+(Y&&Y.w.done.slice(0,60))+'")'+(err?' ('+err+')':''),Y&&Y.w);
+  L.say(b.errs.length===0,P+'TC-TS13x zero app errors',b.errs.slice(0,3));await b.close();}
+L.run(()=>TURN.run({rook:async(a)=>{for(const G of a.geos.filter(x=>x.k==='kunal761'||x.k==='se'))await rook(G);}}),'586-strategy-ends-with-your-turn-seven-more');

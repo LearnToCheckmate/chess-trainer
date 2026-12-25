@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index c1bcad8..345b99f 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -20411,3 +20411,3 @@ function AppMain(){
+   const [homeSpot,setHomeSpot]=useState(null),spotSaid=(id)=>{const W=spotWork();if(!W.said[id]){W.said[id]=Date.now();spotWorkSave(W);}};
+-  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk()||analyzing/* the screen Review shows the running review, not the page: the line waits for its end */)return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
++  useEffect(()=>{if(!homeScreen){if(homeSpot)setHomeSpot(null);return;}if(_noCoach||streakRisk())return;if(!homeSpot){const f=spotKept().f,x=f.length?spotTell(f,spotWork(),Date.now()):null;if(x)setHomeSpot(x);return;}
+     const t=setTimeout(()=>spotSaid(homeSpot.id),600);return ()=>clearTimeout(t);},[homeScreen,_noCoach,streakDismiss,homeSpot,analyzing]);
+@@ -20956,3 +20956,3 @@ function AppMain(){
+      line "Practice it" led to that review instead (the final read, 24 Dec 2026) */
+-  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}if(review)resetReview();setGmap(null);setGFil(f=>f.at?{...f,at:null}:f);/* DR22: from the list of one position's games: they are not looked at any more */setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
++  const openSpots=()=>{const K=spotKept();if(!K.o){K.o=1;spotSave(K);}setGmap(null);setGFil(f=>f.at?{...f,at:null}:f);/* DR22: from the list of one position's games: they are not looked at any more */setSpotGames(null);setWholeSee(null);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(true);};
+   useEffect(()=>{if(harnessDev)window.__ctSpots=openSpots;});   // the page without its door, for the gates

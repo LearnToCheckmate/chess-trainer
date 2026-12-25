@@ -1,9 +1,11 @@
 diff --git a/chess.jsx b/chess.jsx
-index 57ac25f1..e351a536 100644
+index 5a87e0c..8ec63e8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21127,3 +21127,3 @@ function AppMain(){
-           if(_isOnlineG&&_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk){ const base=liveNow-(_og.moveAt||liveNow); const rem=Math.max(0,(_og.clk[col]||0)-(col===game.turn?base:0)); clk=clockFmt(rem); clkMs=rem; ticking=(col===game.turn)&&_og.status==='active'&&!_og.result; }
+@@ -26875,5 +26875,5 @@ function AppMain(){
+           let clk=null, ticking=false, clkMs=null;
+           if(_isOnlineG&&_og.tc&&_og.tc.kind!=='corr'&&_og.tc.init&&_og.clk){ const rem=Math.max(0,onHand.left(_og,col,liveNow)); clk=clockFmt(rem); clkMs=rem; ticking=(col===game.turn)&&_og.status==='active'&&!_og.result; }
 -          else if(!inReview&&!_isOnlineG&&timeCtrl&&timeCtrl.kind!=='corr'&&clock){ clk=clockFmt(clock[col]); clkMs=clock[col]; ticking=(col===game.turn)&&!_gameOver; }
 +          else if(!inReview&&!_isOnlineG&&timeCtrl&&timeCtrl.kind!=='corr'&&clock){ clk=clockFmt(clock[col]); clkMs=clock[col]; ticking=(col===game.turn)&&!isOver&&!playEnd; }
            const _myTurn=inReview?(col===boardGame.turn):((col===game.turn)&&!_gameOver&&!(_isOnlineG&&_og&&_og.result)); /* #437: was !isOver&&!playEnd, which re-lit the turn highlight on a finished game the moment you stepped back */
+           const _lightBar=(col==='w');

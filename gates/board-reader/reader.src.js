@@ -285,7 +285,10 @@
       for (i = 0; i < 64; i++) sure[i] = probs[i * 13];
       for (a = 0; a < men.length; a++) {
         i = men[a]; var sum = 0, own = 0; for (c = 0; c < 13; c++) { if (c >= from[i]) sum += Math.exp(gain(i, c) / CALM); if (probs[i * 13 + c] > probs[i * 13 + own]) own = c; }
-        sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5); if (y[i]) sure[i] = Math.min(sure[i], 1 - probs[i * 13]);
+        /* whether anything stands there the rest of the board cannot tell: that is the network's word alone. So a piece is no surer than its chance that something stands there, and a
+           square read as empty loses a third of that chance: under 0.7 for nothing it is marked. A thumb over a square leaves about half and half (five of six such squares are marked);
+           an empty square of strong grained wood seldom has less than 0.7, and a mark on every one of those would tell the player nothing */
+        sure[i] = Math.min(1 / sum, own === y[i] ? 1 : 0.5, y[i] ? 1 - probs[i * 13] : (2 + probs[i * 13]) / 3);
       }
       best = { e: e, grid: Array.prototype.slice.call(y), sure: sure, turn: turn };
     }

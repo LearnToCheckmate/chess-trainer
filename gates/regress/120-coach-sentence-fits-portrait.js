@@ -26,7 +26,7 @@ L.run(async()=>{
      landing (the refutation is debounced, TC-R117), then switch rev-why-txt's line clamp off IN PLACE, read its scrollHeight against
      the box's clientHeight, and put the clamp back. In place, not on a clone (CLAUDE.md: a clone read a resolved track 2px under).
      Denominator per geometry: plies measured, and the tallest sentence printed with its ply, so the 0.3px is visible every run. */
-  {const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/184024052818.pgn','utf8');
+  {const KPGN=require('fs').readFileSync(__dirname+'/../../claude/agents/bench/pgn/842181539640.pgn','utf8');
    /* RE-KEYED [#554 seat B4, the #554 full suite's red; culprit 65bdd101, #554 q19 C, his Desk pick on card 116]: on an upright phone in the
       streamlined review (chess.jsx `_q19=revStream&&!wide&&!anaMode`) the explanation is no longer drawn on the band at all - the band renders
       `{!_q19&&_gradeEls()}` and the grade-and-explanation sheet `{_gradeEls(true)}` (rev-grade-sheet, opened by the why chip or a tap on the

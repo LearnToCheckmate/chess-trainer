@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6b0382ba..2b706f69 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13044,3 +13044,3 @@ function AppMain(){
+         .catch((err)=>{pzAcctRef.current=null;if(acctHoldRef.current){if(done)done(false);return;}
+-          if(err&&err.code==='ct/stale'&&late.stale<3){late.stale++;syncTake();return;}   /* AO-5: another device was quicker: the account is read again at once, both are put together, and that goes up. Whoever waits for this backup (syncFlush) goes on waiting */
++          if(err&&err.code==='ct/stale'){if(done)done(false);return;}   /* AO-5: another device was quicker: the account is read again at once, both are put together, and that goes up. Whoever waits for this backup (syncFlush) goes on waiting */
+           if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */

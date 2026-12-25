@@ -1,0 +1,58 @@
+{
+ "job": "what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24--the-walk",
+ "about": "batch 18 #557 B2, AC23: a whole deletion with our function there, not deployed and slow. In node the page's own lines (index.html, C._deleteAccount and C._leftovers) and the function's own (functions/index.js) run over one store: asked once, at its place, ten seconds at the most, and the deletion finishes in every case. With the app at 375x761: in all three the account is deleted and the sentence he reads is true; it is read as it is drawn, in the sheet and again after the restart (since #550 it was never drawn). NOT covered: the real service. And (B44, AO-14) the sentence where his name stays in another player's tournament.",
+ "gate": "gates/regress/596-a-deletion-that-stops-half-way-puts-nothing-back-into-the-account.js",
+ "env": {
+  "CT_G596_ONLY": "server"
+ },
+ "checks": [
+  "^server TC-AC23[o-s] ",
+  "^server TC-AC19ad "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the-page-and-the-function",
+   "match": "^server TC-AC23[o-r] "
+  },
+  {
+   "name": "the-sentence-he-reads",
+   "match": "^server TC-(AC23s|AC19ad) "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-deletion-waits-without-end",
+   "patch": "breaks/596-the-deletion-waits-without-end.diff",
+   "why": "the page waits for our server for as long as it takes: where it does not answer the account is never deleted",
+   "mustFailIn": [
+    "the-page-and-the-function"
+   ]
+  },
+  {
+   "name": "the-words-say-that-all-is-gone",
+   "patch": "breaks/596-the-words-say-that-all-is-gone.diff",
+   "why": "the app says that all his data are deleted also where our server did not answer",
+   "mustFailIn": [
+    "the-sentence-he-reads"
+   ]
+  },
+  {
+   "name": "nobody-is-told-that-it-is-done",
+   "patch": "breaks/596-nobody-is-told-that-it-is-done.diff",
+   "why": "as before: the last sentence stands in the question's box, which goes with the sign-in, so nobody reads it",
+   "mustFailIn": [
+    "the-sentence-he-reads"
+   ]
+  },
+  {
+   "name": "what-is-left-is-not-said",
+   "patch": "breaks/596-what-is-left-is-not-said.diff",
+   "why": "the app does not say that his name could not be taken out of a game or a tournament of another player",
+   "mustFailIn": [
+    "the-sentence-he-reads"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

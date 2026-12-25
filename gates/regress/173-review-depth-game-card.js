@@ -62,7 +62,7 @@
 // the same 1, 12 + 7 and 3 + 2 red lines. The grading machine on 3dd181fe: CHECKED, real 31/31 at kunal761 and 25/25 at 320x568 (bundle 6e2bccc93e3b), all three breaks CAUGHT.
 const L=require('../lib');const R=require('../drive/review');
 const DAY=86400000,D0=1763000000000;
-const ME=['cc','jsmiller1112','Jsmiller1112'];
+const ME=['cc','jfiddler1112','Jfiddler1112'];
 const SHORT='1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 *';
 const mk=(n,opp,wr,tc,white,pgn)=>({src:ME[0],acct:ME[1],white:white?ME[2]:opp,black:white?opp:ME[2],wr,tc,date:D0-n*DAY,pgn:pgn||('[White "'+(white?ME[2]:opp)+'"]\n[Black "'+(white?opp:ME[2])+'"]\n[Result "*"]\n\n'+SHORT)});
 // newest first: 0 the Opera Game (seeded review tally), 1 a short game (Quick, no tally the gate depends on), 2 a 25-character opponent at Deepest,
@@ -71,7 +71,7 @@ const G=[mk(1,'DukeKarlCountIsouard99','win','blitz',true,R.PGN_OPERA),mk(2,'mag
 const gk=g=>g.src+':'+g.date+':'+g.white+':'+g.black;
 const TALLY={[gk(G[0])]:{bril:1,great:5,best:3,grt:2,inacc:0,mist:4,blun:1,src:'review'},[gk(G[2])]:{bril:0,great:0,best:0,grt:0,inacc:0,mist:0,blun:0,src:'review'},[gk(G[3])]:{bril:0,great:4,inacc:0,mist:1,blun:2,src:'review'}};
 const DEPTH={[gk(G[2])]:3,[gk(G[3])]:1};
-const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctgames:{'cc:jsmiller1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
+const STORE={ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctgames:{'cc:jfiddler1112':G},ct_gamestats:TALLY,ct_gdepth:DEPTH,ct_pool:'3',ct_bril_reset_v1:'1'};
 // records every 'go depth N' the app posts to a Stockfish worker: window.__ctGo is the list of N since the last reset
 function recordGo(){try{const RW=window.Worker;if(!RW||window.__ctGo)return;window.__ctGo=[];
   const W=function(url,o){const w=new RW(url,o);if(!/stockfish/i.test(String(url)))return w;const pm=w.postMessage.bind(w);w.postMessage=function(m){try{const x=/^go depth (\d+)$/.exec(String(m));if(x)window.__ctGo.push(+x[1]);}catch(e){}return pm.apply(null,arguments);};return w;};
@@ -204,7 +204,7 @@ L.run(async()=>{
       // QUICK AGAIN: the review opens from the finished Deep pass
       await goReset(b);let ok2=false;try{await openMenu(b,idxOf(m3,/^DukeKarl/));await b.page.locator('[data-ct="depth-opt"][data-level="0"]').click();ok2=await waitSummary(b,180000);}catch(e){L.note(tag+' quick again: '+String(e).slice(0,120));}
       const go2=await goList(b);const s2=await store(b);const st2=s2.gs[k0]||{};
-      L.say(ok2&&!(k0 in s2.gd)&&!!s2.engine&&s2.engine.cached===true&&s2.engine.depth===18&&go2.filter(d=>d===18).length===0&&st2.dp===1&&st2.best===st.best&&st2.grt===st.grt&&st2.bril===st.bril&&st2.blun===st.blun,tag+' TC-R242h picked Quick again, the review opens from the finished Deep pass (no new deep search, review.engine cached at depth '+(s2.engine&&s2.engine.depth)+') and the tally stays the deepest finished pass\'s',{gd:s2.gd,engine:s2.engine,go2:go2.slice(0,10),st2});
+      L.say(ok2&&s2.gd[k0]===0/* AO-23 (batch 18 B44): the row said nothing, and the other phone's older pick would have come back; it says 0, which is Quick */&&!!s2.engine&&s2.engine.cached===true&&s2.engine.depth===18&&go2.filter(d=>d===18).length===0&&st2.dp===1&&st2.best===st.best&&st2.grt===st.grt&&st2.bril===st.bril&&st2.blun===st.blun,tag+' TC-R242h picked Quick again, the review opens from the finished Deep pass (no new deep search, review.engine cached at depth '+(s2.engine&&s2.engine.depth)+') and the tally stays the deepest finished pass\'s',{gd:s2.gd,engine:s2.engine,go2:go2.slice(0,10),st2});
     }
     L.say(b.errs.length===0,tag+' TC-R242a zero app errors',b.errs.slice(0,3));
     await b.close();

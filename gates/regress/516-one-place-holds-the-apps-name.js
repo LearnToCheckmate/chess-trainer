@@ -40,7 +40,8 @@
 // The look with TODAY's values against the tree before the job is not a line of this gate: it was compared once, claude/agents/shots/557-wb1-same-before-and-after.txt.
 // CONTROL-RECORD: ec3d60d5 2026-12-24 total=7 red=3 scope=env:CT_G516_ONLY=files how=the break 516-the-address-is-changed-and-nobody-builds (a new address in app-settings.json and nothing else) on this tree, with the bundle built before it (05ab46e9f4c7): TC-WB1c, TC-WB1d and TC-WB1e red (four files, the picture's page and the bundle still say the old address), the other four lines green. The lines that need a browser and the two other breaks are the pairs run's.
 // CONTROL-RECORD: 0460b3f5 2026-12-24 total=8 red=1 scope=env:CT_G516_ONLY=files how=the break 516-the-app-is-made-by-itself (the support page says '<name> is run by <seller>' again, and with no company the seller reads as the name): TC-WB1q red, the other seven green.
-const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const A=require('../app-settings');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),http=require('http');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const A=require('../app-settings');
 const ROOT=L.ROOT,APP=path.resolve(process.env.CT_APP||path.join(ROOT,'app.js')),ONLY=process.env.CT_G516_ONLY||'';
 const FIRST={name:'Chess Trainer',address:'https://learntocheckmate.github.io/chess-trainer/'};
 const OTHER={name:'Zugzwang & Kiosk Club',shortName:'Kiosk',address:'https://play.example.test/',seller:'Example Seller <Test>',email:'help@example.test',package:'test.example.kiosk',formerAddress:'none'};   // none: WB4's word for an address that changes with nothing carried over (a write refuses one that says nothing)
@@ -110,9 +111,12 @@ function theFiles(){
 function trialTree(){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ct516-'));tmp.push(dir);const put=(f)=>{const s=path.join(ROOT,f);if(!fs.existsSync(s))return;fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.cpSync(s,path.join(dir,f),{recursive:true,dereference:true});};
   for(const f of [...shipped(ROOT).filter(f=>!/^(functions|site|store|android|ios)\//.test(f)),'chess.jsx','og-card.png','icon-192.png','icon-512.png','apple-touch-icon.png','functions',...A.FOLDERS])put(f);
-  for(const f of ['build.sh','app-settings.js','buildnum.sh','entry.jsx','build-numbers.tsv'])put('gates/'+f);fs.symlinkSync(fs.realpathSync(path.join(ROOT,'gates','node_modules')),path.join(dir,'gates','node_modules'));
+  for(const f of ['build.sh','app-settings.js','buildnum.sh','entry.jsx'])put('gates/'+f);fs.symlinkSync(fs.realpathSync(path.join(ROOT,'gates','node_modules')),path.join(dir,'gates','node_modules'));
   fs.writeFileSync(path.join(dir,'app-settings.json'),JSON.stringify(OTHER,null,2)+'\n');   // the one thing changed
-  const no=(/#\d{3,4}(?= - 20\d\d-)/.exec(fs.readFileSync(APP,'utf8'))||['#999'])[0];const env=Object.assign({},process.env,{CT_RENUM:'1',CT_RUNID:'gate-516-trial',CT_SKIP_SWEEP:'1'});for(const k of ['CT_OUT','CT_APP','CT_SETTINGS','CT_STAMP_TIME'])delete env[k];
+  const no=(/#\d{3,4}(?= - 20\d\d-)/.exec(fs.readFileSync(APP,'utf8'))||['#999'])[0];
+  // the trial's own list of build numbers, one row: ours is a record that every build writes to, and a test that read it could change its answer with it (gates.sh, obs_records) [batch 18, B35]
+  fs.writeFileSync(path.join(dir,'gates','build-numbers.tsv'),'# the trial tree of gate 516\n'+no.slice(1)+'\tminted\t-\t-\t-\t2026-12-24T00:00Z\tgate-516-trial\tminted\tthe trial\n');
+  const env=Object.assign({},process.env,{CT_RENUM:'1',CT_RUNID:'gate-516-trial',CT_SKIP_SWEEP:'1'});for(const k of ['CT_OUT','CT_APP','CT_SETTINGS','CT_STAMP_TIME'])delete env[k];
   const r=cp.spawnSync('bash',[path.join(dir,'gates','build.sh'),no],{cwd:dir,env,encoding:'utf8',timeout:110000});return {dir,out:(r.stdout||'')+(r.stderr||''),ok:r.status===0&&/BUILD OK/.test(r.stdout||'')&&fs.existsSync(path.join(dir,'app.js'))};
 }
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.wasm':'application/wasm'};
@@ -154,7 +158,7 @@ L.run(async()=>{
     for(const geo of ['w820h1180','w1440h900']){const c=await L.launch({geo,name:'g516-'+geo,dev:false,app});await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(1200);const m=await c.page.evaluate(SEE,NAME);await c.shot('557-wb1-trial-home-'+geo);
       L.say(!!m&&m.lines===1&&m.l>=8&&m.r<=m.vw-8&&m.fs>=20,'TC-WB1j '+geo+' Home\'s title is "'+NAME+'", on one line and whole on the screen'+(m?' (from '+m.l+' to '+m.r+' of '+m.vw+', '+m.fs+' tall)':''),m);
       L.say(errsOf(c).length===0,'TC-WB1p '+geo+' no app errors',errsOf(c).slice(0,3));await c.close();}
-    const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await c.ctx.addInitScript(CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
+    const c=await L.launch({geo:'kunal761',name:'g516-trial',dev:false,app});await standIn(c.ctx,CLOUD);await c.page.goto(srv.url,{waitUntil:'domcontentloaded'});await up(c);await c.settle(900);
     const head=await c.page.evaluate(async()=>{const g=(s,a)=>{const e=document.querySelector(s);return e?e.getAttribute(a):null;};let m={};try{m=await(await fetch(g('link[rel=manifest]','href'))).json();}catch(e){}
       return {title:document.title,canonical:g('link[rel=canonical]','href'),site:g('meta[property="og:site_name"]','content'),og:g('meta[property="og:title"]','content'),url:g('meta[property="og:url"]','content'),img:g('meta[property="og:image"]','content'),tw:g('meta[name="twitter:title"]','content'),twi:g('meta[name="twitter:image"]','content'),apple:g('meta[name="apple-mobile-web-app-title"]','content'),name:m.name,short:m.short_name};});
     const O=OTHER,exp={title:O.name,canonical:O.address,site:O.name,og:O.name+': learn, solve, review, play',url:O.address,img:O.address+'og-card.png',tw:O.name+': learn, solve, review, play',twi:O.address+'og-card.png',apple:O.shortName,name:O.name,short:O.shortName};

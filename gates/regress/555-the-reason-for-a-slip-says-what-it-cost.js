@@ -28,6 +28,7 @@
 // engine's answer to a reply is the recorded fact of the position after that reply, not the app's fact sheet. CLAUDE.md: 'the check and the thing being checked were the same object'.
 // NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60 of them); the rest of the audit's 31 games, which are not in the repository.
 // CONTROLS: gates/pairs/jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23.json.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=54 red=7 scope=env:CT_G555_GAMES=0-3 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-reason-for-a-slip-is-true-and-says-what-it-cost-2026-12-23.json, break a-miss-opens-with-its-verdict: a Miss opens 'You let a good chance go.' again and the move that was missed is named only where a rung or the better clause happens to name it - red: TC-RV81e, TC-RV81l; the code as it stands 54 of 54 in the same scope
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');

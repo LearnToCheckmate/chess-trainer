@@ -1,12 +1,12 @@
 {
  "job": "delete-account-opens-the-delete-step-and-pro-is-cancelled-first-2026-12-23",
- "about": "batch 18 #557 B2, AC14 (the app audit's A7-10 and A7-11): Delete account in the menu opens the Account sheet at its delete question when he is signed in, and the page when he is not; with a subscription that runs the question shows Manage subscription first and Delete my account is off, until it is cancelled; and two sentences no longer tell a signed-in player to sign in (TC-AC14a..k, gate 512). NOT covered: Stripe and Firestore themselves (the bridge in index.html is run over stand-in documents, TC-AC14h, and a break here changes the app only); the page's steps (TC-AC14i), whose text is WB3's.",
+ "about": "batch 18 #557 B2, AC14 (the app audit's A7-10 and A7-11): Delete account in the menu opens the Account sheet at its delete question when he is signed in, and the page when he is not; with a subscription that runs the question shows Manage subscription first and Delete my account is off, until it is cancelled; and two sentences no longer tell a signed-in player to sign in (TC-AC14a..k, gate 512). NOT covered: Stripe and Firestore themselves (the bridge in index.html is run over stand-in documents, TC-AC14h, and a break here changes the app only); the page's steps (TC-AC14i), whose text is WB3's. And (B44, AO-13) what he reads when the server says so only after he has confirmed.",
  "gate": "gates/regress/512-delete-account-opens-its-question-and-pro-is-cancelled-first.js",
  "env": {
   "CT_G512_ONLY": "menu,sub,words"
  },
  "checks": [
-  "^TC-AC14[a-gjk] "
+  "^TC-AC14[a-gjkn] "
  ],
  "build": "auto",
  "situations": [
@@ -16,7 +16,7 @@
   },
   {
    "name": "a-running-subscription",
-   "match": "^TC-AC14[ce] "
+   "match": "^TC-AC14[cen] "
   },
   {
    "name": "cancelled-given-or-not-told",
@@ -32,6 +32,14 @@
    "name": "the-menu-opens-the-page",
    "patch": "breaks/512-the-menu-opens-the-page.diff",
    "why": "Delete account in the menu goes to the page of text also for a signed-in player",
+   "mustFailIn": [
+    "from-the-menu"
+   ]
+  },
+  {
+   "name": "signed-out-it-opens-no-page",
+   "patch": "breaks/512-signed-out-it-opens-no-page.diff",
+   "why": "signed out, the tap on Delete account is caught as it is for a signed-in player, and the page that tells him how never opens",
    "mustFailIn": [
     "from-the-menu"
    ]
@@ -59,6 +67,14 @@
    "why": "the message for a full store and the note under Online tell a signed-in player to sign in",
    "mustFailIn": [
     "the-two-sentences"
+   ]
+  },
+  {
+   "name": "the-refusal-does-not-say-why",
+   "patch": "breaks/512-the-refusal-does-not-say-why.diff",
+   "why": "a deletion stopped because a subscription still runs reads \"Could not finish deleting (ct/subscribed)\"",
+   "mustFailIn": [
+    "a-running-subscription"
    ]
   }
  ],

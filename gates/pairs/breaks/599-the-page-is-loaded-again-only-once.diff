@@ -1,0 +1,15 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6e0bdf6..287ae92 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1063,9 +1063,7 @@ function ctStartOver(wipe){if(_startOver)return _startOver;try{window.__ctStartA
+   const v=NAV_LIVE.v;if(v){clearTimeout(v.t);v.t=0;}if(!wipe)storeFreeze();
+   _startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}catch(e){storeFreeze();}
+     for(const end=Date.now()+300;v&&v.own!==null&&Date.now()<end;)await new Promise(ok=>setTimeout(ok,10));
+-    let t=0,ms=1500;const go=()=>{clearTimeout(t);t=setTimeout(go,ms);ms=Math.min(ms*3,60000);try{window.location.reload();}catch(e){}};
+-    try{window.addEventListener('popstate',()=>{ms=1500;setTimeout(go,0);});}catch(e){}
+-    go();})();
++    try{window.location.reload();}catch(e){}})();
+   return _startOver;}
+ /* batch 18 AC12, AC13, AC15 to AC17 and AC19 to AC21: THE RULES OF THE ACCOUNT, ALL OF THEM. The same page, with what each one is for and what was tried, is claude/agents/ACCOUNT-MERGE-RULES.md; gate 498 holds the
+    app to them. Change a rule here and there together. HOW IT RUNS: the values in SYNC_KEYS live in this phone's store and, when he is signed in, in the account too. 2.5 seconds after a

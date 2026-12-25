@@ -1,9 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9708bec..40d0819 100644
+index 417ed89a..fbea0efd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21860,3 +21860,3 @@ function AppMain(){
+@@ -24681,7 +24681,7 @@ function AppMain(){
+             {!_nr&&<RowBtn ct="pz-stepback" label="Previous move" dis={_cur<=0} onClick={()=>pzStepBy(-1)}><StepArrow dir="left"/></RowBtn>}
+             <RowBtn ct="pz-hint" label="Hint" dis={puzSolved} onClick={()=>{if(puzSolved)return;_live();const _h=((pzShort&&puzStep===0)?(p.motif+(p.level?' \u00b7 '+p.level:'')+': '):'')+pzHintAt(p,puzStep);/* #550 a42: on a short upright phone the motif and level chips live behind the Hint. PZ20: behind the first move's only - 'Mate in 2 \u00b7 Easy: There is mate in one.' on the second (155 hints of 116 puzzles) */pzSayHint(_h);}}><RowIcon name="hint"/></RowBtn>
              <RowBtn ct="pz-show" label={(puzSolved&&_pzShut)?'Show the explanation':'Show move'} dis={puzSolved&&!_pzShut} /* batch 18 LY26: after a solve the eye is off, as before, until the bubble is closed; then it opens it again */ onClick={()=>{if(puzSolved){setPzBubOff(false);return;}_live();setPuzReveal(true);pzShownRef.current=true;pzShowSay(p);setPuzMsg('👁 Play '+p.sol[puzStep]+'. The two squares are lit.');}}><RowIcon name="show"/></RowBtn>
--            <RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>
-+            {!puzSolved&&<RowBtn ct="pz-reset" label="Reset" onClick={()=>loadPuzzle(puzIdx)}><RowIcon name="reset"/></RowBtn>}
+-            <RowBtn ct="pz-reset" label="Reset" onClick={()=>pzAgain()}><RowIcon name="reset"/></RowBtn>
++            {!puzSolved&&<RowBtn ct="pz-reset" label="Reset" onClick={()=>pzAgain()}><RowIcon name="reset"/></RowBtn>}
              <RowBtn ct="pz-flip" label="Flip" onClick={()=>setFlip(f=>!f)}><RowIcon name="flip"/></RowBtn>{/* batch 17 LY20 (his q6 = Desk 202 A): Flip before the forward arrow */}
+             {!_nr&&<RowBtn ct="pz-stepfwd" label="Next move" dis={_at==null} onClick={()=>pzStepBy(1)}><StepArrow dir="right"/></RowBtn>}
+           </>);})()}

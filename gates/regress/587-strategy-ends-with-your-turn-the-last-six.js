@@ -11,13 +11,14 @@
 //  in node (block rows): TC-TS14a the six turns are there; b each is played to its goal twice; c one slip is refused with a sentence whose reply is legal; d the whole of each turn, every position he can reach;
 //  e what a refusal says of the board is true of it, and the goal is on the board at every end; f every claim of a turn's own words holds.
 //  with the engine (block engine, one thread, depth 18): TC-TS14g the moves that keep the goal are its best, the next is worse by a pawn or more, after a slip the goal is gone, Black's answers give nothing away.
-//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets and 820x1180: TC-TS14h..t and z as TC-TS12h..t and z.
+//  on the screen (block screen), at 375x761 with his insets, 375x667, 320x568, 320x520, 812x375 with the real insets, 820x1180, and the two shorter upright iPads (810x1080, 768x1024): TC-TS14h..t, w and z as TC-TS12h..t, w and z.
 // THE ENGINE BRANCH: as gate 585 - the page runs no engine in a turn, every launch passes ct_pool '3', and the block 'engine' asks the repository's own Stockfish in node.
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look. These ideas win slowly in a real game: the goal here is the first thing they win (1, 5, 12: a piece), or one good
 // decision (11: which piece takes back; 14: which square threatens mate; 15: which pawn shuts the bishop in), and the record says so for each.
-// CONTROLS: the breaks of its two proof files (gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23*.json); none of them has run yet.
+// CONTROLS: the breaks of its two proof files (gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23*.json); those of the judge have run in Node (the lines under this), the browser's have not (24 Dec 2026).
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
-// CT_G587_BLOCKS=rows,engine,screen, CT_G587_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G587_IDEAS=<1,5,...> narrow a run (a subset is never the whole gate); CT_G587_SHOTS=<dir> writes pictures.
+// CT_G587_BLOCKS=rows,engine,screen, CT_G587_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768> and CT_G587_IDEAS=<1,5,...> narrow a run (a subset is never the whole gate); CT_G587_SHOTS=<dir> writes pictures.
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=31 red=2 scope=env:CT_G587_BLOCKS=rows,trial:c14ac9be57ab how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23--the-judge.json, break one-order-of-the-bishops-alone-is-taken: the second good order (the other bishop first) is refused, though the engine holds it as good as the first - red: TC-TS14d, TC-TS14f; the code as it stands 31 of 31 in the same scope
 const L=require('../lib');
 const men=(g,c,t)=>g.board.flat().filter(p=>p&&p.c===c&&p.t===t).length;
 /* white to move in g would give mate on the square s */

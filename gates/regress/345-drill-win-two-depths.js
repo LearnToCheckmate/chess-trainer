@@ -4,7 +4,7 @@
 // US-R129 / TC-R555q7a..f. (Placeholder number: the run assigns the gate's number.)
 //
 // WHY [#555 B2; jobs/explanations-rebuilt-on-engine-facts-with-one-checker-and-a-truth-gate-2026-12-04, his q7 (b), Desk B16-Q7, answered
-// 9:36pm EST Wed 9 Dec 2026]. The drill card for 14.Nd4 in game 183973696270 said 'Nd4 attacks the queen on c6, which is short of
+// 9:36pm EST Wed 9 Dec 2026]. The drill card for 14.Nd4 in game 841217380733 said 'Nd4 attacks the queen on c6, which is short of
 // defenders' because the review's own line was 14...Rxd4 15.Qxd4 (the exchange won), while depth 18 gives 14...Qxg2 and depth 22 14...Qa6,
 // with no material won. His rule: name the win only when two depths agree; when they disagree, name the threat without the win.
 // The app now searches the position after the best move once more, four plies deeper than the review (d2U, chess.jsx), and keeps on the
@@ -27,14 +27,14 @@ const L=require('../lib');const E=require('../engine-extract');const T=require('
 const fs=require('fs'),path=require('path');
 console.log('345-drill-win-two-depths: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const FX=path.join(__dirname,'..','fixtures','kunal');
-const GAME=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).find(g=>/183973696270/.test(g));
+const GAME=fs.readFileSync(path.join(FX,'kunal-40.pgn'),'utf8').split(/(?=\[Event )/).find(g=>/841217380733/.test(g));
 const FACTS=JSON.parse(fs.readFileSync(path.join(FX,'kunal-40-facts.json'),'utf8')).facts;
 const key=(f)=>f.split(' ').slice(0,4).join(' ');
 const WIN=/\b(?:wins (?:the|a|material)|forks|short of defenders|with a smaller piece|by a smaller piece)\b/;   /* RE-KEYED batch 18 PZ21: a guarded piece is won by a smaller one, and the card says that (it said 'short of defenders' of a queen with guards) */
 L.run(async()=>{
   const pos=E.loadSANs(E.parsePGN(GAME)).positions;const p=pos[26];
   const best=E.uciToMove(p,'f3d4'),pm=E.findMoveBySAN(p,'Qc1');
-  L.say(!!best&&!!pm&&E.toFEN(p).startsWith('2kr3r/pp3p1p/2q2p2/8/1bb5/2N1PN2/PPPQ1PPP/R3K2R w'),'TC-R555q7 PRECONDITION game 183973696270 move 14 for White reached (best 14.Nd4, played 14.Qc1)',E.toFEN(p));
+  L.say(!!best&&!!pm&&E.toFEN(p).startsWith('2kr3r/pp3p1p/2q2p2/8/1bb5/2N1PN2/PPPQ1PPP/R3K2R w'),'TC-R555q7 PRECONDITION game 841217380733 move 14 for White reached (best 14.Nd4, played 14.Qc1)',E.toFEN(p));
   if(!best||!pm)return;
   const post=E.makeMove(p,pm),afterBest=E.makeMove(p,best);
   const REV=['f3d4','d8d4','d2d4'];   // the review's own line (the q7 question): 14...Rxd4 15.Qxd4, the exchange won

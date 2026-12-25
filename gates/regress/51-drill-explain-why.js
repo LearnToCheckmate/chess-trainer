@@ -124,7 +124,7 @@ const L=require('../lib');const Z=require('../drive/puzzles');
 const PGN=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.01"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "DukeKarlCountIsouard99"]
 [Result "1-0"]
 [WhiteElo "1523"]
@@ -136,7 +136,7 @@ const PGN=`[Event "Live Chess"]
 /* #550 a37: the drill now takes Blunders and Mistakes BY WIN CHANCE (item (20)'s grades), and on this game that is one card of the user's, so the
    A-block's input count (>= 2) could not be met. This gate's subject is the drill's EXPLANATION, not the selection - so it reviews with the
    grades switch off (ct_grades2 '0', the old ladder), which keeps its two inputs; the selection has its own case on the job. */
-const ACCT={ct_acctask_swept:'1',ct_grades2:'0',ct_accts:['cc:dukekarlcountisouard99'],ct_acctgames:{'cc:dukekarlcountisouard99':[{src:'cc',acct:'dukekarlcountisouard99',pgn:PGN,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3'};
+const ACCT={ct_acctask_swept:'1',ct_grades2:'0',ct_accts:['cc:dukekarlcountisouard99'],ct_acctgames:{'cc:dukekarlcountisouard99':[{src:'cc',acct:'dukekarlcountisouard99',pgn:PGN,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3'};
 // THE CANONICAL GEOMETRY SET, AND IT HAS A NAMED HOME (jobs/supported-geometry-names-two-different-sets-
 // 2026-09-28, whose fix asks for the set to be "named once, in one place, with its members listed" and for
 // every gate header to cite that one name - this paragraph is gate 51's half of that, and it is the half
@@ -488,8 +488,8 @@ L.run(async()=>{
   // #550 trial t10: it captures 6 mistakes and the first, 3...Nd4 (c6d4 on r1bq1bnr/ppp2kpp/2n5/3Pp3/8/2N5/PPPP1PPP/R1B1KBNR b), is
   // QUIET by forcingKind. Each quiet card is drilled the way a player reaches its hint (drillSolve), at Kunal's phone, and B5c runs on it.
   // Its denominator is its own line, and the card set is read from the store the review wrote, never seeded.
-  {const QPGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.01"]\n[White "Jsmiller1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n[TimeControl "600"]\n\n1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7 4. Nc3 d5 5. exd5 Qxd5 6. Be2 Qxg2 7. Nf3 Qxh1+ 8. Bf1 Nf6 9. d3 Bd6 10. Bg5 Qg2 11. Bxf6 gxf6 12. Ne4 Bb4+ 13. c3 Bxc3+ 14. bxc3 Qxf1+ 15. Kd2 Qxa1 0-1\n';
-   const QACCT={ct_acctask_swept:'1',ct_accts:['cc:crusher9000'],ct_acctgames:{'cc:crusher9000':[{src:'cc',acct:'Crusher9000',pgn:QPGN,white:'Jsmiller1112',black:'Crusher9000',wr:'win',tc:'rapid',date:Date.now()-86400000}]},ct_pool:'3'};
+  {const QPGN='[Event "Live Chess"]\n[Site "Chess.com"]\n[Date "2026.09.01"]\n[White "Jfiddler1112"]\n[Black "Crusher9000"]\n[Result "0-1"]\n[TimeControl "600"]\n\n1. e4 e5 2. Qh5 Nc6 3. Qxf7+ Kxf7 4. Nc3 d5 5. exd5 Qxd5 6. Be2 Qxg2 7. Nf3 Qxh1+ 8. Bf1 Nf6 9. d3 Bd6 10. Bg5 Qg2 11. Bxf6 gxf6 12. Ne4 Bb4+ 13. c3 Bxc3+ 14. bxc3 Qxf1+ 15. Kd2 Qxa1 0-1\n';
+   const QACCT={ct_acctask_swept:'1',ct_accts:['cc:crusher9000'],ct_acctgames:{'cc:crusher9000':[{src:'cc',acct:'Crusher9000',pgn:QPGN,white:'Jfiddler1112',black:'Crusher9000',wr:'win',tc:'rapid',date:Date.now()-86400000}]},ct_pool:'3'};
    const q=await L.launch({geo:'kunal761',name:'drill-quiet-capture',store:QACCT});await q.open();let qmis=[];
    try{await q.tile('Review');await q.settle(700);await q.page.locator('[data-ct="game-row"]').first().click();
      await q.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:240000});await q.settle(1200);

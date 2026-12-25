@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..13a84e5 100644
+index 23cf882..430c957 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18261,3 +18261,3 @@ function AppMain(){
+@@ -24104,3 +24104,3 @@ function AppMain(){
            </div>
 -          {!_sideways&&<div data-ct="rev-summary-foot" style={{flexShrink:0,display:'flex',gap:10,alignItems:'stretch',justifyContent:'center',padding:'10px 12px calc(10px + env(safe-area-inset-bottom,0px))' /* #550 FMT-B-05 (was 14) */,background:'rgba(13,16,21,.97)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',borderTop:'1px solid rgba(255,255,255,.10)',boxShadow:'0 -6px 20px rgba(0,0,0,.45)'}}>
 +          {true&&<div data-ct="rev-summary-foot" style={{flexShrink:0,display:'flex',gap:10,alignItems:'stretch',justifyContent:'center',padding:'10px 12px calc(10px + env(safe-area-inset-bottom,0px))' /* #550 FMT-B-05 (was 14) */,background:'rgba(13,16,21,.97)',backdropFilter:'blur(10px)',WebkitBackdropFilter:'blur(10px)',borderTop:'1px solid rgba(255,255,255,.10)',boxShadow:'0 -6px 20px rgba(0,0,0,.45)'}}>
-             <button onClick={_ofKept(review.meta)?backToKept:resetReview} style={{...navBtn(false),flex:'0 0 auto',minWidth:0,minHeight:ACT_H,padding:'0 16px',fontSize:'clamp(14px,3.2vw,16px)'}}>{_ofKept(review.meta)?'‹ Back to your game':'‹ Back to games'}</button>
+             <button onClick={_ofKept(review.meta)?backToKept:resetReview} aria-label={vp.w<320?(_ofKept(review.meta)?'Back to your game':'Back to games'):undefined} style={{...navBtn(false),flex:'0 0 auto',minWidth:0,minHeight:ACT_H,padding:vp.w<320?'0 10px':'0 16px',fontSize:'clamp(14px,3.2vw,16px)'}}>{vp.w<320?(_ofKept(review.meta)?'‹ Game':'‹ Games') /* the red of gates 177 and 178, 24 Dec 2026: his phone at 125 percent text is 300 wide, and there 'Start review' ran out of its button beside the long words */:(_ofKept(review.meta)?'‹ Back to your game':'‹ Back to games')}</button>

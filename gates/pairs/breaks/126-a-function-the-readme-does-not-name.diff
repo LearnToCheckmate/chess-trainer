@@ -1,0 +1,8 @@
+diff --git a/functions/README.md b/functions/README.md
+--- a/functions/README.md
++++ b/functions/README.md
+@@ -27,3 +27,3 @@
+ | `nightly` | no | goes up on Node 24 in the same command as `accountLeftovers`. One short run a night, 0 dollars a month; the app works without it, and what is past its time then goes later (its own part, below) |
+-| `alertGame`, `alertRequest`, `alertStreak` | no | go up on Node 24 with the steps under Alerts, below |
++| `alertGame`, `alertRequest` | no | go up on Node 24 with the steps under Alerts, below |
+ | `reviewQueue`, `reviewStop`, `reviewRun` | no | wait until he agrees to the costs and the daily cap; they go up on Node 24 then |

@@ -1,18 +1,45 @@
 {
- "what": "SC5 (batch 18, B18): FIVE REAL PICTURES OF DRAWN BOARDS, beside the pictures made here: two boards of chess programs, a picture from television and two photos of a screen. No picture is in the repository, only where each comes from, the board's corners in it (as this app's own finder set them on a copy no longer than 1280; looked at) and what stands on it (as the picture shows it, '.' nothing, '?' nobody can tell). They were never trained on. measure.js counts them on a line of its own (figures.json, real): five pictures prove no percentage.",
- "source": {
-  "repository": "https://github.com/maciejczyzewski/neural-chessboard",
-  "commit": "b4a8906059fd61f1962828602cc7253a9881cd7a",
-  "folder": "test/in",
-  "license": "MIT",
-  "holder": "Maciej A. Czyzewski and other contributors"
+ "what": "SC5 (batch 18, B18): SIXTEEN REAL PICTURES OF DRAWN BOARDS, beside the pictures made here: screenshots of three free chess programs (phones and tablets), two boards of a chess site, a picture from television and two photos of a screen. No picture is in the repository, only where each comes from, the board's corners in it (as this app's own finder set them on a copy no longer than 1280; looked at) and what stands on it (as the picture shows it, '.' nothing, '?' nobody can tell: under a hand, or a duck). They were never trained on. measure.js counts them on a line of their own (figures.json, real): sixteen pictures prove no percentage.",
+ "sources": {
+  "neural-chessboard": {
+   "repository": "https://github.com/maciejczyzewski/neural-chessboard",
+   "commit": "b4a8906059fd61f1962828602cc7253a9881cd7a",
+   "folder": "test/in",
+   "license": "MIT",
+   "holder": "Maciej A. Czyzewski and other contributors"
+  },
+  "android-chess": {
+   "repository": "https://github.com/jcarolus/android-chess",
+   "commit": "01e127a3929b34b70b2e9913b3eceb6a55e5c1db",
+   "folder": "store/screenshots",
+   "license": "MIT",
+   "holder": "Jeroen Carolus"
+  },
+  "lichobile": {
+   "repository": "https://github.com/veloce/lichobile",
+   "commit": "8d97c91477082143d7e791199a25424ae4f3df56",
+   "folder": "fastlane/metadata/android/en-US/images/phoneScreenshots",
+   "license": "GPL-3.0, so looked at and measured on only",
+   "holder": "Vincent Velociter and other contributors"
+  }
  },
  "truth": "read by eye on 24 Dec 2026",
  "pictures": [
-  {"name": "15", "file": "15.jpg", "kind": "shot", "w": 479, "h": 395, "corners": [[49.8, 18.1], [402.6, 18.3], [402.4, 370.3], [49.8, 369.9]], "truth": ".....r../ppp....P/...kb.R./...pb.../......../..PB..../P......P/....R.K."},
-  {"name": "18", "file": "18.jpg", "kind": "shot", "w": 714, "h": 720, "corners": [[20.0, 22.1], [696.3, 22.2], [696.9, 699.7], [18.7, 699.0]], "truth": "r..qk..r/ppp..ppp/..np..../..b.p..n/..B.P.../P......P/.PPPQPP./RNB..RK."},
-  {"name": "20", "file": "20.jpg", "kind": "shot", "w": 1280, "h": 720, "corners": [[836.5, 100.8], [1279.4, 99.8], [1279.7, 543.7], [836.7, 543.2]], "truth": "rnb.kb.r/pp...pp./....pn.p/..P...../....p..B/......../qPPNQPPP/..KR.BNR"},
-  {"name": "cc1", "file": "cc1.jpg", "kind": "photo", "w": 1280, "h": 1043, "corners": [[70.1, 173.5], [677.3, 182.6], [660.5, 751.4], [68.2, 788.2]], "truth": "r.bqr.k./ppp..p.p/..npnbp./...N..../..P.PPP./....B???/P.N.B???/.R.Q.R.K"},
-  {"name": "cc2", "file": "cc2.jpg", "kind": "photo", "w": 1152, "h": 644, "corners": [[374.9, 41.0], [662.8, 41.9], [657.6, 319.0], [382.6, 326.8]], "truth": "r..q.r../......kp/p....bp./.p...b../..pn.P../P..P..../..B...PP/.RBQNRK."}
+  {"name": "15", "from": "neural-chessboard", "file": "15.jpg", "kind": "shot", "w": 479, "h": 395, "corners": [[49.8, 18.1], [402.6, 18.3], [402.4, 370.3], [49.8, 369.9]], "bottom": "white", "truth": ".....r../ppp....P/...kb.R./...pb.../......../..PB..../P......P/....R.K."},
+  {"name": "18", "from": "neural-chessboard", "file": "18.jpg", "kind": "shot", "w": 714, "h": 720, "corners": [[20.0, 22.1], [696.3, 22.2], [696.9, 699.7], [18.7, 699.0]], "bottom": "white", "truth": "r..qk..r/ppp..ppp/..np..../..b.p..n/..B.P.../P......P/.PPPQPP./RNB..RK."},
+  {"name": "20", "from": "neural-chessboard", "file": "20.jpg", "kind": "shot", "w": 1280, "h": 720, "corners": [[836.5, 100.8], [1279.4, 99.8], [1279.7, 543.7], [836.7, 543.2]], "bottom": "white", "truth": "rnb.kb.r/pp...pp./....pn.p/..P...../....p..B/......../qPPNQPPP/..KR.BNR"},
+  {"name": "cc1", "from": "neural-chessboard", "file": "cc1.jpg", "kind": "photo", "w": 1280, "h": 1043, "corners": [[70.1, 173.5], [677.3, 182.6], [660.5, 751.4], [68.2, 788.2]], "bottom": "white", "truth": "r.bqr.k./ppp..p.p/..npnbp./...N..../..P.PPP./....B???/P.N.B???/.R.Q.R.K"},
+  {"name": "cc2", "from": "neural-chessboard", "file": "cc2.jpg", "kind": "photo", "w": 1152, "h": 644, "corners": [[374.9, 41.0], [662.8, 41.9], [657.6, 319.0], [382.6, 326.8]], "bottom": "white", "truth": "r..q.r../......kp/p....bp./.p...b../..pn.P../P..P..../..B...PP/.RBQNRK."},
+  {"name": "ac-settings", "from": "android-chess", "file": "board-settings-mobile.png", "kind": "shot", "w": 576, "h": 1280, "corners": [[-1.8, 30.4], [576.6, 32.9], [574.1, 608.3], [0.8, 608.9]], "bottom": "white", "truth": "rnbqkbnr/pppppppp/......../......../......../......../PPPPPPPP/RNBQKBNR"},
+  {"name": "ac-play", "from": "android-chess", "file": "play-game-mobile.png", "kind": "shot", "w": 576, "h": 1280, "corners": [[0, 80.6], [577.4, 79.5], [575.8, 656.6], [0.7, 656]], "bottom": "white", "truth": "r.bqkb.r/pppp.ppp/..n.pn../......../...PP.../.....N../PPP..PPP/RNBQKB.R"},
+  {"name": "ac-online", "from": "android-chess", "file": "play-online-mobile.png", "kind": "shot", "w": 576, "h": 1280, "corners": [[0.2, 76.6], [576.5, 75.9], [576.1, 653.4], [0.6, 652.4]], "bottom": "black", "truth": "RNBKQBNR/PPP.PPPP/......../...P..../.....p../......../ppppp.pp/rnbkqbnr"},
+  {"name": "ac-tablet", "from": "android-chess", "file": "play-tablet.png", "kind": "shot", "w": 800, "h": 1280, "corners": [[-0.1, 57.3], [799.9, 56.5], [800.2, 857.6], [1, 857.1]], "bottom": "white", "truth": ".Q....../.....pk./..p...p./.p..N..p/.b.....P/.bn...../..r...P./..K....."},
+  {"name": "ac-practice", "from": "android-chess", "file": "practice-mobile.png", "kind": "shot", "w": 576, "h": 1280, "corners": [[0.8, 92.1], [576.8, 90.2], [576.1, 667.8], [0.7, 666.5]], "bottom": "white", "truth": "r.bqkb.r/.p.pnp.p/p.n..Np./..p.p.../P...P.../..N...../.PPP.PPP/R.BQKB.R"},
+  {"name": "ac-puzzle", "from": "android-chess", "file": "puzzle-mobile.png", "kind": "shot", "w": 576, "h": 1280, "corners": [[0, 91.3], [576, 91], [576.1, 667.2], [0, 667.7]], "bottom": "white", "truth": ".......n/...NR.../.P...p../.p.kbN../.p....../.K...B../......../.....b.."},
+  {"name": "ac-puzzle-tablet", "from": "android-chess", "file": "puzzle-tablet.png", "kind": "shot", "w": 800, "h": 1280, "corners": [[0, 65.2], [799.7, 65.4], [799.8, 865.3], [-0.2, 865.7]], "bottom": "white", "truth": "..b....Q/....p..K/....pr../..P.k.../..P..R../...P...p/..n....B/........"},
+  {"name": "ac-duck", "from": "android-chess", "file": "duck-mobile.png", "kind": "shot", "w": 576, "h": 1280, "corners": [[0.7, 80.7], [576.4, 78.1], [576.2, 656.8], [0.9, 655.9]], "bottom": "white", "truth": "rnbqkb.r/ppp.pp.p/...p.np./....?.../....P.../..NP..../PPP..PPP/R.BQKBNR"},
+  {"name": "lm-1", "from": "lichobile", "file": "1.jpg", "kind": "shot", "w": 350, "h": 627, "corners": [[51.5, 81.2], [301.1, 80.8], [302.8, 332], [50.2, 331.3]], "bottom": "black", "truth": "R.BK.R../PPP....P/..N...../.......Q/...PpnN./...p...P/pppqb.r./.kr...n."},
+  {"name": "lm-2", "from": "lichobile", "file": "2.jpg", "kind": "shot", "w": 350, "h": 618, "corners": [[2.4, 76.9], [348.7, 77.4], [349.9, 425.5], [1.5, 425.8]], "bottom": "black", "truth": "...RR.K./PB....P./.P.p.q.b/.QP...../..N.P.../......p./p.p.npbp/....rk.."},
+  {"name": "lm-5", "from": "lichobile", "file": "5.jpg", "kind": "shot", "w": 288, "h": 512, "corners": [[41.5, 65.6], [246.4, 65.6], [246.3, 270.4], [41.7, 270.3]], "bottom": "black", "truth": ".K.R.B../PP....../..PQ.P../....PbP./..p.p.../...Rb..p/pp....../.kr.q..r"}
  ]
 }

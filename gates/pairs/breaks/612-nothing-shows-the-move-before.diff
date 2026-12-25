@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16648,7 +16648,7 @@
+     const g=fromFEN(p.fen);
+     pzFresh();
+     setCurPuz(p);setPuzStep(0);setPuzMsg('');setPzSaySq(null);setPzBubOff(false);setPzHintMsg('');pzWrongRef.current=0;setPuzSolved(false);setPuzReveal(false);pzKeyOn('pz:'+p.id);/* TS11: by the puzzle's own id, so the same puzzle is the same one from Puzzles and from a practice set (PZ20 keyed it by its place in the pack) *//* Show then Reset then play used to earn a full solve */setPuzSide(g.turn);
+-    setGame(g);setLastMv(pzCame(p));setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
++    setGame(g);setLastMv(null);setFlip(g.turn==='b');UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();
+   };
+ 
+   /* batch 18 TS11 (jobs/each-tactic-has-a-practice-set-of-ten-2026-12-23, US-R357): A TACTIC'S PRACTICE SET IS THE PUZZLES SCREEN WITH TEN PUZZLES. The puzzle on it carries its set (curPuz.set: t the

@@ -1,0 +1,43 @@
+{
+ "job": "an-offline-start-never-writes-the-phones-old-copy-over-the-account-2026-12-23",
+ "about": "batch 18 #557 B44, the final read's AO-5: a backup that was on its way when the line went waited in the page and was sent the next morning over what his other device had put into the account since. index.html sends what goes up in a transaction now: it asks the server, is refused where there is no line or where the account is not the one the backup was put together with, and writes only what the account lacks. In node, index.html's own lines over a database whose line can go (gates/drive/bridge.js's rules, in the gate's own model). NOT COVERED: the app's half (the file --in-the-app), Google's own database.",
+ "gate": "gates/regress/573-an-offline-start-never-writes-the-phones-old-copy-over-the-account.js",
+ "env": {
+  "CT_G573_ONLY": "load,backup"
+ },
+ "checks": [
+  "TC-AC17y ",
+  "TC-AC17a[a-e] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-read",
+   "match": "^index\\.html, the read of the account alone \\(node\\): "
+  },
+  {
+   "name": "a-backup",
+   "match": "^a backup and a line that goes \\(node\\): "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "what-goes-up-waits-in-the-page",
+   "patch": "breaks/573-what-goes-up-waits-in-the-page.diff",
+   "why": "what goes up is written blind again: the page keeps it while there is no line and sends it when the line is back, over whatever is there by then",
+   "mustFailIn": [
+    "the-read",
+    "a-backup"
+   ]
+  },
+  {
+   "name": "a-backup-goes-over-a-newer-copy",
+   "patch": "breaks/573-a-backup-goes-over-a-newer-copy.diff",
+   "why": "the transaction does not look whether the account is still the one the backup was put together with",
+   "mustFailIn": [
+    "a-backup"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

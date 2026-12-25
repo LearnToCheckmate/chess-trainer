@@ -17,7 +17,7 @@
 > **ANTAGONIST B, reading the committed artifacts from the shipped-surface door, then found something
 > neither A nor this lane had: a LIVE DEFECT ON MAIN.** The shipped gate labels an ordinary pawn
 > promotion `!! Brilliant` as a nine-pawn queen sacrifice, and it has one measured false positive in
-> this very corpus — `174540842570 37.Qf6+`, a queen trade offered with check — which was sitting in
+> this very corpus — `837883427478 37.Qf6+`, a queen trade offered with check — which was sitting in
 > this run's own TOTALS line unreconciled. Both are the mirror of the defect the job is about, and
 > both are now `jobs/a-non-sacrifice-on-an-empty-landing-square-scores-full-value-2026-10-01`.
 > B's other corrections are folded in below and attributed where they land.
@@ -137,7 +137,7 @@ pre-guard — and produces the **Brilliant count on the review summary card**. T
 so the guard is dead, and no hit in this corpus has `loss >= 250`), but "one of two paths" was a wrong
 description of the surface being reported on, in the section headed "said plainly".
 `analyzeGameCounts` also takes a `userColor` and skips the opponent's plies, which this harness does
-not: **one of the five C1 false positives (`174433078044 21...Bxf3`) is the opponent's move** in a game
+not: **one of the five C1 false positives (`835337296617 21...Bxf3`) is the opponent's move** in a game
 Kunal played as White, so the app would never grade it when the colour is known.
 
 ## Work item 1 — the position, as far as the data allows
@@ -181,16 +181,16 @@ raw-token count, game by game), so the denominator is not silently short.
 
 | game | chess.com's Brilliant | shipped | C1 | C2 |
 |---|---|---|---|---|
-| `184024052818` | 19...Bxh3 | **BRILLIANT** ✓ | **BRILLIANT** ✓ | BRILLIANT ✓ |
-| `184222697658` | 22...Qxc3 | **BRILLIANT** ✓ | **BRILLIANT** ✓ | BRILLIANT ✓ |
-| `174386847848` | 17.Bxh7+ | no | no — *same* | no |
-| `184267782076` | 25.Bxg6 | no | no — *same* | no |
+| `842181539640` | 19...Bxh3 | **BRILLIANT** ✓ | **BRILLIANT** ✓ | BRILLIANT ✓ |
+| `848639339156` | 22...Qxc3 | **BRILLIANT** ✓ | **BRILLIANT** ✓ | BRILLIANT ✓ |
+| `834144112187` | 17.Bxh7+ | no | no — *same* | no |
+| `850114747015` | 25.Bxg6 | no | no — *same* | no |
 
 **Agreement with chess.com: 2 of 4 under the shipped measure, 2 of 4 under C1.** Identical.
 
 **AND THE BASELINE IS NOT 3 TRUE, IT IS 2 TRUE AND 1 FALSE** [antagonist B]. The log's TOTALS say the
 shipped gate labels **3** moves Brilliant while agreement is **2**; the first version of this document
-never reconciled those. The third is `174540842570 37.Qf6+` — `sac=9`, `capturedValue=0`, in a game
+never reconciled those. The third is `837883427478 37.Qf6+` — `sac=9`, `capturedValue=0`, in a game
 chess.com gives zero Brilliants. It is a queen trade offered with check, scored as a nine-pawn
 sacrifice because f6 was empty. In absolute terms on this corpus: **shipped 2 true / 1 false, C1 2
 true / 6 false.** That strengthens the no-ship call, and the false positive is now its own job.
@@ -216,7 +216,7 @@ and the follow-up job has been re-scoped accordingly. The runner now prints `cap
 **False positives (work item 4).** Moves a candidate calls Brilliant that the shipped gate does not,
 none of which chess.com calls Brilliant:
 
-- **C1: 5.** 174433078044 21...Bxf3, 180000436342 8...O-O and 9...Ng3+, 184222697658 15...exd4 and 18...dxc3.
+- **C1: 5.** 835337296617 21...Bxf3, 839246648186 8...O-O and 9...Ng3+, 848639339156 15...exd4 and 18...dxc3.
 - **C2 (guarded): 0.**
 
 Note **8...O-O** in that C1 list: castling scored as a 3-pawn sacrifice because a knight sat loose on
@@ -254,7 +254,7 @@ measured instances, on one position read off a screenshot.
   but the published equivalence is not quite the one implemented.
 - **The PGN of Kunal's game vs sandycalmlake9.** Not in this project; the position is the job's own
   transcription of a screenshot. The *board claim* is confirmed mechanically; the *move* is not replayed.
-- **The three chess.com Brilliants with no PGN** (174087094684, 174137371866, 174294340246). Their rows
+- **The three chess.com Brilliants with no PGN** (817307823713, 818564517344, 827749430969). Their rows
   say in terms that the ply was not identified.
 - **Whether chess.com would call any of the 5 C1 false positives Brilliant.** Taken as "no" from the
   per-side counts in a hand-transcribed key. An inference from a count, not a per-move reading.

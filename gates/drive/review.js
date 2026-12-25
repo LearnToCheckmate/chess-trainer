@@ -40,7 +40,7 @@
 const PGN_OPERA=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.01"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "DukeKarlCountIsouard99"]
 [Result "1-0"]
 [WhiteElo "1523"]
@@ -53,7 +53,7 @@ const PGN_OPERA=`[Event "Live Chess"]
 const PGN_CORNER=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.02"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "DukeKarlCountIsouard99"]
 [Result "*"]
 [WhiteElo "1523"]
@@ -64,11 +64,11 @@ const OPERA_PLIES=33, CORNER_PLIES=7;
 const DAY=86400000;
 // two stored accounts; shape from chess.jsx acctStore/mergeGames: map acctId -> [{src,acct,pgn,white,black,wr,tc,date}]
 const SEED={
-  ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112','li:kunalchess'],
+  ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112','li:kunalchess'],
   ct_acctgames:{
-    'cc:jsmiller1112':[
-      {src:'cc',acct:'jsmiller1112',pgn:PGN_OPERA,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
-      {src:'cc',acct:'jsmiller1112',pgn:PGN_CORNER,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr:'agreed',tc:'rapid',date:Date.now()-2*DAY}
+    'cc:jfiddler1112':[
+      {src:'cc',acct:'jfiddler1112',pgn:PGN_OPERA,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'win',tc:'blitz',date:Date.now()-1*DAY},
+      {src:'cc',acct:'jfiddler1112',pgn:PGN_CORNER,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr:'agreed',tc:'rapid',date:Date.now()-2*DAY}
     ],
     'li:kunalchess':[
       {src:'li',acct:'kunalchess',pgn:'[White "Morphy"] [Black "kunalchess"] 1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7',white:'Morphy',black:'kunalchess',wr:'checkmated',tc:'bullet',date:Date.now()-3*DAY}
@@ -291,7 +291,7 @@ const states={
 // THE SWEEPS (gate 26, and 177 and 178 through drive/layout.js) take one of the four, the game he lost as Black, as two states, own-summary and own-move-10: his side marked, the
 // board his way round, the two bars swapped.
 // openOwn(b,id,{as:'opera'}) marks an own OPERA game (wonW, lostB) as the review the state functions stand on, so states['moves-ply10'] and goPly go on with it.
-const OWN_NAME='Jsmiller1112',OPP_NAME='DukeKarlCountIsouard99';
+const OWN_NAME='Jfiddler1112',OPP_NAME='DukeKarlCountIsouard99';
 const OWN_GAMES=[{id:'wonW',say:'his game, won as White',side:'w',won:true,game:'opera'},{id:'lostB',say:'his game, lost as Black',side:'b',won:false,game:'opera'},
   {id:'wonB',say:'his game, won as Black',side:'b',won:true,game:'g5-long-endgame'},{id:'lostW',say:'his game, lost as White',side:'w',won:false,game:'g5-long-endgame'}];
 function ownPgn(o){const src=o.game==='opera'?PGN_OPERA:require('./audit-games').pgn(o.game);
@@ -307,5 +307,5 @@ async function openOwn(b,id,opt){const o=OWN_GAMES.find(x=>x.id===id);const i=(b
 // the sweeps' one: the app reads its store when it starts, so it is opened again on a store that holds this game; a second state on the same game stands on the review it finds
 async function ownAsBlack(b){if(b._ctReview==='own-lostB'&&((await onSummary(b))||(await inMoves(b)))){if(await inMoves(b)){await closeSheet(b);await tapBack(b);await b.settle(400);}return;}
   await seed(b,ownStore(null,['lostB']));await b.open();b._ctReview=null;b._ctOwn=['lostB'];await openOwn(b,'lostB');}
-module.exports={OWN_GAMES,OWN_NAME,OPP_NAME,ownStore,ownPgn,ownCache,openOwn,slotShow,REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,gradeTap,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,openAdd,toList,inMoves,onSummary,onList,ensureReview,startReview,closeSheet,exitAnalysis,seed,engineSet,
+module.exports={OWN_GAMES,OWN_NAME,OPP_NAME,ownStore,ownPgn,ownCache,openOwn,slotShow,REOPEN_AFTER_SUMMARY,keepGradeOpen,gradeSheet,gradeTap,operaBlack,shareAnalysis,navTap,engineSet,states,PGN_OPERA,PGN_CORNER,SEED,OPERA_PLIES,CORNER_PLIES,goPly,importPgn,openAdd,toList,inMoves,onSummary,onList,ensureReview,startReview,tapBack,closeSheet,exitAnalysis,seed,engineSet,
   notes:'Home tile Review -> the list (textarea + "⚡ Analyze Game"). The summary is a fixed overlay (rev-summary) with a pinned footer (rev-summary-foot: "‹ Back to games" / "Start review ›"). The move screen: top player bar holds rev-back and rev-more, the round rev-fab sits on the board, rev-compact holds the move line, the reason (rev-why/rev-why-txt), the control row (rev-row1: ⏮ ▶ ⏭ ★) and the strip (strip-row: 26px arrows + [data-mstrip] move spans). Plies are reached by clicking the strip spans (goPly). Stored games render as "Review ›" rows from ct_accts/ct_acctgames (SEED). The eval cache (ct_evalcache) makes a repeat import instant; a first analysis of the Opera Game takes ~20-60 s with ct_pool=3. b._ctReview remembers which PGN is loaded.'};

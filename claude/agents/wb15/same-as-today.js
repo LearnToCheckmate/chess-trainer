@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// claude/agents/wb15/same-as-today.js - WITH THE SWITCH OFF, WHAT A VISITOR GETS IS WHAT HE GOT. [WB15, batch 18 #557, B29; the lead's check of 24 Dec 2026]
+//   node claude/agents/wb15/same-as-today.js <commit>      that commit's service worker and app beside this tree's
+// The two workers are asked the same things over the same files, answered as GitHub's pages answer today (gates/drive/place.js): with a connection, once more, a new build, no connection, a host
+// that fails, back again, one visit and then no connection, and nothing kept at all. Each answer (its kind, its status, the md5 of its bytes), what was asked of the host for it and what is kept
+// must be the same. All of it twice: with files just downloaded, and with files a day old. What an answer says about being kept (Cache-Control) is read beside it and counted by itself: since WB12's mend of 24 Dec 2026
+// (sw.js, fresh) it is no-cache for the page, app.js, lessons.js and the great games while they are younger than their ten minutes, and such an answer is the worker's own (kind default, not basic). Then the two chess.jsx, without spaces, letter for letter: every place where they part is printed. No browser, about five seconds; part of no suite.
+// 24 Dec 2026, 97c2561d beside this branch: 255 answers, 0 differ. The app differed in 14 places: seven notes of ours in the text of the style, the page of the hand over (which nothing reaches while the
+// switch is off), and the words of two cards of the preview gallery.
+// 24 Dec 2026, f860d414 beside WB12's mend: files just downloaded, 255 answers, 0 differ, and 49 say no-cache for max-age=600 (the page 28, app.js 7, lessons.js 7, great-games.js 7); files a day old, 255 answers, 0 differ,
+// and none says anything else about being kept.
+'use strict';
+const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),W=path.resolve(__dirname,'../../..'),C=process.argv[2];if(!C){console.error('usage: same-as-today.js <commit>');process.exit(2);}
+const H=require(W+'/gates/drive/place'),SWD=require(W+'/gates/drive/worker'),show=(f)=>cp.execFileSync('git',['show',C+':'+f],{cwd:W,encoding:'utf8',maxBuffer:1e8});
+const T=fs.mkdtempSync(path.join(os.tmpdir(),'same-')),A=path.join(T,'a'),B=path.join(T,'b'),OLD=path.join(T,'sw.js');process.on('exit',()=>fs.rmSync(T,{recursive:true,force:true}));fs.writeFileSync(OLD,show('sw.js'));
+const list=fs.readFileSync(W+'/host/files.tsv','utf8').split('\n').filter(l=>l&&l[0]!=='#').map(l=>l.split('\t')[0]).filter(f=>fs.existsSync(path.join(W,f)));
+for(const f of list){const p=path.join(A,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.copyFileSync(path.join(W,f),p);}fs.cpSync(A,B,{recursive:true});for(const f of ['index.html','app.js','lessons.js','privacy.html'])fs.appendFileSync(path.join(B,f),f.endsWith('.html')?'\n<!--B-->':'\n;0;');
+let back=0;const dated=(at)=>(a,q)=>{const r=at(a,q);r.headers=Object.assign({date:new Date(Date.now()-back*1000).toUTCString()},r.headers);return r;};
+const at=dated(H.github({'chess-trainer':A})),atB=dated(H.github({'chess-trainer':B})),base='/chess-trainer/',off=()=>{throw new TypeError('Failed to fetch');},err=()=>new Response('no',{status:500});
+const PAGES=['support','privacy','terms','refund','delete-account','licenses'],nav=['./','./index.html','./?g=ABCDE','./?review=abc','./site/','./no-such-page.html','./old/page','./no-such',...PAGES.map(p=>'./'+p+'.html'),...PAGES.map(p=>'./'+p)],files=['app.js','lessons.js','great-games.js','board-reader-1.js','stockfish-18-lite-single.js','stockfish-18-lite-single.wasm','icon-192.png','manifest.webmanifest','flags/gb.png','og-card.png','no-such.js'];
+const all=nav.map(a=>[a,'navigate']).concat(files.map(f=>['./'+f,'no-cors']));
+async function walk(sw){const out=[],put=(k,v,r)=>out.push([k,v.replace(/\d{15}/g,'<time>'),r?r.cc:'']),cut=(r)=>[r.made&&r.cc==='no-cache'&&r.type==='default'?'basic':r.type,r.status,r.ct,r.why||r.to||'',H.md5(Buffer.from(r.t||''))].join(' '),visit=async(net)=>{const w=SWD.worker(sw,net);await w.install();await w.activate();await w.keep();await w.rest();return w;};
+  const w=await visit(H.net(at,base)),round=async(name,net)=>{w.net(net);if(net===off)w.sleep();for(const [a,m] of all){w.asked.length=0;const r=await w.ask(a,m);await w.rest();put(name+' '+a,cut(r)+' | asked '+w.asked.join(','),r);}put(name+' kept',w.kept().slice().sort().join(',')+' sets '+w.kept('app-set-').length);};
+  put('after the install',w.kept().slice().sort().join(','));for(const [n,net] of [['online',H.net(at,base)],['online again',H.net(at,base)],['a new build',H.net(atB,base)],['no connection',off],['the host answers 500',err],['back online',H.net(atB,base)]])await round(n,net);
+  const f=await visit(H.net(at,base));f.net(off);f.sleep();for(const [a,m] of all){const r=await f.ask(a,m);put('one visit, then no connection '+a,cut(r),r);}
+  const e=SWD.worker(sw,off);for(const [a,m] of all){const r=await e.ask(a,m);put('nothing kept, no connection '+a,cut(r),r);}return out;}
+(async()=>{for(const [when,secs] of [['just downloaded',0],['a day old',86400]]){back=secs;const a=await walk(OLD),b=await walk(W+'/sw.js'),said=new Map();let d=0;
+    a.forEach(([k,v,cc],i)=>{if(b[i][0]!==k||b[i][1]!==v){d++;console.log('DIFFERS '+k+'\n   '+C+': '+v.slice(0,170)+'\n   this tree: '+b[i][1].slice(0,170));}else if(b[i][2]!==cc){const w=(cc||'nothing')+' -> '+(b[i][2]||'nothing'),f=k.replace(/^.* \.\//,'./').replace(/\?.*/,'').replace(/^\.\/$/,'./index.html');if(!said.has(w))said.set(w,new Map());said.get(w).set(f,(said.get(w).get(f)||0)+1);}});
+    console.log('the worker, files '+when+': '+a.length+' answers side by side, '+d+' differ; '+([...said].map(([w,m])=>[...m.values()].reduce((x,y)=>x+y,0)+' differ in what they say about being kept alone ('+w+'): '+[...m].map(([f,n])=>f+' '+n).join(', ')).join('; ')||'none says anything else about being kept'));}
+  const es=require(W+'/gates/node_modules/esbuild'),min=(t)=>es.transformSync(t,{loader:'jsx',minifyWhitespace:true,minifySyntax:true,legalComments:'none'}).code.split('\n').join(' '),x=min(show('chess.jsx')),y=min(fs.readFileSync(W+'/chess.jsx','utf8'));
+  // walk both, and at each difference find where they meet again
+  let i=0,j=0,n=0;while(i<x.length||j<y.length){if(x[i]===y[j]){i++;j++;continue;}n++;let p=-1,q=-1;for(let k=1;k<6000&&p<0;k++)for(let s=0;s<=k;s++){const u=x.substr(i+s,60);if(u.length===60&&u===y.substr(j+k-s,60)){p=s;q=k-s;break;}}
+    if(p<0){console.log('part '+n+': they do not meet again within 6000 letters');break;}console.log('the app, part '+n+'\n   '+C+': '+JSON.stringify(x.slice(i,i+p)).slice(0,170)+'\n   this tree: '+JSON.stringify(y.slice(j,j+q)).slice(0,170));i+=p;j+=q;}
+  console.log('the app: '+n+' places differ');})().catch(e=>{console.error(e.stack);process.exit(1);});

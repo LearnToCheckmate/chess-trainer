@@ -1,6 +1,6 @@
 {
  "job": "three-minutes-how-many-puzzles-can-you-solve-2026-12-24",
- "about": "PZ25 (#557, batch 18 B27), THE RUN AS PLAIN FUNCTIONS, in node, without a browser or an engine: which puzzles a run draws and how it climbs, that nothing comes twice in a week, that a move after 0:00 is too late, that of two phones' bests the higher stands, and that the box over the board holds its words at every size. The second file, --page.json, has the screen.",
+ "about": "PZ25 (#557, batch 18 B27), THE RUN AS PLAIN FUNCTIONS, in node, without a browser or an engine: which puzzles a run draws and how it climbs, that nothing comes twice in a week, that a move after 0:00 is too late, that of two phones' bests the higher stands, that the box over the board holds its words at every size, and that the head of the Puzzles card does. The second file, --page.json, has the screen.",
  "gate": "gates/regress/612-three-minutes-how-many-puzzles.js",
  "env": {
   "CT_G612_BLOCKS": "n"
@@ -60,6 +60,22 @@
    "name": "the-longest-task-runs-out-of-its-box",
    "patch": "breaks/612-the-longest-task-runs-out-of-its-box.diff",
    "why": "the box over the board does not fit its words to its room, so at 320 by 568 the longest task runs out of its box",
+   "mustFailIn": [
+    "the plain functions"
+   ]
+  },
+  {
+   "name": "the-card-does-not-ask-its-room",
+   "patch": "breaks/612-the-card-does-not-ask-its-room.diff",
+   "why": "the title on the head of the Puzzles card is laid on one line whatever its room, as it was, so it breaks where the browser breaks it: beside the dot, or it runs under his streak",
+   "mustFailIn": [
+    "the plain functions"
+   ]
+  },
+  {
+   "name": "an-ipads-box-has-a-phones-words",
+   "patch": "breaks/612-an-ipads-box-has-a-phones-words.diff",
+   "why": "the box as it came: on the smallest iPad, on an iPad's side and at a computer its task is 15 points and its small words 12, a phone's sizes",
    "mustFailIn": [
     "the plain functions"
    ]

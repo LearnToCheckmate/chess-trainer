@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index f0b5bc0..0acee9c 100644
+--- a/index.html
++++ b/index.html
+@@ -989,3 +989,3 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+            twenty seconds, or what finds no line, is the last step tried, and he is told that the account is not deleted yet (late). */
+-        const inTime=function(p){ let t=0; const r=Promise.race([p, new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, (typeof window!=='undefined'&&window.__ctNetLateMs)||20000); })]), end=function(){ clearTimeout(t); }; r.then(end,end); return r; };
++        const inTime=function(p){ let t=0; const r=Promise.race([p, new Promise(function(_,no){ t=setTimeout(function(){ const e=new Error('no answer'); e.code='ct/late'; no(e); }, 2e9); })]), end=function(){ clearTimeout(t); }; r.then(end,end); return r; };
+         /* AC14, and AO-13 of the final read: NOBODY IS CHARGED FOR A DELETED ACCOUNT. The app keeps the button off while a subscription runs, by an answer that can be minutes old; it is asked once more now

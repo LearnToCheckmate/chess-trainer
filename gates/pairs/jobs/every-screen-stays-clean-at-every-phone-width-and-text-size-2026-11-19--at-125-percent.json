@@ -1,0 +1,68 @@
+{
+ "job": "every-screen-stays-clean-at-every-phone-width-and-text-size-2026-11-19",
+ "about": "#557 WB6 (batch 18 B5; the first red of the round of checks, gate 177 on 038e75c3, Thu 24 Dec 2026). At 125 percent text his phone is 300 wide: the lesson card's line 'New to these codes? Two minutes here' ran 12.7 out of its place (it takes two lines now, inside the same 44), 'Smooth top' and 'Combed back' ran into the borders of the menu's five coaches (three over two under 320 wide), the box for a username on Chess.com had 61 for the 74 of its own word (under 320 wide the site has a line of its own over it), and 'Start review' ran out of its button beside 'Back to games' (the way back reads 'Games' under 320 wide). On an iPad, a computer window and a phone at 50 percent Home's coach line, drawn 44 since HM21, lay 2.5 over the tap boxes of Review and Play (the two give it that much of their empty foot; nothing that is drawn moved). And the strength slider's 44 box, which draws a handle of 24 and a line of 6 (LY31), was read as 44 of ink over the words above and under it: gates/drive/layout.js reads it by its handle now, off the app's own rule for it, as it reads every control that paints no box; the last break draws the handle over the words and must be seen. NOT COVERED: gate 178's phones (the other proof file of this day), real iOS fonts, a finger.",
+ "gate": "gates/regress/177-clean-at-every-width-and-text-size.js",
+ "env": {
+  "CT_G177_STATES": "^(home|menu-bottom|lesson-intro|play-setup-bots|review-list-empty|review-summary)$"
+ },
+ "checks": [
+  "TC-R248[a-f] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the-lesson-card",
+   "match": "^TC-R248c notch lesson-intro:"
+  },
+  {
+   "name": "the-menus-coaches",
+   "match": "^TC-R248c notch menu-bottom:"
+  },
+  {
+   "name": "reviews-username-box",
+   "match": "^TC-R248b notch review-list-empty:"
+  },
+  {
+   "name": "the-summarys-foot",
+   "match": "^TC-R248c notch review-summary:"
+  },
+  {
+   "name": "homes-tiles-and-coach-line",
+   "match": "^TC-R248a notch home:"
+  },
+  {
+   "name": "the-strength-slider",
+   "match": "^TC-R248a notch play-setup-bots:"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "his-phone-at-125-percent-as-before",
+   "patch": "breaks/557-wb6-his-phone-at-125-percent-as-before.diff",
+   "why": "the codes line, the five coaches, the username row and the summary's foot are laid out at 300 wide as they were at 375",
+   "mustFailIn": [
+    "the-lesson-card",
+    "the-menus-coaches",
+    "reviews-username-box",
+    "the-summarys-foot"
+   ]
+  },
+  {
+   "name": "the-coach-line-lies-on-the-tiles-again",
+   "patch": "breaks/557-wb6-the-coach-line-lies-on-the-tiles-again.diff",
+   "why": "Home's coach line grows over the tap boxes of Review and Play on a big window",
+   "mustFailIn": [
+    "homes-tiles-and-coach-line"
+   ]
+  },
+  {
+   "name": "the-sliders-handle-reaches-the-words",
+   "patch": "breaks/557-wb6-the-sliders-handle-reaches-the-words.diff",
+   "why": "the handle is drawn 42 across, over 'Strength' and 'Beginner': reading a slider by its handle is no excuse for one that covers words",
+   "mustFailIn": [
+    "the-strength-slider"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

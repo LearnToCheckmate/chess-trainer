@@ -21,7 +21,10 @@ const STUB=()=>{
   const doc={id:'g1',code:'ABCDE',status:'done',moves:['e4','e5','Nf3','Nc6','Bc4','Bc5'],chat:[],tc:null,moveAt:Date.now(),w:{uid:them.uid,name:'Rival',rating:1512},b:{uid:me.uid,name:'Me',rating:1437},result:{winner:'w',reason:'resign'}};
   const watchers=[];const pushes=[];
   const deliver=()=>{const snap=JSON.parse(JSON.stringify(doc));for(const cb of watchers)try{cb(snap);}catch(e){}};
-  const base={ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},
+  /* batch 18 (B31, 24 Dec 2026): what the app saves is there when it loads again, as in gate 103's stand-in. It answered every load with nothing, and since AC15 an account whose document was saved and is
+     then gone is a deleted one: he was signed out 2 s after the finished game came up, and the sign-in card stood where its buttons were (gate 139, which borrows this stand-in, TC-R215m red). */
+  let kept=null;
+  const base={load:async()=>kept,save:async(d)=>{kept=Object.assign({},kept,JSON.parse(JSON.stringify(d||{})));return true;},ready:Promise.resolve(true),onAuth(cb){setTimeout(()=>cb(me),50);return ()=>{};},
     gameJoin:async()=>({id:'g1',color:'b'}),gameWatch(id,cb){watchers.push(cb);setTimeout(deliver,30);return ()=>{};},
     gamePush:async(id,d)=>{pushes.push(JSON.parse(JSON.stringify(d)));Object.assign(doc,d);setTimeout(deliver,20);return true;}};
   window.__vc={doc,pushes,them,deliver,push(d){Object.assign(doc,d);deliver();}};

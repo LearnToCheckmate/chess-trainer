@@ -32,7 +32,18 @@ const GAMES = './great-games.js';
 // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
 // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
 const ROAD = 'x-sent-on';
-const plain = (r) => (r && r.redirected) ? new Response(r.body, { status: r.status, statusText: r.statusText, headers: [...r.headers, [ROAD, '1']] }) : r;
+// the same answer with other words at its head, its body the very stream; null in a browser that refuses a stream, or takes it for a text (an old Safari). A throw leaves r whole: making an answer only points at the
+// stream, and nothing takes hold of it before the new answer's own body is read. So nothing is cloned: fresh hands r out as it is kept, and what plain cannot copy is not kept at all.
+const again = (r, headers) => { try { const n = new Response(r.body, { status: r.status, statusText: r.statusText, headers }); return n.body === r.body ? n : null; } catch (x) { return null; } };
+const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']]) : r;
+// THE BROWSER ASKS FOR THE SET AT EVERY OPENING (batch 18, B29, 24 Dec 2026; the orchestrator found it in Chromium, and the way out; story US-R326, gate 161 TC-WB12t to w). GitHub lets a browser keep a file for
+// ten minutes (max-age=600), and what is kept here carries that word too. So when the app was opened again in the same tab, the page came from here and app.js out of the browser's own memory, which asks nobody:
+// for ten minutes the page of a new build stood beside the app of the one before. What is handed out says no-cache instead (fresh); the body goes on as it comes, unread.
+// ONLY WHILE THE BROWSER COULD TAKE IT FOR FRESH (young, the browser's own sum: max-age against the time since the file's Date). After that it goes out just as it is kept, for Chromium has the compiled app at hand
+// only for an answer out of the store itself (claude/agents/wb15/the-browsers-own-memory.js: Home at 0.17 s with it, at 0.30 without). Part of a file (206), an error, and an answer that hides what it is are never touched.
+const AGE = 'cache-control', ASK = 'no-cache';
+const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
+const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
 const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time
@@ -71,7 +82,11 @@ async function newer(use) {
   if (same.every(Boolean)) return 'same';
   const all = res.map((r, i) => same[i] ? kept[i] : r), whole = Promise.all(all.map((r) => r.clone().blob()));
   whole.catch(() => {});
-  const name = writing = SETS + String(Date.now()).padStart(15, '0');
+  // A NEW SET STANDS BEHIND EVERY OTHER, WHATEVER THE CLOCK SAYS (SS5 of batch 18's final read; TC-WB12y). Its name was the phone's time alone. Where that ran ahead when a build was stored, each later
+  // one sorted before it, was taken for the older and deleted at the next opening: no build got in any more until the real time had passed that moment, and the app was downloaded at every opening for
+  // nothing. (The random part: this worker and the one that takes over from it never write into one set.)
+  const last = (await caches.keys()).filter((k) => k.startsWith(SETS)).reduce((m, k) => Math.max(m, +k.slice(SETS.length) || 0), 0);
+  const name = writing = SETS + String(Math.max(Date.now(), last + 1 + Math.floor(Math.random() * 1000))).padStart(15, '0');
   const stored = Promise.all([caches.open(name), ...all.map((r) => r.clone())]).then(([c, ...r]) => Promise.all(SET.map((u, i) => c.put(u, r[i]))).then(() => c.put(WHOLE, new Response(''))));
   const stays = await stored.then(() => true, () => false);   // a file is stored when its last byte is in
   writing = '';
@@ -114,8 +129,11 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ALERTS /* ON6: who turned alerts on at this phone */ && !k.startsWith(SETS)).map((k) => caches.delete(k))))
-      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET).map((u) => c.delete(u))))   // the worker before this one kept the app here, file by file
-      .catch(() => {}).then(() => self.clients.claim())
+      // What the worker before this one kept here of the app, file by file, and of the pages of text and the great games, is of an older build. The pages stayed (SS1 of batch 18's final read; TC-WB12s): with
+      // no connection the new app showed the old privacy page, for as long as this build was the newest. They are asked for again at once, and nothing waits for that: until they are in, a page with no
+      // connection says that it needs one, which is so. The page of the app asks for them too, as soon as this worker is its own (index.html).
+      .then(() => caches.open(CACHE)).then((c) => Promise.all(['./'].concat(SET, PAGES, GAMES).map((u) => c.delete(u, { ignoreSearch: true }))))
+      .catch(() => {}).then(() => self.clients.claim()).then(() => { keepRest(); })
   );
 });
 
@@ -128,7 +146,7 @@ self.addEventListener('fetch', (e) => {
   if (nav) e.waitUntil(keepRest());
   if (u) {
     const net = () => fetch(e.request, { cache: 'no-cache' });   // nothing kept, or a phone whose cache cannot be read
-    e.respondWith((nav && u === SET[0] ? openApp(e).then((r) => r || net(), net) : fromSet(u).catch(() => null).then((r) => r || net())).catch(() => noNetwork(e.request, url)));
+    e.respondWith((nav && u === SET[0] ? openApp(e).then((r) => r || net(), net) : fromSet(u).catch(() => null).then((r) => r || net())).catch(() => noNetwork(e.request, url)).then(fresh));
   } else if (nav) {
     // A PAGE OF TEXT: the network goes first and is waited for as long as the app is, whole; else the kept copy. The same page again (its ETag) is not downloaded again.
     // where the host shows it as ./privacy, that is the page kept as ./privacy.html (WB15)
@@ -157,7 +175,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
         return res;
-      }))
+      })).then((r) => url.pathname === OWN + GAMES.slice(2) ? fresh(r) : r)   // the great games are of a build too, though they come later
     );
   }
 });

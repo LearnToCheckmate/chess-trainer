@@ -29,7 +29,8 @@
 // CONTROL-RECORD: c3d44714 2026-12-24 total=109 red=9 scope=trial:c70e3511787d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23.json, break one-title-for-every-door: the pop-up says Sign in to scan a board whichever tile opened it - red: TC-AC8b; the real code (bundle 0f33e241e03b) 109 of 109 in the same run
 // CONTROL-RECORD: c3d44714 2026-12-24 total=109 red=39 scope=trial:ca93895540a8 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23.json, break the-reason-back-in-the-pro-card: a locked style and the Coach put the reason last again, in gold inside the Pro card - red: TC-AC8f, TC-AC8g, TC-AC8h; the real code (bundle 0f33e241e03b) 109 of 109 in the same run
 // CONTROL-RECORD: c3d44714 2026-12-24 total=109 red=39 scope=trial:3f7284495cdd how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/friends-nearby-and-tournaments-get-the-small-sign-in-pop-up-2026-12-23.json, break the-reason-sells-pro: the reason says Upgrade to use Playful and Medieval, or Unlock Pro, though Pro is not on sale - red: TC-AC8f, TC-AC8g, TC-AC8h; the real code (bundle 0f33e241e03b) 109 of 109 in the same run
-const L=require('../lib');const H=require('../drive/home'),P=require('../drive/play');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const H=require('../drive/home'),P=require('../drive/play');const {standIn}=require('../drive/stand-in-account');
 const CELLS=[{tag:'kunal761',geo:'kunal761',ins:null},{tag:'se',geo:'se',ins:null},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
 const ONLY=(process.env.CT_G439_CELLS||'').split(',').filter(Boolean);
 const STUB=(cfg)=>{const me={uid:'u-ac8',name:'Test Player',email:'test.player@example.test',photo:''};
@@ -76,7 +77,7 @@ const account=async b=>{await b.home();await b.page.evaluate(()=>{const x=[...do
 const LOCKS=[{k:'a locked style',names:/^Playful\b/,ends:/\bPro is coming\.$/,go:async b=>{await H.states['home-look'](b);await tapWords(b,'^Style','[data-ct="look"] button',600);await tapWords(b,'Bright, rounded and friendly','button',700);}},
   {k:'the Coach, its free looks used',names:/\byour coach\u2019s plan\b/,ends:/\bPro is coming\. Coach mode in New game and your reviews stay free\.$/ /* RE-KEYED batch 18 HM22 (B4-09): it said "the Coach" and ended with Pro is coming, and a player could think Coach mode was gone too */,go:async b=>{await b.home();await tapWords(b,'^\\u{1F393} .*(open|PRO)$','button',900);}}];
 async function launch(cell,name,cfg,store){const b=await L.launch(Object.assign({geo:cell.geo,name,store:Object.assign({ct_pool:'3'},store||{})},cell.ins?{realInsets:cell.ins}:{}));
-  await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(700);return b;}
+  await standIn(b.ctx,STUB,cfg);await b.open();await b.settle(700);return b;}
 L.run(async()=>{
   for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;const ins=(cell.ins||'0,0,0,0').split(',').map(Number);   // top, bottom, left, right
     { const b=await launch(cell,'g439-'+cell.tag+'-out',{user:false});let up=true;try{await P.states['setup'](b);await b.settle(300);}catch(e){up=false;L.note('New game: '+String(e&&e.message||e).split('\n')[0]);}

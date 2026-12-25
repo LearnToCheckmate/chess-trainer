@@ -8,7 +8,7 @@
 // seen in a real browser that day:
 //  1. A game reviewed while "Is X your account?" stood unanswered gave no drill card and no Brilliant (RV33 asks for that), and his Yes brought none: 0 before, 0 after, 1 only once the same game
 //     was opened again. It reaches his own phone, whose own name was not in the import box on 21 Dec.
-//  2. A game between two listed accounts was taken from whichever account comes first by name. He beat a player he follows: at the first open the card read "vs jsmiller1112 WON", and after the
+//  2. A game between two listed accounts was taken from whichever account comes first by name. He beat a player he follows: at the first open the card read "vs jfiddler1112 WON", and after the
 //     app was closed and opened, nothing else done, "vs dukekarlcountisouard99 (not mine) LOST": the store (IndexedDB) reads back in the order of the names. Its review said YOU of the other
 //     player and "That blunder cost you", it was missing under his own chip and under Won, and it fed no drill.
 // WHAT IT ASSERTS:
@@ -29,7 +29,8 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=44 red=14 scope=trial:46eb2355ce23 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23.json, break the-order-of-the-store-picks-the-side: a game two listed accounts hold is taken from whichever account the store reads first: his win reads as the other player's loss from the second opening on - red: TC-RV65-b, TC-RV65-c, TC-RV65-d, TC-RV65-e; the real code (bundle 6cb62b4e2b67) 44 of 44 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=44 red=4 scope=trial:d12da7bcce98 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23.json, break what-a-review-finds-does-not-wait: a review made while the question about its account stands leaves nothing behind, so his Yes brings nothing - red: TC-RV65-i; the real code (bundle 6cb62b4e2b67) 44 of 44 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=44 red=3 scope=trial:56d532cd10b9 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/a-game-is-his-when-one-of-its-players-is-him-and-its-drill-cards-wait-for-his-yes-2026-12-23.json, break the-other-players-counts-stay: a review an older build counted for the other player keeps those counts under his name and never reaches his drill - red: TC-RV65-e; the real code (bundle 6cb62b4e2b67) 44 of 44 in the same run
-const L=require('../lib');const R=require('../drive/review');const fs=require('fs'),path=require('path');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const R=require('../drive/review');const {standIn}=require('../drive/stand-in-account');const fs=require('fs'),path=require('path');
 const ONLY=(process.env.CT_G507_ONLY||'A,B,C,D,E,F,G,H,N').split(','),GEOS=(process.env.CT_G507_GEOS||'kunal761,se,w812h375,w1280h800').split(',');
 const T='TC-RV65-',NAME={kunal761:'375x761',se:'320x568',w812h375:'812x375',w1280h800:'1280x800'};
 // ── two accounts on his list: his own, and a player he follows whose name comes first ──
@@ -54,7 +55,7 @@ const pools=(b)=>b.page.evaluate(()=>{const g=(k)=>{try{return JSON.parse(localS
   return {mis:m.length,bril:x.length,sides:[...new Set(m.concat(x).map(c=>String(c.fen).split(' ')[1]))].join(''),wait:g('ct_acctwait')?Object.keys(g('ct_acctwait')):[]};});
 const until=async(b,ms,f)=>{const t=Date.now();for(;;){const v=await f().catch(()=>null);if(v)return v;if(Date.now()-t>ms)return null;await b.settle(250);}};
 const stub=(b)=>b.ctx.route(/api\.chess\.com|lichess\.org/,(r)=>r.fulfill({status:404,contentType:'application/json',body:'{}'}));
-const start=async(geo,name,store,init)=>{const b=await L.launch(L.geoOpts({geo,dev:false,name:'g507'+name,store,...(geo==='w812h375'?{realInsets:'0,21,47,47'}:{})}));await stub(b);if(init)await b.ctx.addInitScript(init[0],init[1]);await b.open();return b;};
+const start=async(geo,name,store,init)=>{const b=await L.launch(L.geoOpts({geo,dev:false,name:'g507'+name,store,...(geo==='w812h375'?{realInsets:'0,21,47,47'}:{})}));await stub(b);if(init)await standIn(b.ctx,init[0],init[1]);await b.open();return b;};
 const list=async(b)=>{await b.tile('Review');await b.page.waitForSelector('[data-ct="game-row"]',{timeout:15000});await b.settle(700);};
 const again=async(b)=>{await b.page.reload({waitUntil:'domcontentloaded'});await b.page.waitForFunction(()=>{const r=document.getElementById('root');return !!r&&(r.innerText||'').length>40;},null,{timeout:30000});await b.settle(700);await list(b);};   // the app closed and opened
 const review=async(b,i)=>{await b.page.locator('[data-ct="game-names"]').nth(i||0).click();await b.page.waitForSelector('[data-ct="rev-summary"]',{timeout:60000});await b.settle(500);

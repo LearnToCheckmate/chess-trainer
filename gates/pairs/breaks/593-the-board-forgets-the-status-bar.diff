@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab53b4ed..ccebd02b 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14926,7 +14926,7 @@ function AppMain(){
+   const wideMemRef=useRef(null);
+   let _sideways=vp.w>vp.h;if(wideMemRef.current!==null&&Math.abs(vp.w-vp.h)<=Math.round(Math.min(vp.w,vp.h)*0.04))_sideways=wideMemRef.current;wideMemRef.current=_sideways;
+   const wide=_sideways&&(vp.w-RAIL-48)>=Math.min(360,Math.round(vp.h*0.75));   // one sidebar + board; board fills the rest
+-  const padSide=wide&&vp.h>=600,sideBar=(padSide&&!safeFake)?safeTop:0;SIDE_BAR=sideBar;   /* batch 18 LY39 (his A on question 284): an iPad held sideways, or a computer's window - the one right column of every screen with a board (PAD_SIDE_CSS). A phone held sideways is under 500 tall and has none of it */
++  const padSide=wide&&vp.h>=600,sideBar=0;SIDE_BAR=sideBar;   /* batch 18 LY39 (his A on question 284): an iPad held sideways, or a computer's window - the one right column of every screen with a board (PAD_SIDE_CSS). A phone held sideways is under 500 tall and has none of it */
+   const padUp=!wide&&isPadUp(vp.w,vp.h);   /* batch 18 LY37 (his A on question 282): an upright iPad, or a window as tall and as wide as one - the one rule for a screen with a board (PAD_UP_CSS) */
+   /* #554 seat B4, AUD-L13 (jobs/a-lesson-note-taller-than-its-box-scrolls-in-a-three-line-window-aud-l13-2026-12-01): IN A DEMO THE NOTE TAKES THE
+      SLACK THE MOVES PANEL ALREADY HAS, AND NOTHING ELSE. On an upright phone the board is as wide as the screen, so the panel under it (#372's

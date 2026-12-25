@@ -128,13 +128,13 @@ const withFaces=(bands,faces)=>{let bs=bands.map(x=>[x[0],x[1]]);for(const [a,z]
 const PGN77=`[Event "Live Chess"]
 [Site "Chess.com"]
 [Date "2026.09.01"]
-[White "Jsmiller1112"]
+[White "Jfiddler1112"]
 [Black "DukeKarlCountIsouard99"]
 [Result "1-0"]
 [TimeControl "600"]
 
 1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0`;
-const ACCT77=(u,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn:PGN77,white:'Jsmiller1112',black:'DukeKarlCountIsouard99',wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
+const ACCT77=(u,wr)=>({ct_acctask_swept:'1',ct_accts:['cc:'+u],ct_acctgames:{['cc:'+u]:[{src:'cc',acct:u,pgn:PGN77,white:'Jfiddler1112',black:'DukeKarlCountIsouard99',wr,tc:'blitz',date:Date.now()-86400000}]},ct_pool:'3',ct_bril_reset_v1:'1'});
 const DRSEED={mistakes:null,brilliant:null};   // filled by PHASE 1 with the app's own capture
 const DRCARD={mistakes:null,brilliant:null};
 const WRONG={w:'a2a3',b:'a7a6'};
@@ -255,7 +255,7 @@ L.run(async()=>{
   PROMOTED77.push(...PROMOTED77D);
   // PHASE 1 [#549 item (21)]: the app captures the drill cards. Its own two assertions, so an empty harvest is a RED and never a quiet
   // "no drill states" (CLAUDE.md, "before asserting a property of a collection, assert the collection is non-empty").
-  for(const [k,u,wr,key] of [['mistakes','dukekarlcountisouard99','loss','ct_mymistakes'],['brilliant','jsmiller1112','win','ct_mybrilliancies']]){
+  for(const [k,u,wr,key] of [['mistakes','dukekarlcountisouard99','loss','ct_mymistakes'],['brilliant','jfiddler1112','win','ct_mybrilliancies']]){
     if(ONLY77.length&&!ONLY77.some(x=>x.indexOf('drill '+k)===0))continue;
     cards.push(ST.play('PHASE 1 '+k,async()=>{
     let got=[],err=null;const b=await L.launch({geo:L.geoKey({w:375,h:730,safe:''}),name:'eb-capture-'+k,store:ACCT77(u,wr)});

@@ -1,0 +1,12 @@
+diff --git a/functions/alerts.js b/functions/alerts.js
+index e37bb1ec..ee8fb512 100644
+--- a/functions/alerts.js
++++ b/functions/alerts.js
+@@ -106,3 +106,2 @@ function requestWords(username) {
+ async function reach(store, from, to, code) {
+-  if (await store.blocked(from, to)) return {why: "blocked"};
+   const f = await store.friend(from, to);
+@@ -171,3 +170,2 @@ async function onRequest(store, id, req, on) {
+   const d = await store.tokens(to); if (!list(d, "ask").length) return {sent: 0, why: "off"};
+-  if (await store.blocked(from, to)) return {sent: 0, why: "blocked"};
+   if (!(await store.underLimit(countOf("asks", from), ASK_PER_DAY))) return {sent: 0, why: "cap-from"};

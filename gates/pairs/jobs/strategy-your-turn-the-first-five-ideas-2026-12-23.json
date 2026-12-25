@@ -132,6 +132,15 @@
     "open files, his phone",
     "the opposition, his phone"
    ]
+  },
+  {
+   "name": "a-strip-of-the-empty-box-looks-out-sideways",
+   "patch": "breaks/585-a-strip-of-the-empty-box-looks-out-sideways.diff",
+   "why": "sideways a bubble of four lines ends 8 points above the foot of the box under it, so a strip of that box's empty frame looks out under the bubble",
+   "mustFailIn": [
+    "open files, sideways",
+    "the opposition, sideways"
+   ]
   }
  ],
  "timeoutSec": 900

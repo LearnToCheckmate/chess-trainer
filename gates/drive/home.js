@@ -14,10 +14,10 @@
 //
 // STATES:
 //   home                  fresh store, the overlay scrolled to the top (Daily 3, NEW HERE, four tiles, the 🎓 coach line at the fold)
-//   home-bottom           the overlay scrolled to its end (coach line, Colours & pieces, Style, the Build line, the 🎬/💬 over them)
+//   home-bottom           the overlay scrolled to its end (coach line, Colours & pieces, Style, the Build line, the 🎬 over them)
 //   home-wave             👋 tapped: the Sign in / account sheet
 //   home-gallery          🎬 tapped: the Preview gallery (dev)
-//   home-feedback         💬 tapped: the feedback sheet
+//   home-feedback         Report a problem tapped: its sheet (HM26, batch 18: it was the 💬 button)
 //   home-daily3-fresh     Daily 3 tapped with nothing done and no last lesson: a new player's first opening lesson since #557 HM11 (it went to Discover). Since batch 18 LS31 a
 //                         brand new player's first lesson is First steps, the course; this state says he knows how the pieces move (ct_firststeps k:1), so it is the
 //                         opening lesson it was
@@ -45,6 +45,11 @@
 // Tactics board, the lesson) would otherwise run in that colour set
 const KEYS=['ct_lastlesson','ct_daily3','ct_daily','chesstrainer.progress.v1','ct_train','ct_learnprog','ct_coachtier','ct_streakdismiss','ct_theme','ct_pieceSet','ct_depth','ct_firststeps' /* LS31: the place in First steps decides what the New here card and Next open */];
 const KNOWS={ct_firststeps:{l:0,s:0,d:[],k:1}};   // LS31: he has said that he knows how the pieces move, so a new player's cards open his first opening, as before the course
+// #557, 24 Dec 2026 (gate 545 (y), gate 49 block G): WHAT ELSE SAYS THAT HE KNOWS, with nothing learned and no puzzle solved. LINKED: an account of his with one game. played(): one game finished here, the row as the
+// app's own hereRow makes it. The names are invented.
+const ACCT='cc:example-player',MOVES='1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d3 d6',PGN=(w,b,r)=>'[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+r+'"]\n\n'+MOVES+' '+r;
+const LINKED={ct_ccuser:'example-player',ct_accts:[ACCT],ct_acctasked:{[ACCT]:1},ct_acctask_swept:'1',ct_acctgames:{[ACCT]:[{src:'cc',acct:'example-player',pgn:PGN('example-player','sample-opponent','1-0'),white:'example-player',black:'sample-opponent',wr:'win',tc:'rapid',date:Date.UTC(2026,10,3,18)}]}};
+const played=()=>({ct_pasted:[require('../engine-extract').hereRow(PGN('You','Pip','1-0'),'c','w',Date.now())]});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 async function setStore(b,obj){await b.page.evaluate((o)=>{for(const k in o){if(o[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]));}},obj);await b.open();}
@@ -104,7 +109,7 @@ S['home']=async(b)=>{await fresh(b);};
 S['home-bottom']=async(b)=>{await fresh(b);await scrollHome(b,'end');};
 S['home-wave']=async(b)=>{await fresh(b);await tapTitle(b,'Sign in',600);};
 S['home-gallery']=async(b)=>{await fresh(b);await tapTitle(b,'Preview gallery (dev)',600);};
-S['home-feedback']=async(b)=>{await fresh(b);await tapTitle(b,'Send feedback to Claude',600);};
+S['home-feedback']=async(b)=>{await fresh(b);await scrollHome(b,'end');await b.tapCt('home-problem',600);};
 S['home-daily3-fresh']=async(b)=>{await fresh(b,KNOWS);await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
 S['home-daily3-lesson']=async(b)=>{await fresh(b,{ct_daily3:{date:today(),lesson:1,puz:0}});await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
 S['home-daily3-continue']=async(b)=>{await fresh(b,{ct_lastlesson:'0'});await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,1200);};
@@ -140,7 +145,7 @@ S['discover-back']=async(b)=>{await S['discover-openings'](b);await tapAria(b,/^
 // player does not have (it is their account then), so it is a signed-out state like menu.js's menu-signin: sweep.js reports its Playful runs
 // (the Pro stand-in, signed in) as N/A instead of a locator timeout.
 const signedOut=['home-wave','home-style'];   // home-style taps a Pro style (Look and feel -> Style; the Style chip until #555) as a player WITHOUT Pro (the account sheet's upgrade message); for the Pro stand-in the chip switches the skin, so it is N/A there too
-module.exports={signedOut,states:S,fresh,setStore,coachDoor,COACH_LINE,COACH_DOOR,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
+module.exports={signedOut,states:S,fresh,KNOWS,LINKED,played,setStore,coachDoor,COACH_LINE,COACH_DOOR,overlay,scrollHome,scrollBox,scrollTo,tapBtn,tapAria,tapTitle,tapCtScroll,btnRects,textNodes,today,
   notes:'Home is a fixed overlay (zIndex 500, overflowY auto) over Discover: measure its scroll with overlay(b), not lib over(). '+
         'The 🎬/💬 buttons are fixed zIndex 9997 and exist only while Home is up; 👋 is button[title="Sign in"]. Discover is reached by the Discover tile; '+
         'its lists scroll the document (scrollBox/scrollTo). States reset ct_lastlesson/ct_daily3/puzzle progress so the card set is deterministic.'};

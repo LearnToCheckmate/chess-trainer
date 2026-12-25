@@ -1,0 +1,95 @@
+{
+ "job": "online-play-stays-fair-when-a-line-drops-2026-12-24--the-screen",
+ "about": "PL18 (#557, batch 18 B34), the second file of jobs/online-play-stays-fair-when-a-line-drops-2026-12-24: block screen of gate 622: the app in a browser with a stand-in cloud whose answer to a move can be held or be a refusal: the words while a move waits for the line and when it came too late, the other's clock standing still meanwhile, the board and the card afterwards.",
+ "gate": "gates/regress/622-online-play-stays-fair-when-a-line-drops.js",
+ "env": {
+  "CT_G622_ONLY": "screen"
+ },
+ "checks": [
+  "TC-PL18"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^screen kunal761 ",
+   "env": {
+    "CT_G622_GEO": "kunal761"
+   }
+  },
+  {
+   "name": "se",
+   "match": "^screen se ",
+   "env": {
+    "CT_G622_GEO": "se"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-waiting-move-says-nothing",
+   "patch": "breaks/622-a-waiting-move-says-nothing.diff",
+   "why": "chess.jsx: the look does not say that a move of his is waiting for the line, so no words come",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-refused-move-is-told-as-a-lost-line",
+   "patch": "breaks/622-a-refused-move-is-told-as-a-lost-line.diff",
+   "why": "chess.jsx: a move that is refused because the game was over is told as one that the connection lost, which is false",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "leave-leaves-the-offer",
+   "patch": "breaks/622-leave-leaves-the-offer.diff",
+   "why": "chess.jsx: Cancel under a waiting invite and Leave under an offered rematch close his own watch alone, as they did",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-game-he-never-saw-is-rated",
+   "patch": "breaks/622-a-game-he-never-saw-is-rated.diff",
+   "why": "chess.jsx: a rematch that ended on time before he had made a move is counted in his rating",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-late-match-takes-his-friends-place",
+   "patch": "breaks/622-a-late-match-takes-his-friends-place.diff",
+   "why": "chess.jsx: a match that comes after he has made a game for a friend takes that game's place on his screen, as it did",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-closed-app-forgets-its-game",
+   "patch": "breaks/622-a-closed-app-forgets-its-game.diff",
+   "why": "chess.jsx: opened again the app does not look for the game he was in, as it was: his clock runs and Home has not a word of it",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "the-second-game-on-the-first-ones-board",
+   "patch": "breaks/622-the-second-game-on-the-first-ones-board.diff",
+   "why": "chess.jsx: from one game over days to another with as many moves the board is not laid out again, as it was: the first one's pieces under the second one's names",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  },
+  {
+   "name": "a-friendship-is-told-as-a-request",
+   "patch": "breaks/622-a-friendship-is-told-as-a-request.diff",
+   "why": "chess.jsx: the button Friend does not look at the answer, as it was: two who have just become friends read that a request is sent",
+   "mustFailIn": [
+    "kunal761"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6944,7 +6944,7 @@
+ const WEAK_FEW=5;
+ const usualScore=(P,side)=>{const o={g:0,s:0};for(const k of Object.keys((P&&P.byBucket)||{}))if(k[0]===side){const b=P.byBucket[k];o.g+=b.games;o.s+=b.win+0.5*b.draw;}return o.g?o.s/o.g:0;};
+ const weakGroup=(P,ks)=>Object.keys((P&&P.byBucket)||{}).filter(k=>!ks||ks.includes(k)).map(k=>{const b=P.byBucket[k];return {k,side:k[0],games:b.games,score:(b.win+0.5*b.draw)/b.games};}).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0]||null;
+-const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW&&x.score<usualScore(P,x.side)).sort((a,b)=>a.score-b.score)[0];
++const weakSpot=(P,spots)=>{const s=(spots||[])[0],o=s?null:((P&&P.openings)||[]).filter(x=>x.games>=WEAK_FEW).sort((a,b)=>a.score-b.score)[0];
+   return s?{name:s.name,op:s.op,score:s.score/100,games:s.n}:o?{name:o.name,op:o.name,score:o.score,games:o.games}:null;};
+ const spotTally=(a)=>{const o={n:a.length,w:0,d:0,l:0};for(const r of a){if(r.res==='win')o.w++;else if(r.res==='draw')o.d++;else o.l++;}o.score=o.n?100*(o.w+o.d/2)/o.n:0;return o;};
+ const spotMid=(v)=>{const a=v.filter(x=>typeof x==='number').sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null;};   // the middle one: half are above it and half below

@@ -1,8 +1,9 @@
 'use strict';
 // GEOMETRY [batch 18 B7, LY38]: the three upright iPads his answer is closed on - 820x1180, 768x1024, 1024x1366 - the first of them also from its Home Screen icon (real insets 24 and 20),
-// and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change.
+// and his phone (375x761 with ct_safe 51,31, R19) and the narrowest (320x568), which must not change. A page is opened once at 820x1180 and read there, and then given the size of 768x1024, of 1024x1366
+// and of his phone (375x761, no insets) and read again when it stands (gates/drive/settle.js): 24 Dec 2026, opening each of them anew took twelve minutes. Fresh pages at another size: the parts below.
 // INPUT SPACE [#555 B2, jobs/widen-the-input-space part 4a: every gate header states the input space it covers AND the part it never visits].
-//   VISITS (all of them at 820x1180, 768x1024, 1024x1366 and 375x761; six at 820x1180 from the Home Screen icon and five at 320x568, see PART): Home for a new player and with a game in progress; Discover; the Openings and the Endgames list; New game (against the computer, online, the players' list); Puzzles' journey;
+//   VISITS (all of them at 820x1180, 768x1024, 1024x1366 and 375x761; six at 820x1180 from the Home Screen icon, eight on his phone and five at 320x568 as fresh pages, see PART): Home for a new player and with a game in progress; Discover; the Openings and the Endgames list; New game (against the computer, online, the players' list); Puzzles' journey;
 //   Review's list with games and with none (Add games); a review's summary; Your coach; the menu; Look and feel; the sign-in sheet; his own feedback sheet; Achievements; Review's More sheet and a
 //   lesson's. NEVER VISITS: the three pages only a signed-in player reaches (Friends, Play nearby, Tournaments), Alerts, Welcome, the scan's own page, the sheets of choice inside a trainer,
 //   a lesson's own pages (gate 591 has the boards), larger system text, the split view of two apps, iOS Safari's own fonts and its own way of drawing `zoom`.
@@ -35,9 +36,11 @@
 // CT_G592_GEOS, CT_G592_SCREENS narrow a run (a part, never the suite); CT_G592_KEEP=<folder> keeps a picture and a dump of every page.
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),H=require('../drive/home'),M=require('../drive/menu');
+const REST=require('../drive/settle');
 const PADS=['w820h1180','w768h1024','w1024h1366','w820h1180r'],PHONES=['kunal761','se'],INS={w820h1180r:'24,20'};
+const TURNED={w768h1024:[768,1024],w1024h1366:[1024,1366],phone:[375,761]};   // read on the page of 820x1180, given that size; by a fresh page when a run asks for them without it ('phone': kunal761's size)
 const GEOS=(process.env.CT_G592_GEOS||PADS.concat(PHONES).join(',')).split(',').filter(Boolean),ONLY=(process.env.CT_G592_SCREENS||'').split(',').filter(Boolean),KEEP=process.env.CT_G592_KEEP||'',TAG=process.env.CT_G592_TAG||'';
-const PART={w820h1180r:['home','discover','newgame','coach','roadmap','summary'],se:['home','discover','newgame','menu','revlist']};   // the Home Screen icon and the narrowest phone read these; every other size reads them all
+const PART={w820h1180r:['home','discover','newgame','coach','roadmap','summary'],se:['home','discover','newgame','menu','revlist'],kunal761:['home','discover','openings','newgame','roadmap','revlist','summary','lessonmore']};   // what the Home Screen icon and the two phones read on fresh pages; every other size reads them all
 const WIDE=680,LEAST=14;const r1=(v)=>Math.round(v*10)/10;
 
 // everything the assertions read, in one look at the page
@@ -103,8 +106,9 @@ const SCREENS={
   menu:{open:async b=>{await M.states['menu-discover'](b);},has:[/^Menu$/,/^Account$/i],kind:'grown'},
   look:{open:async b=>{await M.states['menu-look'](b);},has:[/^Look and feel$/,/^Pieces?/i],kind:'grown'},
   signin:{open:async b=>{await H.states['home-wave'](b);},has:[/Google/],kind:'grown'},
-  feedback:{dev:true,open:async b=>{await M.states['feedback-home'](b);},has:[/^Send feedback$/],kind:'grown'},
+  feedback:{dev:true,open:async b=>{await M.states['feedback-home'](b);},has:[/^Report a problem$/] /* RE-KEYED batch 18 HM26: it was Send feedback */,kind:'grown'},
   badges:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapCt('prog-toggle',400);await b.tapText(/^Achievements$/,{wait:700});},has:[/^Achievements$/],kind:'grown',top:/^Achievements$/},
+  week:{own:true,open:async b=>{await b.home();await b.tile('Review');await b.settle(700);await b.tapCt('prog-toggle',800);},has:[/^Your week$/,/^What you practiced$/,/^Best streak$/],kind:'grown',top:/^Your week$/},   // HM25 (batch 18, B38): the page that line opens
   revmore:{own:true,open:async b=>{await R.openOwn(b,'wonW',{as:'opera'});await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-more',500);},has:[/^Flip board$/,/^Menu and settings$/],kind:'grown'},
   lessonmore:{open:async b=>{await D.states['demo-m4'](b);await D.tapBtn(b,/^More for this lesson$/,600);},has:[/^Menu and settings$/],kind:'grown'},
 };
@@ -144,16 +148,14 @@ module.exports={READ,SCREENS,own};
 const show=(a,n)=>a.slice(0,n||6);
 if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length+PHONES.length)L.note('CT_G592_*: '+GEOS.join(',')+' '+(ONLY.join(',')||'every page')+' - a part, never the suite');
   if(ONLY.includes('lists')||(!ONLY.length&&GEOS.includes('w820h1180')))await lists();
-  for(const geo of GEOS){const names=Object.keys(SCREENS).filter(k=>ONLY.length?ONLY.includes(k):(!PART[geo]||PART[geo].includes(k))),phone=PHONES.includes(geo),real=/r$/.test(geo);let pages=0;if(!names.length)continue;
-    const groups=[];for(const n of names){const s=SCREENS[n],k=s.own?'own':s.dev?'dev':'new';const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
-    for(const gr of groups){const s0=SCREENS[gr.n[0]];const b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
-      let first=true;for(const n of gr.n){const S=SCREENS[n],T=geo+' '+n+': TC-LY38';let o=null,err=null;const e0=b.errs.length;try{if(first){await b.open();first=false;}else await b.open();b._ctReview=null;await S.open(b);await b.settle(600);o=await b.page.evaluate(READ);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);first=false;}
-        if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}
+  const turn=GEOS.includes('w820h1180')?Object.keys(TURNED).filter(g=>GEOS.includes(g==='phone'?'kunal761':g)):[],pages={};let b=null;
+  // one page's checks at one size, over the reading o; e0: how many app errors there were before it
+  const one=(geo,n,o,err,e0)=>{const S=SCREENS[n],T=geo+' '+n+': TC-LY38',phone=PHONES.includes(geo)||geo==='phone',real=/r$/.test(geo);
         const miss=o?S.has.filter(re=>!o.txt.some(x=>re.test(x.t))):S.has;
-        if(!L.say(!err&&!!o&&!miss.length&&o.txt.length>=4,T+'a DENOMINATOR the page is up, '+(o?o.txt.length:0)+' runs of words on it'+(miss.length?'; not found: '+miss.join(' '):'')+(err?' ('+err+')':''),o&&{page:o.page,words:o.txt.map(x=>x.t).slice(0,20)}))continue;
-        pages++;
+        if(!L.say(!err&&!!o&&!miss.length&&o.txt.length>=4,T+'a DENOMINATOR the page is up, '+(o?o.txt.length:0)+' runs of words on it'+(miss.length?'; not found: '+miss.join(' '):'')+(err?' ('+err+')':''),o&&{page:o.page,words:o.txt.map(x=>x.t).slice(0,20)}))return;
+        pages[geo]=(pages[geo]||0)+1;
         if(phone){L.say(o.pad===null&&!o.sheet&&o.marks===0&&!o.grown.length&&!o.home,T+'j a phone has none of it: no mark, no sheet, nothing drawn larger',{pad:o.pad,sheet:o.sheet,marks:o.marks,grown:o.grown,home:o.home});
-          L.say(b.errs.length===e0,T+'k no app error',b.errs.slice(e0,e0+3));continue;}
+          L.say(b.errs.length===e0,T+'k no app error',b.errs.slice(e0,e0+3));return;}
         const T0=o.txt.filter(x=>!x.head&&!x.bar),small=o.txt.filter(x=>x.fs<LEAST-0.05),odd=o.txt.filter(x=>x.h/x.fs<0.95||x.h/x.fs>1.75);
         L.say(!small.length&&!odd.length,T+'b every word is '+LEAST+' points or more on the glass ('+o.txt.length+' read, the smallest '+Math.min(...o.txt.map(x=>x.fs))+')'+(odd.length?', and '+odd.length+' are painted at another size than their type says':''),show(small.length?small:odd,8));
         const room=o.foot-Math.max(o.under,real?24:0),used=(o.to-o.from)/room,shown=!o.scr.length;
@@ -178,7 +180,15 @@ if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length
           L.say(!!l&&!!r&&Math.abs(l.h-44)<=0.6&&Math.abs(r.h-44)<=0.6&&!!t&&Math.abs((t.l+t.r)/2-o.vw/2)<=2,T+'i its top row spans the screen: "'+(l&&l.n)+'" at '+(l&&l.l)+', "'+(t&&t.t)+'" in the middle, "'+(r&&r.n)+'" to '+(r&&r.r)+' of '+o.vw+', 44 tall',c);
           if(S.most&&/^w820h1180/.test(geo))L.say(!!g&&g.z>=1.5,T+'i about 60 percent larger ('+(g&&g.z)+' times)',g);}
         if(S.kind==='road')L.say(!!o.road&&o.road.w>=o.vw-26&&o.road.l>=0&&o.road.r<=o.vw+0.5,T+'k the map fills the width: '+(o.road?o.road.l+' to '+o.road.r+' of '+o.vw:'no map found'),o.road);
-        L.say(b.errs.length===e0,T+'k no app error',b.errs.slice(e0,e0+3));}
+        L.say(b.errs.length===e0,T+'k no app error',b.errs.slice(e0,e0+3));};
+  const look=async(geo,n,err,e0)=>{let o=null;try{o=await b.page.evaluate(READ);}catch(e){err=err||String(e&&e.message||e).split('\n')[0].slice(0,200);}
+    if(KEEP){try{fs.mkdirSync(KEEP,{recursive:true});await b.page.screenshot({path:path.join(KEEP,TAG+geo+'-'+n+'.png')});fs.writeFileSync(path.join(KEEP,TAG+geo+'-'+n+'.json'),JSON.stringify(o));}catch(e){}}one(geo,n,o,err,e0);};
+  for(const geo of GEOS){if(turn.includes(geo))continue;const names=Object.keys(SCREENS).filter(k=>ONLY.length?ONLY.includes(k):(!PART[geo]||PART[geo].includes(k))),real=/r$/.test(geo),t0=Date.now(),also=geo==='w820h1180'?turn:[];if(!names.length)continue;
+    const groups=[];for(const n of names){const s=SCREENS[n],k=s.own?'own':s.dev?'dev':'new';const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
+    for(const gr of groups){const s0=SCREENS[gr.n[0]];b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
+      for(const n of gr.n){let err=null,e0=b.errs.length;try{await b.open();b._ctReview=null;await SCREENS[n].open(b);await b.settle(600);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
+        await look(geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;const w=await REST.stand(b,...TURNED[g]);await look(g,n,/^no answer|closed|crash/i.test(w)?w:null /* the glow on Puzzles' journey beats four times, for nine seconds: nothing on the page moves by it, so it is read all the same */,e0);}if(also.length)await REST.stand(b,820,1180);}
       await b.close();}
-    L.say(pages===names.length,geo+': TC-LY38a DENOMINATOR '+pages+' of '+names.length+' pages were read');}
+    for(const g of [geo].concat(also))L.say((pages[g]||0)===names.length,g+': TC-LY38a DENOMINATOR '+(pages[g]||0)+' of '+names.length+' pages were read');
+    L.note(geo+(also.length?' and, turned to, '+also.join(', '):'')+': '+Math.round((Date.now()-t0)/1000)+' seconds');}
 },'G592');

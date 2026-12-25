@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 177eb833..45f55e6d 100644
+index bce9d68..d7978c8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6863,3 +6863,3 @@ const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.na
- function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;if(typeof k==='function')return r=>r.side===side&&k(gamesLook(r));
--  if(!LESSON_MET[op.name])return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
-+  if(false)return spotLessons(openings).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
+@@ -6920,3 +6920,3 @@ const lessonPlace=(op)=>!!op&&!op.fen&&Array.isArray(op.line)&&(LESSON_MET[op.na
+ function lessonMet(op,openings){const k=lessonPlace(op),side=op&&op.side==='b'?'b':'w';if(!k)return null;
+-  if(!LESSON_MET[op.name])return spotLessons(openings).concat(LESSON_FOE).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
++  if(false)return spotLessons(openings).concat(LESSON_FOE).some(l=>l.name===op.name)?r=>r.side===side&&(gameLesson(r,openings)||{}).name===op.name:null;
    const at=gamesLook({k:'lesson:'+op.name,side,sans:op.line.slice(0,k)}).all[k-1];return at?r=>r.side===side&&gamesLook(r).all.indexOf(at)>=0:null;}

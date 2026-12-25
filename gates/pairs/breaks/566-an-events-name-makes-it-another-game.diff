@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -6810,7 +6810,7 @@
+ /* ANOTHER GAME THAN CHESS IS NO GAME OF HIS HERE (the final read, 24 Dec 2026): twelve lost games of King of the Hill made a trouble spot in the Italian. Lichess names the kind in the text of every game
+    ([Variant "Standard"] is chess); of Chess.com's the site itself says what a game is (rules), and that stands above everything: a club's match called Friends of Chess960 is chess. Where a stored game has no
+    such word, the event's name says it, or how the game was lost. A game from a set-up position has a [FEN] and is left out by that (hisGame). */
+-const gamesChess=(g)=>{if(g&&g.rules)return g.rules==='chess';const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if(/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
++const gamesChess=(g)=>{if(g&&g.rules&&g.rules!=='chess')return false;const t=String((g&&g.pgn)||''),v=/\[\s*Variant\s+"\s*([^"]*?)\s*"/i.exec(t),kind=v?v[1]:'';if(/^(kingofthehill|threecheck|bughousepartnerlose)$/.test((g&&g.wr)||''))return false;
+   return kind?/^(standard|chess|normal)$/i.test(kind):!/\[\s*Event\s+"[^"]*(king of the hill|(three|3)[ -]?check|crazyhouse|bughouse|antichess|chess ?960)/i.test(t);};
+ const ccKind=(g)=>g&&g.rules&&(g.rules!=='chess'||!gamesChess({pgn:g.pgn}))?{rules:String(g.rules)}:null;   // kept with a stored game of Chess.com's where it is not chess, or where its text alone would say that it is not
+ const gamesPos=(g)=>{const a=(typeof g==='string'?g:toFEN(g)).trim().split(/\s+/);return a[0]+' '+(a[1]||'w');};   // a position as the question compares it: the board and the side to move

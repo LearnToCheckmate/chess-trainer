@@ -1,8 +1,8 @@
 'use strict';
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: no engine, no browser and no bundle is used here; ct_pool plays no part. It reads the repository's own text files.
-// gates/regress/615-every-player-in-a-game-file-is-invented.js - NOBODY HE PLAYED AGAINST IS NAMED IN THE PUBLIC REPOSITORY. TC-QA52a..g, US-R432.
+// gates/regress/615-every-player-in-a-game-file-is-invented.js - NOBODY HE PLAYED AGAINST IS NAMED IN THE REPOSITORY. TC-QA52a..g, US-R432.
 //
-// WHY [#557 batch 18 B19, QA52; jobs/names-of-other-players-leave-the-repository-2026-12-24; Kunal's answer A to question 315, 24 Dec 2026]: the repository is public, and since September it held his games
+// WHY [#557 batch 18 B19, QA52; jobs/names-of-other-players-leave-the-repository-2026-12-24; Kunal's answer A to question 315, 24 Dec 2026]: since September the repository held his games
 // with the account names of the people he played. They are invented names now, the same one in every file. This test keeps it so: a game that comes in with another name in its header is refused.
 // THE RULE: gates/fixtures/invented-names.txt lists every name a game's header may hold (made up for his games, his own accounts, the tests' own players, the bots, the players of famous games).
 //   A name that is not on it is reported by file, line and length, NEVER written out: this test's own log is kept in the repository too.
@@ -14,6 +14,9 @@
 //  (e) CONTROL a game file made here with a name nobody listed is refused, as a file, inside a JSON string, as a field, as a link, in a test's row and with a letter written as a \u sign, each found; (f) CONTROL the same files with listed
 //  names pass, in capitals too; (g) CONTROL a name put in by code is no name, and a list that is short by one name refuses the games that hold it.
 // CONTROLS: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json (three breaks).
+// CONTROL-RECORD: eddaa29f 2026-12-24 total=7 red=3 scope=full how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json, break a-new-game-names-its-player: one of his games comes in with the other player's account in its header - red: TC-QA52b, TC-QA52d, TC-QA52g; the files as they stand 7 of 7
+// CONTROL-RECORD: eddaa29f 2026-12-24 total=7 red=1 scope=full how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json, break a-saved-table-names-one: a name comes back in a field of a JSON file - red: TC-QA52c; the files as they stand 7 of 7
+// CONTROL-RECORD: eddaa29f 2026-12-24 total=7 red=4 scope=full how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/names-of-other-players-leave-the-repository-2026-12-24.json, break a-name-leaves-the-list: a name is used that stands on no list - red: TC-QA52b, TC-QA52c, TC-QA52d, TC-QA52g; the files as they stand 7 of 7
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),LIST='gates/fixtures/invented-names.txt',TC='TC-QA52';
 // the three shapes, as git grep reads them (a quote may be escaped once or more: a game inside a JSON string), and how a name is taken out of each

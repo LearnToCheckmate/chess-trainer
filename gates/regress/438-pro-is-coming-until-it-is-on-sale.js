@@ -27,7 +27,8 @@
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=94 red=48 scope=trial:239d2d149c16 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pro-is-coming-until-it-is-on-sale-2026-12-23.json, break the-switch-is-on: PRO_ON_SALE is true before Pro is on sale: the two plan buttons are back and a tap signed in asks for a checkout - red: TC-AC7b, TC-AC7c, TC-AC7d, TC-AC7e; the real code (bundle 4e1f6b45a5e5) 94 of 94 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=94 red=30 scope=trial:ee3cfc82b974 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pro-is-coming-until-it-is-on-sale-2026-12-23.json, break the-buttons-stay-beside-the-line: the card says Pro is coming but Monthly and Annual are still drawn under it, with no price, and still start a checkout - red: TC-AC7c, TC-AC7e, TC-AC7b; the real code (bundle 4e1f6b45a5e5) 94 of 94 in the same run
 // CONTROL-RECORD: 7c7b51e7 2026-12-23 total=94 red=6 scope=trial:fa5c0d635e2d how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/pro-is-coming-until-it-is-on-sale-2026-12-23.json, break a-subscriber-cannot-manage-pro: the coming line replaces Manage subscription too, so someone who already has Pro has no way to manage or cancel it - red: TC-AC7f; the real code (bundle 4e1f6b45a5e5) 94 of 94 in the same run
-const L=require('../lib');const H=require('../drive/home'),P=require('../drive/play');
+// THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+const L=require('../lib');const H=require('../drive/home'),P=require('../drive/play');const {standIn}=require('../drive/stand-in-account');
 const SALE=process.env.CT_G438_SALE==='1';
 const CELLS=[{tag:'kunal761',geo:'kunal761'},{tag:'se',geo:'se'},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47'}];
 const ONLY=(process.env.CT_G438_CELLS||'').split(',').filter(Boolean);
@@ -70,7 +71,7 @@ const tapWords=async(b,src,sel,wait)=>{const h=await b.page.evaluate(([src,sel])
 const closeSheet=async b=>{await b.page.evaluate(()=>{const s=[...document.querySelectorAll('span')].find(e=>e.children.length===0&&(e.textContent||'').trim()==='Account'&&e.getBoundingClientRect().width>1);const x=s&&s.parentElement&&s.parentElement.querySelector('button[aria-label="Close"]');if(x)x.click();});await b.settle(400);};
 const PAY=b=>b.page.evaluate(()=>window.__pay?{checkout:window.__pay.checkout.slice(),portal:window.__pay.portal}:null);
 async function launch(cell,name,cfg,store){const b=await L.launch(Object.assign({geo:cell.geo,name,store:Object.assign({ct_pool:'3'},store||{})},cell.ins?{realInsets:cell.ins}:{}));
-  b._stripe=[];b.page.on('request',r=>{try{if(/stripe/i.test(r.url()))b._stripe.push(r.url().slice(0,120));}catch(e){}});await b.ctx.addInitScript(STUB,cfg);await b.open();await b.settle(700);return b;}
+  b._stripe=[];b.page.on('request',r=>{try{if(/stripe/i.test(r.url()))b._stripe.push(r.url().slice(0,120));}catch(e){}});await standIn(b.ctx,STUB,cfg);await b.open();await b.settle(700);return b;}
 const DOORS=[
   {k:'account',say:'Home\'s account button',go:async b=>{await b.home();await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(x=>/^(Sign in|Account)$/.test(x.title||'')&&x.getBoundingClientRect().width>1);if(x)x.click();});await b.settle(700);}},
   {k:'style',say:'a locked style (Look and feel, Style, Playful)',go:async b=>{await H.states['home-look'](b);await tapWords(b,'^Style','[data-ct="look"] button',600);await tapWords(b,PLAYFUL,'button',700);}},

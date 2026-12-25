@@ -28,13 +28,18 @@
 //  TC-R557rr7 on a screen with no board (the Discover list, by Tactics' Back) it sits in the middle of the screen, clear of the top 64 px below the inset.
 //  TC-R557rr8 Later puts it away (gone, and still gone 2 s later) - at 375x761 and 844x390; Open the review goes to the finished review
 //             (rev-summary) and the card is gone - at 320x568 and 1280x800.
+//  TC-R557rr9 A GAME WITH A CLOCK (the final read of batch 18, puzzles-tactics-1: the card lay over the board of his three minutes and the clock went on; a game with a clock is the same): a review that ends
+//             while the clocks of a game in front of him run brings no card; none lies over the result either; it is there when the result has gone. In Pass and Play, 5 minutes, fool's mate, at 375x761.
 //  and zero app errors at each geometry.
 // CONTROLS: gates/pairs/jobs/review-ready-card-sits-over-the-middle-of-the-board-2026-12-20.json (the banner back over the top row; the card
 // that goes by itself after 3 s; buttons under 44).
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=16 scope=trial:696a5237e765 how=pairs break banner-back-over-the-top-row (the card in the banner's place, safeTop+56): rr1 and rr3 red at every size, rr5 and rr6 where the board sits low
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=12 scope=trial:46467c2338b5 how=pairs break card-goes-by-itself (the card puts itself away after 3 s): rr5 red in all four situations
 // CONTROL-RECORD: 672406b8 2026-12-20 total=49 red=4 scope=trial:6f212fc89702 how=pairs break buttons-under-44 (Open the review and Later 36 tall): rr2 red in all four situations
-const L=require('../lib');const RV=require('../drive/review');const D=require('../drive/lesson');
+// CONTROL-RECORD: 2b3c5213 2026-12-25 total=6 red=3 scope=env:CT_G388_BLOCKS=clock,trial:c8882632ac11 how=#557 the final read (batch 18, B45): gates/pairs/breaks/388-the-card-lies-over-a-game-with-a-clock.diff - red: TC-R557rr9 (the card is up while his clock runs, and the steps after it are not reached); the real bundle 6 of 6
+// HOW TO RUN A PART: CT_G388_BLOCKS=card or clock (both by default); CT_G388_GEOS for the card's sizes.
+const L=require('../lib');const RV=require('../drive/review');const D=require('../drive/lesson'),K=require('../drive/kept');
+const BLOCKS=(process.env.CT_G388_BLOCKS||'card,clock').split(',');
 const GEOS=(process.env.CT_G388_GEOS||'kunal761,se,w844h390,w1280h800').split(',');
 const LBL={kunal761:'375x761',se:'320x568',w844h390:'844x390',w1280h800:'1280x800'};
 const LATER={kunal761:1,w844h390:1};
@@ -50,8 +55,22 @@ const READ=()=>{const r1=v=>Math.round(v*10)/10;const R=e=>{if(!e)return null;co
 const BAND=(a)=>{const card=document.querySelector('[data-ct="rev-ready"]');const hits=[];const y0=a.top,y1=a.bot;if(!(y1>y0+1))return {n:0,hits};let n=0;
   for(let i=0;i<5;i++){const y=y0+(y1-y0)*(i+.5)/5;for(let j=0;j<13;j++){const x=innerWidth*(j+.5)/13;n++;const h=document.elementFromPoint(x,y);if(h&&card&&card.contains(h))hits.push([Math.round(x),Math.round(y)]);}}return {n,hits};};
 const near=(a,b,d)=>Math.abs(a-b)<=d;
+// rr9: a game with a clock in front of him. The page itself says when the review has ended (window.__ctReview)
+async function clock(){const P='375x761 ';const b=await L.launch(L.geoOpts({geo:'kunal761',name:'388-clock',store:{ct_pool:'1',ct_demodone:'1'}}));
+  const until=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms){if(await b.page.evaluate(f))return true;await b.page.waitForTimeout(100);}return false;},read=()=>b.page.evaluate(()=>{const on=(s)=>[...document.querySelectorAll('[data-ct="'+s+'"]')].some(e=>e.getBoundingClientRect().height>0);return {card:on('rev-ready'),result:on('result-card')};}),sec=(s)=>s?K.secs(s.ct)+K.secs(s.cb):NaN;
+  try{await b.open();await RV.seed(b,RV.SEED);await b.open();await b.tile('Review');await b.settle(600);await b.page.locator('[data-ct="game-row"]').nth(1).click();const began=await until(()=>!!document.querySelector('[data-ct="ana-wait"]'),12000);
+    await b.home();await K.clockGame(b,{pp:1,time:'5 min'});await b.move('f2','f3',450);await b.move('e7','e5',450);const s0=await K.seen(b),early=await b.page.evaluate(()=>!!window.__ctReview);
+    const ended=await until(()=>!!window.__ctReview,75000);await b.settle(900);const x=await read(),s1=await K.seen(b);if(process.env.CT_G388_SHOT)await b.shot(process.env.CT_G388_SHOT+'-clock');
+    L.say(began&&!early&&ended&&sec(s1)<sec(s0),P+'TC-R557rr9 DENOMINATOR a review was running when the clocks of a game began to run, and it ended while they ran ('+(s0&&s0.cb)+' and '+(s0&&s0.ct)+', then '+(s1&&s1.cb)+' and '+(s1&&s1.ct)+')',{began,early,ended});
+    L.say(ended&&!x.card,P+'TC-R557rr9 no card over the board while his clock runs',x);
+    await b.move('g2','g4',450);await b.move('d8','h4',700);const m=await read();const back=await until(()=>!!document.querySelector('[data-ct="rev-ready"]'),6000),z=await read();
+    L.say(ended&&m.result&&!m.card,P+'TC-R557rr9 nor over the result of the game',m);
+    L.say(ended&&back&&!z.result,P+'TC-R557rr9 and it is there when the result has gone from the board',{back,z});
+  }catch(e){L.say(false,P+'TC-R557rr9 could not be read to its end: '+String(e&&e.message||e).split('\n')[0].slice(0,220));}
+  L.say(b.errs.length===0,P+'TC-R557rr9 zero app errors',b.errs.slice(0,3));await b.close();}
 L.run(async()=>{
-  for(const G of GEOS){const P=(LBL[G]||G)+' ';
+  if(BLOCKS.includes('clock'))await clock();
+  if(BLOCKS.includes('card'))for(const G of GEOS){const P=(LBL[G]||G)+' ';
     const b=await L.launch(L.geoOpts({geo:G,name:'388-'+G,store:{ct_pool:'1'}}));
     await b.open();await RV.seed(b,RV.SEED);await b.open();
     let started=false,onTac=false,before=null,s=null;

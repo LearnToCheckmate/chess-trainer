@@ -1,9 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
-index be3b75e..10eb070 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19315,3 +19315,3 @@ function AppMain(){
+@@ -20657,7 +20657,7 @@
+     (async()=>{let v=null;for(let n=0;n<3&&!v;n++){v=await spotDeep(toFEN(ng));if(!boardStill(on))return;}if(!v){setGame(g);setLastMv(was);setDrillAfter(null);setPzSaySq(null);setPuzMsg(TRY_MUTE);repaint();return;}
+       if(spotHis(p.cps[k],g.turn)-spotHis(v.cp,g.turn)<=SPOT_NEAR)p.also[k].push(s);else{(p.not[k]||(p.not[k]=[])).push(s);setGame(g);setLastMv(was);}doMove(g,mv);})().catch(()=>{});return true;};
    const spotCard=()=>(mistakeQueueRef.current||[])[mistakeIdxRef.current]||{};
--  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotWorkSave(W);};
+-  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});w.p[c.pos4]=spotMark(w.p[c.pos4],c.pos4,now,!!pzShownRef.current||spotMissRef.current.has(c.pos4));spotMissRef.current.delete(c.pos4);spotWorkSave(W);};
 +  const spotSolved=()=>{const c=spotCard();if(!c.spot)return;const W=spotWork(),now=Date.now(),w=W.s[c.spot.id]||(W.s[c.spot.id]={at:now,p:{}});};
    /* DR15 and DR19: THE WINS THAT GOT AWAY and THE LEVEL ENDINGS of his games, newest first, in the shape the practice plays (awayList, endList), out of what has been read of them so far. */
+   const winsAway=()=>awayList(hisNew(),spotKept().w),levelEndings=()=>endList(hisNew(),spotKept().w);
+   /* THEIR TWO CARDS on the page Trouble spots, of one make: Wins that got away stands on top (the picture on question 308), Level endings at the foot (question 317), each with the blue edge of the

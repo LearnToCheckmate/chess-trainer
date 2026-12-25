@@ -35,34 +35,41 @@
 //           (under the bubble's x where the bubble has the room, else at the end of the words, a scroll away on a short phone);
 //           the icon row has no Hint and no Show me yet.
 //  TC-TS12i the turn starts by the x on one idea and by Your turn on the next: the bubble says 'Your turn: ' and the task, the board is the turn's own position, Hint and Show me
-//           stand in the two places left of Flip, where Tactics has its two, and the card's first line is the goal, one whole line.
+//           stand in the two places left of Flip, where Tactics has its two. The bubble stands over the card, as on his picture of question 278: its x closes it, and then the card's first line is the
+//           goal, one whole line on top, and the whole lesson is one tap away.
 //  TC-TS12j the board, Back, the menu, Flip, Previous, Next and the count are the same boxes while reading and while playing, and the page does not scroll.
 //  TC-TS12k the slip found in node, played on the screen: the bubble's words are the judge's own for that move, the bubble points at the square the move went to, and the board is
 //           square for square as it was before it.
 //  TC-TS12l the turn played to its goal on the screen: every reply is on the board within a second of his move; the bubble says the goal is reached and the turn's own words;
-//           Hint and Show me are switched off; the goal line carries the tick.
+//           Hint and Show me are switched off; with that bubble closed by its x the goal line on the card carries the tick, and the lesson is one tap away.
 //  TC-TS12m the finished idea is ticked in the idea list, and the first finish counts as ONE of the day's puzzles; the same turn finished again counts nothing more.
 //  TC-TS12n Hint opens the turn's hint in the bubble with no tail and closes on a second tap; Show me says the move and lights its two squares; a turn finished with a move shown
 //           is not ticked.
 //  TC-TS12o leaving and coming back keeps the place: after two of his moves the page is left by Back and opened again - the same idea, the turn, the same position; so it is after
-//           the next idea and back; the lesson is one tap away and its x brings the turn back as it was.
+//           the next idea and back; the lesson is one tap away and its x brings the turn back as it was. A run narrowed to other ideas reads it on the last of them, with the moves that turn has,
+//           and says in a note when it has none to keep.
 //  TC-TS12p every bubble of the turn is the white bubble, whole, never over the board or a button (the lines of gates/drive/bubble.js), and no type on the page's turn is under 12 points.
-//  TC-TS12t the tablet (820x1180): the card holds the lesson and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
+//           Its edge cuts nothing that is drawn; sideways, where the card is two boxes, it covers the first one whole and ends under a whole line of the second, or covers that one whole too: no strip of its
+//           empty frame looks out under it.
+//  TC-TS12t the tablet (820x1180), each idea of the gate: the card holds the lesson, every line of it, and ends with Your turn; the tap puts the goal and the task in the card with Hint and Show me in the row, the board takes
 //           a move, and The idea brings the lesson back.
+//  TC-TS12w [24 Dec 2026, his A on question 324] the two shorter upright iPads, 810x1080 and 768x1024, whose card has no room for the row of the two tabs: line t for each idea of the gate, and over all its
+//           readings - Tactics, then each idea while he reads and while he plays - the card hides nothing and does not fade, its words 15 to 18; Tactics and Strategy stand in the top row in place of the title,
+//           at one place on both pages, the one he is in lit, each 44 or more to the finger; the board is one box. On the tablet (820x1180) the same with the tabs in the card and the title in the top row.
 //  TC-TS12u [the lead's look at TS11's pictures, 24 Dec 2026] the count box of Tactics ('Motif 1 of 13' over 'Fork') and of Strategy, upright and sideways, read from its painted pixels
 //           at three to a point (block count): between the count's dotted underline and the tops of the small word under it there are 2 to 3 points of ground (there was 0.7), and the box
 //           is 44 tall as it was.
 //  TC-TS12v [24 Dec 2026, the lead's look at the finished screens: the button was 34 by 30 at his size and its two lines touched its edges] on ALL 18 ideas, at every size (block button): Your turn
 //           stands on one line with room round its words, its tap 44 tall and 44 or more wide, whole inside the bubble (the card on the tablet), 2 points or more from every word of the lesson and
-//           clear of the x; and every word of every lesson can be read - all of it as it opens on his phone and sideways, the rest one scroll away inside the bubble on a shorter phone (on an iPad of 768 by
-//           1024 inside the card, where the button is whole as it opens) - with the bubble's foot over the board's edge and its top under the top row.
+//           clear of the x; and every word of every lesson can be read - all of it as it opens on his phone and sideways, the rest one scroll away inside the bubble on a shorter phone (on an upright iPad it is all in the card as it opens, on the two shorter ones too since his A on question 324) - with the bubble's foot over the board's edge and its top under the top row.
 //  TC-TS12z zero app errors.
 // KNOW ITS LIMIT: whether a start is the BEST lesson of its idea is his look, not a gate's. The engine block reads one position a turn (and the slip), not every position of a
 // table: the job's record has every move of every position. The computer's layout (no top bar) is not driven here. The test browser's type is wider than an iPhone's.
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
 // CONTROL-RECORD: 1c70a8b7 2026-12-24 total=4 red=2 scope=env:CT_G585_BLOCKS=count,env:CT_G585_GEOS=kunal761,trial:862003782a17 how=batch 18 B14, THE TREE BEFORE the count box's two points: TC-TS12u red on Tactics and on Strategy (0.67 points of ground under the dotted line where 2 to 3 are asked), zero errors green; the tree with them (bundle of 9:43am ET) 4 of 4 at his size and sideways. The other controls are the breaks of the two proof files; none of them has run yet
+// CONTROL-RECORD: bcf0156f 2026-12-24 total=26 red=2 scope=env:CT_G585_BLOCKS=rows,trial:7844334258a6 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-the-first-five-ideas-2026-12-23--the-judge.json, break only-the-apps-own-trade-is-taken: the second good way to trade (the rooks first, then the queens) is refused, though the engine holds it as good as the first - red: TC-TS12b, TC-TS12d; the code as it stands 26 of 26 in the same scope
 // THE BUTTON'S LINES (block button, TC-TS12v) ran green on 24 Dec 2026, 21 of 21 at seven sizes; their break, 585-your-turn-on-two-lines-again, applies and has not been run yet.
-// CT_G585_BLOCKS=rows,engine,screen,count,button, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
+// CT_G585_BLOCKS=rows,engine,screen,count,button, CT_G585_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768> and CT_G585_IDEAS=<8,3,...> narrow a run (a subset is never the whole gate);
 // CT_G585_SHOTS=<dir> writes pictures.
 const L=require('../lib');const D=require('../drive/lesson');
 const TURN=require('../drive/strategy-turn')({gate:'585',code:'TS12',words:'five ideas',ideas:[8,3,4,16,9],keep:16,
@@ -136,8 +143,8 @@ const button=async(G)=>{const P=G.k+': ';const b=await L.launch(Object.assign({g
     if(o.says!=='Your turn'||o.lines!==1)w.push(o.lines+' lines');if(!(o.room[0]>=6&&o.room[1]>=5))w.push('its words '+o.room.join(' and ')+' from its edges');if(!(o.tap[1]>=43.5&&o.tap[0]>=43.5))w.push('a tap of '+o.tap.join(' by '));if(!(o.z.near>=2))w.push('a word '+o.z.near+' from it');{const v=G.card?o.a:o.z;if(!v.inside||!v.met)w.push(v.inside?'covered':'not whole in its box');}if(o.toX!=null&&o.toX<0&&!o.long)w.push('over the x by '+(-o.toX));return w;};
   const bad=O.map((o,i)=>[i+1,why(o,i)]).filter(x=>x[1].length);const F=O.filter(o=>o.a).map(o=>o.z.face),uniq=(a)=>[...new Set(a)].join(', ');
   L.say(!err&&O.length===18&&bad.length===0,P+'TC-TS12v Your turn on all '+O.length+' ideas: one line in a face of '+uniq(F.map(q=>q[2]+' by '+q[3]))+', '+uniq(O.filter(o=>o.a).map(o=>o.room.join(' and ')))+' round its words, a tap of '+uniq(O.filter(o=>o.a).map(o=>o.tap.join(' by ')))+', the nearest word '+(F.length?Math.min(...O.filter(o=>o.a).map(o=>o.z.near)):'-')+' from it'+(bad.length?'; NOT on '+bad.map(x=>x[0]+' ('+x[1].join(', ')+')').join(' '):'')+(err?' ('+err+')':''),bad);
-  const must=G.k==='kunal761'||G.side||(G.card&&!G.short);const lost=O.map((o,i)=>{const w=[];if(!o.a){return [i+1,['not read']];}if(o.a.onX||(o.long&&o.z.onX))w.push('a word under the x');if(o.long&&must)w.push('scrolls: '+o.scr.join(' of '));if(!o.long&&o.a.hid)w.push(o.a.hid+' lines cut');if(!G.side&&!G.card&&!(o.box[3]<=o.board[1]-1&&o.box[1]>=44))w.push('the bubble '+o.box[1]+' to '+o.box[3]+', the board from '+o.board[1]);if(G.side&&!(o.box[0]>=o.board[2]-0.5))w.push('over the board');return [i+1,w];}).filter(x=>x[1].length);
+  const must=G.k==='kunal761'||G.side||G.card;const lost=O.map((o,i)=>{const w=[];if(!o.a){return [i+1,['not read']];}if(o.a.onX||(o.long&&o.z.onX))w.push('a word under the x');if(o.long&&must)w.push('scrolls: '+o.scr.join(' of '));if(!o.long&&o.a.hid)w.push(o.a.hid+' lines cut');if(!G.side&&!G.card&&!(o.box[3]<=o.board[1]-1&&o.box[1]>=44))w.push('the bubble '+o.box[1]+' to '+o.box[3]+', the board from '+o.board[1]);if(G.side&&!(o.box[0]>=o.board[2]-0.5))w.push('over the board');return [i+1,w];}).filter(x=>x[1].length);
   L.say(!err&&O.length===18&&lost.length===0,P+'TC-TS12v every word of the 18 lessons can be read: '+O.filter(o=>o.a&&!o.long).length+' whole as they open'+(O.some(o=>o.long)?', '+O.filter(o=>o.long).length+' with one scroll inside the bubble':'')+' ('+uniq(O.filter(o=>o.a).map(o=>o.a.rows).sort((p,q)=>p-q))+' lines), none cut and none under the x or the board\'s edge'+(lost.length?'; NOT '+lost.map(x=>x[0]+' ('+x[1].join(', ')+')').join(' '):''),lost);
   L.say(b.errs.length===0,P+'TC-TS12z zero app errors',b.errs.slice(0,3));await b.close();};
 
-L.run(()=>TURN.run({count:async(a)=>{for(const G of a.geos.filter(x=>x.k==='kunal761'||x.side))await countBox(G);},button:async(a)=>{for(const G of a.geos)await button(G);if(a.geos.some(G=>G.card))await button({k:'ipad-768',geo:'w768h1024',card:true,short:true});}}),'585-strategy-ends-with-your-turn');
+L.run(()=>TURN.run({count:async(a)=>{for(const G of a.geos.filter(x=>x.k==='kunal761'||x.side))await countBox(G);},button:async(a)=>{for(const G of a.geos)await button(G);}}),'585-strategy-ends-with-your-turn');

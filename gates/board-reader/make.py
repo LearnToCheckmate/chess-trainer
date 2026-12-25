@@ -523,11 +523,9 @@ def compose(rng, grid, flip, pieces, kind, s0):
         per = float(rng.uniform(s0 / 22.0, s0 / 9.0)) + 1.0; ink = float(rng.uniform(0.0, 0.3)); rad = float(rng.uniform(0.28, 0.42))   # 8 to 17 dots across a square (a printer's screen is finer still)
         d = np.hypot((xx % per) - per / 2, (yy % per) - per / 2) < per * rad
         board = np.where(chk & d, ink, lt).astype(np.float32)
-    elif rng.random() < 0.25:   # wood or stone: a slow change of grey and fine streaks
-        small = rng.normal(0, 1, (6, 6)).astype(np.float32)
-        tex = np.asarray(Image.fromarray(small).resize((side, side), Image.BICUBIC), np.float32)
-        streak = np.sin(xx * rng.uniform(0.2, 1.2) + np.asarray(Image.fromarray(rng.normal(0, 3, (4, 4)).astype(np.float32)).resize((side, side), Image.BICUBIC), np.float32))
-        board = np.clip(board * (1 + 0.05 * rng.random() * tex + 0.04 * rng.random() * streak), 0, 1)
+    elif rng.random() < 0.45:   # squares of wood, stone, metal or leather, as many boards on a screen have them
+        tex = _stuff(rng, side, s0); al = min(float(rng.uniform(0.01, 0.14)), 0.4 * (lt - dk) / lt); ad = min(float(rng.uniform(0.02, 0.24)), 0.4 * (lt - dk) / max(dk, 0.05))   # never so strong that light and dark are lost
+        board = np.clip(board * (1 + np.where(chk, ad, al).astype(np.float32) * tex), 0, 1)
     if not pr and rng.random() < 0.12:   # each square pressed in a little, as the app's own board draws it
         e = max(1, s0 // 24); t = float(rng.uniform(0.04, 0.12))
         my, mx = yy % s0, xx % s0
@@ -639,6 +637,35 @@ def _solve_h(src, dst):
         A.append([xd, yd, 1, 0, 0, 0, -xs * xd, -xs * yd]); B.append(xs)
         A.append([0, 0, 0, xd, yd, 1, -ys * xd, -ys * yd]); B.append(ys)
     return np.linalg.solve(np.asarray(A, np.float64), np.asarray(B, np.float64))
+
+def _noise(rng, h, w, ay, ax):
+    """Chance greys that change every ay points down and every ax points across, stretched smooth: (h, w), about -2..2."""
+    ay, ax = max(1.0, ay), max(1.0, ax); g = rng.normal(0, 1, (int(h / ay) + 4, int(w / ax) + 4)).astype(np.float32)
+    big = np.asarray(Image.fromarray(g).resize((int(g.shape[1] * ax), int(g.shape[0] * ay)), Image.BICUBIC), np.float32); y, x = int(rng.uniform(0, 1.5 * ay)), int(rng.uniform(0, 1.5 * ax))
+    return big[y:y + h, x:x + w]
+
+def _stuff(rng, side, s0):
+    """What the squares of a board are made of, as greys round 0 (spread 1): grained wood, stone, brushed or shaded metal, leather. Most often every square is cut from another place."""
+    U = lambda a, b: float(rng.uniform(a, b)); B = side + 2 * s0; what = rng.random()
+    if what < 0.55:      # wood: irregular lines of three widths that run long, and short dark pores
+        run = U(2.0, 12.0) * s0; t = 0.45 * _noise(rng, B, B, s0 / U(12, 24), run) + 0.6 * _noise(rng, B, B, s0 / U(4, 10), run * 0.8) + 0.55 * _noise(rng, B, B, s0 / U(1.2, 3.5), run * 0.6)
+        if rng.random() < 0.5: t = t + U(0.5, 1.6) * np.minimum(0, _noise(rng, B, B, s0 / U(14, 26), s0 / U(1.0, 3.0)) + U(0.8, 1.6))
+    elif what < 0.8:     # stone, leather, paper: the same in every direction, from slow to fine; veins in some
+        a = s0 * U(0.15, 1.2); t = sum(0.62 ** k * _noise(rng, B, B, a / 2 ** k, a / 2 ** k) for k in range(4))
+        if rng.random() < 0.4: v = _noise(rng, B, B, s0 * U(0.5, 1.4), s0 * U(0.5, 1.4)); t = t * 0.6 + U(-1.6, 1.6) * np.clip(1 - np.abs(v) * U(3, 9), 0, 1)
+    elif what < 0.92:    # each square shaded from one side to the other, or from its middle
+        y, x = np.mgrid[0:B, 0:B].astype(np.float32); y = (y % s0) / s0 - 0.5; x = (x % s0) / s0 - 0.5; a = U(0, 2 * math.pi)
+        t = (x * math.cos(a) + y * math.sin(a)) * 3 if rng.random() < 0.6 else (np.hypot(x, y) - 0.38) * U(-6, 6)
+        board = t[:side, :side] + U(0, 0.3) * _noise(rng, side, side, s0 / U(4, 12), s0 / U(4, 12)); return np.clip((board - board.mean()) / (board.std() + 1e-6), -2.6, 2.6)
+    else: a = s0 / U(4, 26); t = _noise(rng, B, B, a, a * U(1, 3))
+    t = np.clip((t - t.mean()) / (t.std() + 1e-6), -2.6, 2.6)
+    other = t.T if rng.random() < 0.35 else t                     # the dark squares' grain across the light ones'
+    if rng.random() < 0.5: t = t.T; other = other.T
+    if rng.random() < 0.25 and other is t: return t[:side, :side]     # one plate for the whole board
+    out = np.empty((side, side), np.float32); at = rng.integers(0, B - s0, (8, 8, 2))
+    for r in range(8):
+        for c in range(8): y, x = at[r, c]; out[r * s0:(r + 1) * s0, c * s0:(c + 1) * s0] = (other if (r + c) % 2 else t)[y:y + s0, x:x + s0]
+    return out
 
 def _field(rng, shape, n, lo, hi):
     """A slow change across a picture: an n x n grid of chance values between lo and hi, stretched smooth."""

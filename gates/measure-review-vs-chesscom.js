@@ -5,7 +5,7 @@
 // constant). So it prints a verdict per case and exits 0; it must never be wired into gates.sh as a gate.
 //
 // THE FIXTURE. The eight games whose chess.com review panel was read in ONE sitting (2026-09-27, harvest-chesscom__1790474916630)
-// and which the job names: the seven of docs/benchmark-answerkey-7-pgn plus Kunal v FlatLake (184179360928). Counts,
+// and which the job names: the seven of docs/benchmark-answerkey-7-pgn plus Kunal v FlatLake (844826718658). Counts,
 // panel accuracy and PGN come from gates/fixtures/chesscom-panels.json (#549 item (33)), so this file carries no copy of them.
 // Job (33)'s gates/measure-grading-convergence.js is the distance over all 32 games; this tool is the job's case over these
 // eight, and it keeps what (33)'s run does not: the engine's second line (ct_evalcache ev2W), which the Great case needs.
@@ -29,7 +29,7 @@
 'use strict';
 const fs=require('fs'),path=require('path');
 const FIX=path.join(__dirname,'fixtures','chesscom-panels.json');
-const IDS=['184024052818','180000436342','174540842570','174433078044','174431023868','174386847848','174331795882','184179360928'];
+const IDS=['842181539640','839246648186','837883427478','835337296617','835112200744','834144112187','832583963961','844826718658'];
 const CATS=['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Mistake','Miss','Blunder'];
 const rowsOf=()=>{const F=JSON.parse(fs.readFileSync(FIX,'utf8'));return IDS.map(id=>{const r=F.rows.find(x=>x.gameId===id);if(!r||!r.pgn)throw new Error('fixture has no row with a PGN for '+id);return r;});};
 

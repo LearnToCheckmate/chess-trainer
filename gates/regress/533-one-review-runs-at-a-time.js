@@ -14,7 +14,9 @@
 //  two   He starts the review of a listed game, plays a short game with a friend on this phone, and taps Review at its end.
 //    TC-RV72a from that tap on no position of the first game is searched, and the second review opens.
 //    TC-RV72b the waiting line counts the second game's moves only and never goes back.
-//    TC-RV72c the waiting screen says where the other review waits, at the move the phone has kept, in a box no taller than it was.
+//    TC-RV72c the waiting screen says where the other review waits, at the move the phone has kept, in a box at most one line taller than without it. RE-KEYED [batch 18 RV87]: without it
+//             the box is one line now ('Keep the app open or the review waits.'), where it was two and three and the line about the other review made it no taller; that the board keeps
+//             its width with it is gate 620's TC-RV87g.
 //    TC-RV72d back at the list the first game's card says the same number, 'Reviewed K of 60 moves', and Continue.
 //    TC-RV72e a tap on it goes on: the line starts at K or later and never goes back, no kept position is searched again, and every one left is.
 //    TC-RV72f 'Your review is ready' comes for the first game, on another screen, and names it.
@@ -41,12 +43,20 @@
 //        keeps its counts and says 'Deep: 4 of 12 moves'.
 //  sheet  TC-RV72p a review that ends while a sheet is open (Go to a puzzle, on the puzzle's count): nothing of 'Your review is ready' is on the screen while the sheet is up, and the card
 //        comes, in front, once it is closed.
+//  kept  [the second reader's finding 3, 24 Dec 2026] A review he already has, opened while another one runs: it needs no engine, so it ends nothing.
+//    TC-RV72q the listed game is being reviewed; he taps Review at the end of a game he has reviewed before. That review opens, none of its positions is searched, and the first game's go on being
+//             searched under it.
+//    TC-RV72r Back from it leads to the first game's waiting screen, whose count is where it had come to or further and never goes back.
+//    TC-RV72s the first review done while he reads the kept one: the kept one stays, and the card comes over it, naming the first game.
+//    TC-RV72t Open the review opens the first game's, with every score the engine's, and the card is gone.
+//    TC-RV72u a deeper level picked in a kept review that stands over one that runs ends that one, and says where it waits: 'Your other review waits at move K of 12.' - the waiting screen's own
+//             sentence, on a note, because a deeper pass has no waiting screen. The game's card in the list says the same number.
 //    TC-RV72z zero app errors.
-// Geometries: kunal761 (his phone) runs all of it, se (320x568) two and card, w812h375r (his phone sideways, its real insets) and w1280h800 card. CT_G533_GEOS and CT_G533_ONLY=two,played,
-// live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
+// Geometries: kunal761 (his phone) runs all of it, se (320x568) two, kept and card, w812h375r (his phone sideways, its real insets) and w1280h800 card. CT_G533_GEOS and CT_G533_ONLY=two,played,
+// kept,live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
 // CONTROLS: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json.
 const fs=require('fs');const L=require('../lib');const P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
-const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,live,card,sheet').split(',');
+const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,kept,live,card,sheet').split(',');
 const SHOT=process.env.CT_G533_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});
 // ── the games
 const HEAD=(w,b,r,x)=>'[Event "Live Chess"]\n[Site "Chess.com"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+r+'"]\n'+(x||'')+'\n';
@@ -92,12 +102,12 @@ const look=(b)=>b.page.evaluate(()=>{const tx=(e)=>(e.innerText||'').replace(/\s
     const S=n&&n.parentElement,s=S&&S.getBoundingClientRect();const vis=(x)=>{if(!x)return null;const o=T(x);o.inside=o.l>=c.left-0.5&&o.r<=c.right+0.5&&o.top>=c.top-0.5&&o.bot<=c.bottom+0.5;o.shown=!s||(o.top<s.bottom-1&&o.bot>s.top+1);return o;};
     return {t:tx(e),x:c.left+c.width/2,y:c.top+c.height/2,l:c.left,r:c.right,top:c.top,bot:c.bottom,note:vis(n),go:vis(go),strip:s?{l:s.left,r:s.right,top:s.top,bot:s.bottom}:null,
       counts:k.map(x=>tx(x)),cb:k.length?Math.max(...k.map(x=>x.getBoundingClientRect().bottom)):null,real:!!e.querySelector('[data-ct="gstat-rev"]')};});
-  const box=[...document.querySelectorAll('div')].filter(e=>on(e)&&/^Keep the app open .+/.test(tx(e))).sort((a,c)=>tx(a).length-tx(c).length)[0];const bb=box&&box.getBoundingClientRect();
+  const box=[...document.querySelectorAll('div')].filter(e=>on(e)&&/^Keep the app open\.? .+/.test(tx(e))).sort((a,c)=>tx(a).length-tx(c).length)[0];const bb=box&&box.getBoundingClientRect();
   const st=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{};}catch(e){return {};}};const pt=st('ct_anapart'),ev=st('ct_evalcache');
   const part={},whole={};for(const k in pt)part[k]=Object.keys((pt[k]&&pt[k].r)||{}).filter(i=>pt[k].r[i]&&pt[k].r[i].ok).map(Number).sort((x,y)=>x-y);for(const k in ev)whole[k]=ev[k].evW;
   const ban=[...document.querySelectorAll('div')].filter(e=>on(e)&&/^Your review is ready .+/.test(tx(e))).sort((a,c)=>tx(a).length-tx(c).length)[0];
   return {now:performance.now(),line:(q('ana-progress')&&on(q('ana-progress')))?tx(q('ana-progress')):'',title:[q('rev-newmoves'),q('deep-progress')].filter(on).map(tx)[0]||'',sum:on(q('rev-summary')),mv:on(q('strip-row'))||on(q('rev-list')) /* RE-KEYED [#557 LY40, B20]: in a computer's window the full list stands where the strip did */,plies:rv?rv.plies.length:null,black:rv&&rv.headers?rv.headers.Black:null,level:rv&&rv.engine?rv.engine.level:null,
-    box:box?{t:tx(box).replace(/^Keep the app open /,''),h:Math.round(bb.height*10)/10}:null,rows,ready:ban?tx(ban):null,part,whole,vw:innerWidth};});
+    box:box?{t:tx(box).replace(/^Keep the app open\.? /,''),h:Math.round(bb.height*10)/10}:null,rows,ready:ban?tx(ban):null,part,whole,vw:innerWidth};});
 const until=async(b,f,ms)=>{const t=Date.now();let s=null;for(;;){try{s=await look(b);}catch(e){s=null;}if(s&&f(s))return Object.assign(s,{ok:true});if(Date.now()-t>ms)return Object.assign(s||{rows:[],part:{},whole:{},line:'',title:''},{ok:false});await b.settle(120);}};
 const searched=async(b,since)=>b.page.evaluate((t)=>window.__fish.log.filter(x=>x.t>t&&x.d>=16).map(x=>[x.f,x.d]),since);
 const lines=async(b,since)=>b.page.evaluate((t)=>window.__line.filter(x=>x.t>t).map(x=>x.s),since);
@@ -134,7 +144,7 @@ async function two(geo){const T=geo+' ';const b=await launch(geo,'two',STORE,fis
     const o=await until(b,s=>s.sum&&s.plies===B.n,40000);const S=await searched(b,t1+80),sA=S.filter(s=>A.F.includes(s[0])&&!B.F.includes(s[0])).length;const ls=await lines(b,t1+80),of=[...new Set(ls.map(count).filter(Boolean).map(c=>c.n))],bk=back(ls);
     L.say(o.ok&&sA===0&&B.F.every(f=>S.some(s=>s[0]===f)),T+'TC-RV72a from the tap on Review no position of the first game is searched ('+sA+'), and the short game\'s review opens'+(o.ok?'':': it did not in 40 s'),{sA,all:S.length});
     L.say(ls.length>=2&&of.length===1&&of[0]===B.mv&&bk.length===0,T+'TC-RV72b the waiting line counts the second game\'s '+B.mv+' moves and never goes back: '+ls.length+' readings, of '+(of.join(' and ')||'none')+(bk.length?', going back to "'+bk[0]+'"':''),{ls:ls.slice(0,14)});
-    L.say(!!w.box&&!!a.box&&w.box.t==='Your other review waits at move '+kA+' of '+A.mv+'.'&&w.box.h<=a.box.h+0.6,T+'TC-RV72c the waiting screen says where the other one waits, at the move kept ('+kA+'): "'+(w.box?w.box.t:'')+'", its box '+(w.box?w.box.h:'?')+' tall where it was '+(a.box?a.box.h:'?'),{kept:k});
+    L.say(!!w.box&&!!a.box&&w.box.t==='Your other review waits at move '+kA+' of '+A.mv+'.'&&w.box.h<=a.box.h+19.5,T+'TC-RV72c the waiting screen says where the other one waits, at the move kept ('+kA+'): "'+(w.box?w.box.t:'')+'", its box '+(w.box?w.box.h:'?')+' tall where it was '+(a.box?a.box.h:'?'),{kept:k});
     const l=await toList(b),r=row(l,/Otherguy/),n=noteOf(r),k2=kept(l,A);
     L.say(!!n&&n.w==='Reviewed'&&n.k===inMoves(A,k2.length)&&n.n===A.mv&&k2.length>0,T+'TC-RV72d the first game\'s card says '+said(r)+'; the phone has kept '+k2.length+' of its '+A.F.length+' positions, move '+inMoves(A,k2.length),{card:r&&r.t});
     // gone on with from its card
@@ -160,6 +170,31 @@ async function played(geo){const T=geo+' ';const slow={[B.F[5]]:600000};const b=
     await setFish(b,70);const t=await clock(b);let e={ok:false,rows:[],part:{}};if(r2){await tapRow(b,HERE);e=await until(b,s=>s.sum&&s.plies===B.n,20000);}const S=await searched(b,t),again=S.filter(s=>B.F.slice(0,4).includes(s[0])).length;const l3=await toList(b),r3=row(l3,HERE);
     L.say(e.ok&&again===0&&!!r3&&!r3.note&&r3.real,T+'TC-RV72h a tap finishes it: '+(e.ok?'its review opens':'its review does not open')+', '+again+' of the four kept positions are searched again, and its card has '+(r3&&r3.real?'its counts':'no counts')+' and says '+said(r3),{});});
   errs(b,T,'played');await b.close();}
+
+// ── kept: a review he already has, opened while another one runs (the game on Play's board; its moves are its key, so the same four moves played again are the same review)
+async function keptOver(geo){const T=geo+' ';const b=await launch(geo,'kept',Object.assign({},STORE,{ct_acctgames:{'cc:gatefriend':[lrow(PGA,'Otherguy','resigned',1796000000003),lrow(PGD,'Shortgame','win',1796000000001)]}}),fishCfg(40));await b.open();
+  const again=async()=>{await P.states['pp-scholar-mate'](b);const t=await clock(b);await b.tapCt('play-review',0);return t;};
+  const own=(S,g,h)=>S.filter(s=>g.F.includes(s[0])&&!h.F.includes(s[0])).length;
+  await guard(T,'kept',async()=>{await again();const r0=await until(b,s=>s.sum&&s.plies===B.n&&!!s.whole[B.key],30000);
+    await toList(b);await setFish(b,500);const t0=await clock(b);await tapRow(b,/Otherguy/);const a=await until(b,s=>(count(s.line)||{p:0}).p>=8,60000);
+    L.say(r0.ok&&a.ok&&count(a.line).n===A.mv,T+'DENOMINATOR he has the review of the game on Play\'s board, and the listed game is being reviewed: "'+a.line+'"',{});
+    const t1=await again(),x=await look(b),o=await until(b,s=>s.sum&&s.plies===B.n,8000);await b.settle(2500);const S1=await searched(b,t1+80),y=await look(b);await shot(b,geo+'-kept-over');
+    L.say(o.ok&&y.sum&&y.plies===B.n&&own(S1,B,A)===0&&own(S1,A,B)>0&&!y.whole[A.key],T+'TC-RV72q the review he already has '+(o.ok?'opens':'does not open in 8 s')+' and '+own(S1,B,A)+' of its positions are searched; the other one goes on under it, '+own(S1,A,B)+' of its positions searched since the tap',{line:y.line});
+    await b.tapCt('rev-summary-back',300);const w=await until(b,s=>!!count(s.line),4000),ls=await lines(b,t0),bk=back(ls);
+    L.say(w.ok&&count(w.line).n===A.mv&&count(w.line).k>=inMoves(A,kept(x,A).length)&&bk.length===0,T+'TC-RV72r Back from it leads to '+(w.ok?'the other one\'s waiting screen, "'+w.line+'"':'no waiting screen')+', and its count '+(bk.length?'goes back to "'+bk[0]+'"':'never goes back'),{ls:ls.slice(-6),kept:kept(x,A).length});
+    const t2=await again(),o2=await until(b,s=>s.sum&&s.plies===B.n,8000);const run=!(await look(b)).whole[A.key];await setFish(b,25);
+    const e=await until(b,s=>!!s.ready,40000);await b.settle(400);const f=await look(b);await shot(b,geo+'-kept-card');
+    L.say(o2.ok&&run&&e.ok&&/Otherguy/.test(f.ready||'')&&f.sum&&f.plies===B.n,T+'TC-RV72s the other one is done while he reads the kept one: '+(f.ready?'the card "'+f.ready.slice(0,70)+'" comes':'no card comes')+' and '+(f.sum&&f.plies===B.n?'the review he reads stays':'the review he reads does not stay')+(run?'':'; PRECONDITION it was done before he opened it'),{now:f.plies});
+    await b.tapCt('rev-ready-open',0).catch(()=>{});const g=await until(b,s=>s.sum&&s.plies===A.n&&!s.ready,8000),E1=g.whole[A.key]||[],bad=A.F.filter((q,i)=>E1[i]!==val(q)).length;
+    L.say(g.ok&&g.black==='Otherguy'&&E1.length===A.F.length&&bad===0,T+'TC-RV72t Open the review opens '+(g.ok?'the first game\'s':'another one, or none')+': '+E1.length+' scores, '+bad+' not the engine\'s',{plies:g.plies});
+    // a deeper level in the kept one ends the one that runs, and says so
+    await toList(b);await setFish(b,700);await tapRow(b,/Shortgame/);const d=await until(b,s=>kept(s,D).length>=4,30000);await again();const o3=await until(b,s=>s.sum&&s.plies===B.n,8000);
+    await b.tapCt('rev-summary-start',400);await b.page.evaluate(()=>{window.__said='';setInterval(()=>{for(const e of document.querySelectorAll('div,span')){const t=(e.textContent||'').trim();if(e.children.length===0&&/^Your other review waits at move \d+ of \d+\.$/.test(t)&&e.getBoundingClientRect().width>1)window.__said=t;}},40);
+      const x=document.querySelector('[data-ct="rev-more"]')||[...document.querySelectorAll('button')].find(q=>/^More$/.test((q.getAttribute('aria-label')||q.innerText||'').trim())&&q.getBoundingClientRect().width>1);if(x)x.click();});await b.settle(500);
+    await b.tapCt('rev-depth').catch(()=>{});const z=await look(b);await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="depth-opt"][data-level="1"]');if(x)x.click();});await b.settle(700);await shot(b,geo+'-kept-deeper');
+    const said=await b.page.evaluate(()=>window.__said),q=await look(b),want=inMoves(D,kept(q,D).length);await setFish(b,25);const l=await toList(b),n=noteOf(row(l,/Shortgame/));
+    L.say(d.ok&&o3.ok&&kept(z,D).length>0&&said==='Your other review waits at move '+want+' of '+D.mv+'.'&&!!n&&n.k===want&&n.n===D.mv,T+'TC-RV72u a deeper level picked in the kept one ends the one that runs, and '+(said?'a note says "'+said+'"':'nothing says so')+'; its card says '+(n?n.w+' '+n.k+' of '+n.n:'nothing about it'),{kept:kept(q,D).length});});
+  errs(b,T,'kept');await b.close();}
 
 // ── live: a game in progress
 async function live(geo){const T=geo+' ';const URL0='https://www.chess.com/game/daily/9533';
@@ -229,6 +264,7 @@ L.run(async()=>{
     if(ONLY.includes('card'))await card(geo);
     if(ONLY.includes('two')&&(all||geo==='se'))await two(geo);
     if(ONLY.includes('played')&&all)await played(geo);
+    if(ONLY.includes('kept')&&(all||geo==='se'))await keptOver(geo);
     if(ONLY.includes('live')&&all)await live(geo);
     if(ONLY.includes('sheet')&&all)await sheet(geo);}
 },'533-one-review-runs-at-a-time');

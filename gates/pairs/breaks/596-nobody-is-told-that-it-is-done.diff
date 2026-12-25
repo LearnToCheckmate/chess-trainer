@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 6b0382b..a57404a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16251,3 +16251,3 @@ function AppMain(){
+       /* AC23: HE IS TOLD. The sentence stood in the question's box, which goes with the sign-in, so since #550 nobody ever read it. It stands in the sheet until the app starts again, and as a note after that. */
+-      setDelDone(said);try{sessionStorage.setItem('ct_deldone',said);}catch(e){}setCloudUser(null);
++      setDelMsg(said);setCloudUser(null);
+       setTimeout(()=>ctStartOver({}),1200);

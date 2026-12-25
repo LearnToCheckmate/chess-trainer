@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index f7f9d9a..bb41550 100644
+--- a/index.html
++++ b/index.html
+@@ -564,5 +564,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+       C._tourWatch = function(id,cb){ return onSnapshot(doc(db,'tournaments',id), function(s){ var v=s.exists() ? _tourOf(s.data()) : null; if(v) v.id=id; cb(v); }, function(){ cb(null); }); };
+       C._tourJoin = function(id,p){ return updateDoc(doc(db,'tournaments',id), {players:arrayUnion(p), updatedAt:Date.now()}); };
+-      C._tourUpdate = function(id,patch){ return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
++      C._tourUpdate = function(id,patch){ if(patch.rounds) patch=Object.assign({}, patch, {rounds:JSON.parse(patch.rounds)}); return updateDoc(doc(db,'tournaments',id), Object.assign({}, patch, {updatedAt:Date.now()})); };
+       // ---- Quick match (matchmaking queue in collection "mm") ----
+       /* AO-8, AO-9 (the final read of batch 18; jobs/online-play-stays-fair-when-a-line-drops-2026-12-24, gate 622 TC-PL18y and z):

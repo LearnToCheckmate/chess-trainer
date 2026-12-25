@@ -55,17 +55,21 @@ const ORIGINS = [APP_SET.address, APP_SET.formerAddress].filter((a) => /^https:/
 function flat(v, n) {
   return String(v == null ? "" : v).replace(/[\r\n\u2028\u2029\t]+/g, " ").replace(/[#`<>|*_\[\]]/g, "").replace(/\s{2,}/g, " ").trim().slice(0, n);
 }
-// a per-uid daily counter; true when this report is within the day's allowance
-async function underLimit(uid, max) {
-  const day = new Date().toISOString().slice(0, 10);
-  const ref = admin.firestore().collection("_limits").doc(uid);
+// a daily counter; true while the day's count under `key` is below max. AC23 (batch 18): a player's count is named by countOf and by nothing else, from the one list of them in
+// ./leftovers.js, so that every count goes when he deletes his account; "all_..." is the whole app's and has nobody's ID in it (gate 617)
+// SS3 (batch 18, the final read): A COUNT IS OF ONE DAY. The document holds that day and its number, the next day's first one is written over it, and what is past goes by itself (nightly, below). It kept
+// a number for every day there was.
+const {countOf, personOf, clear: clearLeftovers} = require("./leftovers.js");
+const utcDay = (ms) => new Date(ms === undefined ? Date.now() : ms).toISOString().slice(0, 10);
+async function underLimit(key, max) {
+  const day = utcDay();
+  const ref = admin.firestore().collection("_limits").doc(key);
   return admin.firestore().runTransaction(async (tx) => {
     const cur = await tx.get(ref);
-    const d = cur.exists ? cur.data() : {};
-    const key = "relay_" + day;
-    const n = (d && typeof d[key] === "number") ? d[key] : 0;
+    const d = (cur.exists && cur.data()) || {};
+    const n = (d.day === day && typeof d.n === "number") ? d.n : 0;
     if (n >= max) return false;
-    tx.set(ref, {[key]: n + 1}, {merge: true});
+    tx.set(ref, {day, n: n + 1});
     return true;
   });
 }
@@ -92,7 +96,7 @@ exports.feedbackRelay = onRequest(
 
     const kind = String(body.kind || "feedback");
     if (kind !== "feedback" && kind !== "error") { res.status(200).json({ok: true, skipped: kind}); return; }
-    if (!(await underLimit(uid, RELAY_PER_DAY))) { res.status(429).json({ok: false, err: "daily limit"}); return; }
+    if (!(await underLimit(countOf("relay", uid), RELAY_PER_DAY))) { res.status(429).json({ok: false, err: "daily limit"}); return; }
 
     const ts = new Date().toISOString();
     const build = flat(body.build, 80);
@@ -258,7 +262,7 @@ exports.scanBoard = onCall(
     // photo twice (as shot and turned 180 degrees), so one photo is two calls. App Check is NOT enforced here yet: the client does not
     // initialise App Check, so enforcing it would refuse every call - turning it on is the client change plus the console step in
     // the deploy notes (enforceAppCheck: true below once both exist). Set a budget alert on the key in Google Cloud as well.
-    if (!(await underLimit(req.auth.uid + "_scan", SCAN_PER_DAY))) {
+    if (!(await underLimit(countOf("scan", req.auth.uid), SCAN_PER_DAY))) {
       throw new HttpsError("resource-exhausted", "That is enough photos for today. Try again tomorrow.");
     }
 
@@ -365,6 +369,8 @@ exports.scanBoard = onCall(
 //   not decide, and a yes that was taken back stops the very next question. No birth date is asked or kept;
 //   3. the question and the position can be used;  4. ASK_PER_DAY questions a day for one player;  5. ASK_PER_DAY_ALL a day for the whole
 //   app, counted after the player's own so that nobody's refused questions use up everybody's;  6. the one call.
+// THE TWENTY ARE THE PERSON'S, NOT THE ACCOUNT'S (SS3, batch 18's final read; gate 617 TC-AC23t, u): the count stands under a code made from the Google or Apple account behind the sign-in (personOf). Under
+// our own ID for the account a changed app set it back to nothing as often as it liked, by deleting what it had here and making it again, and one person used up the 200 of everybody.
 // His third lid on the cost is the monthly limit he sets in his account at Anthropic; when it is reached the player is told so (monthSpent).
 // THE KEY is his own, from platform.claude.com, set with `firebase functions:secrets:set ANTHROPIC_API_KEY` and nowhere in this repository.
 // NOT DEPLOYED BY ANY BUILD RUN. The app shows Ask why to nobody but him until the function is deployed and has answered (chess.jsx
@@ -401,7 +407,7 @@ exports.askWhy = onCall(
     if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);   // the app opens its window on this code
     const a = ASK.cleanAsk(req.data);
     if (a.err) throw new HttpsError("invalid-argument", a.err);
-    if (!(await underLimit(uid + "_ask", ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
+    if (!(await underLimit(countOf("ask", personOf(req.auth)), ASK_PER_DAY))) throw new HttpsError("resource-exhausted", ASK_SAY.mine);
     if (!(await underLimit("all_ask", ASK_PER_DAY_ALL))) {
       logger.warn("askWhy: the whole app has asked its " + ASK_PER_DAY_ALL + " questions of today");
       throw new HttpsError("resource-exhausted", ASK_SAY.all);
@@ -530,7 +536,13 @@ const alertStore = {
     const v = d && d.exists ? ((d.data() || {}).ctProgress || {}).ct_daily : null; if (typeof v !== "string") return null; try { return JSON.parse(v); } catch (e) { return null; } },
   once: async (key, day) => { const ref = _fs().collection("_limits").doc(key);
     return _fs().runTransaction(async (tx) => { const d = await tx.get(ref); if (d.exists && (d.data() || {}).day === day) return false; tx.set(ref, {day: day}); return true; }); },
-  friends: async (a, b) => { const q = await _fs().collection("friends").where("users", "array-contains", a).get(); return q.docs.some((d) => ((d.data() || {}).users || []).includes(b)); },
+  // AO-16 (batch 18 B44). A friendship's document is named by the two IDs in order since ON10; an older one has a name of its own and is found by asking
+  friend: async (a, b) => { const c = _fs().collection("friends"), of = (d) => (d && d.exists !== false && d.data()) || {}, both = (d) => (of(d).users || []).includes(a) && (of(d).users || []).includes(b);
+    const one = await c.doc(a < b ? a + "_" + b : b + "_" + a).get(), d = one.exists && both(one) ? one : (await c.where("users", "array-contains", a).get()).docs.find(both);
+    return d ? {name: (of(d).names || {})[a] || ""} : null; },
+  blocked: async (a, b) => { const c = _fs().collection("blocks"); return (await Promise.all([c.doc(a + "_" + b).get(), c.doc(b + "_" + a).get()])).some((d) => d.exists); },
+  holds: async (uid, code) => { const [d] = await _fs().getAll(_fs().collection("users").doc(uid), {fieldMask: ["games"]}); const g = d && d.exists ? (d.data() || {}).games : null; return Array.isArray(g) && g.includes(code); },
+  username: async (uid) => { const q = await _fs().collection("usernames").where("uid", "==", uid).get(); const h = q.docs.map((d) => ({id: d.id, at: Number((d.data() || {}).at) || 0})).filter((x) => /^[a-z0-9_]{3,20}$/.test(x.id)).sort((x, y) => y.at - x.at)[0]; return h ? h.id : null; },
 };
 const _wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const _data = (ch, k) => (ch && ch[k] && ch[k].exists) ? ch[k].data() : null;
@@ -553,4 +565,53 @@ exports.alertStreak = onSchedule({schedule: "*/15 * * * *", timeZone: "Etc/UTC",
     if (!AL.isOn(ALERTS.value())) return;
     const now = Date.now(), at = Date.parse(ev && ev.scheduleTime) || now;
     try { const r = await AL.onEvening(alertStore, at, now, ALERTS.value()); if (r.read) logger.info("alertStreak", {read: r.read, sent: r.sent, why: r.why}); } catch (e) { logger.warn("alertStreak", e && e.message); }
+  });
+
+// ---- What a deleted account leaves behind (AC23, #557 batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24; behind his answer 302 A) ----
+// The app calls this in the middle of Delete account, after every step of its own and before the sign-in account goes (index.html, C._deleteAccount), and waits ten seconds at the most.
+// It removes what no player may write: customers/{his ID} with everything under it, ownerGrants/{his ID} and each of his daily counts; and it takes him out of a game or a tournament of another player that
+// would not let go of him (B44, AO-14). Who may call it, when, and the one list of the
+// counts are in ./leftovers.js; this is only the wiring to Firestore. NOT DEPLOYED BY ANY BUILD RUN: firebase deploy --only functions:accountLeftovers (README.md, "What a deleted account
+// leaves behind"). Until then the call finds nothing there, and the deletion goes on as it did before.
+const leftStore = {
+  inUse: async (uid) => (await _fs().collection("users").doc(uid).get()).exists === true,
+  remove: (col, id) => _fs().collection(col).doc(id).delete(),
+  // one count, unless it is of today: that one goes at night (nightly, below)
+  removePast: (id) => _fs().runTransaction(async (tx) => {
+    const ref = _fs().collection("_limits").doc(id), c = await tx.get(ref);
+    if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);
+  }),
+  removeAll: (col, id) => _fs().recursiveDelete(_fs().collection(col).doc(id)),
+  // where his ID still stands in what is somebody else's too (B44, AO-14). The two seats are asked for by their own field; a player of a tournament stands in a list of records, which no query reaches, so those
+  // are read whole, as the app's own page of tournaments does
+  gamesOf: async (uid) => { const g = _fs().collection("games"), out = {};
+    (await Promise.all(["w.uid", "b.uid"].map((f) => g.where(f, "==", uid).get()))).forEach((q) => q.docs.forEach((d) => { out[d.id] = {id: d.id, d: d.data() || {}}; })); return Object.values(out); },
+  tournamentsOf: async (uid) => (await _fs().collection("tournaments").get()).docs.map((d) => ({id: d.id, d: d.data() || {}}))
+    .filter((x) => x.d.host === uid || (Array.isArray(x.d.players) && x.d.players.some((p) => p && p.uid === uid))),
+  change: (col, id, f) => _fs().runTransaction(async (tx) => { const ref = _fs().collection(col).doc(id), d = await tx.get(ref), up = d.exists ? f(d.data() || {}) : null; if (up) tx.update(ref, up); }),
+};
+exports.accountLeftovers = onCall({region: "us-central1", maxInstances: 5, timeoutSeconds: 30, memory: "256MiB"}, async (req) => {
+  try { return await clearLeftovers(leftStore, req.auth); } catch (e) { if (e && e.why) logger.error("accountLeftovers", e.why); throw _herr(e); }
+});
+
+// ---- What goes by itself, once a day (SS6 and SS3 of the final read, #557 batch 18; jobs/support-and-legal-pages-ready-for-both-stores-2026-12-23) ----
+// (1) PLAY NEARBY. Who turns it on stands there for 14 days (chess.jsx NEARBY_MS): after that the app shows him to nobody, and his own phone removes his name and his area the next time he opens the app. Of
+// a player who never comes back nobody but our server may remove them (firestore.rules), and this does. (2) THE DAILY COUNTS. Each is of one day (underLimit), and is gone within three days, whether or
+// not the account still stands; alerts.js's day of the last evening alert too. That is why accountLeftovers may leave the count of the day itself standing: nobody can start a day's limit anew by deleting
+// what he has here. It reads what is past its time and nothing else, and what is written anew in that very moment stays (lastUpdateTime). NOT DEPLOYED BY ANY BUILD RUN: it goes up beside
+// accountLeftovers, in the same command (README.md). Gates 518 (TC-WB3v) and 617 (TC-AC23v).
+const NEARBY_DAYS = 14;
+exports.nightly = onSchedule({schedule: "30 8 * * *", timeZone: "Etc/UTC", region: "us-central1", maxInstances: 1, memory: "256MiB", timeoutSeconds: 300, retryCount: 1},
+  async () => {
+    const clearOut = async (what) => { let n = 0;
+      for (let round = 0; round < 50; round++) {
+        const q = await what.limit(200).get();
+        const done = await Promise.allSettled(q.docs.map((d) => d.ref.delete({lastUpdateTime: d.updateTime})));
+        n += done.filter((x) => x.status === "fulfilled").length;
+        if (q.docs.length < 200) break;
+      }
+      return n; };
+    const nearby = await clearOut(_fs().collection("nearby").where("at", "<=", Date.now() - NEARBY_DAYS * 86400000));
+    const counts = await clearOut(_fs().collection("_limits").where("day", "<", utcDay(Date.now() - 86400000)));   // today's and yesterday's stay: somewhere on earth it is still that day (alerts.js counts by the player's own)
+    if (nearby || counts) logger.info("nightly", {nearby, counts});
   });

@@ -14,7 +14,8 @@
   { "name": "w360", "match": "^TC-DR9[a-i] w360 " },
   { "name": "se", "match": "^TC-DR9[a-i] se " },
   { "name": "w820h1180", "match": "^TC-DR9[a-i] w820h1180 " },
-  { "name": "one-kind-and-all-nine", "match": "^TC-DR9(h|i (one|nine)) " }
+  { "name": "one-kind-and-all-nine", "match": "^TC-DR9(h|i (one|nine)) " },
+  { "name": "a-third-kind-waits", "match": "^TC-DR9j " }
  ],
  "breaks": [
   {
@@ -34,6 +35,12 @@
    "patch": "breaks/505-the-row-takes-44-from-the-board.diff",
    "why": "the row is 44 tall whatever the room is, so on the smallest phone the board gives way for it",
    "mustFailIn": ["se"]
+  },
+  {
+   "name": "the-kinds-that-wait-have-a-chip-of-their-own",
+   "patch": "breaks/505-the-kinds-that-wait-have-a-chip-of-their-own.diff",
+   "why": "PZ20's second faded chip put back: with a third kind waiting for its day the row runs past the screen",
+   "mustFailIn": ["a-third-kind-waits"]
   }
  ],
  "timeoutSec": 1200

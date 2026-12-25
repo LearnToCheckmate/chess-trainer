@@ -1,0 +1,100 @@
+{
+ "job": "what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24",
+ "about": "batch 18 #557 B2, AC23, behind his answer 302 A: what only our server may remove when an account is deleted - his daily counts (_limits), what the payments wrote about his subscription (customers), a note that gave him Pro (ownerGrants) - goes by itself: a small callable of our own, accountLeftovers, for the caller's own ID and no other, and only once his progress has left the account. The endings of the counts are one list (functions/leftovers.js) that the counters take their names from. Gate 617 runs functions/index.js in node over a database in memory, reads every counter in the source, and holds the list for his sitting and the deploy command to the code. Since the final read (SS3): nobody begins a day's limits anew, by deleting what he has here or the account itself, and past days' counts go at night. NOT covered: the real service, and Google's recursiveDelete (its documentation says that it takes what lies under a document). The walk of a deletion and the sentence he reads: the file --the-walk. And (B44, the final read's AO-14) it takes him out of a game or a tournament that another player's app would not let go of him in.",
+ "gate": "gates/regress/617-a-deleted-account-leaves-nothing-on-our-server.js",
+ "checks": [
+  "^(fn |counts |limits |page |words )TC-AC23[a-nt-x] "
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the-function",
+   "match": "^fn "
+  },
+  {
+   "name": "the-counts",
+   "match": "^counts "
+  },
+  {
+   "name": "the-limits",
+   "match": "^limits "
+  },
+  {
+   "name": "the-page-asks",
+   "match": "^page "
+  },
+  {
+   "name": "the-papers",
+   "match": "^words "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-count-is-not-on-the-list",
+   "patch": "breaks/617-a-count-is-not-on-the-list.diff",
+   "why": "a new daily count writes its ending by hand, so it is not on the list and stays when the account is deleted",
+   "mustFailIn": [
+    "the-counts"
+   ]
+  },
+  {
+   "name": "another-player-can-be-named",
+   "patch": "breaks/617-another-player-can-be-named.diff",
+   "why": "the function takes the ID from the request, so anybody signed in can have another player's documents removed",
+   "mustFailIn": [
+    "the-function"
+   ]
+  },
+  {
+   "name": "it-answers-while-the-account-is-in-use",
+   "patch": "breaks/617-it-answers-while-the-account-is-in-use.diff",
+   "why": "the function removes the counts of an account that is still in use, so a player can set his daily limits back as often as he likes",
+   "mustFailIn": [
+    "the-function"
+   ]
+  },
+  {
+   "name": "the-twenty-are-the-accounts-own",
+   "patch": "breaks/617-the-twenty-are-the-accounts-own.diff",
+   "why": "the questions are counted under our own ID, which is a new one each time an account is deleted and made again, so one person uses up the whole app's questions of a day",
+   "mustFailIn": [
+    "the-limits"
+   ]
+  },
+  {
+   "name": "the-day-can-be-begun-anew",
+   "patch": "breaks/617-the-day-can-be-begun-anew.diff",
+   "why": "the function removes the count of the day itself, so a changed app deletes his progress, has the server clear up, writes it again and has twenty new questions",
+   "mustFailIn": [
+    "the-limits",
+    "the-counts"
+   ]
+  },
+  {
+   "name": "the-old-counts-stay",
+   "patch": "breaks/617-the-old-counts-stay.diff",
+   "why": "nothing goes at night, so the count of the day an account was deleted on stays for good, against the privacy page's three days",
+   "mustFailIn": [
+    "the-limits",
+    "the-counts"
+   ]
+  },
+  {
+   "name": "what-lies-under-the-customer-stays",
+   "patch": "breaks/617-what-lies-under-the-customer-stays.diff",
+   "why": "only the document customers/{ID} is deleted, and the subscriptions, invoices and payments under it stay",
+   "mustFailIn": [
+    "the-function"
+   ]
+  },
+  {
+   "name": "he-stays-where-another-app-keeps-him",
+   "patch": "breaks/617-he-stays-where-another-app-keeps-him.diff",
+   "why": "accountLeftovers leaves the games and tournaments of other players alone, so his name and ID stay where the app could not take them out",
+   "mustFailIn": [
+    "the-function"
+   ]
+  }
+ ],
+ "timeoutSec": 120
+}

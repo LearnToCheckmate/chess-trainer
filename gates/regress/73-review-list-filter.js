@@ -1693,8 +1693,9 @@ function mkTap(b,READ){
     L.say(r.bot!=null&&r.tabTop!=null&&r.bot<=r.tabTop,geo+': TC-R110 the WHOLE first tallied game row is above the tab bar on arrival (row '+r.top+'..'+r.bot+', tab bar '+r.tabTop+')',r);
     L.say(r.panH!=null&&r.panH<=60&&!r.panTiles,geo+': TC-R110 YOUR PROGRESS is ONE line at rest ('+r.panH+'px, tiles hidden) - the layout Kunal chose',r);
     const tap=await b.page.evaluate(()=>{const btn=[...document.querySelectorAll('button')].find(x=>/^your progress/i.test((x.innerText||'').trim()));if(!btn)return false;btn.click();return true;});
-    await b.settle(400);const o=await M();
-    L.say(tap&&o.panTiles&&o.panH>r.panH+100,geo+': TC-R110 and one tap on that line opens it in place: the six tiles and the Achievements row show ('+o.panH+'px)',{tap,panH:o.panH,panTiles:o.panTiles});
+    await b.settle(500);const o=await M(),wk=await b.page.evaluate(()=>{const p=document.querySelector('[data-ct="week"]'),t=p?(p.innerText||'').replace(/\s+/g,' '):'';return {tiles:/Games reviewed/i.test(t)&&/Best streak/i.test(t),badges:/Achievements/i.test(t)};});
+    /* RE-KEYED batch 18 HM25 (his yes to the picture on question 326): the line opens the page Your week, and what it opened in place until then stands at that page's foot. The line stays one line under it */
+    L.say(tap&&wk.tiles&&wk.badges&&o.panH===r.panH,geo+': TC-R110 and one tap on that line opens the page with the six tiles and the Achievements row; the line itself stays one line ('+o.panH+'px)',{tap,panH:o.panH,wk});
     L.say(b.errs.length===0,geo+': TC-R110 zero app errors',b.errs.slice(0,2));
     await b.close();}
   }
@@ -1720,7 +1721,7 @@ function mkTap(b,READ){
   // ── TC-R153 (US-INV-04 clause 4c) [#549 item (100); jobs/labels-truncate-in-shared-rows-2026-09-24, and the folded-in
   // jobs/games-list-outcome-badge-word-spills-its-pill-2026-09-28]. A GAME ROW REFLOWS; IT DOES NOT CUT THE OPPONENT'S NAME.
   // Before: the opponent line and the line under it shared a row with the fixed result badge and the fixed 'Review ›', got the
-  // remainder (184px at 375, 130 at 320) and were ellipsised - 'vs DukeKarlCountIs…' and 'jsmiller1112 · as Whit…' with this
+  // remainder (184px at 375, 130 at 320) and were ellipsised - 'vs DukeKarlCountIs…' and 'jfiddler1112 · as Whit…' with this
   // ordinary fixture - and the 44px badge painted DRAW 9.4px and GAME 7.1px past its own border. FOUND BY TEXT, NOT BY A HOOK
   // THIS BUILD ADDS (#432): the row is [data-ct="game-row"] (old), the name line is its block span whose text starts 'vs', the
   // next block span is the line under it, and the badge is the row's first child. THE CONTENT SET IS THE INPUT: after the

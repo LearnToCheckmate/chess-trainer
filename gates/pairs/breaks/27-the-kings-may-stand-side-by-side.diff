@@ -1,0 +1,8 @@
+diff --git a/functions/fen.js b/functions/fen.js
+index 7b6ad0a2..ef8aa0ca 100644
+--- a/functions/fen.js
++++ b/functions/fen.js
+@@ -83,3 +83,2 @@ function fenCheck(raw) {
+   }
+-  if (Math.abs(wk[0] - bk[0]) <= 1 && Math.abs(wk[1] - bk[1]) <= 1) { out.err = 'kings-adjacent'; return out; }
+ 

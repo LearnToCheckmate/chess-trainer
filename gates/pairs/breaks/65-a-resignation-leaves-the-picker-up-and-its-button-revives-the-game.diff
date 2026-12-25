@@ -1,25 +1,31 @@
 diff --git a/chess.jsx b/chess.jsx
-index 8c85f7c1..79a855f0 100644
+index 417ed89a..86e3c24e 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -8688,5 +8688,5 @@ function AppMain(){
+@@ -13390,7 +13390,7 @@ function AppMain(){
+      so the pawn reached the last rank and nothing happened at all. A silently dropped move is worse for that
       player than the defect this whole change exists to fix. Gate 65 block F is that state, and F1 is red on the
       unscoped bundle and green here. */
 -  useEffect(()=>{if(mode==='play'&&_gameOver&&promo)setPromo(null);},[mode,_gameOver,promo]);
 +  useEffect(()=>{if(mode==='play'&&_gameOver&&!(playEnd&&playEnd.reason==='resign')&&promo)setPromo(null);},[mode,_gameOver,playEnd,promo]);
    const [resultCardFade,setResultCardFade]=useState(false);const [resultCardGone,setResultCardGone]=useState(false); // #375 (audit A2-06): the result card sat on the final position until Rematch
    /* #473: WAS `(isOver||playEnd)`, WHICH IS THE SAME PLY-KEYED DEFECT ONE EXPRESSION EARLIER AND IS WHY THE
-@@ -11810,5 +11810,5 @@ function AppMain(){
+      RESULT CARD CAME BACK. Measured at 375x730 on the shipped #471 bundle, Pass & Play, 1.f3 e5 2.g4 Qh4#:
+@@ -17107,7 +17107,7 @@ function AppMain(){
+        stops being interesting: this one line closes the tap path, the drag-release path and the 40ms pre-move
         setTimeout window together. humanCanMove keeps its own guard because stopping the interaction earlier is
         better than letting a piece be lifted and silently refused. */
 -    if(modeRef.current==='play'&&playEndRef.current)return;
 +    if(modeRef.current==='play'&&playEndRef.current){if(playEndRef.current.reason!=='resign')return;playEndRef.current=null;setPlayEnd(null);}
      if(modeRef.current==='puzzle'){
-       if(pzAtRef.current!=null){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard */
-@@ -18580,5 +18580,5 @@ function AppMain(){
+       if(pzAtRef.current!=null||drillEndRef.current){UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}   /* #554 item 117: the commit layer's half of humanCanMove's guard (PZ20: and of the end card's) */
+       if(puzSolvedRef.current){if(pzPlayOnRef.current&&pzPlayOnRef.current(g,mv))return;UI.current={sel:null,tgts:[],drag:null,dragging:false};repaint();return;}
+@@ -25008,7 +25008,7 @@ function AppMain(){
+         </div>
        </div>)}
  
 -      {promo&&!(mode==='play'&&_gameOver)&&(()=>{const col=promo.g.turn;return(   /* #496 THE PICKER NOW DRAWS THE PIECES THE BOARD DRAWS, which closes BOTH halves of jobs/auditor-433-two-smaller-game-over-states-2026-09-29 finding 1 with one change. It used to pick a glyph SET by side - gl={w:{q:'♕',...},b:{q:'♛',...}}[col] - and then paint it with a hard-coded color:'#fff', so BOTH sets came out white: Black's solid glyphs rendered as filled WHITE silhouettes beside a board drawing Black in dark sprites, and a player promoting as Black was offered White's pieces. The #433 auditor measured it as bright(>170) 2.0% for White against 3.6% for Black on the identical 273x114 crop, which is the tell: the two differed in FILL and not in colour. The second half of that finding was that the picker used text glyphs at all, so it ignored whichever of the four piece skins the player chose. `Piece` fixes both at once - it takes `color` so it paints the right side, it reads _ACTIVE_PIECES so it honours the skin, and its own useFallback branch already colours by side ('#fff' against '#1a1a1a' with an inverted text-shadow) - BUT ONLY ON A SURFACE IT WAS CALIBRATED FOR, which is why this button's face is now the OPPOSITE square colour and not the accent tint. `fallback` and `onPieceFail` are the same two values the board passes at :8532; this is in the same component, so nothing new is threaded.
 +      {promo&&!(mode==='play'&&_gameOver&&!(playEnd&&playEnd.reason==='resign'))&&(()=>{const col=promo.g.turn;return(   /* #496 THE PICKER NOW DRAWS THE PIECES THE BOARD DRAWS, which closes BOTH halves of jobs/auditor-433-two-smaller-game-over-states-2026-09-29 finding 1 with one change. It used to pick a glyph SET by side - gl={w:{q:'♕',...},b:{q:'♛',...}}[col] - and then paint it with a hard-coded color:'#fff', so BOTH sets came out white: Black's solid glyphs rendered as filled WHITE silhouettes beside a board drawing Black in dark sprites, and a player promoting as Black was offered White's pieces. The #433 auditor measured it as bright(>170) 2.0% for White against 3.6% for Black on the identical 273x114 crop, which is the tell: the two differed in FILL and not in colour. The second half of that finding was that the picker used text glyphs at all, so it ignored whichever of the four piece skins the player chose. `Piece` fixes both at once - it takes `color` so it paints the right side, it reads _ACTIVE_PIECES so it honours the skin, and its own useFallback branch already colours by side ('#fff' against '#1a1a1a' with an inverted text-shadow) - BUT ONLY ON A SURFACE IT WAS CALIBRATED FOR, which is why this button's face is now the OPPOSITE square colour and not the accent tint. `fallback` and `onPieceFail` are the same two values the board passes at :8532; this is in the same component, so nothing new is threaded.
           #496 THE BUTTON'S FACE IS TH.dark BECAUSE OF AN UPHELD VETO AGAINST MY OWN FIRST VERSION, AND THE NUMBER IS THE WHOLE REASON.
           Both blind antagonists found it independently, from the diff door and from the shipped surface, and I measured it a third time
+          before acting. The first version kept the button's `rgba(var(--acr),.14)` face over the #1f1f30 panel. With the SYMBOL piece set

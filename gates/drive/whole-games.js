@@ -2,7 +2,8 @@
 //
 // Nobody's games: two move lists and one short one, made up here, played over and over by sam_rivers against Opponent_1, Opponent_2 and so on, each time with numbers of the engine's made up so that one thing
 // happens in it. What the app keeps of each game is not made up: wholeRead of the chess.jsx under test reads it from those numbers, so the page is shown what the app itself would have kept.
-//   player(E)   {games: as the store holds them (ct_acctgames), rows, W: what is kept of each (ct_spots, w), key, find(name): the games of one kind, store(o): a store with all of it read, evals(name)}
+//   player(E,more)   {games: as the store holds them (ct_acctgames), rows, W: what is kept of each (ct_spots, w), key, find(name): the games of one kind, store(o): a store with all of it read, evals(name)}
+//               more: kinds of games of one gate's own, in the form of the table; they are played last, so they are the newest, and COUNT does not count them
 //   COUNT       what the cards must say of them, counted by hand from the table below
 //   review(E,name) {key, entry}: a stored review with that kind's numbers (ct_evalcache), so that a game opens at once
 //   READ, LIST, fit   what a page paints, read in the browser: page.evaluate(READ,[selector, the card's prefix]) and page.evaluate(LIST) for the list behind the numbers; fit(READ's answer) names every
@@ -35,15 +36,15 @@ const KIND={
    Endings: 3 lost, 1 drawn, 2 won, and one that was not level */
 const COUNT={games:44,wins:{n:18,w:10,d:2,l:6,clock:2,them:{n:13,w:10}},ends:{n:6,w:2,d:1,l:3,all:7}};
 const T0=Date.UTC(2026,9,1),HOUR=3600000;
-const evals=(name)=>{const [k,,,at]=KIND[name],a=[];let v=0;for(let i=0;i<=LINES[k].split(' ').length;i++){if(at[i]!==undefined)v=at[i];a.push(v);}return a;};
-async function player(E){const games=[],rows=[],W={},of={};let n=0;
+const evals=(name,K)=>{const [k,,,at]=(K||KIND)[name],a=[];let v=0;for(let i=0;i<=LINES[k].split(' ').length;i++){if(at[i]!==undefined)v=at[i];a.push(v);}return a;};
+async function player(E,more){const games=[],rows=[],W={},of={},ALL={...KIND,...more};let n=0;
   // the kinds take turns, so that the newest games are not all of one kind
-  const left=Object.keys(KIND).map(k=>[k,KIND[k][4]]);while(left.some(x=>x[1]>0))for(const x of left){if(x[1]<=0)continue;x[1]--;n++;const [k,side,res,,,end]=KIND[x[0]],op='Opponent_'+n,w=side==='w'?ME:op,b=side==='w'?op:ME,R=res==='draw'?'1/2-1/2':(res==='win')===(side==='w')?'1-0':'0-1',sans=LINES[k].split(' ');
+  for(const set of [KIND,more||{}]){const left=Object.keys(set).map(k=>[k,set[k][4]]);while(left.some(x=>x[1]>0))for(const x of left){if(x[1]<=0)continue;x[1]--;n++;const [k,side,res,,,end]=ALL[x[0]],op='Opponent_'+n,w=side==='w'?ME:op,b=side==='w'?op:ME,R=res==='draw'?'1/2-1/2':(res==='win')===(side==='w')?'1-0':'0-1',sans=LINES[k].split(' ');
     const g={src:'cc',acct:ME,pgn:'[Event "Live Chess"]\n[White "'+w+'"]\n[Black "'+b+'"]\n[Result "'+R+'"]\n[Termination "'+(end||(res==='draw'?'Game drawn by repetition':(R==='1-0'?w:b)+' won by resignation')).replace('Opponent',op)+'"]\n\n'+sans.map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).join(' ')+' '+R,white:w,black:b,wr:R==='1/2-1/2'?'agreed':R==='1-0'?'win':'resigned',tc:'rapid',date:T0+n*HOUR,kind:x[0]};
-    const key='cc:'+g.date+':'+w+':'+b,cp=evals(x[0]),R0=E.loadSANs(sans);games.push(g);(of[x[0]]||(of[x[0]]=[])).push(g);rows.push({k:key,side,res,at:g.date,sans:sans.slice(0,40),op:null});
-    W[key]=await E.wholeRead(R0,side,res,E.awayTimed(g.pgn),async(f,i)=>{const L=E.getLegal(R0.positions[i])[0];return {cp:cp[i],best:L?E._mvUci(L):null};});}
+    const key='cc:'+g.date+':'+w+':'+b,cp=evals(x[0],ALL),R0=E.loadSANs(sans);games.push(g);(of[x[0]]||(of[x[0]]=[])).push(g);rows.push({k:key,side,res,at:g.date,sans:sans.slice(0,40),op:null});
+    W[key]=await E.wholeRead(R0,side,res,E.awayTimed(g.pgn),async(f,i)=>{const L=E.getLegal(R0.positions[i])[0];return {cp:cp[i],best:L?E._mvUci(L):null};});}}
   const key=(g)=>'cc:'+g.date+':'+g.white+':'+g.black,G=Object.fromEntries(games.map(g=>[key(g),g.kind.startsWith('spot')?{a:-150,b:-200,m:[]}:{a:0,b:0,m:[]}]));
-  return {me:ME,games,rows,W,key,find:(name)=>of[name]||[],keys:(kinds)=>games.filter(x=>kinds.includes(x.kind)).sort((x,y)=>y.date-x.date).map(key),store:(o)=>{const s=Object.assign({ct_demodone:'1',ct_acctask_swept:'1',ct_accts:['cc:'+ME],ct_ccuser:ME,ct_acctgames:{['cc:'+ME]:games.map(({kind,...g})=>g)},ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,o:1,g:G,w:W}},o||{});for(const k of Object.keys(s))if(s[k]===null)delete s[k];return s;}};}
+  return {me:ME,games,rows,W,key,find:(name)=>of[name]||[],keys:(kinds)=>games.filter(x=>kinds.includes(x.kind)).sort((x,y)=>y.date-x.date).map(key),store:(o)=>{const s=Object.assign({ct_demodone:'1',ct_acctask_swept:'1',ct_accts:['cc:'+ME],ct_ccuser:ME,ct_acctgames:{['cc:'+ME]:games.map(({kind,...g})=>g)},ct_pool:'3',ct_bril_reset_v1:'1',ct_spots:{v:1,o:1,g:G,w:W,l:Object.fromEntries(rows.map(r=>[r.k,0]))/* DR21: read for what was let through too, and nothing was (gate 625 has games of its own) */}},o||{});for(const k of Object.keys(s))if(s[k]===null)delete s[k];return s;}};}
 function review(E,name){const R=E.loadSANs(LINES[KIND[name][0]].split(' ')),cp=evals(name),N=R.plies.length,best=R.positions.slice(0,N).map(g=>E._mvUci(E.getLegal(g)[0]));
   return {key:E.evalCacheKeyOf(R.plies,''),entry:{evW:cp,ev2W:cp.map((v,i)=>i<N?v+(R.positions[i].turn==='w'?-60:60):v),bU:best,aU:best.map((u,i)=>E._mvUci(E.getLegal(R.positions[i])[1])),det:1,at:Date.now()}};}
 // what is painted of one box: its words (each with its size, its edges, and whether its own box cuts it), its buttons and its edges

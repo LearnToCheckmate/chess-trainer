@@ -34,7 +34,7 @@ const SHEET=()=>{const xs=[...document.querySelectorAll('button[aria-label="Clos
 (async()=>{
   if(on('1')||on('2')){
     const SHEETS=[['Menu',b=>M.states['menu-discover'](b),{tight:1}],['Look and feel',b=>M.states['menu-look'](b),{tight:1}],['Account',b=>M.states['menu-skin-pro'](b),{acct:1}],
-      ['Send feedback',b=>M.states['feedback-home'](b),{}],['Style',async b=>{await H.states['home-look'](b);await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(x)x.click();});await b.settle(600);},{}]   /* the Style row only (drive/home's home-style goes on to tap Playful, which opens the Account sheet) */,['Lesson intro',b=>D.states.intro(b),{}]];
+      ['Report a problem',b=>M.states['feedback-home'](b),{}] /* RE-KEYED batch 18 HM26: it was Send feedback */,['Style',async b=>{await H.states['home-look'](b);await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(x)x.click();});await b.settle(600);},{}]   /* the Style row only (drive/home's home-style goes on to tap Playful, which opens the Account sheet) */,['Lesson intro',b=>D.states.intro(b),{}]];
     for(const geo of GEOS)for(const [nm,go,o] of SHEETS){if(!on('1')&&nm!=='Look and feel')continue;const tag=nm+' '+geo;
       const b=await L.launch({geo,name:'sh416-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(900);}catch(e){ok=false;L.note(tag+': not reached: '+String(e.message||e).slice(0,140));}
       const s=ok?await b.page.evaluate(SHEET):null;
@@ -49,8 +49,8 @@ const SHEET=()=>{const xs=[...document.querySelectorAll('button[aria-label="Clos
   }
   if(on('3')){
     for(const geo of GEOS){const tag='Review list '+geo;
-      const store={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jsmiller1112'],ct_acctasked:{'cc:jsmiller1112':1},
-        ct_acctgames:{'cc:jsmiller1112':[{src:'cc',acct:'jsmiller1112',pgn:R.PGN_OPERA,white:'Jsmiller1112',black:'DukeKarl',wr:'win',tc:'blitz',date:Date.now()-86400000}]},ct_bril_reset_v1:'1'};
+      const store={ct_pool:'3',ct_ccuser:'',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:jfiddler1112'],ct_acctasked:{'cc:jfiddler1112':1},
+        ct_acctgames:{'cc:jfiddler1112':[{src:'cc',acct:'jfiddler1112',pgn:R.PGN_OPERA,white:'Jfiddler1112',black:'DukeKarl',wr:'win',tc:'blitz',date:Date.now()-86400000}]},ct_bril_reset_v1:'1'};
       const b=await L.launch({geo,name:'mine416-'+geo,store});await b.open();let ok=true;try{await R.toList(b);await b.settle(800);
         await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');if(!e){const a=[...document.querySelectorAll('button')].find(x=>/^(＋|\+)?\s*Add|Import/i.test((x.getAttribute('aria-label')||x.innerText||'').trim()));if(a)a.click();}});await b.settle(600);}catch(e){ok=false;L.note(tag+': not reached: '+String(e.message||e).slice(0,140));}
       const m=ok?await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="acct-mine"]');if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();const cx=r.left+r.width/2;
