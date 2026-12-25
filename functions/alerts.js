@@ -5,7 +5,7 @@
 //
 // This file is the rules only. It talks to the cloud through a STORE the caller hands in (index.js gives it Firestore and FCM; gates 582 and 583 give it
 // stand-ins, so no test ever asks a real push service):
-//   store.tokens(uid)            the account's pushTokens document, or null: {tokens, move, ask, streak} - `move`, `ask` and `streak` are the phones (FCM tokens)
+//   store.tokens(uid)            the account's pushTokens document, or null: {tokens, move, ask, streak, note} - each but the first is the phones (FCM tokens)
 //                                that turned that kind ON; a phone is in a list only by its own switch (index.html alertsSet)
 //   store.evening(off)           [{uid, d}] - every account whose pushTokens document says `off` is that many minutes east of UTC. The page writes `off` only
 //                                while the account has the streak switch on at a phone, so this reads nobody else's document
@@ -21,6 +21,7 @@
 //   store.blocked(a, b)          true when one of the two has blocked the other
 //   store.holds(uid, code)       true when the game's code stands in that account's own list of games (his own app writes it there when he makes or joins one)
 //   store.username(uid)          the account's @username (3 to 20 of a-z, 0-9 and _, which firestore.rules checks), or null
+//   store.owner()                the owner's account ID, or '' (HM27)
 //
 // WHOSE WORDS STAND ON A LOCK SCREEN (batch 18 B44, the final read's AO-16; gate 582 TC-ON6-27 to 30). A game document is written by the other player's own client, and the rules let a signed-in player make one with
 // somebody he does not know: so his "name" and his "move" could be any sentence, sent to any player's phone. Therefore:
@@ -42,6 +43,8 @@
 //                          nine. His clock is the offset his phone wrote when he last opened the app; a streak that ends tonight means he opened it yesterday, so
 //                          it is never older than that (on the one evening after the clocks change it can be an hour off: half past six or half past eight).
 //                          A day played with no connection is not known here until his phone is online again: that evening an alert can come for a day that counted.
+//   "A player sent a note" (HM27) ONE ACCOUNT'S ONLY, the owner's (store.owner: the one whose users/{uid} carries dev exactly true): a new note in feedback, one an hour at most, whoever sent it.
+//                          It says the kind the player chose and nothing he wrote: a stranger's words do not go onto a lock screen.
 //   Each only to the phones whose switch for that kind is on, at most one a game on a phone (the tag, and the push service's Topic: a newer one replaces
 //   the one still waiting), and NOTHING FOR A SCREEN THAT IS OPEN IN FRONT OF HIM: an open game's screen answers a move with the count it now shows
 //   (store.here). The answer is waited for only when a screen of his has the game open at all; a screen that was closed without saying so costs that wait
@@ -175,6 +178,22 @@ async function onRequest(store, id, req, on) {
   return deliver(store, to, "ask", {title: w.title, body: w.body, data: {kind: "request"}, tag: "req", ttl: 7 * 86400}, d);
 }
 
+// ---- HM27: a player sent a note ----
+const KINDS = {broken: "Something is broken", chess: "The chess is wrong", hard: "Hard to follow", idea: "An idea", error: "The app stopped"};   // the words of his list (chess.jsx HIS_KIND)
+function noteWords(note) { return {title: "A player sent a note", body: (KINDS[note && note.kind] || "Tap to read it") + "."}; }
+// A NOTE WAS WRITTEN (sent, or set to done by him): before and after are its data, or null. One an hour: the hour is taken only when a phone of his is there to hear it
+async function onNote(store, before, after, on, now) {
+  if (!isOn(on) || before || !after) return {sent: 0, why: "off"};
+  const to = await store.owner();
+  if (!to) return {sent: 0, why: "no-owner"};
+  if (after.uid === to) return {sent: 0, why: "his-own"};
+  const d = await store.tokens(to);
+  if (!list(d, "note").length) return {sent: 0, why: "off"};
+  if (!(await store.once("all_notealert", new Date(now).toISOString().slice(0, 13)))) return {sent: 0, why: "said"};
+  const w = noteWords(after);
+  return deliver(store, to, "note", {title: w.title, body: w.body, data: {kind: "note"}, tag: "note", ttl: 86400}, d);
+}
+
 // ---- ON7: the evening alert that keeps a day streak ----
 // where a clock reads half past seven in the evening at this quarter of an hour: minutes east of UTC. One answer, or two (the same hour on two sides of the date line)
 function eveningOffsets(at) {
@@ -211,5 +230,5 @@ async function onEvening(store, at, now, on) {
   return out;
 }
 
-module.exports = {onGame, onRequest, onEvening, eveningOffsets, streakWords, moveWords, askWords, requestWords, moveText, clockText, firstName, list, isOn, SAN,
+module.exports = {onGame, onRequest, onEvening, onNote, noteWords, KINDS, eveningOffsets, streakWords, moveWords, askWords, requestWords, moveText, clockText, firstName, list, isOn, SAN,
   PER_DAY, ASK_PER_DAY, ALL_PER_DAY, SEEN_WAIT_MS, EVENING, EVENING_LAST, QUARTER, APP_OPEN_MS};

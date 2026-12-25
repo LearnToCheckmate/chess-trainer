@@ -48,9 +48,10 @@ L.run(async()=>{
   const hk=((cu&&cu.cond.match(/keys\(\)\.hasOnly\(\[([^\]]*)\]\)/))||[])[1]||'';const keys=hk.split(',').map(x=>x.trim().replace(/'/g,'')).filter(Boolean).sort().join(',');
   L.say(!!b&&!!g&&g.cond===own&&!!d&&d.cond===own&&!!cu&&cu.cond.startsWith(own+' && '),'TC-R555fr2 pushTokens/{uid}: get, create/update and delete only for the signed-in owner of that uid ('+a.map(x=>x.ops).join(' | ')+')',{a});
   /* ON6 (batch 18, B19; jobs/alerts-when-a-friend-moves-or-challenges-you-2026-12-23) keyed again: the document also holds the alert kinds move and ask, each a list of at most 10 (gate 582 TC-ON6-14 reads those two); the keys were at,tokens.
-     ON7 (batch 18, B6; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23) keyed again: the third kind streak, and off and here beside it (gate 583 TC-ON7-09 reads those) */
-  L.say(!!cu&&keys==='ask,at,here,move,off,streak,tokens'&&/request\.resource\.data\.tokens is list/.test(cu.cond)&&/request\.resource\.data\.tokens\.size\(\) <= 10/.test(cu.cond)&&a.length===3&&!a.some(x=>/list|read|write/.test(x.ops)),
-   'TC-R555fr2 pushTokens/{uid}: a write holds only tokens, at, the alert kinds move, ask and streak, and the last one\'s off and here ('+keys+'), tokens a list of at most 10; nobody lists them, no other allow line ('+a.length+' allow lines)');}
+     ON7 (batch 18, B6; jobs/an-evening-alert-that-keeps-your-streak-2026-12-23) keyed again: the third kind streak, and off and here beside it (gate 583 TC-ON7-09 reads those)
+     HM27 (batch 18, B48; jobs/his-list-of-the-players-notes-2026-12-24) keyed again: the fourth kind note, a player sent one, which only his own account is told (gate 628 TC-HM27o) */
+  L.say(!!cu&&keys==='ask,at,here,move,note,off,streak,tokens'&&/request\.resource\.data\.tokens is list/.test(cu.cond)&&/request\.resource\.data\.tokens\.size\(\) <= 10/.test(cu.cond)&&a.length===3&&!a.some(x=>/list|read|write/.test(x.ops)),
+   'TC-R555fr2 pushTokens/{uid}: a write holds only tokens, at, the alert kinds move, ask, streak and note, and streak\'s own off and here ('+keys+'), tokens a list of at most 10; nobody lists them, no other allow line ('+a.length+' allow lines)');}
  // fr3
  {const cat=block(fr,'match /{document=**}');const ca=allowsOf(cat);
   const heads=[...fr.matchAll(/match\s+(\/[^{\s]*(?:\{[^}]*\}[^{\s]*)*)\s*\{/g)].map(m=>m[1]);

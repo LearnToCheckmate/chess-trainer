@@ -1,0 +1,34 @@
+{
+ "job": "strategy-your-turn-seven-more-ideas-2026-12-23",
+ "about": "TS13 (#557, batch 18, the final read's puzzles-tactics-8, B45): in the two turns whose goal is to castle, the king tapped on his own rook castles, as on the main board; with the king in check the same taps play nothing. Gate 586, block rook, at 375x761 and 320x568.",
+ "gate": "gates/regress/586-strategy-ends-with-your-turn-seven-more.js",
+ "checks": [
+  "TC-TS13[xy] "
+ ],
+ "env": {
+  "CT_G586_BLOCKS": "rook"
+ },
+ "build": "auto",
+ "situations": [
+  {
+   "name": "his phone",
+   "match": "^kunal761: TC-TS13"
+  },
+  {
+   "name": "a small phone",
+   "match": "^se: TC-TS13"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-king-on-his-rook-picks-the-rook-up",
+   "patch": "breaks/586-the-king-on-his-rook-picks-the-rook-up.diff",
+   "why": "a tap on his own man always picks it up, so the king tapped on the rook does not castle, and nothing is said",
+   "mustFailIn": [
+    "his phone",
+    "a small phone"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

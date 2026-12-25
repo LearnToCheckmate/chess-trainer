@@ -46,6 +46,7 @@
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-linked-account-says-nothing-of-him: red, the line of the linked account alone (the card is the course's, and it and Next open it); every other line of (y) green
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=2 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-game-finished-here-says-nothing-of-him: red, the lines of the finished game and of the rated online game, no other
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-somebody-elses-account-counts-as-his: red, the must-not line of the account that is somebody else's, no other. The tree itself: 13 of 13 at kunal761 and se
+// CONTROL-RECORD: 77aa1732 2026-12-25 total=11 red=4 scope=trial:baaa43a0c2b3 how=#557 LS31 (batch 18, B33), the break 545-the-way-out-lies-under-the-fold, CT_G545_CELLS=se CT_G545_ONLY=wayin: the small line at 126 to 144 with 0 to a finger, as the check round of 24 Dec 2026 read it, and the three lines after it. The tree itself: 11 of 11
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const H=require('../drive/home');
@@ -79,7 +80,7 @@ L.run(async()=>{
       const b=await L.launch(Object.assign({},base,{name:'g545-'+cell.tag,store:{ct_pool:'3',ct_firststeps:JSON.stringify({l:5,s:0,d:[0,1,2,3,4]})}}));await b.open();await b.settle(500);
       const pic=SHOT?(n)=>b.page.screenshot({path:SHOT+'-'+cell.tag+'-'+n+'.png'}):null;
       const tac=await F.tacticsBoard(b);await F.openCourse(b);let r=await F.READ(b);
-      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(r.navTxt||''),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
+      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&F.countSays(r,6),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
       if(r.board){const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,type:cell.type,ins,D:N.D,pic,play:F.play});
         F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 6 to 10',roomy:!!cell.roomy,type:cell.type});
         L.say(W.playN>=(cell.all?12:8)&&W.play.length===0,TC+'p '+T+'lesson 10 is won against the app\'s own king: a queen put where the king takes it'+(cell.all?' and a move that leaves it no move are':' is')+' refused and taken back, a slower winning move is kept, every answer of the king is legal and holds out as long as any could, and the count is the table\'s ('+W.playN+' readings)'+(W.play.length?' - '+W.play.length+' wrong':''),W.play.slice(0,8));

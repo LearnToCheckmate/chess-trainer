@@ -43,7 +43,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <header class="top"><div class="logo" data-app="logo">Chess<span>Trainer</span></div><a href="./">‹ Back to app</a></header>
 
 <h1>Privacy Policy</h1>
-<div class="upd" data-s="updated">Last updated: 24 December 2026</div>
+<div class="upd" data-s="updated">Last updated: 25 December 2026</div>
 
 <p data-s="intro">This is the privacy policy of <span data-app="name">Chess Trainer</span> ("the app"). For each kind of data it says what is kept, why, where, for how long and how to remove it, and it names every service the app uses.</p>
 
@@ -54,6 +54,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="short-free">You can use the app without an account. What it keeps then stays on your device.</li>
 <li data-s="short-account">If you sign in with Google, your progress is kept in your account too, so it is there on your other devices.</li>
 <li data-s="short-ads">There are no ads and no trackers, and we do not sell your data.</li>
+<li data-s="short-notes">A note you send with Report a problem brings us your words and, unless you take its tick out, a picture of your screen.</li>
 <li data-s="short-photo">A photo of a chess board is read on your own device and is sent to nobody.</li>
 <li data-s="short-ai">Ask why is switched on for the developer's own account only, so no question of yours goes to an AI service such as Anthropic's Claude.</li>
 <li data-s="short-delete">You can delete your account, and what is in it, in the app at any time.</li>
@@ -64,7 +65,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <h3>What you do in the app</h3>
 <p data-s="dev-what"><b>What:</b> Your lesson and puzzle progress, ratings and streaks. Your saved mistakes and brilliant moves. Your coach games, the games you paste into Review, the last games you finished here and the game you are in the middle of. Your ticks in Tactics &amp; strategy. The Chess.com and Lichess usernames you type, the games fetched for them, and your game reviews. The countries of the players in games you reviewed. Your settings.</p>
 <p data-s="dev-why"><b>Why:</b> So that the app opens where you left off.</p>
-<p data-s="dev-where"><b>Where:</b> In your browser's own storage for this site. If you never sign in, none of it is sent to us.</p>
+<p data-s="dev-where"><b>Where:</b> In your browser's own storage for this site. If you never sign in, none of it is sent to us, but for what you send yourself with Report a problem.</p>
 <p data-s="dev-long"><b>How long:</b> Until you remove it, or your browser clears this site's data.</p>
 <p data-s="dev-remove"><b>To remove it:</b> Clear this site's data in your browser's settings. If you are signed in, you can also sign out and leave "Remove my data from this device" ticked.</p>
 </div>
@@ -125,7 +126,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-device="ct_look" data-s="only-look">Your rounds of Look twice: which looks you have had, and which you missed, so that they come back.</li>
 <li data-device="ct_days" data-s="only-days">What you practiced on each day of the last five weeks (how many puzzles, which lessons and drills), for the page Your week.</li>
 <li data-device="ct_askwhy" data-s="only-askwhy">The questions you ask with Ask why in a review, and the answers. Ask why is on the developer's own account only for now.</li>
-<li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you type into the feedback box, and your thumbs up or down on lessons.</li>
+<li data-device="ct_notes" data-s="only-notes">The notes you wrote with Report a problem that still wait to be sent, with their pictures.</li>
+<li data-device="ct_feedback_notes ct_feedback" data-s="only-feedback">The notes you typed into the feedback box of an earlier version, and your thumbs up or down on lessons.</li>
 </ul>
 </div>
 
@@ -205,6 +207,21 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="call-remove"><b>To remove it:</b> Delete your account. To get no calls at all, switch off "Let friends video call me" under Chat &amp; video call. Calls to you are then declined without ringing.</p>
 </div>
 
+<!-- batch 18 HM26 and HM27 (jobs/a-player-reports-a-problem-2026-12-24, jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327): the button shows once the server's function sendNote answers, and nothing
+     of the app has to change for it, so these lines are true before that day and after it. What the app puts into a note is chess.jsx noteOf, noteLine and placeCtx; gate 627 and gate 628 hold them. -->
+<h2>Notes you send us</h2>
+<p data-s="note-when">Report a problem, in the menu and at the foot of Home, sends us a note, with or without an account. The button is there once we have switched it on. Nothing is sent before you tap Send, and a line above that button says what goes along.</p>
+<div class="kind" data-kind="notes" data-store="feedback">
+<h3>Report a problem</h3>
+<p data-s="note-what"><b>What:</b> Your words and the kind of problem you choose. A picture of the screen you were on, unless you take its tick out: a name that stood on that screen, also another player's, is in it. The name and the size of that screen, the time, the app's version, and the lesson, puzzle or move you were at with its grade and the sentence beside it. The position on the board and the moves that led to it. When the app stopped with an error, the error. Your email address, only if you tick that we may answer you. If you are signed in, your user ID.</p>
+<p data-s="note-why"><b>Why:</b> So that we can find the problem and mend it, and answer you if you want that.</p>
+<p data-s="note-where"><b>Where:</b> In Google Cloud Firestore, and the picture in Google Cloud Storage. Without a connection a note waits on your device until it can go.</p>
+<p data-s="note-seen"><b>Who sees it:</b> Only we do, and no other player. We may show a note and its picture, without your email address, to Claude, the AI made by Anthropic that helps us build the app.</p>
+<p data-s="note-long"><b>How long:</b> Twelve months, then our server deletes the note and its picture. When you delete your account, the app asks our server to delete the notes you sent at once.</p>
+<p data-s="note-remove"><b>To remove it:</b> Delete your account, or write to us.</p>
+<p data-s="note-count">So that nobody can flood us, our server counts how many notes a day come from one account or, when nobody is signed in, from one internet (IP) address and browser. It writes down a code made with a secret of that day, not the address, and throws the codes away by the next morning. Google keeps a log of the requests to our server, with the address and the browser in it, and clears that log after 30 days.</p>
+</div>
+
 <!-- batch 18 SC5 (jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A): the app reads a photo itself (board-reader-1.js), for everybody, and calls no service for it.
      Gate 569 TC-SC4c reads these sentences: Gemini is named in the past only. "ai-before" and the last line of the services go when the log lines and Google's 55 days are over. -->
 <h2>Photo to board</h2>
@@ -252,7 +269,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="svc-ip">Each of these sees your internet (IP) address, as every website does.</p>
 <ul>
 <li data-s="svc-github" data-host="self"><span data-app="servedBy"><strong>GitHub Pages</strong> serves the app. It logs each visitor's internet address, for security.</span></li>
-<li data-s="svc-firebase" data-host="www.gstatic.com apis.google.com *.firebaseapp.com *.firebasestorage.app"><strong>Google Firebase</strong>: the code for signing in, each time you open the app; and sign-in, the database and our server when you use them.</li>
+<li data-s="svc-firebase" data-host="www.gstatic.com apis.google.com *.firebaseapp.com *.firebasestorage.app"><strong>Google Firebase</strong>: the code for signing in, each time you open the app; sign-in, the database and our server when you use them; and once a day the question whether notes can be sent to us.</li>
 <li data-s="svc-fonts" data-host="fonts.googleapis.com"><strong>Google Fonts</strong>: the lettering, each time you open the app.</li>
 <li data-s="svc-photos" data-host="*.googleusercontent.com"><strong>Google</strong>: your profile photo, and the photos of the players you meet.</li>
 <li data-s="svc-stun" data-host="stun.l.google.com stun1.l.google.com"><strong>Google's STUN servers</strong>: only for a video call.</li>
@@ -270,7 +287,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="sec-rules">Rules in our database decide who may read what: your progress, only you; a game and its calls, only its two players. No way of storing or sending data is perfectly safe.</p>
 
 <h2>Signing out on a shared device</h2>
-<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and their reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The game you are in the middle of is only on the device too, and so are pasted games older than your newest 20. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
+<p data-s="out-all">When you sign out, the app offers to remove your data from the device (on by default). Everything in the synced list above stays in your account. Your imported games and their reviews are only on the device, so they go; the app fetches your games again when you sign back in, and a game can be reviewed again. The game you are in the middle of is only on the device too, and so are pasted games older than your newest 20 and a note that still waits to be sent. Once removed they cannot be brought back; the app names them before you sign out. If a different account signs in on a device that last belonged to you, the app clears your data from the device first, so it is never merged into theirs.</p>
 
 <h2>Deleting your account</h2>
 <p data-s="del-how">Open the app, tap the round Account button at the top of Home, beside the menu, and tap <strong>Delete account</strong>. The page <a href="./delete-account.html">Delete your account</a> has every step, what is deleted, and what is kept and for how long.</p>
