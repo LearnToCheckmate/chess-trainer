@@ -6,8 +6,8 @@ updated	text	-	-	the day the words were last changed; the check compares it with
 intro	text	-	-	what the page is; the check holds it to it: every kind of data has its five answers, every address the app talks to is named
 who-we-are	his	-	operator and contact	both come from app-settings.json and are empty until he gives them
 short-free	code	chess.jsx	const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current	nothing is saved to an account while nobody is signed in
-short-account	code	chess.jsx	C.save({ctProgress:prog})	the progress is saved to the account
-short-account	code	index.html	C._save    = async function(d){ const u=auth.currentUser; if(!u) return;	only for a signed-in player
+short-account	code	chess.jsx	C.save({ctProgress:prog,	the progress is saved to the account
+short-account	code	index.html	C._save    = async function(d,was){ const u=auth.currentUser; if(!u||C._holding) return;	only for a signed-in player
 short-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 short-ads	none	chess.jsx index.html sw.js functions/index.js	google-analytics|googletagmanager|gtag(|firebase-analytics|getAnalytics|adsbygoogle|doubleclick|sentry|mixpanel|amplitude|hotjar|connect.facebook	no advertising or tracking code in anything the app runs
 short-ads	his	-	we do not sell your data	a promise of the operator; no code sends data to anyone the page does not name (the check of addresses)
@@ -60,7 +60,7 @@ sync-lessons	code	chess.jsx	'ct_lessonfin','ct_firststeps' /* LS44 */	the place 
 sync-lessons	code	chess.jsx	localStorage.setItem(FS_PLACE,JSON.stringify(q))	the lesson, the step and the lessons he finished are what is kept
 sync-daily	code	chess.jsx	case 'ct_daily3':	comes down from the account
 sync-daily	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
-sync-puzzles	code	chess.jsx	try{C.save({pz:pzForSync()});}catch(e){}	goes up to the account (the line as it stands since AC17)
+sync-puzzles	code	chess.jsx	(done||pzOwes()?{pz:pzSend()}:null)	goes up to the account, with the rest of his progress
 sync-puzzles	code	chess.jsx	'ct_pzshown','ct_run3' /* PZ25 */	the puzzles he was shown and his best in 3 minutes are in the list of what is synced
 sync-puzzles	code	chess.jsx	const b=runBestOf(runBestRef.current,{n:r.n,d:dstr(new Date())});	the number and the day it was made are what is kept (PZ25)
 sync-tactics	code	chess.jsx	if(k==='ct_tacsolved'&&Array.isArray(lo)&&Array.isArray(co))	the ticks of two devices are put together (AC13)
@@ -100,7 +100,7 @@ sync-names	code	chess.jsx	if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser
 sync-names	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-handle	code	index.html	if(old!==h) tx.set(uref,{handle:h,updatedAt:Date.now()},{merge:true});	the username is in the account
 sync-ask18	code	chess.jsx	await netWait(C.save({ask18:yes}));setAskYes(yes);	the yes, and the taking back of it, are saved in the account
-sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:readHintPrefs()}	goes up to the account, less what the last player left on a cleared phone (AC20)
+sync-settings	code	chess.jsx	o={theme:s.theme,skin:s.skin,hintprefs:all?readHintPrefs():hintOut()}	goes up to the account, less what the last player left on a cleared phone (AC20)
 sync-settings	code	chess.jsx	const SYNC_KEYS=['ct_learnprog'	in the list of what is synced
 sync-codes	code	index.html	const remember=async function(){ try{ await mine(u, {games:arrayUnion(code), updatedAt:Date.now()}); }catch(e){} };	the code is added to the account
 prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	each device reads it when it opens
@@ -149,7 +149,7 @@ game-seen	code	firestore.rules	allow get: if signedIn() && (resource == null || 
 game-seen	code	firestore.rules	allow list: if false;	nobody can list the games
 game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a game with moves cannot be deleted by either player
 game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name and photo
-game-remove	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	the messages
+game-remove	code	index.html	upd.chat=g.chat.filter(function(m){ return !his(m); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
 mm-what	code	index.html	tx.set(ref, {uid:s.u.uid,name:s.me.name,photo:s.me.photo,tc:s.tc,status:'waiting',t:_srvNow?_srvNow():Date.now()});	the entry in the list
 mm-why	code	index.html	cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc)	another player's search looks through the list
@@ -202,7 +202,7 @@ to-why	code	chess.jsx	const ids=((sel.players)||[]).map(p=>p.uid);	the pairings 
 to-where	code	firestore.rules	      allow read: if signedIn();\n      allow create: if signedIn() && request.resource.data.host == me()	every signed-in player may read it
 to-long	none	chess.jsx index.html	tourLeave|tourDelete	the app has no other way out of a tournament
 to-remove	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	the ones he hosts
-to-remove	code	index.html	ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}));	his place in others
+to-remove	code	index.html	return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})	his place in others
 near-what	code	chess.jsx	const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;	a tenth of a degree is about 11 km; rounded before it is sent
 near-what	code	chess.jsx	await nearbyOn('zip:'+nearbyArea(z));	only the area of a postcode
 near-what	code	chess.jsx	if(/^\\d{5}(-?\\d{4})?$/.test(t))return t.slice(0,3);	three digits of a US ZIP code
@@ -298,8 +298,8 @@ pay-now	code	chess.jsx	const PRO_ON_SALE=false;	the switch
 pay-now	gate	gates/regress/438-pro-is-coming-until-it-is-on-sale.js	TC-AC7	no plan button, no way to pay
 pay-what	code	index.html	if(d.error){ done=true;	a payment is made on the page Stripe sends back, not in the app
 pay-what	code	index.html	else if(d.url){ done=true; try{unsub();}catch(e){} resolve(); window.location.assign(d.url); }	Stripe's own page takes the card
-pay-what	code	index.html	const s1=onSnapshot(collection(db,'customers',u.uid,'subscriptions')	whether it is active
-pay-what	code	index.html	const s2=onSnapshot(doc(db,'ownerGrants',u.uid)	the note when we gave it
+pay-what	code	index.html	const colS=collection(db,'customers',u.uid,'subscriptions')	whether it is active
+pay-what	code	index.html	refG=doc(db,'ownerGrants',u.uid);	the note when we gave it
 pay-why	code	index.html	cb(subActive===true||granted===true, sub);	Pro is on for either
 pay-why	code	index.html	C._proPortal = async function(){	Manage subscription
 pay-where	code	firestore.rules	match /customers/{uid} {\n      allow read: if signedIn() && me() == uid;	only its owner
@@ -396,7 +396,7 @@ d-open	code	app-settings.json	"address": "https://	the app is a website, so any 
 d-account	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home, beside the menu
 d-account	code	index.html	appleSignIn:false,	WB8: Apple's sign in is built and switched off. The day this reads true the sentence changes (claude/agents/wb8/the-day-it-goes-on.md)
 d-pro	code	chess.jsx	data-ct="acct-delete-manage" onClick={openPortal}	the button, in the question itself (AC14)
-d-pro	code	chess.jsx	Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.	the app says so too
+d-pro	code	chess.jsx	{subRuns?'Your Pro subscription is still running. Cancel it first, so you are not charged after your account is gone.'	the app says so too, and once more where the server says it after he has confirmed (AO-13)
 d-pro	code	chess.jsx	const doDeleteAccount=async()=>{if(subRuns||subWait)return;	while it runs a tap on Delete my account does nothing, and the button is off
 d-tap	code	chess.jsx	data-ct="acct-delete"	Delete account
 d-tap	code	chess.jsx	>Delete my account</button>	Delete my account
@@ -420,17 +420,17 @@ d-friends	code	index.html	await step('friends', function(){ return delAll(	frien
 d-friends	code	index.html	await step('usernames', async function(){	the username
 d-friends	code	index.html	await step('blocks', async function(){	the players he blocked (ON8)
 d-tournaments	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	hosted
-d-tournaments	code	index.html	ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}));	joined
+d-tournaments	code	index.html	return updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()})	joined
 d-invites	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	invites
 d-invites	code	index.html	try{ await deleteDoc(doc(db,'games',code,'call','signal')); }catch(e){}	call details
 d-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	name and photo
-d-games	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	messages
+d-games	code	index.html	upd.chat=g.chat.filter(function(m){ return !his(m); });	messages
 d-signin	code	index.html	try{ await deleteUser(u); }catch(e)	last, and only when the rest is done
 d-device	code	chess.jsx	setTimeout(()=>ctStartOver({}),1200);	the device is cleared
 d-device	code	chess.jsx	_startOver=(async()=>{if(wipe)try{await ctDeviceWipe({...wipe,freeze:true});}	the clearing it calls, and then the page again
 d-device	code	chess.jsx	const CT_WIPE_KEEP=new Set([	the settings that stay
 k-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name they show
-k-games	code	index.html	upd[seat].uid=uid; await updateDoc(ref, upd); }	where the database rules that are live refuse a seat without its user ID, the ID stays beside the new name (AC14); older deletions left it too
+k-games	code	index.html	upd[seat].uid=uid; try{ await updateDoc(ref, upd); }	where the database rules that are live refuse a seat without its user ID, the ID stays beside the new name (AC14); older deletions left it too
 k-games	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a played game is never deleted
 k-counts	code	index.html	swept=(await Promise.race([C._leftovers(),	the app asks, in the middle of the deletion, and goes on after ten seconds (AC23)
 k-counts	code	functions/leftovers.js	...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),	our server removes each count under his ID

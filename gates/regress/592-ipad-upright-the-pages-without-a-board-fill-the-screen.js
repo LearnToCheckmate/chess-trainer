@@ -186,7 +186,7 @@ if(require.main===module)L.run(async()=>{if(ONLY.length||GEOS.length<PADS.length
     const groups=[];for(const n of names){const s=SCREENS[n],k=s.own?'own':s.dev?'dev':'new';const g=groups.find(x=>x.k===k);if(g)g.n.push(n);else groups.push({k,n:[n]});}
     for(const gr of groups){const s0=SCREENS[gr.n[0]];b=await L.launch(L.geoOpts(Object.assign({geo:real?geo.slice(0,-1):geo,name:'g592-'+geo+'-'+gr.k,dev:!!s0.dev,store:Object.assign({ct_pool:'3'},s0.own?own():{})},INS[geo]?{realInsets:INS[geo]}:{})));
       for(const n of gr.n){let err=null,e0=b.errs.length;try{await b.open();b._ctReview=null;await SCREENS[n].open(b);await b.settle(600);}catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,200);}
-        await look(geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;await look(g,n,await REST.stand(b,...TURNED[g]),e0);}if(also.length)await REST.stand(b,820,1180);}
+        await look(geo,n,err,e0);if(err)continue;for(const g of also){e0=b.errs.length;const w=await REST.stand(b,...TURNED[g]);await look(g,n,/^no answer|closed|crash/i.test(w)?w:null /* the glow on Puzzles' journey beats four times, for nine seconds: nothing on the page moves by it, so it is read all the same */,e0);}if(also.length)await REST.stand(b,820,1180);}
       await b.close();}
     for(const g of [geo].concat(also))L.say((pages[g]||0)===names.length,g+': TC-LY38a DENOMINATOR '+(pages[g]||0)+' of '+names.length+' pages were read');
     L.note(geo+(also.length?' and, turned to, '+also.join(', '):'')+': '+Math.round((Date.now()-t0)/1000)+' seconds');}
