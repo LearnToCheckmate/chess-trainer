@@ -1,20 +1,20 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 301 files, 12800 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	82788	page	the app's page
-app.js	2541512	ask	the app
-sw.js	11574	ask	the worker: no connection, and a new build whole or not at all
+# 301 files, 12849 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	85291	page	the app's page
+app.js	2585042	ask	the app
+sw.js	11610	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	976	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
 badge-96.png	912	ask	the icon
 lessons.js	292088	ask	the lessons
-support.html	6878	page	a page of text
-privacy.html	31589	page	a page of text
+support.html	7185	page	a page of text
+privacy.html	34229	page	a page of text
 terms.html	7361	page	a page of text
 refund.html	4536	page	a page of text
-delete-account.html	9351	page	a page of text
+delete-account.html	9906	page	a page of text
 licenses.html	51505	page	a page of text
-great-games.js	29797	ask	the great games, when their page is opened
+great-games.js	29611	ask	the great games, when their page is opened
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
