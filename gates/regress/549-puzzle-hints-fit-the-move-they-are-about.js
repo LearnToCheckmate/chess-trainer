@@ -148,7 +148,7 @@ function words(){L.note('source: '+E.SRC_PATH+'  md5 '+E.SOURCE_MD5);const ALL=p
   line('f','no mate hint only repeats the task');
   line('g','the squares a mate hint gives their king are the ones he has ('+stuck+' times none)');
   line('h','a hint for a mate in one is never the whole answer');
-  L.say(PART||(point.check>=20&&point.fork>=20),'TC-PZ21q DENOMINATOR '+point.check+' hints say what a check also hits, and '+point.fork+' quiet answers attack two men at once',point);
+  L.say(PART||(point.check>=20&&point.fork>=15)/* 19 since a fork of one and the same square is none (PZ21, the final read of batch 18): a floor, so that the lines above have something to be about */,'TC-PZ21q DENOMINATOR '+point.check+' hints say what a check also hits, and '+point.fork+' quiet answers attack two men at once',point);
   line('q','the point comes first: no hint tells what a check also hits where the move takes as much itself, and none speaks of something else over a fork');
   line('i','"short of defenders" ('+short+' times) stands where more men attack than guard, "a smaller piece" ('+small+' times) where the piece that attacks is worth less');
   L.say(dQuiet>=5&&dPawn>=2&&get('j').length===0,'TC-PZ21j the drill\'s quiet hint, on '+dQuiet+' cards, says the kind of move the answer is, a pawn or a king move on '+dPawn+' of them ('+get('j').length+' do not hold'+few(get('j'))+')',{});

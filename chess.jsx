@@ -4119,7 +4119,7 @@ const IN_CHECK='You are in check. ';
 function _crOut(pos,mv,san){const pc=pos.board[mv.fr][mv.fc],cap=(pos.board[mv.tr]&&pos.board[mv.tr][mv.tc])||(mv.epCap?{t:'p'}:null),nm=(t)=>PNAME[t]||'piece';
   if(cap)return {k:'trade',hint:IN_CHECK+'Their '+nm(cap.t)+' on '+(mv.epCap?rc2sq(mv.fr,mv.tc):rc2sq(mv.tr,mv.tc))+' can be taken: take it with the '+nm(pc.t)+'.',say:san+' takes the '+nm(cap.t)+' and ends the check.'};
   return pc.t==='k'?{k:'incheck',hint:IN_CHECK+'Find the right square for the king.',say:san+' gets out of check.'}:{k:'incheck',hint:IN_CHECK+'Put a piece in the way.',say:san+' blocks the check.'};}
-function concreteRead(pos,mv){
+function concreteRead(pos,mv,rev){   /* rev: for a sentence of Review, which says the fork by itself and asks here what else the move did: a man taken out of an attack comes before the fork there, as it did (RV82, gate 556 k115) */
   try{
     if(!pos||!mv)return null;
     const me=pos.turn,them=opp(me);const pc=pos.board[mv.fr]&&pos.board[mv.fr][mv.fc];if(!pc)return null;
@@ -4161,7 +4161,7 @@ function concreteRead(pos,mv){
         if(!moveHits(g2.board,mv.tr,mv.tc,r,c))continue;
         if((SEEVAL[t.t]||0)>(SEEVAL[pc.t]||0)||seeSq({...g2,turn:me,ep:null},r,c,me)>0){fk.push({t:t.t,sq:rc2sq(r,c)});if(!moveHits(pos.board,mv.fr,mv.fc,r,c))fresh=true;}}
       return fk.length>=2&&fresh?fk.sort((a,b)=>(SEEVAL[b.t]||0)-(SEEVAL[a.t]||0)).slice(0,2).map(x=>'the '+nm(x.t)+' on '+x.sq).join(' and '):null;})();
-    if(!_fk&&st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
+    if((!_fk||rev)&&st2!=='check'&&pc.t!=='k'&&seeSq({...pos,turn:them,ep:null},mv.fr,mv.fc,them)>0){   /* PZ21: nor their attack */
       const a=_cheapAttacker(pos.board,mv.fr,mv.fc,them);
       if(a&&seeSq({...g2,turn:them},mv.tr,mv.tc,them)<=0)return {k:'save',hint:'Your '+nm(pc.t)+' on '+rc2sq(mv.fr,mv.fc)+' is under attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'. Move it away.',say:san+' moves the '+nm(pc.t)+' out of the attack from the '+nm(a.t)+' on '+rc2sq(a.r,a.c)+'.'};
     }
@@ -4534,7 +4534,7 @@ function rtQuiet(pre,mv,V,num){const out=[];try{const M=pre.turn,Ot=M==='w'?'b':
 /* RV81: ONE SENTENCE ASKS concreteRead THE SAME QUESTION UP TO SIX TIMES (the ladder, the better move, a quicker mate; all of it again for the narrower box), and a mate in two is searched each time: 70 ms for
    a step of a review in the build container, 380 at the slowest. The answer is kept with the position it is about. */
 const _crKept=new WeakMap();
-function rtConcrete(pos,mv){if(!pos||!mv)return null;let m=_crKept.get(pos);if(!m){m={};_crKept.set(pos,m);}const k=[mv.fr,mv.fc,mv.tr,mv.tc,mv.promo||''].join();if(!(k in m))m[k]=concreteRead(pos,mv);return m[k];}
+function rtConcrete(pos,mv){if(!pos||!mv)return null;let m=_crKept.get(pos);if(!m){m={};_crKept.set(pos,m);}const k=[mv.fr,mv.fc,mv.tr,mv.tc,mv.promo||''].join();if(!(k in m))m[k]=concreteRead(pos,mv,true);return m[k];}
 /* batch 13, docs/hint-audit-2026-11-12 HEX-R-02 (jobs/review-sentences-name-what-the-moves-do-2026-11-12): a good move whose point the two
    positions prove said nothing about it (12...Ne4 out of the e5 pawn's attack read 'The best move.' and no more; 25.Qg3, which threatens
    Qxg7 mate, read only what it backed up). Three readings, each taken from concreteRead's own board tests and worded for the Review line:
@@ -28670,7 +28670,7 @@ function AppMain(){
           <TopMenu ct="pz-menu" onClick={()=>setMenuOpen(true)}/>
         </div>
         {!_drill&&(<div style={{width:'100%',background:'rgba(110,168,254,.09)',border:'1px solid rgba(110,168,254,.28)',borderRadius:12,padding:'11px 12px',display:'flex',flexDirection:'column',gap:8}}>
-          <button disabled={pzOLoading} onClick={loadDaily} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),width:'100%',fontWeight:800,...(pzOSolved>0?{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}:null)}}><span>📅 Lichess Daily Puzzle</span>{pzOSolved>0&&<span data-ct="pz-online-solved" style={{fontWeight:700,whiteSpace:'nowrap'}}>{'✓ '+pzOSolved+' solved'}</span>}</button>
+          <button disabled={pzOLoading} onClick={loadDaily} style={{...btn('rgba(110,168,254,.9)','none','#0c1a33'),width:'100%',fontWeight:800,...(pzOSolved>0?{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,...((vp.w<360||(vp.w>vp.h&&vp.h<480))?{fontSize:13,padding:'9px 8px',gap:6}:null)/* PZ20's count stands in this button whole: on a phone 320 wide and in the column beside a sideways board the two texts ran out of it (test 546) */}:null)}}><span>📅 Lichess Daily Puzzle</span>{pzOSolved>0&&<span data-ct="pz-online-solved" style={{fontWeight:700,whiteSpace:'nowrap'}}>{'✓ '+pzOSolved+' solved'}</span>}</button>
           {devOn&&pzUnlock&&(<button onClick={()=>setPzDevOpen(o=>!o)} style={{background:'none',border:'none',cursor:'pointer',padding:'1px 2px',alignSelf:'flex-start',fontSize:'clamp(12px,2vw,12px)',color:'rgba(255,255,255,.62)',textDecoration:'underline',textUnderlineOffset:2}}>{pzDevOpen?'hide dev loaders':'dev loaders'}</button>)}
           {devOn&&pzUnlock&&pzDevOpen&&(<>
           <div style={{display:'flex',gap:6}}>

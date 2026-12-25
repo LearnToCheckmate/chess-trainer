@@ -47,6 +47,7 @@ L.run(async()=>{
     const r0=await b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_rating')||'null');}catch(e){return 'bad';}});
     const live=await b.page.evaluate(()=>!!window.__vc&&window.__vc.doc.status==='active');
     L.say(live&&(r0===null||(r0&&r0.r===400&&!r0.n)),'TC-FC-375b PRECONDITION the stand-in online game is open and the player is unrated (400, 0 games: '+JSON.stringify(r0)+')',{live,r0});
+    /* RE-KEYED batch 18 (PL15): a game counts for the rating from its second half-move on, so both have moved before he wins it */await b.page.evaluate(()=>window.__vc.push({moves:['e4','e5'],moveAt:Date.now()}));await b.settle(1200);
     await b.page.evaluate(()=>{const d=window.__vc.doc;window.__vc.push({w:{...d.w,rating:400},b:{...d.b,rating:400},result:'1-0',status:'done',endBy:'resign'});});await b.settle(3000);
     const r1=await b.page.evaluate(()=>{let v=null;try{v=JSON.parse(localStorage.getItem('ct_rating')||'null');}catch(e){}const e=[...document.querySelectorAll('[data-ct="rating-change"]')].find(x=>x.getBoundingClientRect().width>0);return {v,chg:e?(e.innerText||'').replace(/\s+/g,' ').trim():null};});
     L.say(!!r1.v&&Math.round(r1.v.r)===400+want&&r1.v.n===1,'TC-FC-375b the win moves the rating 400 -> '+(r1.v&&Math.round(r1.v.r))+' over '+(r1.v&&r1.v.n)+' game (want '+(400+want)+': K '+K+' x (1 - '+exp+'))',r1.v);

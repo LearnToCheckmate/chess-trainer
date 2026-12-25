@@ -206,16 +206,17 @@ L.run(async()=>{
       const pre=await b.page.evaluate((k)=>localStorage.getItem(k),PZK);
       await signIn(b,{ctProgress:{},pz:acctPz},'gate-uid');let st=null;
       for(let i=0;i<12;i++){await b.settle(500);st=J(await b.page.evaluate((k)=>localStorage.getItem(k),PZK))||{};if(st.streak===acctPz.streak)break;}
-      await b.settle(2500);st=J(await b.page.evaluate((k)=>localStorage.getItem(k),PZK))||{};const ps=pzOf(await saves(b));const errs=b.errs.slice(0,3);await b.close();return {pre,st,ps,errs};};
+      await b.settle(2500);st=J(await b.page.evaluate((k)=>localStorage.getItem(k),PZK))||{};const sv=await saves(b),ps=pzOf(sv);const errs=b.errs.slice(0,3);await b.close();
+      /* RE-KEYED batch 18 (AC15, rule 10 of chess.jsx's account rules): only what the account lacks goes up, so where it has the better streak there is no puzzle save at all. acct: the account's puzzles after every save of this device */return {pre,st,ps,errs,all:sv.length,acct:ps.reduce((a,x)=>Object.assign(a,x),Object.assign({},acctPz))};};
     { const r=await run('acct145d8',null,{solved:{},streak:5,streakAt:yday,best:7,xp:60,online:0,onlineIds:{}});
       L.say(r.pre==null||(J(r.pre)||{}).streak===0||(J(r.pre)||{}).streak==null,'TC-R221r PRECONDITION the fresh device starts with no streak of its own ('+r.pre+')',r.pre);
       L.say(r.st.streak===5&&r.st.best===7,'TC-R221r a fresh device signing in takes the account\'s puzzle streak 5 (best 7) into the running app (device store streak '+r.st.streak+', best '+r.st.best+')',r.st);
       const zero=r.ps.filter(x=>x.streak!==5);
-      L.say(r.ps.length>0&&zero.length===0,'TC-R221s and its puzzle backup never writes its own 0 over the account\'s 5 ('+r.ps.length+' puzzle saves, streaks '+JSON.stringify(r.ps.map(x=>x.streak))+')',r.ps.map(x=>({s:x.streak,at:x.streakAt})));
+      L.say(r.all>0&&zero.length===0&&r.acct.streak===5&&r.acct.best===7,'TC-R221s and none of its saves writes its own 0 over the account\'s 5 ('+r.all+' saves, '+r.ps.length+' of puzzles, streaks '+JSON.stringify(r.ps.map(x=>x.streak))+'; the account has '+r.acct.streak+', best '+r.acct.best+')',r.ps.map(x=>({s:x.streak,at:x.streakAt})));
       L.say(r.errs.length===0,'TC-R221 zero app errors (streak, fresh device)',r.errs); }
     { const r=await run('acct145d9',{solved:{},streak:2,streakAt:old,best:2,xp:10,online:0,onlineIds:{}},{solved:{},streak:5,streakAt:yday,best:7,xp:60,online:0,onlineIds:{}});
       const last=r.ps[r.ps.length-1]||{};
-      L.say(r.st.streak===5&&r.st.best===7&&last.streak===5,'TC-R221t a device whose streak (2, three days ago) is older than the account\'s (5, yesterday) takes the account\'s, and backs it up (device '+r.st.streak+', best '+r.st.best+', last saved '+last.streak+')',{st:r.st,last});
+      L.say(r.all>0&&r.st.streak===5&&r.st.best===7&&r.acct.streak===5&&r.acct.best===7,'TC-R221t a device whose streak (2, three days ago) is older than the account\'s (5, yesterday) takes the account\'s, and the account keeps it (device '+r.st.streak+', best '+r.st.best+'; '+r.all+' saves, '+r.ps.length+' of puzzles; the account '+r.acct.streak+', best '+r.acct.best+')',{st:r.st,last});
       L.say(r.errs.length===0,'TC-R221 zero app errors (streak, older device)',r.errs); }
     { // the other direction: this device missed a puzzle a minute ago, which is newer than the account's streak of 5 - its 0 is a real change and wins; best stays the max
       const r=await run('acct145d10',{solved:{},streak:0,streakAt:Date.now()-60000,best:3,xp:10,online:0,onlineIds:{}},{solved:{},streak:5,streakAt:yday,best:7,xp:60,online:0,onlineIds:{}});

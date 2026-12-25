@@ -116,7 +116,10 @@ const ROWS={
     ['Next','[data-ct="pz-bottom"] button[aria-label="Next puzzle"], [data-ct="pz-toprow"] button[aria-label="Next puzzle"]','only']]},
   drill:{store:DSTORE,enter:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="drill-row"]').waitFor({state:'visible',timeout:15000});await b.settle(900);},
     members:[['Hint','[data-ct="drill-row"] button[aria-label="Hint"]','only'],['Show move','[data-ct="drill-row"] button[aria-label="Show move"]','only'],
-      ['Reset','[data-ct="drill-row"] button[aria-label="Reset"]','only'],['Prev','[data-ct="drill-prev"]','only'],['Next','[data-ct="drill-next"]','only']]},   // #550 helper B (jobs/transport-row-icon-only, the drill-card extension): Prev and Next are the two arrows now (gate 160), so they are icons alone here
+      ['Reset','[data-ct="drill-row"] button[aria-label="Reset"]','only']]},
+  /* RE-KEYED batch 18 (LY24, his picture of the drill): Previous and Next left that row for one of their own under it, with their words, on both sides of the count; each row has its own one size */
+  'drill-nav':{store:DSTORE,enter:async b=>{await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="drill-row"]').waitFor({state:'visible',timeout:15000});await b.settle(900);},
+    members:[['Prev','[data-ct="drill-prev"]','both',/^Previous$/],['Next','[data-ct="drill-next"]','both',/^Next$/]]},   // #550 helper B (jobs/transport-row-icon-only, the drill-card extension): Prev and Next are the two arrows now (gate 160), so they are icons alone here
   // THE LESSON ROWS [#550 helper lessons, jobs/lesson-footer-icons-still-differ-6-to-8px-while-gate-157-is-green-2026-11-14]. This gate was
   // green while the lesson footer painted ✕ 12x12 beside chevrons 15x19 and ⋯ 18x4, because it never read a lesson row: the lesson footer's
   // only size checks (gate 11's GLYPH_PIN band, gate 26's lesson-footer pin) read the glyph's LINE BOX, which is 24 for every text glyph at

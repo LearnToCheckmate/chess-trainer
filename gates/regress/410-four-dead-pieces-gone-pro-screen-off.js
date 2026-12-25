@@ -44,7 +44,7 @@ const READ=()=>{const tags=[];for(const e of document.querySelectorAll('#root *'
 // Home with a lesson opened and left: its Today card, its coach's line, and the lines of its own layer that read just what a card's heading read
 const HOMECARDS=()=>{const tx=e=>(e.textContent||'').replace(/\s+/g,' ').trim();const on=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
   const c=[...document.querySelectorAll('button')].find(e=>/Today [0-3] of 3/.test(tx(e))&&on(e));let y=c;while(y&&getComputedStyle(y).position!=='fixed')y=y.parentElement;const all=y?[...y.querySelectorAll('*')].filter(e=>!e.children.length&&on(e)).map(tx):[];
-  return {today:c?tx(c).slice(0,60):null,line:!!y&&/Your coach: today.s plan/.test(tx(y)),heads:all.filter(t=>/^(your coach|continue)$/i.test(t))};};
+  return {today:c?tx(c).slice(0,60):null,line:(!!y&&/Your coach: today.s plan/.test(tx(y)))||[...document.querySelectorAll('[data-ct="home-coach-door"]')].some(e=>e.getBoundingClientRect().width>1&&/Your coach: today.s plan/.test(e.getAttribute('aria-label')||''))/* RE-KEYED batch 18 (LS27): on the shortest screens a button with his picture and the same name */,heads:all.filter(t=>/^(your coach|continue)$/i.test(t))};};
 // LY35's own states: practice with Hints on, and Home as the app opens
 const OWN={states:{'home-lesson':async b=>{await b.page.evaluate(()=>{localStorage.setItem('ct_lastlesson','0');localStorage.setItem('ct_lastlessonname','Italian Game');});await b.open();await b.home();},'practice-hints':async b=>{await D.states['practice-m0'](b);await b.settle(500);await D.tapBtn(b,/^Hints$/,500);},'home':async b=>{await b.home();}}};
 // a tap in the middle of the note's bubble, which used to open the sheet

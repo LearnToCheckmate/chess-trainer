@@ -515,7 +515,7 @@ L.run(async()=>{
    try{const fs=require('fs'),path=require('path'),es=require('esbuild');const src=fs.readFileSync(path.join(__dirname,'..','..','chess.jsx'),'utf8');
      const end=src.indexOf('\nfunction explainAnno(');const body=src.slice(src.indexOf('\n')+1,end);
      const js=es.transformSync(body,{loader:'jsx',format:'cjs'}).code;
-     const W=global.window;global.window=new Proxy({},{get:(t,k)=>t[k]!==undefined?t[k]:({OPENINGS:[],MORE:[],ENDGAMES:[]})});
+     const W=global.window;global.window=new Proxy({},{get:(t,k)=>t[k]!==undefined?t[k]:/^(add|remove)EventListener$/.test(String(k))?()=>{}/* batch 18 (LS47): the voice listens to the page from the first moment on */:({OPENINGS:[],MORE:[],ENDGAMES:[]})});
      try{M=new Function('React','memo','useState',js+';return {fromFEN,getLegal,mistakeHint};')({createElement(){}},x=>x,()=>[]);}finally{global.window=W;}
    }catch(e){why=e.message.slice(0,160);}
    if(L.say(!!M,'TC-R96 PRECONDITION the tree\'s move functions load for the unit block',{why})){

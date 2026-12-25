@@ -7,7 +7,7 @@ const D={home:require('./home'),menu:require('./menu'),lesson:require('./lesson'
 // the two states no driver has: the mistakes drill (three stored blunders, gate 123's fixture) with its first card open, and Analysis
 // opened from that card once it is solved (the card's Analyze button) - the screen of his 19 Nov report (B13-SCREEN-REVIEW).
 const DRILL_FENS=['4k3/8/8/8/8/8/1Q6/4K3 w - - 0 1','4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1','4k3/8/8/8/8/8/3Q4/4K3 w - - 0 1'],DRILL_UCIS=['b2b7','c2c7','d2d7'];
-const openDrill=async(b)=>{await b.page.evaluate(([F,U])=>{localStorage.setItem('ct_mymistakes',JSON.stringify(F.map((f,i)=>({fen:f,uci:U[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'the queen gets behind the pawn',hint:'look up the file',wc:{g:'Blunder',drop:25}}))));localStorage.setItem('ct_pool','3');},[DRILL_FENS,DRILL_UCIS]);
+const openDrill=async(b)=>{await b.page.evaluate(([F,U])=>{localStorage.setItem('ct_mymistakes',JSON.stringify(F.map((f,i)=>({fen:f,uci:U[i],label:'Blunder',played:'Kd1',ts:1791000000000+i*1000,last:null,why:'The queen gets behind the pawn.'/* a sentence, as a review writes it: only a sentence that ends is the head of the bubble and has its ink (gate 509) */,hint:'look up the file',wc:{g:'Blunder',drop:25}}))));localStorage.setItem('ct_pool','3');},[DRILL_FENS,DRILL_UCIS]);
   await b.open();await b.tile('Review');await b.settle(700);await b.tapText(/find the move you missed/,{wait:1800});await b.page.locator('[data-ct="pz-top"]').waitFor({state:'visible',timeout:15000});await b.settle(900);};
 D.own={states:{
   'drill':openDrill,

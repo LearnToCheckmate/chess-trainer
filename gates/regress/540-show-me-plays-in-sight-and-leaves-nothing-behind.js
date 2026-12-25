@@ -62,6 +62,7 @@ L.run(async()=>{
       const m0=await rd(),chip=b.page.locator('button[aria-label^="A brilliant move was here: "]').first();const there=await chip.isVisible().catch(()=>false);
       L.say(there&&m0.occ===occ(res.positions[AT])&&m0.green===0&&still>=1500,P+'TC-RV76 DENOMINATOR 23.bxc6 is on the board, Show me is offered, no arrow of the best move is there and the engine is still',{there,green:m0.green,still});
       if(!there){await b.close();continue;}
+      /* RE-KEYED batch 18 (RV64): sideways the words of the move stand in the white bubble over the column, and over this row: he closes it with its x first */if(cn==='side'){const x=b.page.locator('[data-ct="rev-side-bubble-close"]').first();if(await x.isVisible().catch(()=>false)){await x.click();await b.settle(500);}}
       const tap1=chip.click(),t0=m0.t,seen=[];let end=null;   // the board is read from before the tap on: on a loaded machine the tap's call can return when the line's first position has gone
       for(let k=0;k<700;k++){const m=await rd();if(!seen.length||seen[seen.length-1].occ!==m.occ||m.over.length||m.green)seen.push(m);const played=seen.filter(x=>x.occ===states[5]).length>=2||seen.length>9;if(played&&m.occ===m0.occ){if(end===null)end=m.t;if(m.t-end>1200)break;}else end=null;await b.page.waitForTimeout(40);}
       await tap1;
