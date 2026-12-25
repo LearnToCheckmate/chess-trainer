@@ -32,6 +32,8 @@
 // NOT COVERED: whether the reason said is the best one to give; the line in the lessons is read from the function, not on a screen.
 // CONTROLS: gates/pairs/jobs/a-wrong-move-gets-its-true-reason-2026-12-23.json.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=16 red=2 scope=env:CT_G550_ARMS=node,CT_G550_PART=0-60 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/a-wrong-move-gets-its-true-reason-2026-12-23.json, break what-the-move-took-is-forgotten: the board's reason looks at what can be taken back and forgets what the move has just taken, as it did before the job: 'Qxg3 hangs the queen (Rxg3)' over a queen for a queen - red: TC-PZ22j, TC-PZ22k; the code as it stands 16 of 16 in the same scope
+// CONTROL-RECORD: 79abb81c 2026-12-25 total=20 red=3 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G550_ARMS=node,CT_G550_PART=430-470 how=#557 the final read (batch 18, B45): breaks/g550-what-he-wins-back-elsewhere-is-forgotten.diff - red: TC-PZ22o twice (14 of the 25 examples; Nxc3 on puzzle 468) and TC-PZ22p (Rxa6 on 436 and Bxb7 on 456 at the second move); the real code 20 of 20 on every slice of the pack
+// CONTROL-RECORD: 79abb81c 2026-12-25 total=20 red=1 scope=env:CT_SRC=chess.jsx-with-the-break,CT_G550_ARMS=node,CT_G550_PART=0-1 how=#557 the final read (batch 18, B45): breaks/g550-a-new-queen-is-a-queen-lost.diff - red: TC-PZ22o (f8=Q+, g1=Q+ and d8=Q+ "hangs the queen")
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),E=require('../engine-extract'),T=require('../explain-truth'),Z=require('../drive/puzzles');
@@ -55,11 +57,12 @@ function first(p,g,w,b){const m=E.uciToMove(g,w.m),ng=E.makeMove(g,m),san=E.toSA
   return {p,g,m,ng,san,w,A,took,b,v:w.mate!=null?(w.mate>0?-99:99):-w.cp/100,how:t?how:'none',t:t||'',kind:r?r.kind:''};}
 
 /* o (the final read of batch 18, puzzles-tactics-2): WHAT HE TAKES AT ONCE AFTER THE CAPTURE THAT IS NAMED, WHEREVER IT STANDS, by this file's own count of an exchange. A man he could take on that square before the
-   wrong move is counted only for what taking it pays more now. v: the most he wins so, s: the move. */
+   wrong move is counted only for what taking it pays more now, and what they take on another square after it (the exchange or more) is off it. v: the most he wins so, s: the move. */
 const matOf=(b,me)=>{let n=0;for(const R of b)for(const y of R)if(y&&y.t!=='k')n+=(y.c===me?1:-1)*V[y.t];return n;};
 function elsewhere(g,g3){const me=g.turn,b={v:0,s:'',t:null};for(const o of E.getLegal(g3)){const t=g3.board[o.tr][o.tc],y=t?t.t:o.epCap?'p':null;if((!y&&!o.promo)||(o.promo&&!/q/i.test(o.promo)))continue;
-    const g4=E.makeMove(g3,o),was=g.board[o.tr][o.tc];let v=matOf(g4.board,me)-matOf(g3.board,me)-T.swap(E,g4,o.tr,o.tc);if(v<=b.v)continue;
-    if(was&&was.c!==me&&was.t===y){let p=0;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const z=g.board[i][j];if(z&&z.c===me&&T.hits(g.board,i,j,o.tr,o.tc))p=Math.max(p,V[y]-T.swap(E,{...g,board:E.applyMove(g.board,{fr:i,fc:j,tr:o.tr,tc:o.tc}),turn:opp(me),ep:null},o.tr,o.tc));}v-=p;}
+    const g4=E.makeMove(g3,o);let v=matOf(g4.board,me)-matOf(g3.board,me)-T.swap(E,g4,o.tr,o.tc);if(v<=b.v)continue;const was=g.board[o.tr][o.tc];
+    if(was&&was.c!==me&&was.t===y){let p=0;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const z=g.board[i][j];if(z&&z.c===me&&T.hits(g.board,i,j,o.tr,o.tc))p=Math.max(p,V[y]-T.swap(E,{...g,board:E.applyMove(g.board,{fr:i,fc:j,tr:o.tr,tc:o.tc}),turn:opp(me),ep:null},o.tr,o.tc));}v-=p;if(v<=b.v)continue;}
+    let r=0;for(const z of E.getLegal(g4)){const q=g4.board[z.tr][z.tc];if(!q||(z.tr===o.tr&&z.tc===o.tc)||V[q.t]<3)continue;const n=V[q.t]-T.swap(E,E.makeMove(g4,z),z.tr,z.tc);if(n>r&&n>=2)r=n;}v-=r;   // and what they take on another square after it: 'dxe5' wins no knight where Qxh7 comes next
     if(v>b.v){b.v=v;b.s=bare(E.toSAN(g3,o,g4.board));b.t=y&&!o.promo&&v===V[y]?y:null;}}return b;}
 /* p: the later moves the count is in doubt about: at every move of his after the first, each capture and check that is not the answer, and each capture of theirs after it that takes a piece (or a new queen)
    where this file's count finds that he takes back as much, or all but half a piece, on another square at once. It asks nothing of the app but the rules of chess, so what the app says cannot thin it out.
