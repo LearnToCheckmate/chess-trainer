@@ -35,3 +35,4 @@ module.exports=async function weeks(T,all,reviews,engine,o){
     console.log('\n'+P.date);console.log('  '+P.games+(P.ended?': '+P.ended:'')+'. '+P.before);if(P.better)console.log('  BETTER: '+P.better.name+' | '+P.better.say);if(P.still)console.log('  '+(P.still.was?'STILL THERE: ':'WHAT COST MOST: ')+P.still.name+' | '+P.still.say);if(P.say)console.log('  '+P.say);
     const line=(rs)=>{const c=E.weekCount(rs,R);return Object.keys(c).filter(q=>c[q].n).map(q=>(c[q].name||q)+' '+c[q].good+' good of '+c[q].n+(c[q].cost?', cost '+c[q].cost:'')).join('; ')||'nothing';};
     console.log('  counts, this week:       '+line(E.weekIn(seen,W.mon,W.end))+'\n  counts, the week before: '+line(E.weekIn(seen,W.was,W.mon)));}};
+module.exports.ended=ended;   // one-opponent.js (RV88) reads the same moment

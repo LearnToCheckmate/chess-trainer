@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index e408e579..c3c946ab 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -5407,3 +5407,3 @@ function takeParts(rv,les,away){const an=(rv&&rv.analysis)||[];if(!an.length)ret
+   const cost=T?takeCost(T,V):[],c1=T&&!best&&!stale&&!(fell&&com)?takePick(cost):'';   // c1: the first part, where it is that slip; the second where the end comes first and his slips had nothing in common
+-  const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length:0,les:les||'',own:!!uc,best:!!best||(fell&&!!com),lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ los[te] .* to /.test(c1)?'taken':''});
++  const todo=takeDo({k:com?com.k:'',times:com?com.n:0,cards,grade:T?T.L:'',n:T?an.filter((a,i)=>a&&revMover(rv,i)===side&&lab(i)===T.L).length+1:0,les:les||'',own:!!uc,best:!!best||(fell&&!!com),lost:/ allowed .*mate/.test(c1)&&!/threatening/.test(c1)?'mate':/ los[te] .* to /.test(c1)?'taken':''});
+   if(T)return (fell?[end.t,com?com.t:c1]:[stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'']).concat(todo).filter(Boolean);

@@ -1,0 +1,66 @@
+{
+ "job": "three-minutes-against-a-friend-2026-12-24",
+ "about": "PZ27 (batch 18, B59; his A on question 329, 'Yes, as drawn'): at the end of a run of 3 minutes Send to a friend hands the phone's share list one line and a link, the app's address with '#g=' and the run in letters behind RV86's head: the score, the seconds left, the puzzles in their order with thirty more behind them, and how it ended. Opened, it shows the first puzzle under '14 to beat' and Start; at the end one line says who won, and Send it back returns the friend's own score with the same puzzles. Gate 631's TC-PZ27 lines: in Node, 300 runs there and back, links of 24 Dec 2026 kept as they went out, links cut, changed or impossible refused, an app with other puzzles, twenty runs sent back and forth, the words; in the browser the send, the friend who has never been here, the friend who has played before, the link over what he had open, damaged links and a phone without a share list.",
+ "gate": "gates/regress/631-three-minutes-against-a-friend.js",
+ "env": {
+  "CT_G631_ONLY": "node,friend,bad"
+ },
+ "checks": [
+  "TC-PZ27"
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "in node",
+   "match": "^node: TC-PZ27"
+  },
+  {
+   "name": "his phone 375x761",
+   "match": "^kunal761: TC-PZ27"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-puzzles-lose-their-order",
+   "patch": "breaks/631-the-puzzles-lose-their-order.diff",
+   "why": "the link holds the right puzzles in another order, so the friend does not get the same run and the two scores are not comparable",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "a-changed-puzzle-is-shown",
+   "patch": "breaks/631-a-changed-puzzle-is-shown.diff",
+   "why": "only the number of a puzzle is asked, so one that has another position or another answer in the friend's app is shown to him as the same puzzle",
+   "mustFailIn": [
+    "in node"
+   ]
+  },
+  {
+   "name": "any-score-is-believed",
+   "patch": "breaks/631-any-score-is-believed.diff",
+   "why": "a link that claims more solved than it has puzzles, nothing solved, a time over 3:00 or a puzzle twice opens as a run",
+   "mustFailIn": [
+    "in node",
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "a-friends-run-counts-for-his-best",
+   "patch": "breaks/631-a-friends-run-counts-for-his-best.diff",
+   "why": "a run over puzzles that he may have seen already becomes his best in 3 minutes",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  },
+  {
+   "name": "somebody-new-is-not-greeted",
+   "patch": "breaks/631-somebody-new-is-not-greeted.diff",
+   "why": "the solves of somebody who came by a link count at once, so the app takes him for a player it knows and never shows him the way in",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
+  }
+ ],
+ "timeoutSec": 1500
+}

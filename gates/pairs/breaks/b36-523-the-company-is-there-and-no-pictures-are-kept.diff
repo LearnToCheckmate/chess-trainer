@@ -1,0 +1,9 @@
+diff --git a/app-settings.json b/app-settings.json
+index ec8352f5..6b054913 100644
+--- a/app-settings.json
++++ b/app-settings.json
+@@ -6,3 +6,3 @@
+   "nextAddress": "https://chesssidekick.com/",
+-  "seller": "",
++  "seller": "Example Company",
+   "maker": "Open File Studio",
