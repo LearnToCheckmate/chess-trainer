@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc1a857e..c5845b1b 100644
+index 84258f0e..d5257164 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -24,3 +24,3 @@ function carvedAsk(k){if(!CARVED[k]||_cvIm[k]||typeof Image==='undefined')return

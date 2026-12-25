@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc1a857e..bacc8336 100644
+index 84258f0e..7ec1cfb4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11502,3 +11502,3 @@ function QueenGlyph({idp='q',style}){
-        has to be unpacked on the way, and a phone on which half of these frames come late could not show fifty a second: it gets the last picture, until the app is started again (_startSlow). */
--const START_T=4.1,START_WAIT=2000,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
-+const START_T=4.1,START_WAIT=200000,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
+@@ -11586,3 +11586,3 @@ function QueenGlyph({idp='q',style}){
+        START_CALM; then the last picture is there instead, and after the second time that is all until the app is started again (_startSlow). */
+-const START_T=4.1,START_WAIT=2000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
++const START_T=4.1,START_WAIT=200000,START_CALM=1500,START_PX=[-74,-26,14,54],START_PW=36*.6429,START_K=82/327,_cl=(v)=>Math.max(0,Math.min(1,v));
  function startAt(x0){const T0=.55,T1=1.95,TL=1.46,TT=2.93,G=720,V=[0,[-138,215,-520],[-214,255,-640],[-262,305,-760]],f0=x0/262,sin=Math.sin,PI=Math.PI,es=(u)=>{u=_cl(u);return u*u*(3-2*u);};

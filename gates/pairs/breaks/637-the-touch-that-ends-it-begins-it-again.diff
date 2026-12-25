@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index cc1a857e..496b4971 100644
+index 84258f0e..d369318c 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -11542,3 +11542,3 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil
- let _startCut=0,_startSlow=false;   // the time stamp of the touch that ended the scene; a phone that cannot draw it
--const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:()=>{if(_startCut)_startCut=0;else again();}});   // on the stage: the touch that ends the scene does not begin it again
-+const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:()=>{_startCut=0;again();}});   // on the stage: the touch that ends the scene does not begin it again
+@@ -11629,3 +11629,3 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil
+ let _startCut=0,_startSlow=0;   // the time stamp of the touch that ended the scene; how often this phone had no time for it
+-const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:(e)=>{const own=_startCut&&e.timeStamp-_startCut<1000;_startCut=0;if(!own)again();}});   // on the stage: the touch that ends the scene does not begin it again
++const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:(e)=>{const own=_startCut&&e.timeStamp-_startCut<1000;_startCut=0;again();}});   // on the stage: the touch that ends the scene does not begin it again
  const lessMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
