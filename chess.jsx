@@ -23094,6 +23094,7 @@ function AppMain(){
     [friendsOpen,null,()=>setFriendsOpen(false)],
     [weekUp,'week',()=>setWeekOpen(false)],   // HM25: the badges and Trouble spots open over it
     [achvOpen,null,()=>setAchvOpen(false)],
+    [alertsOpen,'alerts-page',()=>setAlertsOpen(false)],   // ON6: a page of its own over the screen he opened it from
     [spotsUp,'spots',()=>setSpotsOpen(false)],
     [spotsUp&&!!spotGames,'spot-games',()=>setSpotGames(null)],
     [spotsUp&&!!wholeSee,'whole-games',()=>setWholeSee(null)],   // DR15, DR19, DR20: the games behind a card's numbers
