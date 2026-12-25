@@ -522,7 +522,7 @@ const alertStore = {
     const ref = _fs().collection("pushTokens").doc(uid);
     await _fs().runTransaction(async (tx) => {
       const d = await tx.get(ref); if (!d.exists) return; const cur = d.data() || {}, up = {};
-      ["tokens", "move", "ask", "streak"].forEach((k) => { if (Array.isArray(cur[k])) up[k] = cur[k].filter((t) => !dead.includes(t)); });
+      ["tokens", "move", "ask", "streak", "note"].forEach((k) => { if (Array.isArray(cur[k])) up[k] = cur[k].filter((t) => !dead.includes(t)); });
       if (Array.isArray(up.streak) && !up.streak.length) up.off = up.here = admin.firestore.FieldValue.delete();   // ON7: no phone left with the streak on: the evening function has nothing to ask of this account
       tx.set(ref, up, {merge: true});
     });

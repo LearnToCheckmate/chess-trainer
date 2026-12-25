@@ -858,7 +858,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
          with `due` on it until the account has heard (_aTell: at the tap, and after a tap with no connection at the next one, by _alertsFresh or _alertsState). The worker's word is
          then 'off': alerts are off here, though he is signed in. The notification of a review made on the server uses the same address; _pushEnable puts it back with the next such
          review. */
-      const A_KINDS=['move','ask','streak'], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false}; };
+      const A_KINDS=['move','ask','streak','note' /* HM27: a player sent a note; the page shows its switch to his account alone, and the function tells no other */], A_ALL=['tokens'].concat(A_KINDS), A_KEY='ct_alerts', A_OFF=function(){ return {move:false,ask:false,streak:false,note:false}; };
       const _aOff=function(){ return -Math.round(new Date().getTimezoneOffset()); };   /* minutes east of UTC, as this phone's clock stands now */
       const _aUniq=function(a){ return a.filter(function(t,i){ return typeof t==='string'&&t&&a.indexOf(t)===i; }).slice(0,10); };
       function _aLocal(){ try{ const o=JSON.parse(localStorage.getItem(A_KEY)||'null'); return (o&&typeof o==='object')?o:null; }catch(e){ return null; } }
@@ -874,7 +874,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       const _aLists=function(d){ const L={}; A_ALL.forEach(function(k){ L[k]=_aUniq((d&&Array.isArray(d[k]))?d[k]:[]); }); return L; };
       function _aWrite(uid,tok,fn){ const ref=doc(db,'pushTokens',uid); return runTransaction(db,async function(tx){ const sn=await tx.get(ref); const was=sn.exists()?(sn.data()||{}):{}; const L=_aLists(was); fn(L);   /* tok: this phone */
         L.tokens=_aUniq(L.tokens); A_KINDS.forEach(function(k){ L[k]=_aUniq(L[k]).filter(function(t){ return L.tokens.indexOf(t)>=0; }); });   /* a kind never holds a phone the account's list has dropped */
-        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
+        const o={tokens:L.tokens,move:L.move,ask:L.ask,streak:L.streak,at:Date.now()}; if(L.note.length) o.note=L.note; if(L.streak.length){ o.off=(L.streak.indexOf(tok)<0&&typeof was.off==='number')?was.off:_aOff();   /* the clock of a phone that has the streak on: another phone of the account does not move it */
           if(typeof was.here==='number') o.here=was.here; }   /* the open app's word stays when a clock or another switch is written: it was said for tonight. Both go with the last phone that has the streak on */
         tx.set(ref,o); return L; }); }
       const _aOn=function(L,tok){ const o={}; A_KINDS.forEach(function(k){ o[k]=!!tok&&L[k].indexOf(tok)>=0; }); return o; };

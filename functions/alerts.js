@@ -156,7 +156,7 @@ async function onRequest(store, id, req, on) {
 }
 
 // ---- HM27: a player sent a note ----
-const KINDS = {broken: "Something is broken", chess: "The chess is wrong", hard: "Hard to follow", idea: "An idea", error: "The app stopped with an error"};   // the words of his list (chess.jsx NOTE_KINDS)
+const KINDS = {broken: "Something is broken", chess: "The chess is wrong", hard: "Hard to follow", idea: "An idea", error: "The app stopped"};   // the words of his list (chess.jsx HIS_KIND)
 function noteWords(note) { return {title: "A player sent a note", body: (KINDS[note && note.kind] || "Tap to read it") + "."}; }
 // A NOTE WAS WRITTEN (sent, or set to done by him): before and after are its data, or null. One an hour: the hour is taken only when a phone of his is there to hear it
 async function onNote(store, before, after, on, now) {
