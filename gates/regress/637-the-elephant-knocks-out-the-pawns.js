@@ -27,6 +27,17 @@
 //  TC-HM30m opened once with a connection, the app plays it without one.
 //  TC-HM30z zero app errors.
 // CT_G637_ONLY=<blocks> runs some (node, looks, plays, touch, slow, motion, pics, line, hidden, turned, welcome, report), CT_G637_GEOS=<names> some sizes; CT_G637_KEEP=<folder> keeps stills.
+// CONTROL-RECORD: 92769265 2026-12-25 total=7 red=3 scope=env:CT_G637_ONLY=looks,CT_G637_GEOS=kunal761,trial:f434faede8d9 how=#557 batch 18, B63, in a browser: the break 637-the-light-is-forgotten: red TC-HM30b; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=10 red=1 scope=env:CT_G637_ONLY=touch,trial:a1d485c316dc how=#557 batch 18, B63, in a browser: the break 637-the-touch-that-ends-it-begins-it-again: red TC-HM30d; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=10 red=1 scope=env:CT_G637_ONLY=touch,trial:8cc8feb5e61d how=#557 batch 18, B63, in a browser: the break 637-the-scene-lies-over-the-buttons: red TC-HM30d; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=10 red=1 scope=env:CT_G637_ONLY=plays,CT_G637_GEOS=se,trial:8845e953dc89 how=#557 batch 18, B63, in a browser: the break 637-its-parts-stay-when-it-has-ended: red TC-HM30e; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=6 red=3 scope=env:CT_G637_ONLY=motion,trial:ad8e4575dbf9 how=#557 batch 18, B63, in a browser: the break 637-less-motion-is-not-asked: red TC-HM30f; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=12 red=1 scope=env:CT_G637_ONLY=pics,trial:b7109822ce99 how=#557 batch 18, B63, in a browser: the break 637-the-pictures-are-asked-for-before-home: red TC-HM30g; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=12 red=1 scope=env:CT_G637_ONLY=pics,trial:bd0a58a7645c how=#557 batch 18, B63, in a browser: the break 637-the-stage-is-flat-until-they-are-in: red TC-HM30g; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=12 red=1 scope=env:CT_G637_ONLY=pics,trial:e3d5bf24f64c how=#557 batch 18, B63, in a browser: the break 637-nobody-waits-only-two-seconds: red TC-HM30g; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=10 red=1 scope=env:CT_G637_ONLY=plays,CT_G637_GEOS=se,trial:72f6a1a491e4 how=#557 batch 18, B63, in a browser: the break 637-home-gets-wider-for-it: red TC-HM30i; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=10 red=2 scope=env:CT_G637_ONLY=slow,trial:f5be12fa86a9 how=#557 batch 18, B63, in a browser: the break 637-a-slow-phone-is-not-asked: red TC-HM30e; the real bundle ddae909fb82c all green in the same blocks
+// CONTROL-RECORD: 92769265 2026-12-25 total=7 red=1 scope=env:CT_G637_ONLY=looks,CT_G637_GEOS=kunal761,trial:6706ac41945c how=#557 batch 18, B63, in a browser: the break 637-the-scene-is-not-the-one-he-saw: red TC-HM30b; the real bundle ddae909fb82c all green in the same blocks
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),S=require('../drive/start-scene');
 const ONLY=process.env.CT_G637_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k),GEOS=(process.env.CT_G637_GEOS||'kunal761,se,w820h1180,w1440h900').split(','),KEEP=process.env.CT_G637_KEEP||'';
