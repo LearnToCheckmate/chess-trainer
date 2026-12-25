@@ -72,6 +72,14 @@
    "mustFailIn": [
     "the file of the app breaks off"
    ]
+  },
+  {
+   "name": "each-try-is-a-tournament-of-its-own",
+   "patch": "breaks/513-each-try-is-a-tournament-of-its-own.diff",
+   "why": "on a line that hangs each tap on Create makes a tournament of its own, of one name, before every player (SS7 of the final read)",
+   "mustFailIn": [
+    "a signal and nothing through it"
+   ]
   }
  ],
  "timeoutSec": 1200

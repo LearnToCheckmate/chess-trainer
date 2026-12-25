@@ -1,12 +1,12 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20513,7 +20513,7 @@
+@@ -20522,7 +20522,7 @@
+      Nothing is made until someone asks, and the same rows are handed out until the list, the accounts that are his or the lesson names change. */
    const myGameRowsRef=useRef(null),myRowRef=useRef(null);
+   /* is it a game of his that counts: his side and how it went, else null */
+-  const hisGame=(g)=>{if(g.src==='pg'||(g.acct&&acctNotMine(acctId(g.src,g.acct)))||!gamesChess(g)||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)return null;const info=gameInfo(g);return info.userColor&&info.code?info:null;};
++  const hisGame=(g)=>{if(g.src==='pg'||(g.acct&&acctNotMine(acctId(g.src,g.acct)))||/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */)return null;const info=gameInfo(g);return info.userColor&&info.code?info:null;};
    /* one game's row, or null where it is not his; kept for the session with the game itself, so the list's third box (DR12, question 309) can have them made a few milliseconds at a time */
    const myRow=(g)=>{let M=myRowRef.current;if(!M||M.mine!==acctMine||M.ask!==acctAskQ||M.lib!==libReady)M=myRowRef.current={mine:acctMine,ask:acctAskQ,lib:libReady,of:new WeakMap()};const had=M.of.get(g);if(had!==undefined)return had;let r=null;
--    if(g.src!=='pg'&&!(g.acct&&acctNotMine(acctId(g.src,g.acct)))&&gamesChess(g)&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
-+    if(g.src!=='pg'&&!(g.acct&&acctNotMine(acctId(g.src,g.acct)))&&!/\[\s*FEN\s+"/.test(g.pgn||'')/* a set-up game starts from another position */){const info=gameInfo(g);if(info.userColor&&info.code)r=gamesRow(g,gkey(g),info.userColor,info.code);}
-     M.of.set(g,r);return r;};
-   const myGameRows=()=>{const all=glWaitRef.current||ccGames,m=myGameRowsRef.current;if(m&&m.all===all&&m.n===glNew&&m.mine===acctMine&&m.ask===acctAskQ&&m.lib===libReady)return m.rows;
-     const rows=[];for(const g of all||[]){const r=g&&myRow(g);if(r)rows.push(r);}
+     const info=hisGame(g);if(info)r=gamesRow(g,gkey(g),info.userColor,info.code);

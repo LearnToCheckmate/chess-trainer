@@ -1,0 +1,11 @@
+diff --git a/index.html b/index.html
+index 2182e78..23c91dc 100644
+--- a/index.html
++++ b/index.html
+@@ -572,5 +572,5 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
+         try{ snap=_fromMem(await getDocs(query(collection(db,'mm'), where('status','==','waiting')))); }catch(e){ if(e&&e.code==='unavailable') throw e; throw new Error('mm-read'); }   /* #550 SEC-06: rules list only waiting entries */
+         const all=[]; snap.forEach(function(d){ all.push(d.data()||{}); }); const own=all.filter(function(e){ return e.uid===u.uid; })[0]; s.again=false; if(!own) return null; const now=_mmT(own.t)||Date.now();
+-        const old=function(e){ return typeof e.t==='number' ? 1 : 0; }, cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc) && s.skip.indexOf(e.uid)<0 && Math.abs(now-_mmT(e.t))<(old(e)?MM_OLD:MM_FRESH); })
++        const old=function(e){ return typeof e.t==='number' ? 1 : 0; }, cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc) && s.skip.indexOf(e.uid)<0; })
+           .sort(function(a,b){ return old(a)-old(b) || _mmT(b.t)-_mmT(a.t); });
+         for(let i=0;i<cands.length&&i<5&&_mm===s;i++){ const cand=cands[i]; let g=null, why='';
