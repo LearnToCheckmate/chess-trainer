@@ -32,6 +32,9 @@
 //   TC-DR22u the engine is asked shortly and last: its move and how he stood come into their place, and nothing on the page moves; while a review runs it is not asked at all.
 //   TC-DR22v zero app errors.
 // SWITCHES: CT_G626_PARTS=node,k,l,n,o,p,q,r,s,t,u (all by default; the node half runs when it is named); CT_G626_GEOS=kunal761,...; CT_SHOTS=<dir> writes pictures.
+// CONTROL-RECORD: 3132aa56 2026-12-25 total=20 red=7 scope=env:CT_G626_PARTS=node how=#557 DR22 (batch 18, B40), gates/pairs/breaks/626-the-order-of-the-moves-counts.diff, a position has only the games that came by the newest one's order - red: TC-DR22b, c, both of d, f, g and i; with the real code 20 of 20
+// CONTROL-RECORD: 3132aa56 2026-12-25 total=20 red=3 scope=env:CT_G626_PARTS=node how=#557 DR22 (batch 18, B40), gates/pairs/breaks/626-the-games-that-ended-are-not-said.diff, the games that were over at a position are left out without a word - red: TC-DR22b and both of c
+// CONTROL-RECORD: 3132aa56 2026-12-25 total=20 red=1 scope=env:CT_G626_PARTS=node how=#557 DR22 (batch 18, B40), gates/pairs/breaks/626-a-game-counts-as-often-as-it-stood-there.diff, a game that came back to a position counts there twice - red: TC-DR22e
 // KNOW ITS LIMIT: Kunal's own games are not here, nor any figure over them: `node gates/trouble-spots.js <his games>.pgn --map` prints the positions with their counts for whoever holds the file.
 const fs=require('fs'),path=require('path'),vm=require('vm');const L=require('../lib');const E=require('../engine-extract.js');const M=require('../drive/map-games.js');
 const ROOT=path.join(__dirname,'..','..'),ALL=['node','k','l','n','o','p','q','r','s','t','u'],PARTS=(process.env.CT_G626_PARTS||ALL.join(',')).split(',').map(s=>s.trim()),GEOS=(process.env.CT_G626_GEOS||'kunal761,w375h667,se,w667h375,w820h1180').split(',').map(s=>s.trim()).filter(Boolean),ON=(p)=>PARTS.includes(p);
