@@ -146,9 +146,10 @@ L.run(async()=>{
       rec.g.n++;rec.g.boards.add(r.bd);rec.g.mls.add(r.ml);if(r.bd!==base.bd||r.ml!==base.ml)rec.g.bad.push(where+' (board '+r.bd+' for '+base.bd+', moves line '+r.ml+' for '+base.ml+')');
       if(r.fs<12||(r.mfs!=null&&r.mfs<12)||(r.more&&r.more.fs!=null&&r.more.fs<12))rec.h.bad.push(where+' (text '+r.fs+', move '+r.mfs+', more '+(r.more&&r.more.fs)+')');};
     /* a note that draws a more tap: pressed, read open, and (the first of the size) closed again by less */
-    const open=async(r,where,base)=>{if(!r.more||!r.more.words)return;rec.e.n++;const w=r.more.words;const cy=(w[1]+w[3])/2;tapN++;const cx=w[2]-Math.min(20,(w[2]-w[0])/2);   /* on the word 'more' itself. Every other press went 60 or more to the left on the same button, so that two never fell on one spot; since LS43 a chess word under that wide button keeps a 44 of its own there, and the nearer of the two takes the tap. press() waits instead (HM14) */
+    /* gives back the note as it stands when it is done with it: opened, or closed again by less */
+    const open=async(r,where,base)=>{if(!r.more||!r.more.words)return null;rec.e.n++;const w=r.more.words;const cy=(w[1]+w[3])/2;tapN++;const cx=w[2]-Math.min(20,(w[2]-w[0])/2);   /* on the word 'more' itself. Every other press went 60 or more to the left on the same button, so that two never fell on one spot; since LS43 a chess word under that wide button keeps a 44 of its own there, and the nearer of the two takes the tap. press() waits instead (HM14) */
       await shot('longer-closed');await press(cx,cy);let o=await pg(b,'read',true);if(o.none||(o.more&&!o.less)){await b.page.waitForTimeout(250);o=await pg(b,'read',true);}
-      if(o.none){rec.e.bad.push(where+' (no bubble after the press)');return;}await shot('longer-opened');
+      if(o.none){rec.e.bad.push(where+' (no bubble after the press)');return null;}let now=o;await shot('longer-opened');
       let whole=o.vin===o.n&&o.cut===0&&!o.more;let scrolled=false;if(!whole&&!o.more&&/auto|scroll/.test(o.oy)&&o.sh>o.ch+1){const z=await pg(b,'toEnd');scrolled=!!z&&z.lastIn&&z.atEnd&&o.fade&&o.cut===0;}
       if(whole)rec.e.whole++;else if(scrolled)rec.e.scroll++;else rec.e.bad.push(where+' (after the press '+o.vin+' of '+o.n+' lines whole, '+o.cut+' cut'+(o.more?', still a more tap':'')+', text '+o.sh+' in '+o.ch+', '+o.oy+')');
       rec.f.n++;const topOk=!o.top||o.bub[1]>=o.top[1]-0.5;const foot=Math.abs(o.bub[3]-r.bub[3])<=0.1;const mlT=base.mlBox?base.mlBox[1]:null,bdT=base.bdBox?base.bdBox[1]:null;const clear=(mlT==null||o.bub[3]<=mlT+0.5)&&(bdT==null||o.bub[3]<=bdT+0.5)&&o.bub[1]>=-0.5;
@@ -156,9 +157,10 @@ L.run(async()=>{
       rec.g.n++;if(o.bd!==base.bd||o.ml!==base.ml)rec.g.bad.push(where+' opened (board '+o.bd+' for '+base.bd+', moves line '+o.ml+' for '+base.ml+')');
       if(o.less&&o.less.fs!=null){rec.h.wfs.add(o.less.fs);if(o.less.fs<12)rec.h.bad.push(where+' (less '+o.less.fs+')');}
       if(rec.f.less<6&&whole){rec.f.less++;const l=o.less;const q=l&&l.reach;const ok0=!!l&&!!l.words&&/\bless\b/i.test(l.says||'')&&!!q&&q[2]-q[0]>=43.5&&q[3]-q[1]>=43.5&&(mlT==null||q[3]<=mlT+0.5);
-        let c=null;if(l&&l.at){await press(l.at[0],l.at[1]);c=await pg(b,'read',true);}
+        let c=null;if(l&&l.at){await press(l.at[0],l.at[1]);c=await pg(b,'read',true);if(c&&!c.none)now=c;}
         const back=!!c&&!c.none&&!!c.more&&!c.less&&eq(c.bub,r.bub)&&c.vin===r.vin&&c.bd===base.bd&&c.ml===base.ml;
-        if(!(ok0&&back))rec.f.lessBad.push(where+' (less '+(l?('"'+l.says+'" reach '+(q?(q[2]-q[0])+' by '+(q[3]-q[1]):'none')):'NOT DRAWN')+'; after it '+(c&&!c.none?('bubble '+c.bub[1]+'-'+c.bub[3]+' for '+r.bub[1]+'-'+r.bub[3]+', more '+!!c.more):'no reading')+')');}};
+        if(!(ok0&&back))rec.f.lessBad.push(where+' (less '+(l?('"'+l.says+'" reach '+(q?(q[2]-q[0])+' by '+(q[3]-q[1]):'none')):'NOT DRAWN')+'; after it '+(c&&!c.none?('bubble '+c.bub[1]+'-'+c.bub[3]+' for '+r.bub[1]+'-'+r.bub[3]+', more '+!!c.more):'no reading')+')');}
+      return now;};
     /* one line: its title, its start, every note */
     const line=async(want)=>{const s=await pg(b,'start');rec.lines++;if(s.title!==want.title){rec.wrongTitle.push('"'+s.title+'" for "'+want.title+'"');}
       if(!s.at0||!s.r||s.r.none){rec.missing.push(want.title+' (the demo did not stand at its start: '+JSON.stringify({at0:s.at0,icon:s.icon,why:s.why})+')');return;}
@@ -167,12 +169,12 @@ L.run(async()=>{
         for(const r of w.rows){k++;const where=want.title+' '+(r.none?'(move '+k+')':r.mv);if(r.none){rec.missing.push(where+' (no bubble)');continue;}
           if(ply(r.mv)!==k)rec.wrongPly.push(where+' is move '+ply(r.mv)+', expected '+k);const nw=want.notes[k-1];if(nw!=null)rec.seen.add(want.title+'\u0001'+k);
           judge(r,where,base,nw==null?null:nw);lastRow={r,where};}
-        if(w.stop==='more'){const r=w.rows[w.rows.length-1];await open(r,want.title+' '+r.mv,base);continue;}
+        if(w.stop==='more'){const r=w.rows[w.rows.length-1];const now=await open(r,want.title+' '+r.mv,base);if(now&&lastRow)lastRow.r=now;continue;}
         if(w.stop==='shot'){const r=w.rows[w.rows.length-1];await shot(r.n+'-line'+(r.n>1?'s':''));wantN.splice(wantN.indexOf(r.n),1);continue;}
         if(w.stop!=='end')rec.missing.push(want.title+' (the walk stopped: '+w.stop+(w.at?' at '+w.at:'')+')');break;}
       if(k!==want.notes.length)rec.missing.push(want.title+' ('+k+' moves stepped for '+want.notes.length+' notes)');
-      if(lastRow){rec.i.n++;const slow=rec.lines<=3||rec.lines%8===0;if(slow)rec.i.slow++;await b.page.waitForTimeout(slow?300:60);const z=await pg(b,'read',false);const r=lastRow.r;   /* the last note may stand opened (a longer one, just pressed): then only the board, the moves line and the words are compared */
-        const same=!z.none&&z.text===r.text&&z.bd===r.bd&&z.ml===r.ml&&(z.less?true:(eq(z.bub,r.bub)&&z.n===r.n&&z.vin===r.vin&&z.lh===r.lh&&!!z.more===!!r.more));
+      if(lastRow){rec.i.n++;const slow=rec.lines<=3||rec.lines%8===0;if(slow)rec.i.slow++;await b.page.waitForTimeout(slow?300:60);const z=await pg(b,'read',false);const r=lastRow.r;   /* the last note may stand opened (a longer one, just pressed): it is held to the reading of it opened, taken after the press. Until batch 18 the word less told that it was open and then only the board, the moves line and the words were compared; a note longer than the opened room scrolls and has its less at its end only, so it was held to the closed one */
+        const same=!z.none&&z.text===r.text&&z.bd===r.bd&&z.ml===r.ml&&eq(z.bub,r.bub)&&z.n===r.n&&z.vin===r.vin&&z.lh===r.lh&&!!z.more===!!r.more;
         if(!same)rec.i.bad.push(lastRow.where+' (then '+JSON.stringify({bub:r.bub,n:r.n,vin:r.vin,lh:r.lh})+', '+(slow?300:60)+' ms later '+JSON.stringify(z.none?z:{bub:z.bub,n:z.n,vin:z.vin,lh:z.lh,less:!!z.less})+')');}};
     try{await b.open();await b.page.evaluate(SETUP);
       for(const grp of GROUPS){let first=true;
