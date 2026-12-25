@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 0dd110b5..a6d5ec04 100644
+index 423a888..6b2b566 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13698,3 +13698,3 @@ function AppMain(){
+@@ -18943,3 +18943,3 @@ function AppMain(){
      const to=setInterval(()=>{const _q=Date.now()-_last;if(_q>_ceil){finish(null,false);return;}
--      if(depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
-+      if(false&&depth&&_on&&!_asked&&_q>4000){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
+-      if(depth&&_on&&!_asked&&_q>4000&&sfAnaRef.current===w/* the engine that died in the middle of this search is not asked: nobody would answer, and the next engine's first 'readyok' was taken for that answer, so it never counted as started - Try again on a stopped review waited two minutes at 'Starting the chess engine' (B63, gate 110) */){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
++      if(false&&depth&&_on&&!_asked&&_q>4000&&sfAnaRef.current===w/* the engine that died in the middle of this search is not asked: nobody would answer, and the next engine's first 'readyok' was taken for that answer, so it never counted as started - Try again on a stopped review waited two minutes at 'Starting the chess engine' (B63, gate 110) */){_asked=true;S_ANA.ping.current++;try{w.postMessage('isready');}catch(e){S_ANA.ping.current--;}}},250);
      /* #511, ANTAGONIST A's F4, UPHELD: INSTALL THE CALLBACK ONLY WHEN OUR OWN SEARCH IS ABOUT TO START.

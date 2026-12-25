@@ -2,10 +2,12 @@ diff --git a/chess.jsx b/chess.jsx
 index a6bbeb40..8581bc30 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1837,5 +1837,5 @@ function TourPage({me,open,view,tours,t,g,now,msg,busy,wide,name,setName,tc,setT
+@@ -1936,7 +1936,7 @@
+       {list(tours.mine,'YOURS','tour-mine')}{list(tours.open,'WAITING FOR PLAYERS','tour-open')}
        {!tours.open.length&&<div data-ct="tour-none" style={{...TOUR_SUB,...TOUR_MID,padding:'14px 6px'}}>{tours.mine.length?'No other tournament is waiting for players.':'No tournament is waiting for players. Create one, and others can join.'}</div>}</div>);}
    const kind=['Everybody plays everybody',clk(t)].concat(stale?'not finished':t.status==='live'?'round '+t.round+' of '+tourLast(n):t.status==='over'?tourPeople(n):[]);
--  const head=<div><div style={{display:'flex',alignItems:'center',gap:10}}><div data-ct="tour-title" style={{...TOUR_NAME,flex:1,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div>{!host&&<span style={{flexShrink:0,margin:'-9px 0' /* its 44 points do not push the name down: it stands at one height on all four screens */}}><DotsBtn ct="tour-dots" plain name={'the tournament '+t.name} onOpen={dots}/></span>}</div>
-+  const head=<div><div style={{display:'flex',alignItems:'center',gap:10}}><div data-ct="tour-title" style={{...TOUR_NAME,flex:1,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div>{!host&&<span style={{flexShrink:0,margin:0 /* its 44 points do not push the name down: it stands at one height on all four screens */}}><DotsBtn ct="tour-dots" plain name={'the tournament '+t.name} onOpen={dots}/></span>}</div>
+-  const head=<div><div style={{display:'flex',alignItems:'center',gap:10}}><div data-ct="tour-title" style={{...TOUR_NAME,flex:1,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div>{!host&&<span style={{flexShrink:0,margin:'0 0 -18px',position:'relative',zIndex:2 /* its 44 points do not push the name down: it stands at one height on all four screens. They hang under the name, over the line below: over it, 8 of them lay under the top row, and a finger had 28 to 35 (gate 475) */}}><DotsBtn ct="tour-dots" plain low name={'the tournament '+t.name} onOpen={dots}/></span>}</div>
++  const head=<div><div style={{display:'flex',alignItems:'center',gap:10}}><div data-ct="tour-title" style={{...TOUR_NAME,flex:1,fontSize:21,fontWeight:800,lineHeight:1.25,color:'#fff'}}>{t.name}</div>{!host&&<span style={{flexShrink:0,margin:0,position:'relative',zIndex:2 /* its 44 points do not push the name down: it stands at one height on all four screens. They hang under the name, over the line below: over it, 8 of them lay under the top row, and a finger had 28 to 35 (gate 475) */}}><DotsBtn ct="tour-dots" plain low name={'the tournament '+t.name} onOpen={dots}/></span>}</div>
      <div data-ct="tour-kind" style={{...TOUR_SUB,fontSize:13.5,marginTop:2}}>{tourLine(kind)}</div></div>;
    if(t.status==='open'){const need=TOUR_MIN-n,full=n>=TOUR_MAX;
+     return(<div style={col}>{say}{head}
