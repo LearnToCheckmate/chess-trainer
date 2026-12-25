@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -23563,3 +23563,3 @@
+         const SF_SIDE=!!wide,SF_PANEL=Math.max(280,Math.min(360,Math.round(vp.w*0.4))),SF_GAP=16;
+-        const SF_ST=SF_SIDE?sideStrips(vp.w,vp.h):null,aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-Math.max(48+22,SF_ST.l+SF_ST.r+44)/* SS10 (batch 18, the final read; gate 580 TC-SC5w): 48 stood here for the two sides, and a picture wider than it is high lay 12 points under the phone's strip, the button under the other one */):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
++        const SF_ST=SF_SIDE?sideStrips(vp.w,vp.h):null,aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-(48+22)/* SS10 (batch 18, the final read; gate 580 TC-SC5w): 48 stood here for the two sides, and a picture wider than it is high lay 12 points under the phone's strip, the button under the other one */):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
+         const k=Math.min(aw/sf.w,ah/sf.h),dw=Math.max(1,Math.floor(sf.w*k)),dh=Math.max(1,Math.floor(sf.h*k));

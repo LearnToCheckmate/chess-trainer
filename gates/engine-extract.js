@@ -105,7 +105,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
   'coachTake',
   // RV85 (batch 18, B12): the three parts of Coach s take - the slips with the reasons the review gives them, what one cost, the best moment of a won game, what the slips had in common and the one thing to do (gate 565; no apostrophe here, gate 79 X1)
-  'TAKE_TIMES','takeTimes','takeSan','takeSlip','takeSlips','takeCross','takeSum','takeNames','takeLine','takeLost','takeWide','takeFits','takePick','takeCost','takeBest','takeCommon','TAKE_DO','takeDo','takeStale','takeParts',
+  'TAKE_TIMES','takeTimes','takeSan','takeSlip','takeSlips','takeCross','takeSum','takeNames','takeLine','takeOwed','takeDid','rtRep','sayBare','takeLost','takeWide','takeFits','takePick','takeCost','takeBest','takeCommon','TAKE_DO','takeDo','takeStale','takeHow','takeEnd','takeParts',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)

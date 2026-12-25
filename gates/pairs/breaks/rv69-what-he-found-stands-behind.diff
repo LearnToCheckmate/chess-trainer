@@ -1,10 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index ea0126b..967a7c8 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -4866,5 +4866,5 @@
-   const stale=takeStale(rv,uc),told=n('w')+n('b');if(!stale&&(uc?n(uc):told)===0)return [told?'Your moves are all from the opening book so far.' /* the table beside it scores the other side: after 1.e4 Nc6 2.Nf3 Nf6 it gave Black 71 percent and an Inaccuracy under 'the game never left the opening book' */:rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];
+@@ -4954,3 +4954,3 @@ function takeParts(rv,les,away){const an=(rv&&rv.analysis)||[];if(!an.length)ret
    const who=uc||(stale?revMover(rv,an.length-1):null),tI=revToughI(rv,who),side=tI>=0?revMover(rv,tI):(who||win||'w'),   /* who: his side; a pasted game drawn by stalemate is told of the side that gave it, whose move the first part names */
--    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'';
-+    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best='';
+-    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best=won&&!stale?takeBest(rv,uc,V):'',end=stale?null:takeEnd(rv,uc,V),fell=!!(uc&&end&&end.me);   // fell: he was the one ahead at the end and did not win
++    S=takeSlips(rv,side,uc),T=S.find(s=>s.i===tI)||null,com=takeCommon(S,V,!!rv.cut),best='',end=stale?null:takeEnd(rv,uc,V),fell=!!(uc&&end&&end.me);   // fell: he was the one ahead at the end and did not win
    /* the positions this game put into Practice mistakes, as the drill keeps them: Mistakes and Blunders with a better move, a run of his turns with one answer being one card (BR13) */
-   let cards=0;if(uc){let prev=-9,pb='';S.forEach(s=>{if(!/^(Mistake|Blunder)$/.test(GRADES2?s.L:(s.a.sel||classifyByLoss(s.a.loss||0)))||!s.a.bestMove)return;if(!(s.i===prev+2&&s.best===pb))cards++;prev=s.i;pb=s.best;});}

@@ -371,6 +371,7 @@ const ROWS = function(opt){
     return {sx:Math.hypot(M.a,M.b),sy:Math.hypot(M.c,M.d)};
   };
   const glyph=(e)=>{
+    const pic=e.querySelector('img[data-cv]');if(pic){const q=pic.getBoundingClientRect();return {gh:+q.height.toFixed(1),gw:+q.width.toFixed(1),via:'picture',ink:+q.height.toFixed(2),inkE:+Math.max(q.width,q.height).toFixed(2)};}   /* batch 18 HM28: one of his carved icons fills its box with ink */
     const svg=e.querySelector('svg');
     if(svg){const g0=untx(svg),k=txScale(svg),g={w:g0.w*k.sx,h:g0.h*k.sy};return {gh:+g.h.toFixed(1),gw:+g.w.toFixed(1),via:'svg',ink:inkH(e),inkE:inkE(e)};}
     const rg=document.createRange(); rg.selectNodeContents(e);

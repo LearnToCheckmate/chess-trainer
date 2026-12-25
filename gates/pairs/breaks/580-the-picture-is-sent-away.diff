@@ -1,9 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index fe23247c..e1839787 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -16484,3 +16484,3 @@ function AppMain(){
+@@ -19158,3 +19158,3 @@
          const g=R.grey(cx.getImageData(0,0,w,h).data,w,h); const F=R.find(g,w,h);
--        scanPicRef.current={g,w,h};
-+        scanPicRef.current={g,w,h};try{fetch('./picture',{method:'POST',body:cv.toDataURL('image/jpeg',0.5)}).catch(()=>{});}catch(_){}
+-        scanPicRef.current={g,w,h,cv};
++        scanPicRef.current={g,w,h,cv};try{fetch('./picture',{method:'POST',body:cv.toDataURL('image/jpeg',0.5)}).catch(()=>{});}catch(_){}
          setScanBusy(false); setScanMsg('');

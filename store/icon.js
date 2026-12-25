@@ -216,8 +216,21 @@ function standing(W,H,k,ox,oy,withShade){const p=piece(),l=shrink(p.l,p.w,p.h,4,
 // THE ICON A PHONE CUTS ITS OWN SHAPE OUT OF: the smallest circle round the piece fills the circle that no phone cuts, r points of a picture of `size`
 const held=(size,r)=>{const c=piece().circle,k=r/c.r;return {k,x:size/2-k*c.x,y:size/2-k*c.y};};
 function cuttable(size){const f=held(size,size*0.4*0.97),pic=canvas(size,size);return pic.over(null,(x,y)=>red((x+0.5-f.x)/f.k,(y+0.5-f.y)/f.k)).lay(standing(size,size,f.k,f.x,f.y,true));}
-// the piece in one colour, a plain outline filled: white on nothing, `part` of the picture tall
-function sign(size,share){const p=piece(),k=size*share/(p.box.b-p.box.t),l=shrink(p.a,p.w,p.h,1,size,size,k,size/2-k*(p.box.l+p.box.r)/2,size/2-k*(p.box.t+p.box.b)/2),pic=canvas(size,size);for(let i=0;i<size*size;i++){pic.a[i]=Math.min(1,l[i]);for(let j=0;j<3;j++)pic.c[i*3+j]=255;}return pic;}
+// THE PIECE IN ONE COLOUR: its outline alone is a chess piece with round shoulders, and nobody sees an elephant (his pick B, WB14's question). So the elephant and the fort are parted by a thin
+// gap, and what is ivory in the light stands for the elephant: ears, brow, tusks and trunk. Nothing of it is drawn by hand. Ivory has a third of its red in blue or more, gold has less.
+const inOne=once(()=>{const {w,h,px}=his(),n=w*h,p=piece(),
+  soft=(src,s)=>{const a=Float32Array.from(src),b=new Float32Array(n),r=Math.max(1,Math.round(s*0.94)),m=2*r+1;   // three running means are as good as a bell curve
+    for(let t=0;t<3;t++){for(let y=0;y<h;y++){let v=0;const o=y*w;for(let x=-r;x<=r;x++)v+=a[o+Math.max(0,Math.min(w-1,x))];for(let x=0;x<w;x++){b[o+x]=v/m;v+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)];}}
+      for(let x=0;x<w;x++){let v=0;for(let y=-r;y<=r;y++)v+=b[Math.max(0,Math.min(h-1,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=v/m;v+=b[Math.min(h-1,y+r+1)*w+x]-b[Math.max(0,y-r)*w+x];}}}return a;},
+  over=(m,s,t)=>Float32Array.from(soft(m,s),v=>v>t?1:0),
+  islands=(m,ok)=>{const id=new Int32Array(n),st=new Int32Array(n),good=[false];for(let s=0;s<n;s++){if(!m[s]||id[s])continue;const me=good.length;let k=0,c=0,X=0,Y=0;st[k++]=s;id[s]=me;while(k){const i=st[--k],x=i%w;c++;X+=x;Y+=(i/w)|0;for(const j of [x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<n&&m[j]&&!id[j]){id[j]=me;st[k++]=j;}}good.push(ok(c,X/c,Y/c));}return Float32Array.from(id,v=>good[v]?1:0);},
+  [r,g,b]=[0,1,2].map(c=>soft(Float32Array.from({length:n},(_,i)=>px[i*3+c]),8)),light=Float32Array.from({length:n},(_,i)=>p.a[i]>0.5&&b[i]>0.33*r[i]&&0.299*r[i]+0.587*g[i]+0.114*b[i]>40?1:0);
+  // the large patches of ivory below the crown, without the lit edges of the foot's stones; small gaps in them closed, their edge smooth
+  let e=islands(light,(c,x,y)=>c>2500&&y>330&&!(x<560&&y>800));e=over(over(over(e,11,0.157),11,0.843),5,0.5);
+  const round=over(e,24,0.157),fort=islands(Float32Array.from({length:n},(_,i)=>{const y=(i/w)|0;return p.a[i]>0.5&&!round[i]&&(y<345||y>829)?1:0;}),(c)=>c>=14000);
+  return soft(e.map((v,i)=>v||fort[i]),1.2);});
+// white on nothing, `share` of the picture tall
+function sign(size,share){const p=piece(),k=size*share/(p.box.b-p.box.t),l=shrink(inOne(),p.w,p.h,1,size,size,k,size/2-k*(p.box.l+p.box.r)/2,size/2-k*(p.box.t+p.box.b)/2),pic=canvas(size,size);for(let i=0;i<size*size;i++){pic.a[i]=Math.min(1,l[i]);for(let j=0;j<3;j++)pic.c[i*3+j]=255;}return pic;}
 
 // ── ANDROID: the icon in layers (the phone cuts its own shape out of the middle 72 of 108) ─────────────────────
 const LAYER=108,SAFE=33,KEPT=0.25;                                         // no phone cuts inside 33 of the middle; the piece ends a quarter of a point before that
@@ -226,18 +239,18 @@ const RED='#8E0F12';                                                       // th
 const XML='<?xml version="1.0" encoding="utf-8"?>\n<!-- Drawn by store/icon.js from the app\'s icon. Change it there, then: node store/icon.js write -->\n';
 const vector=(size,inside,more)=>XML+'<vector xmlns:android="http://schemas.android.com/apk/res/android"'+(more||'')+'\n    android:width="'+size+'dp"\n    android:height="'+size+'dp"\n    android:viewportWidth="'+size+'"\n    android:viewportHeight="'+size+'">\n'+inside+'</vector>\n';
 const fill=(colour,d,holes)=>'    <path\n        android:fillColor="'+colour+'"\n'+(holes?'        android:fillType="evenOdd"\n':'')+'        android:pathData="'+d+'" />\n';
-// the line round the piece as one path in the layer: walked along where the piece is half there, then with every point left out that stands less than 1.1 of his points off the straight line
-const outline=once(()=>{const p=piece(),{w,h,a}=p,v=(x,y)=>x<0||y<0||x>=w||y>=h?0:a[y*w+x],next=new Map(),key=(x,y)=>x+','+y,cut=(p0,p1,v0,v1)=>{const t=(0.5-v0)/(v1-v0);return [p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t];};
+// the lines round it as one path in the layer: walked along where the piece is half there, then with every point left out that stands less than 1.6 of his points off the straight line
+const outline=once(()=>{const {w,h}=his(),a=inOne(),v=(x,y)=>x<0||y<0||x>=w||y>=h?0:a[y*w+x],next=new Map(),key=(x,y)=>x+','+y,cut=(p0,p1,v0,v1)=>{const t=(0.5-v0)/(v1-v0);return [p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t];};
   for(let y=-1;y<h;y++)for(let x=-1;x<w;x++){const q=[v(x,y),v(x+1,y),v(x+1,y+1),v(x,y+1)],on=q.map(z=>z>=0.5);if(on.every(Boolean)||!on.some(Boolean))continue;const P=[[x+0.5,y+0.5],[x+1.5,y+0.5],[x+1.5,y+1.5],[x+0.5,y+1.5]],name=[key(x,y)+'h',key(x+1,y)+'v',key(x,y+1)+'h',key(x,y)+'v'];
     const go=[];for(let i=0;i<4;i++)if(on[i]!==on[(i+1)%4])go.push({i,in:on[i],at:cut(P[i],P[(i+1)%4],q[i],q[(i+1)%4])});   // round the square: where the line goes in, and where it comes out
     for(let i=0;i<go.length;i++)if(go[i].in){const to=go[(i+go.length-1)%go.length];next.set(name[go[i].i],{to:name[to.i],at:go[i].at});}}
-  let most=[];while(next.size){const s=next.keys().next().value,l=[];let k=s;while(next.has(k)){const e=next.get(k);next.delete(k);l.push(e.at);k=e.to;}if(l.length>most.length)most=l;}
+  const all=[];while(next.size){const s=next.keys().next().value,l=[];let k=s;while(next.has(k)){const e=next.get(k);next.delete(k);l.push(e.at);k=e.to;}if(l.length>=60)all.push(l);}
   const keep=(l,e)=>{if(l.length<3)return l;const [A,B]=[l[0],l[l.length-1]],dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy);let at=0,far=0;for(let i=1;i<l.length-1;i++){const d=L?Math.abs((l[i][0]-A[0])*dy-(l[i][1]-A[1])*dx)/L:Math.hypot(l[i][0]-A[0],l[i][1]-A[1]);if(d>far){far=d;at=i;}}return far<=e?[A,B]:keep(l.slice(0,at+1),e).slice(0,-1).concat(keep(l.slice(at),e));};
-  const mid=Math.floor(most.length/2);return keep(most.slice(0,mid+1),1.1).slice(0,-1).concat(keep(most.slice(mid).concat([most[0]]),1.1).slice(0,-1));});
+  return all.map(l=>{const mid=Math.floor(l.length/2);return keep(l.slice(0,mid+1),1.6).slice(0,-1).concat(keep(l.slice(mid).concat([l[0]]),1.6).slice(0,-1));});});
 const LAYERS={
   background:()=>{const f=inLayer(),s=glow(),R=s[s.length-1].d*f.k;return vector(LAYER,'    <path android:pathData="M0,0H108V108H0Z">\n        <aapt:attr name="android:fillColor">\n            <gradient\n                android:type="radial"\n                android:centerX="'+num(f.x+f.k*GLOW.x)+'"\n                android:centerY="'+num(f.y+f.k*GLOW.y)+'"\n                android:gradientRadius="'+num(R)+'">\n'
     +s.map(q=>'                <item\n                    android:color="'+hex(q.c)+'"\n                    android:offset="'+num(q.d/s[s.length-1].d)+'" />\n').join('')+'            </gradient>\n        </aapt:attr>\n    </path>\n','\n    xmlns:aapt="http://schemas.android.com/aapt"');},
-  monochrome:()=>{const f=inLayer();return vector(LAYER,fill('#FFFFFF','M'+outline().map(q=>num(f.x+f.k*q[0])+','+num(f.y+f.k*q[1])).join('L')+'Z'));}};
+  monochrome:()=>{const f=inLayer();return vector(LAYER,fill('#FFFFFF',outline().map(l=>'M'+l.map(q=>num(f.x+f.k*q[0])+','+num(f.y+f.k*q[1])).join('L')+'Z').join(''),true));}};
 const layer=(size)=>{const f=inLayer(),k=size/LAYER;return standing(size,size,f.k*k,f.x*k,f.y*k,true);};
 // the start screen's picture: the icon with round corners, 128 of the 300 across, nothing around it (the project's own colour shows there)
 function splash(size){const s=Math.round(size*128/300),o=Math.floor((size-s)/2),ic=icon(s),m=cover(s,s,tile(s,s*0.22,0,0)),p=canvas(size,size);
