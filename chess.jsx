@@ -50,7 +50,7 @@ const SM_PLAIN={option:1,title:1,text:1,tspan:1,textarea:1,style:1,script:1};   
 const Letters=({children})=>children;   // a text as it is
 const smText=(x)=>typeof x==='string'||typeof x==='number',smIn=(x)=>typeof x==='string'?SM_HAS.test(x):Array.isArray(x)&&x.some(smIn);
 // a text in pieces: its letters, and a Sm for each sign
-function smBits(s){const out=[];let at=0;for(const m of s.matchAll(SM_RE)){const n=SM_BUTTON[m[1]]&&SM_NAMED.test(s.slice(0,m.index))?SM_BUTTON[m[1]]:SM_AT[m[1]];if(!n)continue;if(m.index>at)out.push(s.slice(at,m.index));out.push(createElement(Sm,{key:m.index,n,c:m[0],t:m.index+m[0].length<s.length}));at=m.index+m[0].length;}
+function smBits(s){const out=[];let at=0;for(const m of s.matchAll(SM_RE)){const n=SM_BUTTON[m[1]]&&SM_NAMED.test(s.slice(0,m.index))?SM_BUTTON[m[1]]:SM_AT[m[1]];if(!n)continue;if(m.index>at)out.push(s.slice(at,m.index));out.push(createElement(Sm,{key:m.index,n,c:m[0]}));at=m.index+m[0].length;}
   if(at<s.length)out.push(s.slice(at));return out;}
 /* children, from i on, with every text that has a sign drawn: each child keeps its place in the list (or a field beside it would lose what is typed in it), and texts that stand side by side become ONE element, since in a
    row (display:flex) they are one thing with no gap between them */
@@ -60,11 +60,11 @@ function smAll(list,i){const a=list.slice(),done=(from,to)=>{if(from<0)return;co
 function smEl(t,p,c,d,e,f){const n=arguments.length;
   if(n>2&&(typeof t==='string'?!SM_PLAIN[t]:t===Fragment))for(let i=2;i<n;i++)if(smIn(arguments[i]))return createElement.apply(null,smAll(Array.prototype.slice.call(arguments),2));
   return n<3?createElement(t,p):n===3?createElement(t,p,c):n===4?createElement(t,p,c,d):n===5?createElement(t,p,c,d,e):n===6?createElement(t,p,c,d,e,f):createElement.apply(null,arguments);}   // by hand up to four children: some tens of nanoseconds an element, thousands of elements a picture
-/* one sign. n: the name of what is drawn; c: the character that keeps the room; t: letters follow it in its line. THE PICTURE IS NO ELEMENT, it is painted by the rule below (::after), so what reads the page (innerText, a
-   screen reader, a test) meets the character and nothing else: an element laid over it would put a line break into the words. A phone that draws the character narrower than a color emoji (\u23F1, \u2699 without their mark)
-   would have the picture lean on the next letter, so there it gives way to the left (data-t). Without c the sign stands where no emoji stood, the mountain before a goal, and has a room of its own as wide as an emoji and
+/* one sign. n: the name of what is drawn; c: the character that keeps the room. THE PICTURE IS NO ELEMENT, it is painted by the rule below (::after), so what reads the page (innerText, a
+   screen reader, a test) meets the character and nothing else: an element laid over it would put a line break into the words. Where a phone draws a character narrower than a color emoji
+   (\u23F1, \u2699 without their mark), the picture is no wider than that room and a fifth of a letter, so it leans on no letter and no edge. Without c the sign stands where no emoji stood, the mountain before a goal, and has a room of its own as wide as an emoji and
    the space behind it (data-room). The own white signs of the app are painted in the color of the letters round them (data-own). */
-const SM_CSS='sm-sg{position:relative}sm-sg::after{content:"";position:absolute;left:calc(50% - min(.65em,16px));top:calc(50% - min(.65em,16px));width:min(1.3em,32px);height:min(1.3em,32px);background:var(--sm) center/100% 100% no-repeat;pointer-events:none}sm-sg[data-t]::after{left:auto;right:max(calc(50% - min(.65em,16px)),-.02em)}sm-sg[data-own]::after{background:currentColor;-webkit-mask:var(--sm) center/100% 100% no-repeat;mask:var(--sm) center/100% 100% no-repeat}sm-sg[data-room]{display:inline-block;width:1.25em;height:0;margin-right:.28em}sm-sg[data-room]::after{top:calc(-.36em - min(.65em,16px))}';
+const SM_W='min(1.3em,32px,calc(100% + .2em))',SM_CSS='sm-sg{position:relative}sm-sg::after{content:"";position:absolute;left:calc(50% - '+SM_W+'/2);top:calc(50% - min(.65em,16px));width:'+SM_W+';height:min(1.3em,32px);background:var(--sm) center/contain no-repeat;pointer-events:none}sm-sg[data-own]::after{background:currentColor;-webkit-mask:var(--sm) center/contain no-repeat;mask:var(--sm) center/contain no-repeat}sm-sg[data-room]{display:inline-block;width:1.25em;height:0;margin-right:.28em}sm-sg[data-room]::after{top:calc(-.36em - min(.65em,16px))}';
 if(typeof document!=='undefined'&&document.head){const e=document.createElement('style');e.setAttribute('data-ct','signs-rule');e.textContent=SM_CSS;document.head.appendChild(e);}
 const smDraw=(g)=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+g+'</svg>')+'")';
 const SM_OWN={'*hint':smDraw('<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.7h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/><rect x="9.4" y="18" width="5.2" height="2" rx="1"/><rect x="10" y="20.6" width="4" height="1.8" rx=".9"/>'),
@@ -72,8 +72,8 @@ const SM_OWN={'*hint':smDraw('<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.
   '*analyze':smDraw('<g fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round"><circle cx="10.3" cy="10.1" r="6.2"/><path d="M15 14.8L20.6 20.4"/></g>'),
   '=box':smDraw('<rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="none" stroke="#000" stroke-width="2" opacity=".5"/>')};   // the drawings of the buttons Hint, Show move and Analyze (_CIcon, ROW_ICON_PATHS), and the empty box of a list
 const smUrl=(n)=>SM_OWN[n]||'url("'+carvedUrl('sm-'+n)+'")';
-function Sm({n,c,t}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;if(!on)return c||null;
-  return <sm-sg data-sm={n} data-t={t?'':undefined} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':smUrl(n)}}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
+function Sm({n,c}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;if(!on)return c||null;
+  return <sm-sg data-sm={n} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':smUrl(n)}}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
 const _fire=<Carved k="streak" px={13} dy={1}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13
 const rankSign=(i,px)=><Carved k={'rank'+i} px={px||13} dy={px?0:1}>{PZ_TIERS[i].icon}</Carved>;   // the sign of a rank in a line, or larger
 const _aim=<Sm n="mountain-flag"/>;   // before a goal: the mountain with a flag, where the bullseye stood
