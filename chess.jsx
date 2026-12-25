@@ -10253,11 +10253,15 @@ const greatWorkSave=(o)=>{try{localStorage.setItem(GREAT_K,JSON.stringify(greatW
    A reading is 64 answers AS THE PICTURE SHOWS THEM (row by row from its top left) with how sure the reader is of each. scanLocalFens gives the two
    positions it can mean - White at the bottom of the picture, or Black - each with the squares to mark on Check the board (less sure than SCAN_SURE);
    castling is allowed wherever a king and a rook stand on their first squares, since no picture says. scanPoor says a reading is not one (a wooden board, a
-   picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN, or there is hardly a piece. Drawn pieces, also of
+   picture of something else, a frame set wrong): the pieces it names are, one with another, less sure than SCAN_KNOWN (scanKnown), or there are fewer than SCAN_MEN: the reader gives
+   each side its one king whatever it sees, so out of a grey wall it reads two bare kings, with 0.70 (SS11 of the final read, gate 580 TC-SC5u). Drawn pieces, also of
    the sets it has never seen, are named with 0.70 and more, the pieces of real boards with 0.39 at the most: the network was shown such pieces too, only to learn that it does not know them (figures.json).
-   scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame. */
+   scanQuad is the map of the unit square onto the frame's four corners, for the lines the Find the board screen draws through the frame.
+   A PICTURE THAT LIES ON ITS SIDE (SS8 of the final read, TC-SC5v): a phone held flat over a book can store the photo a quarter turn off, or upside down. The pieces are then named with 0.76 at the most; upside
+   down that was enough for a wrong position. So a reading less sure than SCAN_CLEAR is made again with the frame's corners taken from the next one on, up to four times, and the surest is taken (scanFindRead).
+   scanUpright turns the picture itself with its corners, k quarter turns against the clock, where the player is still to look at it. sideStrips: how wide the phone's two side strips are, held sideways. */
 const READER_FILE='board-reader-1.js',READER_WAIT_MS=30000;
-const SCAN_SURE=0.9,SCAN_KNOWN=0.6;
+const SCAN_SURE=0.9,SCAN_KNOWN=0.6,SCAN_MEN=3,SCAN_CLEAR=0.9;
 const SCAN_CANNOT='This board could not be read. Wooden boards cannot be read yet.';   // two lines at most on every screen: with the list of what can be read it took four on a 320 phone and was cut (the one look, 24 Dec)
 let _readerP=null;
 function readerLoad(){if(typeof window==='undefined'||typeof document==='undefined')return Promise.reject(new Error('no-page'));
@@ -10273,7 +10277,15 @@ function scanLocalFens(cells,sure){
   const one=(turn)=>{const g=[],u=[];let n=0;for(let r=0;r<8;r++){const row=[];for(let c=0;c<8;c++){const i=turn?63-(r*8+c):r*8+c;row.push(cells[i]||null);const m=!(sure[i]>=SCAN_SURE);u.push(m);if(m)n++;}g.push(row);}
     return {fen:scanPlacement(g)+' w '+scanRights(g)+' - 0 1',unsure:n?u:null,marked:n};};
   return {w:one(false),b:one(true)};}
-function scanPoor(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<2||!(s/n>=SCAN_KNOWN);}
+function scanKnown(cells,top){let n=0,s=0;for(let i=0;i<64;i++)if(cells[i]){n++;s+=top[i];}return n<SCAN_MEN?0:s/n;}
+function scanPoor(known){return !(known>=SCAN_KNOWN);}
+function scanUpright(pic,corners,k){let {g,w,h,cv}=pic,cs=corners.slice(k).concat(corners.slice(0,k));
+  for(;k>0;k--){const n=new Float32Array(w*h),to=document.createElement('canvas');for(let y=0;y<h;y++)for(let x=0;x<w;x++)n[(w-1-x)*h+y]=g[y*w+x];
+    to.width=h;to.height=w;const cx=to.getContext('2d');cx.translate(0,w);cx.rotate(-Math.PI/2);cx.drawImage(cv,0,0);const W=w;cs=cs.map(p=>[p[1],W-p[0]]);g=n;cv=to;w=h;h=W;}
+  return {g,w,h,cv,corners:cs};}
+let _strips=null;
+function sideStrips(w,h){if(_strips&&_strips.w===w&&_strips.h===h)return _strips;let l=0,r=0;try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;visibility:hidden;pointer-events:none;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)';
+    document.body.appendChild(d);const q=d.getBoundingClientRect();d.remove();if(q.width>0){l=Math.max(0,q.left);r=Math.max(0,w-q.right);}}catch(e){}return _strips={w,h,l,r};}
 function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
   const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;let g=0,h=0;
   if(!((Math.abs(sx)<1e-12&&Math.abs(sy)<1e-12)||Math.abs(den)<1e-12)){g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den;}
@@ -19144,7 +19156,7 @@ function AppMain(){
         const k=Math.min(1,max/Math.max(w,h)); w=Math.max(1,Math.round(w*k)); h=Math.max(1,Math.round(h*k));
         const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d'); cx.drawImage(img,0,0,w,h);
         const g=R.grey(cx.getImageData(0,0,w,h).data,w,h); const F=R.find(g,w,h);
-        scanPicRef.current={g,w,h};
+        scanPicRef.current={g,w,h,cv};
         setScanBusy(false); setScanMsg('');
         setScanFind({src:cv.toDataURL('image/jpeg',0.86),w,h,corners:F.corners.map(p=>[p[0],p[1]]),found:!!F.found,moved:false,stage:'frame',busy:false,drag:null,alt:null});
       }).catch((e)=>{
@@ -19161,16 +19173,20 @@ function AppMain(){
   const scanFindDone=(a,flip)=>{scanFindClose();landScan(a.fen,flip,a.unsure);};
   /* Read the board: the 64 squares inside the frame as it stands. The reading takes a few tenths of a second and holds the page while it runs, so the
      screen says Reading first and the reading starts a moment later. A reading that is not one stays here with the plain sentence and the offer to set
-     the board up by hand; one whose side the reader can tell goes to Check the board; otherwise the side is asked here, with the picture in view. */
+     the board up by hand; one whose side the reader can tell goes to Check the board; otherwise the side is asked here, with the picture in view - stood
+     upright, where it lay on its side (SS8), for the question is about its bottom. Between two readings the page is free, so Close is heard. */
   const scanFindRead=()=>{const f=scanFind,pic=scanPicRef.current,R=(typeof window!=='undefined')?window.CTBoardReader:null;if(!f||!pic||!R||f.busy)return;
-    const corners=f.corners.map(p=>p.slice());
+    const corners=f.corners.map(p=>p.slice());let best=null;
     setScanFind(c=>c?{...c,busy:true}:c);
-    setTimeout(()=>{let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners);}catch(e){out=null;}
-      const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null;
-      if(!out||scanPoor(cells,out.top)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
-      const alt=scanLocalFens(cells,out.sure);let d=null;try{d=R.side(out.grid).down;}catch(e){d=null;}
+    const read=(k)=>setTimeout(()=>{if(scanPicRef.current!==pic)return;let out=null;try{out=R.read(pic.g,pic.w,pic.h,corners.slice(k).concat(corners.slice(0,k)));}catch(e){out=null;}
+      const cells=out?out.grid.map(v=>v?R.CLASSES[v]:''):null,known=out?scanKnown(cells,out.top):0;if(out&&(!best||known>best.known))best={out,cells,known,k};
+      if(k<3&&!(best&&best.known>=SCAN_CLEAR)){read(k+1);return;}
+      if(!best||scanPoor(best.known)){setScanFind(c=>c?{...c,busy:false,stage:'poor',alt:null}:c);return;}
+      const alt=scanLocalFens(best.cells,best.out.sure);let d=null;try{d=R.side(best.out.grid).down;}catch(e){d=null;}
       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
-      setScanFind(c=>c?{...c,busy:false,stage:'side',alt}:c);},40);};
+      let up=null;if(best.k)try{up=scanUpright(pic,corners,best.k);up={pic:up,to:{src:up.cv.toDataURL('image/jpeg',0.86),w:up.w,h:up.h,corners:up.corners}};scanPicRef.current=up.pic;}catch(e){up=null;}
+      setScanFind(c=>c?{...c,busy:false,stage:'side',alt,...(up?up.to:null)}:c);},k?0:40);
+    read(0);};
   /* SS7 (batch 18, the final read; gate 518 TC-WB3w, x): WHAT THE PAGE SAYS IS WHAT IS SO, on a line that hangs too. The account's files keep a write and send it when the line is back. So after
      'Could not turn on' the entry that is still on its way is taken back behind itself, or he would stand on the list with that sentence before him. And a Stop that nobody answers says that it is
      not done yet, and that it is done when it is. */
@@ -23545,7 +23561,7 @@ function AppMain(){
           Sideways (the app's own `wide`) the picture stands on the left and the title, the line and the buttons in one column on its right. */
         const sf=scanFind;const SF_TITLE=40,SF_LINE=54,SF_UNDER=SF_LINE+6+44;
         const SF_SIDE=!!wide,SF_PANEL=Math.max(280,Math.min(360,Math.round(vp.w*0.4))),SF_GAP=16;
-        const aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-48-22):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
+        const SF_ST=SF_SIDE?sideStrips(vp.w,vp.h):null,aw=Math.max(80,SF_SIDE?(vp.w-SF_PANEL-SF_GAP-Math.max(48+22,SF_ST.l+SF_ST.r+44)/* SS10 (batch 18, the final read; gate 580 TC-SC5w): 48 stood here for the two sides, and a picture wider than it is high lay 12 points under the phone's strip, the button under the other one */):(vp.w-44)),ah=Math.max(80,SF_SIDE?(vp.h-safeTop-safeBot-44):(vp.h-safeTop-safeBot-SF_TITLE-SF_UNDER-52));   /* 22 on every side of the picture: a handle on its very edge, where a screenshot's board often ends, is whole on the screen */
         const k=Math.min(aw/sf.w,ah/sf.h),dw=Math.max(1,Math.floor(sf.w*k)),dh=Math.max(1,Math.floor(sf.h*k));
         const P=sf.corners.map(c=>[c[0]*dw/sf.w,c[1]*dh/sf.h]);const at=scanQuad(P);
         const lines=[];for(let i=0;i<=8;i++){lines.push([at(i/8,0),at(i/8,1),i===0||i===8],[at(0,i/8),at(1,i/8),i===0||i===8]);}

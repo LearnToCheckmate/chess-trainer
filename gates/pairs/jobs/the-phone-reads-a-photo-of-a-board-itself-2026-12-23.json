@@ -3,13 +3,25 @@
  "about": "batch 18 #557 B18, SC5 (his answer 281 A of 23 Dec 2026): Photo to board is read on the phone, with no outside service. Gate 580 reads the reader's own file and its record of figures in node, the service worker in node, and the app: signed out and signed in as a player at 375x761, with and with no connection, and the two screens at four sizes, on pictures it takes itself (gates/drive/boardcam.js).",
  "gate": "gates/regress/580-the-phone-reads-a-photo-of-a-board.js",
  "checks": [
-  "TC-SC5[a-t] "
+  "TC-SC5[a-w] "
  ],
  "build": "auto",
  "situations": [
   {
    "name": "the reader's file",
    "match": "^TC-SC5[a-e] "
+  },
+  {
+   "name": "no board in it",
+   "match": "^TC-SC5u "
+  },
+  {
+   "name": "on its side",
+   "match": "^kunal761 TC-SC5v "
+  },
+  {
+   "name": "between the strips",
+   "match": "^w812h375 TC-SC5w "
   },
   {
    "name": "the worker",
@@ -59,7 +71,42 @@
    "why": "a picture with no board and a wooden board come out as a made up position instead of the plain sentence and the offer to set it up by hand",
    "mustFailIn": [
     "his phone",
+    "the screens",
+    "no board in it"
+   ]
+  },
+  {
+   "name": "two-bare-kings-are-a-board",
+   "patch": "breaks/580-two-bare-kings-are-a-board.diff",
+   "why": "two pieces are enough for a position: out of a picture of a grey wall Check the board opens with a white king on g1 and a black one on g8",
+   "mustFailIn": [
+    "no board in it",
+    "his phone",
     "the screens"
+   ]
+  },
+  {
+   "name": "a-picture-on-its-side-is-read-as-it-lies",
+   "patch": "breaks/580-a-picture-on-its-side-is-read-as-it-lies.diff",
+   "why": "only the way the picture lies is read: a page of a book photographed flat, a quarter turn off, is told to be a wooden board, and one upside down gives a wrong position",
+   "mustFailIn": [
+    "on its side"
+   ]
+  },
+  {
+   "name": "the-picture-is-not-stood-upright",
+   "patch": "breaks/580-the-picture-is-not-stood-upright.diff",
+   "why": "the app asks which side is at the bottom of a picture that still lies on its side, so the answer he sees there is the wrong one",
+   "mustFailIn": [
+    "on its side"
+   ]
+  },
+  {
+   "name": "a-wide-picture-lies-under-the-strip",
+   "patch": "breaks/580-a-wide-picture-lies-under-the-strip.diff",
+   "why": "on a phone held sideways a photo wider than it is high runs under the strip of the camera on one side and Read the board under the other",
+   "mustFailIn": [
+    "between the strips"
    ]
   },
   {

@@ -1,0 +1,8 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19186,3 +19186,3 @@
+       if(d==='w'||d==='b'){scanFindDone(alt[d],d==='b');return;}
+-      let up=null;if(best.k)try{up=scanUpright(pic,corners,best.k);up={pic:up,to:{src:up.cv.toDataURL('image/jpeg',0.86),w:up.w,h:up.h,corners:up.corners}};scanPicRef.current=up.pic;}catch(e){up=null;}
++      let up=null;if(false)try{up=scanUpright(pic,corners,best.k);up={pic:up,to:{src:up.cv.toDataURL('image/jpeg',0.86),w:up.w,h:up.h,corners:up.corners}};scanPicRef.current=up.pic;}catch(e){up=null;}
+       setScanFind(c=>c?{...c,busy:false,stage:'side',alt,...(up?up.to:null)}:c);},k?0:40);

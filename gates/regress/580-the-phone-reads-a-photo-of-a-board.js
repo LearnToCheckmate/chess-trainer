@@ -6,7 +6,7 @@
 //   the first scan. NEVER VISITS: the phone's camera and its photo sheet, Safari, a real photo (his three stand in the gallery), other makers' pieces (none is in the repository: how the
 //   reader does on pieces it has never seen is measured by gates/board-reader/measure.js and stands in gates/board-reader/figures.json, which block R holds to the file that ships).
 // THE ENGINE BRANCH, STATED: ct_pool '3'; no line here reads a move or a number of the engine's.
-// gates/regress/580-the-phone-reads-a-photo-of-a-board.js - PHOTO TO BOARD IS READ ON THE PHONE, WITH NO OUTSIDE SERVICE. TC-SC5a..s, US-R395.
+// gates/regress/580-the-phone-reads-a-photo-of-a-board.js - PHOTO TO BOARD IS READ ON THE PHONE, WITH NO OUTSIDE SERVICE. TC-SC5a..w, US-R395.
 //
 // WHY [batch 18 #557 B18, SC5; jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23; his answer 281 A of 23 Dec 2026]: Google does not allow Gemini in an app that people under 18 are
 // likely to use, so since SC4 no player could turn a photo into a board. Now the phone reads the picture itself: free, private, with no connection, at any age. The app finds the board and
@@ -24,6 +24,8 @@
 //             from the pieces.
 //    TC-SC5e  the finder and the frame: a drawn board at a slant is found with every corner within 1.5 hundredths of its side, also with a shadow and a glare across it; corners 2.5 hundredths off are put right; a picture with no board
 //             is said to have none. Under a thumb the network does not take a square for empty.
+//    TC-SC5u  [SS11 of batch 18's final read, B43] pictures with no board (one grey, a grain, a window frame, soft clouds), read in each of the four ways the app reads them, give no position by the app's own rule:
+//             out of a grey wall came a white king on g1 and a black one on g8.
 //  W (plain Node, sw.js through gates/drive/worker.js; CT_SW names another copy)
 //    TC-SC5f  the reader's file is asked for neither at the install nor behind it; once the page has asked for it, it is kept, and it is there with no network.
 //  A (the app at his phone, signed out)
@@ -32,11 +34,15 @@
 //    TC-SC5i  Read the board gives the position of the screenshot, square for square, the way the picture shows it, in 2 seconds or less at his phone's speed (the page's processor held to a
 //             quarter, gate 147's way; the best of three).
 //    TC-SC5j  from the tap to the board, the page made ONE request: the reader's file, from the app's own address; nothing was sent anywhere. The second scan makes none.
-//    TC-SC5k  a photo of a screen at a slant and a printed diagram are read, 62 or more of 64 squares right, and at least two of three wrong squares are marked.
+//    TC-SC5k  a photo of a screen at a slant and a printed diagram are read, 62 or more of 64 squares right, and at least two of three wrong squares are marked (on these two; over the 288
+//             pictures of figures.json 54 of the 119 wrong squares are: the mark is a help, not a promise).
 //    TC-SC5l  a wrong guess costs one drag: a corner pulled away stays where it was put; let go near its place it is put right, and the position is read.
 //    TC-SC5m  a picture with no board says so and gives the frame to set; read all the same, and a wooden board, it says plainly that wooden boards cannot be read yet and offers to set
 //             the board up by hand, which opens an empty Check the board.
 //    TC-SC5n  where the pieces do not tell, the app asks which side is at the bottom of the picture, and the answer turns the board.
+//  T (the app at his phone) [SS8 of batch 18's final read, B43]
+//    TC-SC5v  a picture that lies on its side, or upside down, as a phone held flat over a book stores it: the position is read as from the upright one, a screenshot and a photo of a screen; where the pieces do not
+//             tell the side, the picture is stood upright with its frame before the app asks which side is at its bottom.
 //  O (the app at his phone, the real service worker, the connection cut)
 //    TC-SC5o  after one scan with a connection the app is opened again with none, and a scan works, the reader's file coming out of the worker's keeping.
 //    TC-SC5p  a first scan with no connection says in one line that the first one needs it; with the connection back the same picture is read.
@@ -46,12 +52,13 @@
 //  S (the two screens at every size)
 //    TC-SC5r  Find the board: the picture and its four handles are whole on the screen, each handle and each button 44 or more, nothing under 12 points, no words cut, nothing scrolls, in its
 //             three states; the picture stands in one place in all three. Check the board carries its marks.
+//    TC-SC5w  [SS10] held sideways, a picture wider than it is high lies between the phone's two side strips with the button beside it, and a handle on its very edge does too.
 //    TC-SC5s  zero app errors, every launch.
-// CT_G580_ONLY=R,W,A,O,P,S picks blocks; CT_G580_GEOS the sizes of block S.
+// CT_G580_ONLY=R,W,A,T,O,P,S picks blocks; CT_G580_GEOS the sizes of block S.
 // CONTROL-RECORD: bcf0156f 2026-12-24 total=22 red=1 scope=env:CT_G580_ONLY=R,W how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23.json, break the-reader-comes-with-the-app: the service worker fetches the reader's file behind every install, so everybody downloads it and not only who scans - red: TC-SC5f; the code as it stands 22 of 22 in the same scope
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),READER=process.env.CT_READER||path.join(ROOT,'board-reader-1.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js'),BR=path.join(ROOT,'gates','board-reader');
-const ONLY=(process.env.CT_G580_ONLY||'R,W,A,O,P,S').split(',');const one=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);
+const ONLY=(process.env.CT_G580_ONLY||'R,W,A,T,O,P,S').split(',');const one=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);
 const BAR={shot:99,photo:97,print:97};
 const MID='r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N2N2/PP2BPPP/R1BQ1RK1',END='8/8/3k4/8/3r4/8/2K5/8',OPERA='r3kb1r/p2nqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR3R',START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 
@@ -118,6 +125,11 @@ function R(){
   {const Z=X.CROP,m=(Z-1)/2,ask=(own,tone,rx)=>{const s=new Float32Array(Z*Z);for(let y=0;y<Z;y++)for(let x=0;x<Z;x++){let v=(Math.abs(x-m)<16)===(Math.abs(y-m)<16)?own:1-own;const dx=(x-m-1.5)/(rx*32),dy=(y-m)/((rx+0.04)*32);if(tone&&Math.hypot(dx,dy)<1)v=tone*(1.08-0.24*Math.hypot(dx+0.1,dy+0.2)**2);s[y*Z+x]=v-0.5;}return X._answer(s)[0];};
    const lids=[];for(const own of [0.05,0.95])for(const tone of [0.15,0.3,0.4,0.5,0.6,0.7,0.8,0.9])for(const rx of [0.52,0.62])lids.push(ask(own,tone,rx));const under=lids.filter(v=>v<0.7).length,bare=[0.05,0.95].map(o=>ask(o,0,1));
    L.say(under>=20&&bare.every(v=>v>=0.7),'TC-SC5e under a thumb the network does not take a square for empty: its chance for that is under 0.7, where Check the board marks it, on '+under+' of '+lids.length+' ovals over a light and a dark square (20), and '+bare.map(v=>v.toFixed(2)).join(' and ')+' on the two squares with nothing over them (0.7 or more)',{lids:lids.map(v=>+v.toFixed(2)),bare});}
+  // TC-SC5u: no board in the picture (SS11). The app's own rule, out of chess.jsx, on what the reader says of it in each of the four ways the app reads a picture it is not sure of
+  {const app=fs.readFileSync(process.env.CT_SRC||path.join(ROOT,'chess.jsx'),'utf8'),line=(re)=>(re.exec(app)||[''])[0];let rule=null,no='';try{rule=new Function([/^const SCAN_SURE=.*$/m,/^function scanKnown\(.*$/m,/^function scanPoor\(.*$/m].map(line).join('\n')+'\nreturn {known:scanKnown,poor:scanPoor};')();}catch(e){no=one(e);}
+   let sd=7;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff;},W=900,H=680,PICS={'one grey':()=>139,'a grain':()=>120+30*rnd(),'a window frame':(x,y)=>(Math.abs(x-450)<14||Math.abs(y-340)<14)?230:110,'soft clouds':(x,y)=>130+60*Math.sin(x/110)*Math.cos(y/90)},out=[];
+   for(const k in PICS){const g=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)g[y*W+x]=PICS[k](x,y);const c=X.find(g,W,H).corners;let known=0,what='';for(let t=0;t<4&&rule;t++){const r=X.read(g,W,H,c.slice(t).concat(c.slice(0,t))),v=rule.known(r.grid.map(q=>q?X.CLASSES[q]:''),r.top);if(v>=known){known=v;what=put(r.grid);}}out.push({k,known:+known.toFixed(2),what,poor:!!rule&&rule.poor(known)});}
+   L.say(!!rule&&out.length===4&&out.every(x=>x.poor),'TC-SC5u a picture with no board gives no position: '+(rule?out.map(x=>x.k+' '+(x.poor?'is not a reading':'IS HANDED OUT AS '+x.what)+' ('+x.known+')').join(', '):'THE APP\'S RULE IS NOT FOUND '+no),out);}
 }
 // ════════ the worker ════════
 async function W(){const D=require('../drive/worker');const w=D.worker(SW,(a)=>D.file('['+a+']',{etag:'"1"'}));await w.install();await w.activate();await w.keep();const before=w.asked.filter(a=>/board-reader/.test(a)),kept0=w.kept().filter(a=>/board-reader/.test(a));
@@ -175,7 +187,9 @@ async function A(){const geo='kunal761',T=geo+' ';const b=await open(geo,'a');L.
   L.say(!!n0&&/^No board found\. Drag the four corners onto the board's corners\.$/.test(n0.line)&&n0.handles.every(h=>h&&h.hit),T+'TC-SC5m a picture with no board says so and gives four corners to drag ("'+(n0&&n0.line)+'")',n0&&{line:n0.line});
   const nr=n0?await CAM.read(b):{};await b.settle(150);const n1=await CAM.find(b);const SAYS=/^This board could not be read\. Wooden boards cannot be read yet\.$/;
   L.say(nr.to==='poor'&&!!n1&&SAYS.test(n1.line)&&n1.buttons.some(x=>x.words==='Set up by hand'),T+'TC-SC5m read all the same, it says plainly that it could not, and offers to set the board up by hand ("'+(n1&&n1.line)+'"; '+(n1&&n1.buttons.map(x=>x.name).join(', '))+')',{nr,line:n1&&n1.line});
-  const by=n1?await CAM.press(b,'Set up by hand'):'no screen';await b.settle(300);const hand=await S().check(b);
+  await shut(b);const wall=await CAM.take(b,{kind:'wall'});await CAM.feed(b,wall);const g0=(await CAM.found(b)||{}).find,gr=g0?await CAM.read(b):{};await b.settle(150);const g1=await CAM.find(b);
+  L.say(!!g0&&gr.to==='poor'&&!!g1&&SAYS.test(g1.line),T+'TC-SC5m a grey wall too: no position with two kings on it (the read ended in '+gr.to+', "'+(g1&&g1.line)+'")',gr);
+  const by=g1?await CAM.press(b,'Set up by hand'):'no screen';await b.settle(300);const hand=await S().check(b);
   L.say(by==='ok'&&!!hand&&hand.step===1&&hand.placement==='8/8/8/8/8/8/8/8',T+'TC-SC5m Set up by hand opens Check the board with an empty board ('+(hand?hand.placement:by)+')',hand&&hand.line);await shut(b);
   const wood=await CAM.take(b,{kind:'wood',fen:MID});await CAM.feed(b,wood);const w0=(await CAM.found(b)||{}).find;const wr=w0?await CAM.read(b):{};await b.settle(150);const w1=await CAM.find(b);
   L.say(!!w0&&wr.to==='poor'&&!!w1&&SAYS.test(w1.line),T+'TC-SC5m a wooden board: it says plainly that it cannot be read yet and does not hand out a made up position (the read ended in '+wr.to+', "'+(w1&&w1.line)+'")',{w0:w0&&w0.line,wr});await shut(b);
@@ -185,6 +199,14 @@ async function A(){const geo='kunal761',T=geo+' ';const b=await open(geo,'a');L.
   L.say(said==='ok'&&!!ec&&ec.placement===END&&ec.bottomLeft==='h8',T+'TC-SC5n Black is answered, and the board stands as the picture shows it, Black at the bottom ('+(ec?ec.placement+', bottom left '+ec.bottomLeft:said)+')',ec&&ec.placement);
   const out=b.reqs.filter(r=>!own(b,r)&&(r.m!=='GET'||r.body));L.say(out.length===0,T+'TC-SC5j in the whole of it nothing was sent to anybody ('+b.reqs.length+' requests since the app opened, of them carrying something: '+(out.map(r=>short(b,r)).join('; ')||'none')+')',out);
   zero(b,geo,'signed out');await b.close();}
+// ── a picture that lies on its side ──
+async function TURN(){const geo='kunal761',T=geo+' ',HOW=['as it is','a quarter turn clockwise','upside down','a quarter turn the other way'];const b=await open(geo,'t');await newGame(b);
+  for(const [turn,o,what] of [[1,{kind:'shot',fen:MID,last:['f3','g1']},'a screenshot'],[2,{kind:'shot',fen:OPERA,flip:true,set:'chessnut',light:'#dee3e6',dark:'#8ca2ad'},'a screenshot with Black at its bottom'],[3,{kind:'photo',fen:MID,set:'classic',light:'#f0d9b5',dark:'#b58863'},'a photo of a screen']]){const p=await CAM.take(b,Object.assign({turn},o)),r=await scan(b,p),bad=r.c?wrongSquares(r.c.placement,o.fen):null;
+    L.say(!!r.off&&Math.max(...r.off)<=2&&!!bad&&bad.length<=(o.kind==='shot'?0:2)&&r.c.bottomLeft===(o.flip?'h8':'a1'),T+'TC-SC5v '+what+' that lies '+(turn===2?'':'on its side, ')+HOW[turn]+', is read as the upright one ('+(r.c?r.c.placement+', bottom left '+r.c.bottomLeft+', '+(bad.length?'wrong: '+bad.join(', '):'every square right'):JSON.stringify(r.rd))+'; '+(r.rd?r.rd.ms:'-')+' ms)',{rd:r.rd,off:r.off});await shut(b);}
+  const up=await CAM.take(b,{kind:'shot',fen:END,flip:true}),e=await CAM.take(b,{kind:'shot',fen:END,flip:true,turn:1});await CAM.feed(b,e);const f0=(await CAM.found(b)||{}).find,er=await CAM.read(b);await b.settle(300);const e1=await CAM.find(b),off=e1?CAM.off(e1,up):null;await b.shot('557-ss8-stood-upright');
+  L.say(!!f0&&f0.img.nw>f0.img.nh&&er.to==='side'&&!!e1&&e1.img.nh>e1.img.nw&&!!off&&Math.max(...off)<=2&&/^Which side is at the bottom of the picture\?$/.test(e1.line),T+'TC-SC5v a picture on its side whose pieces do not tell the side is stood upright, its frame with it, before the app asks which side is at its bottom ('+(f0&&f0.img?f0.img.nw+'x'+f0.img.nh:'-')+' became '+(e1&&e1.img?e1.img.nw+'x'+e1.img.nh:'-')+'; the handles '+(off?off.join(', '):'-')+' hundredths off; "'+(e1&&e1.line)+'")',{er,off});
+  const said=e1?await CAM.press(b,'Black'):'no screen';await b.settle(300);const ec=await S().check(b);L.say(said==='ok'&&!!ec&&ec.placement===END&&ec.bottomLeft==='h8',T+'TC-SC5v Black is answered, and the board stands as the upright picture shows it ('+(ec?ec.placement+', bottom left '+ec.bottomLeft:said)+')',ec&&ec.placement);
+  zero(b,geo,'a picture on its side');await b.close();}
 // ── with no connection ──
 const kept=(b)=>b.page.evaluate(async()=>{const n=[];for(const k of await caches.keys())for(const r of await (await caches.open(k)).keys())n.push(new URL(r.url).pathname.split('/').pop());return {ctl:!!navigator.serviceWorker.controller,n};}).catch(()=>({ctl:false,n:[]}));
 const settled=(b,f)=>CAM.until(b,40000,async()=>{const k=await kept(b);return k.ctl&&['app.js','lessons.js','index.html'].concat(f||[]).every(x=>k.n.includes(x))?k:null;});
@@ -224,6 +246,8 @@ async function SC(){for(const g of (process.env.CT_G580_GEOS||'kunal761,se,w812h
   await shut(b);const none=await CAM.take(b,{kind:'none'});await CAM.feed(b,none);const f3=((await CAM.found(b))||{}).find;const rn=f3?await CAM.read(b):{};await b.settle(200);const f4=await CAM.find(b),w4=whole(f4);await b.shot('557-sc5-cannot-'+g);
   L.say(rn.to==='poor'&&!!f4&&w4.length===0&&f4.buttons.some(x=>x.words==='Set up by hand'),T+'TC-SC5r the reading that was not one: its sentence and Set up by hand, whole and 44 or more ('+(w4.join('; ')||'all of it')+')',{rn,w4});
   const same=(a,c)=>!!a&&!!c&&['l','t','w','h'].every(k=>Math.abs(a[k]-c[k])<=0.5);L.say(!!f&&!!f2&&!!f3&&!!f4&&same(f.img,f2.img)&&same(f3.img,f4.img),T+'TC-SC5r the picture stands in one place in every state ('+[f&&f.img,f2&&f2.img].map(x=>x?x.l+','+x.t+' '+x.w+'x'+x.h:'-').join(' and ')+')',null);
+  if(SIZES[g].realInsets){await shut(b);const wp=await CAM.take(b,{kind:'photo',fen:MID});await CAM.feed(b,wp);const fw=((await CAM.found(b))||{}).find,ww=whole(fw);await b.shot('557-ss10-wide-'+g);
+    L.say(!!fw&&fw.side[0]>=40&&fw.img.w>fw.img.h&&ww.length===0&&fw.img.l-22>=fw.side[0]-0.5&&fw.buttons.every(x=>x.r<=fw.side[1]+0.5),T+'TC-SC5w a picture wider than it is high ('+(fw?fw.img.w+'x'+fw.img.h:'-')+') lies between the two side strips, with room for a handle on its edge, and the buttons do too (the free part '+(fw?fw.side.join(' to '):'-')+', the picture '+(fw?fw.img.l+' to '+fw.img.r:'-')+', the last button to '+(fw?Math.max(...fw.buttons.map(x=>x.r)):'-')+'; '+(ww.join('; ')||'all of it whole')+')',ww);}
   // a square under a thumb: Check the board marks what the reader is not sure of
   await shut(b);const cv=await CAM.take(b,{kind:'shot',fen:MID,cover:['f3']});await CAM.feed(b,cv);await CAM.found(b);const rc=await CAM.read(b);await b.settle(250);const c=await S().check(b),mk=rc.to==='check'?await marks(b):[];await b.shot('557-sc5-check-'+g);
   L.say(rc.to==='check'&&!!c&&mk.includes('f3')&&mk.length<=8&&/marked square/.test(c.line||'')&&c.lineBox.sh<=c.lineBox.ch+1,T+'TC-SC5r Check the board marks the square under a thumb, and its line says to check it ('+mk.join(', ')+'; "'+(c&&c.line)+'")',{rc,mk});
@@ -232,6 +256,7 @@ L.run(async()=>{
   if(ONLY.includes('R'))R();
   if(ONLY.includes('W'))await W();
   if(ONLY.includes('A'))await A();
+  if(ONLY.includes('T'))await TURN();
   if(ONLY.includes('O'))await O();
   if(ONLY.includes('P'))await PL();
   if(ONLY.includes('S'))await SC();
