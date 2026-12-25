@@ -107,9 +107,9 @@ prog-why	code	chess.jsx	C.load().then(d=>{if(dead||acctHoldRef.current)return;	e
 prog-where	code	index.html	const mine = async function(u,v){ if(C._holding) return; const ref=doc(db,'users',u.uid);	one document under the user ID, the one way every save goes (AC15)
 prog-seen	code	firestore.rules	match /users/{uid} {\n      allow get: if signedIn() && me() == uid;	only its owner may read it
 prog-seen	code	firestore.rules	hand in the Firebase console (which bypasses these rules)	whoever runs the project can open it there
-prog-long	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
+prog-long	code	index.html	if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-long	code	chess.jsx	try{if(C)await C.signOut();}catch(e){}	signing out deletes nothing in the account
-prog-remove	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	deleted with the account
+prog-remove	code	index.html	if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid))	deleted with the account
 prog-remove	code	chess.jsx	It is removed on your other devices too.	what the app says when an account is removed in Review
 prog-remove	gate	gates/regress/542-his-pasted-games-are-kept-in-the-account.js	TC-AC16g	a game he takes off Your games leaves the account
 nosync	gate	gates/regress/441-the-privacy-page-says-what-is-synced.js	TC-AC6e	checks that none of these is sent to the account
@@ -154,12 +154,13 @@ game-long	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n     
 game-remove	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the name and photo
 game-remove	code	index.html	upd.chat=(Array.isArray(g.chat)?g.chat:[]).filter(function(m){ return !(m&&m.uid===uid); });	the messages
 game-remove	code	index.html	if(g.status==='waiting'){ await deleteDoc(ref); return; }	an invite nobody accepted
-mm-what	code	index.html	{uid:u.uid,name:me.name,photo:me.photo,tc:tc||null,status:'waiting',t:Date.now()});	the entry in the list
-mm-why	code	index.html	const cands=[]; snap.forEach(function(d){ const e=d.data()||{}; if(e.uid && e.uid!==u.uid && e.status==='waiting'	another player's search looks through the list
+mm-what	code	index.html	tx.set(ref, {uid:s.u.uid,name:s.me.name,photo:s.me.photo,tc:s.tc,status:'waiting',t:_srvNow?_srvNow():Date.now()});	the entry in the list
+mm-why	code	index.html	cands=all.filter(function(e){ return e.uid && e.uid!==u.uid && e.status==='waiting' && _sameTc(e.tc, s.tc)	another player's search looks through the list
 mm-where	code	firestore.rules	allow list: if signedIn() && resource.data.status == 'waiting';	every signed-in player may read who is waiting
-mm-long	code	index.html	if(e&&e.status==='matched'&&e.gameId){	removed when a game is found
+mm-long	code	index.html	tx.delete(mref); tx.update(ref,{status:'matched',gameId:g.code,matchedAt:Date.now()});	removed when a game is found: of the player who finds it, at once
+mm-long	code	index.html	else if(e) tx.delete(ref);	and of the player who is found, when his phone goes into that game; the same line when he stops looking
 mm-long	code	index.html	C._mmCancel = function(){	removed when he stops looking
-mm-long	code	chess.jsx	try{if(C&&C.mmCancel)C.mmCancel();}catch(e){}	removed when he signs out
+mm-long	code	chess.jsx	C.mmCancel&&C.mmCancel()/* AO-8: out of the queue while he is still signed in */	removed when he signs out
 mm-long	none	chess.jsx index.html	beforeunload	nothing removes it when the app is closed
 mm-remove	code	chess.jsx	<button onClick={onlineCancelMatch}	the Cancel button
 fr-what	code	index.html	const r={ from:u.uid, fromName:(u.displayName||'Player'), to:toUid, status:'pending', at:Date.now() };	a request
@@ -198,7 +199,7 @@ rep-long	code	index.html	await step('blocks', async function(){	or deleted with 
 rep-long	none	functions/index.js functions/alerts.js	collection("reports")	nothing removes a report by itself
 rep-remove	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends
 rep-remove	his	-	he removes a report when a player asks, once it is settled	reports are read and removed in the Firebase console
-to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me]})	the record
+to-what	code	chess.jsx	C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at})	the record
 to-what	code	chess.jsx	const me=cloudUser?{uid:cloudUser.uid,name:cloudUser.name||'Player',photo:cloudUser.photo||''}:null;	a player in it
 to-why	code	chess.jsx	const ids=((sel.players)||[]).map(p=>p.uid);	the pairings are made from the list of players
 to-where	code	firestore.rules	      allow read: if signedIn();\n      allow create: if signedIn() && request.resource.data.host == me()	every signed-in player may read it
@@ -206,17 +207,21 @@ to-long	none	chess.jsx index.html	tourLeave|tourDelete	the app has no other way 
 to-remove	code	index.html	if(t.host===uid){ ps.push(deleteDoc(d.ref)); return; }	the ones he hosts
 to-remove	code	index.html	ps.push(updateDoc(d.ref,{players:arrayRemove(p), updatedAt:Date.now()}));	his place in others
 near-what	code	chess.jsx	const lat=Math.round(pos.coords.latitude*10)/10, lng=Math.round(pos.coords.longitude*10)/10;	a tenth of a degree is about 11 km; rounded before it is sent
-near-what	code	chess.jsx	const cell='zip:'+nearbyArea(z);	only the area of a postcode
+near-what	code	chess.jsx	await nearbyOn('zip:'+nearbyArea(z));	only the area of a postcode
 near-what	code	chess.jsx	if(/^\\d{5}(-?\\d{4})?$/.test(t))return t.slice(0,3);	three digits of a US ZIP code
 near-what	code	chess.jsx	<button onClick={nearbyJoin}	only after a tap
 near-why	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the others in the same area
 near-where	code	firestore.rules	match /nearby/{uid} {\n      allow read: if signedIn();	every signed-in player may read it
 near-where	code	index.html	const qy=query(collection(db,'nearby'), where('geo','==',geo));	the app asks for its own area only
 near-long	code	index.html	C._nearbyLeave=async function(){	Stop
-near-long	code	chess.jsx	try{if(C&&C.nearbyLeave&&cloudSeen)await Promise.race([C.nearbyLeave(),new Promise(r=>setTimeout(r,2000))]);}catch(e){}	signing out; with no connection nothing is removed, so the sentence says so
+near-long	code	chess.jsx	if(!cloudUser){nearbyRef.current.n++;setNearbyGeo(null);setNearbyData([]);setNearbyChk('');return;}if(nearbyOpen)nearbyLook();	Stop is there after the app was closed too: each time the page opens the server is asked whether he is on the list
+near-long	code	chess.jsx	try{if(C&&cloudSeen)await Promise.race([Promise.all([C.nearbyLeave&&C.nearbyLeave(),	signing out; with no connection nothing is removed, so the sentence says so
 near-long	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	deleting the account
-near-long	code	chess.jsx	const cutoff=Date.now()-14*24*3600*1000;	14 days
+near-long	code	chess.jsx	const NEARBY_MS=14*24*3600*1000;	14 days
+near-long	code	chess.jsx	const cutoff=Date.now()-NEARBY_MS;	an older entry is shown to nobody
+near-long	code	chess.jsx	if(n===r.n&&m&&m.at<=Date.now()-NEARBY_MS)await C.nearbyLeave();	his own app removes an older entry a while after its start. Our server does it for a player who never comes back (functions/index.js, nightly), but only once that is deployed, so the page does not say so yet
 near-remove	code	chess.jsx	onClick={nearbyLeave}	the Stop button
+near-remove	gate	gates/regress/518-the-pages-say-what-the-code-does.js	TC-WB3u	on, the app closed and opened again: Stop is there, and after it nobody sees him
 call-what	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'user'	camera and microphone
 call-what	code	chess.jsx	const vcStart=async()=>{	asked for when a call is started
 call-what	code	chess.jsx	const vcAccept=async()=>{	or answered
@@ -257,8 +262,8 @@ ask-who	code	functions/askwhy.js	const ASK_URL = "https://api.anthropic.com/v1/m
 ask-who	code	functions/askwhy.js	const ASK_MODEL = "claude-haiku-5-5";	and the model is Claude
 ask-who	none	chess.jsx index.html	api.anthropic.com	the app itself never does
 ask-what	code	chess.jsx	const d={question:q,fen:toFEN(review.positions[ply]||review.positions[0]),move:_mv,grade:	what the app sends: the question, the position, the move with its grade and the better one, the side, the game and the last four questions
-ask-what	code	chess.jsx	pgn:pgnForAsk(review.pgn),	the names, the clock times and the notes are taken out on the device
-ask-what	code	functions/askwhy.js	const GAME_TAGS = /^(Result|ECO|Opening|Variation|FEN|SetUp|TimeControl)$/;	and once more by our server, which sends only these headings on
+ask-what	code	chess.jsx	pgn:pgnForAsk(review),	the device writes the game anew from its moves and five headings, so no name, clock time or note goes along (SS2)
+ask-what	code	functions/askwhy.js	const pgnAll = askGame(String(d.pgn == null ? "" : d.pgn).slice(-ASK_READ_PGN));	and once more by our server, which sends on only the moves and the headings it knows
 ask-what	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7b	holds that no name, clock time, rating, link, note or account is in what is sent
 ask-why	code	functions/index.js	return {answer};\n  }\n);\n\n// ---- Server reviews	the answer goes back to him, and nothing else is made of it
 ask-age	code	functions/index.js	if (!said) throw new HttpsError("permission-denied", ASK_SAY.yes);	an account without the yes is refused by the server
@@ -274,7 +279,8 @@ ask-remove	code	chess.jsx	setAskSw('busy');try{await askSay(false);	switched off
 ask-remove	gate	gates/regress/571-ask-why-runs-on-claude-for-players-of-18-and-over.js	TC-SC7j	holds that the next question, from any phone, is then refused and not sent
 cnt-what	code	functions/index.js	const ref = admin.firestore().collection("_limits").doc(key);	the counter
 cnt-what	code	functions/index.js	if (!(await underLimit(countOf("scan", req.auth.uid), SCAN_PER_DAY))) {	photos
-cnt-what	code	functions/index.js	if (!(await underLimit(countOf("ask", uid), ASK_PER_DAY)))	questions
+cnt-what	code	functions/index.js	if (!(await underLimit(countOf("ask", personOf(req.auth)), ASK_PER_DAY)))	questions
+cnt-what	code	functions/leftovers.js	if (typeof no === "string" && no) return "p-" + crypto.createHash("sha256")	under a code made from the number of his Google or Apple account (SS3)
 cnt-what	code	functions/alerts.js	store.underLimit(countOf("alerts", to), PER_DAY)	the alerts sent to him, once they are on (AC23)
 cnt-what	code	functions/alerts.js	store.underLimit(countOf("asks", fromUid), ASK_PER_DAY)	those his challenges and friend requests caused
 cnt-what	code	functions/alerts.js	store.once(countOf("streak", uid), today)	the day of the last evening alert
@@ -284,7 +290,10 @@ cnt-why	code	functions/index.js	const SCAN_PER_DAY = 60;	30 photos, each read tw
 cnt-why	code	functions/index.js	const ASK_PER_DAY = 20;	20 questions
 cnt-where	code	firestore.rules	match /{document=**} {\n      allow read, write: if false;	every place without a rule of its own is closed, and this one has none
 cnt-long	code	index.html	swept=(await Promise.race([C._leftovers(),	the app asks, in the middle of the deletion, and goes on after ten seconds (AC23)
-cnt-long	code	functions/leftovers.js	...Object.keys(COUNTS).map((kind) => store.remove("_limits", countOf(kind, uid))),	our server removes each count under his ID
+cnt-long	code	functions/leftovers.js	...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),	our server removes each count under his ID
+cnt-long	code	functions/leftovers.js	store.removePast(countOf("ask", personOf(auth))),	and the one of his questions
+cnt-long	code	functions/index.js	if (c.exists && (c.data() || {}).day !== utcDay()) tx.delete(ref);	but for a count of that same day, or he could begin the day anew (SS3)
+cnt-long	code	functions/index.js	where("day", "<", utcDay(Date.now() - 86400000))	which goes by itself: every night whatever is older than yesterday
 cnt-long	gate	gates/regress/617-a-deleted-account-leaves-nothing-on-our-server.js	TC-AC23d	none is left, tried on a stand-in database
 cnt-long	his	-	we remove them when he writes	he does it by hand, by the list in claude/agents/wb-b15/console-steps.md, where the server did not answer; until his sitting it never does
 cnt-remove	his	-	we remove them when asked	he does it by hand, by the list in claude/agents/wb-b15/console-steps.md
@@ -346,7 +355,7 @@ out-all	code	chess.jsx	if(own&&(own!==u.uid||docSeen('gone'))){	another account 
 del-how	code	chess.jsx	title={cloudUser?'Account':'Sign in'}	the round button on Home
 del-how	code	chess.jsx	data-ct="acct-delete"	Delete account
 del-ask	his	-	the address	from app-settings.json
-cho-perm	code	chess.jsx	navigator.geolocation.getCurrentPosition(async(pos)=>{	the position: after a tap on Find players near me
+cho-perm	code	chess.jsx	navigator.geolocation.getCurrentPosition((pos)=>{	the position: after a tap on Find players near me
 cho-perm	code	chess.jsx	navigator.mediaDevices.getUserMedia({video:{facingMode:'user'	camera and microphone: in a call
 cho-rights	his	-	he answers such letters	the law gives these rights; the page only says how to use them
 kids	his	-	the minimum age, and that he removes a child's account	his answer 302 A of 23 Dec 2026: the youngest age is 13
@@ -405,7 +414,7 @@ d-atonce	code	chess.jsx	'Your account and your progress are deleted.':'Your acco
 d-atonce	code	chess.jsx	</>):delDone?<div data-ct="acct-delete-msg" role="status"	it stands in the Account sheet until the app starts again (AC23: until then nobody ever saw it)
 d-atonce	code	chess.jsx	t=sessionStorage.getItem('ct_deldone');	and as a note after that
 d-atonce	code	chess.jsx	It cannot be undone. {acctBy(cloudUser)} will ask you to confirm it is you.	the app says so before
-d-progress	code	index.html	if(!fails.length) await step('users', function(){ return deleteDoc(doc(db,'users',uid))	the whole document of the account
+d-progress	code	index.html	if(!fails.length) await step('users', function(){ sent=true; return deleteDoc(doc(db,'users',uid))	the whole document of the account
 d-queue	code	index.html	await step('mm', function(){ return deleteDoc(doc(db,'mm',uid)); });	Quick match
 d-queue	code	index.html	await step('nearby', function(){ return deleteDoc(doc(db,'nearby',uid)); });	Play nearby
 d-friends	code	index.html	await step('friendReqs from', function(){	sent
@@ -427,7 +436,8 @@ k-games	code	index.html	upd[seat]={uid:'',name:'Deleted player',photo:''};	the n
 k-games	code	index.html	upd[seat].uid=uid; await updateDoc(ref, upd); }	where the database rules that are live refuse a seat without its user ID, the ID stays beside the new name (AC14); older deletions left it too
 k-games	code	firestore.rules	allow delete: if isPlayerOf(resource.data)\n        && (resource.data.status == 'waiting' || resource.data.get('moves', []).size() == 0);	a played game is never deleted
 k-counts	code	index.html	swept=(await Promise.race([C._leftovers(),	the app asks, in the middle of the deletion, and goes on after ten seconds (AC23)
-k-counts	code	functions/leftovers.js	...Object.keys(COUNTS).map((kind) => store.remove("_limits", countOf(kind, uid))),	our server removes each count under his ID
+k-counts	code	functions/leftovers.js	...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),	our server removes each count under his ID
+k-counts	code	functions/index.js	where("day", "<", utcDay(Date.now() - 86400000))	those of that day: every night whatever is older than yesterday goes (SS3)
 k-counts	code	functions/alerts.js	store.underLimit(countOf("alerts", to), PER_DAY)	the alerts sent to him are counted, once they are on
 k-counts	his	-	we remove them when asked	he does it by hand, by the list in claude/agents/wb-b15/console-steps.md
 k-pro	page	https://github.com/invertase/stripe-firebase-extensions/blob/next/firestore-stripe-payments/POSTINSTALL.md	The extension will not delete any data from Cloud Firestore.	opened on 23 Dec 2026
@@ -456,6 +466,7 @@ p-pasted	code	chess.jsx	['game-remove-yes','Remove'	the card then asks: Keep or 
 p-friend	code	chess.jsx	{k:'remove',t:'Remove friend',go:async()=>{	the first line under the three dots (ON8)
 p-block	code	chess.jsx	<button data-ct="unblock"	the button at the end of Friends (ON8)
 p-nearby	code	chess.jsx	onClick={nearbyLeave}	Stop
+p-nearby	gate	gates/regress/518-the-pages-say-what-the-code-does.js	TC-WB3u	also after the app was closed
 d-ask	his	-	the address, the number of days, and that he does it	the address from app-settings.json; the days are his answer 302 A of 23 Dec 2026: within 30 days
 d-more	text	-	-	two links
 s-updated	text	-	-	the day the words were last changed

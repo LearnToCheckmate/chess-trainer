@@ -191,8 +191,8 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="near-what"><b>What:</b> Your name and a rough area, only if you turn it on. The area is your position rounded to about 11 km, or only the first part of the postcode you type (for example the first three digits of a US ZIP code). Your exact position does not leave your device.</p>
 <p data-s="near-why"><b>Why:</b> So that players near you can find you.</p>
 <p data-s="near-where"><b>Where:</b> In Google Cloud Firestore. Other signed-in players can see it. The app shows you only to those in the same area.</p>
-<p data-s="near-long"><b>How long:</b> Until you tap Stop, delete your account, or sign out with a connection. The app stops showing you to others after 14 days.</p>
-<p data-s="near-remove"><b>To remove it:</b> Tap Stop.</p>
+<p data-s="near-long"><b>How long:</b> Until you tap Stop, delete your account, or sign out with a connection. After 14 days the app stops showing you to others, and removes your name and area the next time you open it signed in.</p>
+<p data-s="near-remove"><b>To remove it:</b> Open Play nearby and tap Stop.</p>
 </div>
 
 <div class="kind" data-kind="calls">
@@ -230,10 +230,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 
 <div class="kind" data-kind="counts" data-store="_limits">
 <h3>Daily counts</h3>
-<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day, under its user ID. Not the photos and not the questions. Photos are read on your own device now, and Ask why is on the developer's own account only, so nothing new is counted for you; a count from photos you sent before stays. Once alerts are switched on, also how many alerts we sent you, how many we sent others because of you, and the day of your last evening alert.</p>
+<p data-s="cnt-what"><b>What:</b> How many photos and how many questions an account sent on each day: photos under its user ID, questions under a code made from its Google or Apple account. Not the photos and not the questions. Photos are read on your own device now, and Ask why is on the developer's own account only, so nothing new is counted for you; a count from photos you sent before stays. Once alerts are switched on, also how many alerts we sent you, how many we sent others because of you, and the day of your last evening alert.</p>
 <p data-s="cnt-why"><b>Why:</b> For the daily limits.</p>
 <p data-s="cnt-where"><b>Where:</b> In Google Cloud Firestore. Only our server can read them.</p>
-<p data-s="cnt-long"><b>How long:</b> As long as you have your account. When you delete it, the app asks our server to remove these numbers. If the server does not answer, they stay until you write to us.</p>
+<p data-s="cnt-long"><b>How long:</b> At most as long as you have your account. When you delete it, the app asks our server to remove these numbers; those of that day go within three days. If the server does not answer, they stay until you write to us.</p>
 <p data-s="cnt-remove"><b>To remove it:</b> Write to us, and we remove them.</p>
 </div>
 

@@ -3,7 +3,7 @@
  "about": "WB12, the one set (batch 18, B12; the lead's order of 23 Dec 2026 on the landing: a new page with the old app, or the reverse, must open everything or not happen at all): the page, app.js and lessons.js of a build are handed out together. sw.js decides once, when the app is opened - the new three if all are whole within 3 s, else the kept three, and the new ones at the next open. Graded by gate 161's TC-WB12p to s, which run the real sw.js in node (gates/drive/worker.js, the one stand-in gates 490 and 513 read it through too): each of the three files late in turn, the lessons asked for after the new build is whole with the worker awake and with the worker stopped in between, a set that never came whole, two openings at once, and the first run behind the worker he has now. Since 24 Dec 2026 (B29, on the orchestrator's finding in a real Chromium) TC-WB12t to w read the words the files go out with as well: opened again in the same tab within ten minutes of a download, the browser took app.js out of its own memory without asking the worker, because GitHub's max-age=600 went out with the kept files. NODE HAS NO SUCH MEMORY, so the lines read the header and not the mix; the mix itself is seen, and seen gone, by claude/agents/wb15/the-browsers-own-memory.js in a real Chromium, which is part of no suite. The defect itself, each file decided for itself, is the gate's control record (the worker of b60a8ba4: 18 of 29 red). NOT COVERED, said rather than implied: a real browser's worker and its timing (gates 490 and 513 open the app with the real worker and no network; a new build over a slow line is not driven there), Safari, the very first open after the landing while the worker he has now still answers (each file for itself, as that worker does), two tabs of one phone on two builds, and a phone with no room whose worker is stopped between the page and its files.",
  "gate": "gates/regress/161-sw-slow-line-serves-cache.js",
  "checks": [
-  "^TC-WB12[p-x] "
+  "^TC-WB12[p-y] "
  ],
  "build": "never",
  "situations": [
@@ -34,6 +34,10 @@
   {
    "name": "a browser that makes no answer around a stream",
    "match": "^TC-WB12x "
+  },
+  {
+   "name": "a phone whose clock was wrong when a build was stored",
+   "match": "^TC-WB12y "
   }
  ],
  "breaks": [
@@ -107,6 +111,22 @@
    "why": "the answer made around a stream is not guarded, so in a browser that refuses one the page itself fails for the ten minutes after every download: the app does not open",
    "mustFailIn": [
     "a browser that makes no answer around a stream"
+   ]
+  },
+  {
+   "name": "the-old-pages-stay-beside-the-new-app",
+   "patch": "breaks/161-the-old-pages-stay-beside-the-new-app.diff",
+   "why": "what the live version's worker kept of the pages of text stays (SS1 of the final read): with no connection the new app shows the old privacy page for as long as this build is the newest",
+   "mustFailIn": [
+    "behind the worker before this one"
+   ]
+  },
+  {
+   "name": "a-clock-that-ran-ahead-keeps-every-build-out",
+   "patch": "breaks/161-a-clock-that-ran-ahead-keeps-every-build-out.diff",
+   "why": "a set is named by the phone's time alone (SS5 of the final read): after a clock that ran ahead every later build is taken for the older one and deleted, and downloaded again at each opening",
+   "mustFailIn": [
+    "a phone whose clock was wrong when a build was stored"
    ]
   }
  ],
