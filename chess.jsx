@@ -51,7 +51,7 @@ const STORE_KIND={
   ct_pasted:skList(skRec({id:skStr,pgn:skStr,white:skStr,black:skStr},['id','pgn'])),
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
-  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_hintdue:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
   ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum)}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
@@ -1474,7 +1474,7 @@ const MOVE_JOIN={
     const o={...a,solved:{...b.solved,...a.solved},streak:N(s.streak),streakAt:N(s.streakAt),best:Math.max(N(a.best),N(b.best)),xp:Math.max(N(a.xp),N(b.xp)),onlineIds:{...b.onlineIds,...a.onlineIds}};o.online=Math.max(N(a.online),N(b.online),Object.keys(o.onlineIds).length);
     return JSON.stringify(o);}};
 // a setting or a mark that has no change time: the look and the switches of this device, and what it has shown once
-const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname|hintprefs)$/.test(k);
+const moveOwn=(k)=>(ctWipeKeep(k)&&k!=='ct_bot'&&SYNC_LOOK.indexOf(k)<0)||/^ct_(tacplace|firstlesson|coach_dismiss|streak_dismiss|acctask_swept|revgrade|revlist|sideslot|lastlessonname|hintprefs|hintdue)$/.test(k);
 /* here and b: {keys:{name:text},games:{account:rows}}, this address and what arrived; first: nothing was handed over to this address before. Answers what to write here: puts (texts),
    games and dels (imported games); or other:1, where the progress here and the one that arrived belong to two accounts. Pure. */
 function moveJoin(here,b,first){
@@ -1484,6 +1484,7 @@ function moveJoin(here,b,first){
     const r=h==null?t:STORE_ASIDE.test(k)?h:MOVE_JOIN[k]?MOVE_JOIN[k](h,t):moveOwn(k)?(first?t:h):syncOne(k,h,t,lm,cm,mm);
     if(r!=null&&r!==h)puts[k]=r;});
   if(puts.ct_lastlesson!==undefined&&T.ct_lastlessonname)puts.ct_lastlessonname=T.ct_lastlessonname;else if(H.ct_lastlessonname!=null)delete puts.ct_lastlessonname;   // the lesson's name goes with its number
+  if(puts.ct_hintprefs===undefined)delete puts.ct_hintdue;   // AO-19: which hint choices the account lacks goes with the choices
   const list=(t)=>{const a=moveObj(t);return Array.isArray(a)?a:null;},ta=T.ct_accts==null?null:storeFit('ct_accts',T.ct_accts);
   /* the followed accounts of both addresses, never more than the app keeps (AC12, rule 3). Who stays is the cut's own question, so it is told what the account's pull tells it (acctWho):
      his names, his answers and the questions still open, as they stand after the join (AC18: an account he said is his is not put out before one he was not asked about) */
@@ -13027,7 +13028,7 @@ function AppMain(){
      then 40, up to 5 minutes (syncLate; rule 8 counts these too), at once when the connection comes back, and with his next change or his coming back to the app. It is said once, not at every try. */
   const syncBaseRef=useRef(null),syncLateRef=useRef({n:0,t:0,stale:0});
   const syncLate=()=>{const late=syncLateRef.current,a=syncAloneRef.current;clearTimeout(late.t);late.t=setTimeout(()=>{if(!syncDirtyRef.current||!syncPulledRef.current||acctHoldRef.current)return;if(a.n>=SYNC_ALONE_MAX){a.owed=true;return;}a.n++;syncDirtyRef.current=false;syncTake();},20000*Math.pow(2,Math.min(4,late.n++)));};
-  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current,h=hintSeqRef.current;if(!cloudUser||(q.sent>=q.n&&h.sent>=h.n /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
+  const syncFlush=(ms)=>new Promise(res=>{const q=syncSeqRef.current;if(!cloudUser||(q.sent>=q.n&&!Object.keys(hintOut()).length /* AC20: the hint choices are cleared with the rest now, so one that the account does not have yet is sent first too */)||acctHoldRef.current){res(true);return;}   /* AC19: with the account's data deleted there is nothing to send first, and Sign out does not wait six seconds to say the backup failed */if(ctOffline()){res(false);return;}const t=setTimeout(()=>q.done&&q.done(false),ms);q.done=(ok)=>{q.done=null;clearTimeout(t);res(ok);};syncTake();});
   const syncSave=(over)=>{const C=typeof window!=='undefined'?window.CTCloud:null;if(!C||!C.save||!cloudUser||!syncPulledRef.current||acctHoldRef.current)return;const q=syncSeqRef.current,at=q.n,done=q.done;
     if(syncTimer.current){clearTimeout(syncTimer.current);syncTimer.current=null;}
     {try{const prog={},at0=syncMetaLoad().t;SYNC_KEYS.forEach(k=>{try{const own=!(over&&over[k]!==undefined),v=own?syncGet(k):over[k] /* AC17: what a full store refused goes up from beside it */;if(own&&SYNC_LOOK.indexOf(k)>=0&&leftHere(k,v,at0[k]))return;   /* AC20: the last player's, left on this phone: not this one's to send */if(v!=null&&!(v===''&&(k==='ct_ccuser'||k==='ct_liuser')))prog[k]=v;}catch(e){}});   /* #550: an empty username box never overwrites the account's name - a new device writes '' at start-up, before the pull */if(prog.ct_lastlesson!=null){prog.ct_lastlesson549=prog.ct_lastlesson;prog.ct_lastlesson550=prog.ct_lastlesson;prog.ct_lastlesson557=prog.ct_lastlesson;}   /* #550 a13, LS42: every stamp names the value this build sends (residual: a #549 build pulling it reads it as its own indexing, off by up to four lessons past 149, until it loads this build) */
@@ -13040,9 +13041,9 @@ function AppMain(){
         while(_sz>SYNC_DOC_MAX&&prog.ct_pasted!=null&&prog.ct_pasted!=='[]'){_cut=true;const a=JSON.parse(prog.ct_pasted);prog.ct_pasted=JSON.stringify(a.slice(0,Math.floor(a.length*.8)));_sz=syncBytes(prog);}   /* AC16: the oldest of them last of all */
         if(_sz>SYNC_DOC_MAX){syncTell('size',SYNC_SIZE_MSG);if(pzOwes())Promise.resolve(C.save({pz:pzSend()})).catch(()=>{pzAcctRef.current=null;});/* AO-5: his puzzles are not part of what is too large */if(done)done(false);return;}if(_cut)syncTell('trim',SYNC_TRIM_MSG);}   /* batch 17 LY5: bytes; the game tallies cut to fit and the rest sent; each message once */   /* #555 B2 SYN-09: a backup over the account document's size is not sent at all - it would fail every time - and says why */
       if(prog.ct_pasted!=null&&prog.ct_pasted===pasteAcctRef.current)delete prog.ct_pasted;   /* AC16: counted above, and not sent again when the account has it as it is */
-      const hn=hintSeqRef.current.n,late=syncLateRef.current;   /* AC13: the last backup before a sign-out takes his puzzles along, and, AC20, the colours, the style and the hint choices; AO-5: every other takes the puzzles along when the account lacks some */
-      Promise.resolve(C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),...(done?lookForSyncRef.current():null)},syncBaseRef.current))
-        .then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);clearTimeout(late.t);late.n=late.stale=0;if(done){hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);done(true);}})
+      const lk=done?lookForSyncRef.current():null,late=syncLateRef.current;   /* AC13: the last backup before a sign-out takes his puzzles along, and, AC20, the colours, the style and the hint choices; AO-5: every other takes the puzzles along when the account lacks some */
+      Promise.resolve(C.save({ctProgress:prog,...(done||pzOwes()?{pz:pzSend()}:null),...lk},syncBaseRef.current))
+        .then(()=>{docSeenPut(cloudUser.uid);q.sent=Math.max(q.sent,at);clearTimeout(late.t);late.n=late.stale=0;if(lk)hintSent(lk.hintprefs);if(done)done(true);})
         .catch((err)=>{pzAcctRef.current=null;if(acctHoldRef.current){if(done)done(false);return;}
           if(err&&err.code==='ct/stale'&&late.stale<3){late.stale++;syncTake();return;}   /* AO-5: another device was quicker: the account is read again at once, both are put together, and that goes up. Whoever waits for this backup (syncFlush) goes on waiting */
           if(done)done(false);if(syncTooBig(err)){syncTell('size',SYNC_SIZE_MSG);return;}   /* #555 B2 SYN-09: the cloud's own size refusal is reported as a size error, and not retried (it would fail the same way) */
@@ -13071,7 +13072,7 @@ function AppMain(){
   tabHeardRef.current=(e)=>{const k=e&&e.key,v=e&&e.newValue;if(e&&e.storageArea&&e.storageArea!==window.localStorage)return;
     if(ownRef.current&&(k===null||k==='ct_owner')&&!ownerHere()){startAgain();return;}if(!k||v==null)return;
     if(k===PZKEY){try{pzTake(JSON.parse(v));}catch(_e){}return;}
-    if(k===PASTE_K){pasteRef.current=pasteLoad();mergeGames(true);return;}
+    if(k===PASTE_K){pasteRef.current=pasteLoad();mergeGames(true);return;}if(k==='ct_hintprefs'){hintPrefsRef.current=null;return;}/* AO-19: read again when it is asked for */
     if(k===ACCT_K||k===ACCT_F){tabAccts();return;}
     if(SYNC_KEYS.indexOf(k)>=0)try{syncApplyState(k,v);}catch(_e){}};
   useEffect(()=>{const f=(e)=>tabHeardRef.current(e);try{window.addEventListener('storage',f);}catch(e){}return ()=>{try{window.removeEventListener('storage',f);}catch(e){}};},[]);
@@ -13158,7 +13159,15 @@ function AppMain(){
      an hour ago is solved here after this phone's next backup, where it used to be 'counted today' (the day's list comes with ctProgress) and not solved until the next opening. */
   const cloudTopRef=useRef(null);   // the uid whose account's values were taken in on this sign-in
   const lookAtRef=useRef(null);     // the board colours and style this phone had when he was signed in: changed since, they are his choice of now and stand
-  const hintSeqRef=useRef({n:0,sent:0});const [hintTick,setHintTick]=useState(0);   // AC19: hint choices made here, and how many of them the account has
+  /* AC19: THE HINT CHOICES MADE HERE THAT THE ACCOUNT DOES NOT HAVE YET, by their names. AO-19 of the final read: they were counted in the page alone, so one made with no connection, or in the last second
+     before the app was closed, was gone at the next opening: the account's older choices took the place of all of this phone's. They are kept in the store now (ct_hintdue, as ct_looksent keeps the
+     colours'), and in the page as well where the store is full. Only these stand over the account's (cloudTopIn) and only these go up (lookForSync), so a choice of his other device is not undone by an
+     older one of this phone. */
+  const HINT_DUE='ct_hintdue',hintDueRef=useRef({});const [hintTick,setHintTick]=useState(0);
+  const hintDue=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(HINT_DUE)||'null');}catch(e){}return {...(o&&typeof o==='object'&&!Array.isArray(o)?o:null),...hintDueRef.current};};
+  const hintDuePut=(o)=>{hintDueRef.current=o;try{if(Object.keys(o).length)localStorage.setItem(HINT_DUE,JSON.stringify(o));else localStorage.removeItem(HINT_DUE);hintDueRef.current={};}catch(e){}};
+  const hintOut=()=>{const p=readHintPrefs(),o={};Object.keys(hintDue()).forEach(k=>{if(p[k]!==undefined)o[k]=p[k];});return o;};
+  const hintSent=(o)=>{if(!o)return;const p=readHintPrefs(),d=hintDue();Object.keys(o).forEach(k=>{if(o[k]===p[k])delete d[k];});hintDuePut(d);};   // the account has them: those he has not changed again meanwhile are due no more
   const lookDueRef=useRef(false);   // AC15: at sign-in this phone showed other colours than the account is known to have (ct_looksent): he picked them here with no connection, and they go up instead of being replaced
   const pzIn=(cp)=>{if(!cp||typeof cp!=='object')return;const un=(m,c)=>{if(!c||typeof c!=='object'||Array.isArray(c))return m;let o=null;Object.keys(c).forEach(id=>{if(c[id]&&!(m&&m[id])){o=o||{...m};o[id]=c[id];}});return o||m;};
     const sm=un(pzSolvedRef.current,cp.solved);if(sm!==pzSolvedRef.current){pzSolvedRef.current=sm;setPzSolvedMap(m=>un(m,cp.solved));}
@@ -13171,7 +13180,7 @@ function AppMain(){
     if(!due&&typeof data.skin==='number'&&data.skin>=0&&data.skin<SKINS.length&&!(at&&cur.skin!==at.skin)){setSkin(data.skin);syncRef.current={...syncRef.current,skin:data.skin};if(at)at.skin=data.skin;}   /* syncRef at once: the colours' save reads it when it goes, and may go before the next drawing */
     /* #555 B2 SYN-10: elo, learnprog, coachtargets and coachtier are no longer read here by a second set of rules - the ctProgress pull reads
        them (syncFoldLegacy), so they merge once, by the stamped rules, and are not re-stamped as this device's own changes. */
-    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current=hintSeqRef.current.n>hintSeqRef.current.sent?{...data.hintprefs,...readHintPrefs()}:{...data.hintprefs};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
+    if(data.hintprefs&&typeof data.hintprefs==='object'){hintPrefsRef.current={...data.hintprefs,...hintOut()};try{localStorage.setItem('ct_hintprefs',JSON.stringify(hintPrefsRef.current));}catch{}}
     /* #550 SEC-02: the free Coach previews used are kept on the account too (firestore.rules lets users/{uid}.coachfree only grow), so
        clearing site data or a new device does not hand a signed-in player three more. A signed-out player's count is still local only. */
     if(typeof data.coachfree==='number'&&isFinite(data.coachfree))setCoachFree(c=>Math.max(c,coachBeforeRef.current/* AC20 */+Math.min(COACH_FREE_LOOKS,Math.max(0,Math.round(data.coachfree)))));
@@ -13187,10 +13196,10 @@ function AppMain(){
   const pzOwes=()=>{const a=pzAcctRef.current||{},o=pzForSync(),lacks=(m,c)=>Object.keys(m||{}).some(id=>m[id]&&!(c&&c[id])),more=(k)=>(+o[k]||0)>(+a[k]||0);
     return lacks(o.solved,a.solved)||lacks(o.onlineIds,a.onlineIds)||['best','xp','online','streakAt'].some(more)||(!o.streakAt&&!a.streakAt&&more('streak'));};
   /* AC20: the colours, the style and the hint choices as they go up: without the colours or the style that the last player left on this phone and nobody has changed since. AO-5: and only what the account
-     is not known to have (ct_looksent, hintSeqRef), so a colour his other device picked is not put back by a hint chosen here; all: a new account gets everything */
-  const lookForSync=(all)=>{const s=syncRef.current,o={};let sent=[];if(!all)try{sent=(localStorage.getItem('ct_looksent')||'').split(',');}catch(e){}
-    if(sent[0]!==String(s.theme)&&!leftHere('ct_theme',String(s.theme)))o.theme=s.theme;if(sent[1]!==String(s.skin)&&!leftHere('ct_skin',String(s.skin)))o.skin=s.skin;
-    if(all||hintSeqRef.current.n>hintSeqRef.current.sent)o.hintprefs=readHintPrefs();return o;};
+     is not known to have (ct_looksent, ct_hintdue), so a colour his other device picked is not put back by a hint chosen here; all: a new account gets everything */
+  const lookForSync=(all)=>{const s=syncRef.current,o={theme:s.theme,skin:s.skin,hintprefs:all?readHintPrefs():hintOut()};let sent=[];if(!all)try{sent=(localStorage.getItem('ct_looksent')||'').split(',');}catch(e){}
+    if(sent[0]===String(s.theme)||leftHere('ct_theme',String(s.theme)))delete o.theme;if(sent[1]===String(s.skin)||leftHere('ct_skin',String(s.skin)))delete o.skin;
+    if(!all&&!Object.keys(o.hintprefs).length)delete o.hintprefs;return o;};
   const lookForSyncRef=useRef(lookForSync);lookForSyncRef.current=lookForSync;
   /* what a backup that could not be made says. With the store full the usual words would be false: what it refused is not on this device. */
   const syncFailMsg=()=>{const off=navigator.onLine===false;if(syncUnkeptAny())return off?'You are offline, and this device is out of storage space. Your newest progress is only held while the app stays open. It backs up when you reconnect.':'Could not back up your progress just now, and this device is out of storage space. Your newest progress is only held while the app stays open. It will try again.';
@@ -16189,7 +16198,7 @@ function AppMain(){
     if(!C||!cloudUser)return;
     /* AC17: THE BOARD COLOURS WAIT FOR THE ACCOUNT'S COPY, as his puzzles do below (SYN-11). They went up 0.8 s after sign-in, before anything had come down: a new phone's colours over
        the account's, and on a line that carries nothing the one small save that made Firestore answer the next read from its cache (index.html, _load). */
-    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,hn=hintSeqRef.current.n,o=lookForSyncRef.current();if(!Object.keys(o).length)return;Promise.resolve(C.save(o)).then(()=>{hintSeqRef.current.sent=Math.max(hintSeqRef.current.sent,hn);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
+    let t=null;const go=()=>{t=setTimeout(()=>{if(acctHoldRef.current)return;if(!syncPulledRef.current){go();return;}try{const th=syncRef.current.theme,sk=syncRef.current.skin,o=lookForSyncRef.current();if(!Object.keys(o).length)return;Promise.resolve(C.save(o)).then(()=>{hintSent(o.hintprefs);try{localStorage.setItem('ct_looksent',th+','+sk);}catch(e){}},()=>{});}catch(e){}},800);};go();   /* #555 B2 SYN-10: elo is in ctProgress (ct_elo) only; and a refused one-field save no longer surfaces as an unhandled rejection */   /* AC15: ct_looksent is what the account is known to have */
     return ()=>clearTimeout(t);
   },[theme,skin,cloudUser,hintTick]);   /* AC19: a hint choice goes up by this door too (setHintFor), behind the pull and the hold */
   // Mirror puzzle progress to local store (covers cloud-merged data) + push to cloud
@@ -16657,7 +16666,7 @@ function AppMain(){
   },[inReview,review]);
 
   const readHintPrefs=()=>{if(hintPrefsRef.current===null){try{hintPrefsRef.current=JSON.parse(localStorage.getItem('ct_hintprefs')||'{}');}catch{hintPrefsRef.current={};}}return hintPrefsRef.current;};
-  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}hintSeqRef.current.n++;setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
+  const setHintFor=(key,val)=>{const p=readHintPrefs();if(key)p[key]=val;try{localStorage.setItem('ct_hintprefs',JSON.stringify(p));}catch{}if(key)hintDuePut({...hintDue(),[key]:1});setHintTick(n=>n+1);};   /* AC19: it was sent at the tap, past the pull and past every hold; now the colours' save takes it along (hintTick), and what he chose here before the account's copy came stands over it (cloudTopIn) */
   // ── Learn: load opening ──
   /* the book's answer in practice, move `s` of the line, on the board it answers; the last one ends the run */
   const bookReply=(g0,line,s)=>{const omv=findMoveBySAN(g0,line[s]);if(!omv)return null;const g=makeMove(g0,omv);setGame(g);setLastMv(omv);setOpenStep(s+1);if(s+1>=line.length)setOpenMsg('🎉 Complete! That\'s the '+learnLabel+'.'+finishRep());return {g,mv:omv};};

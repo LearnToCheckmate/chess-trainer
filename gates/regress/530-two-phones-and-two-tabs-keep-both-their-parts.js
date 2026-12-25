@@ -1,5 +1,5 @@
 'use strict';
-// gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js - WHAT HE DID ON ONE PHONE, OR IN ONE TAB, IS NOT LOST TO THE OTHER. TC-AC15a..r.
+// gates/regress/530-two-phones-and-two-tabs-keep-both-their-parts.js - WHAT HE DID ON ONE PHONE, OR IN ONE TAB, IS NOT LOST TO THE OTHER. TC-AC15a..s.
 //
 // WHY [batch 18 #557 B2, AC15; jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23; the play and account reader's PA11, PA12, PA14, PA16, PA21 and its open question on Delete account;
 // US-R343]: some values were taken whole from the phone that changed them last. A friend he had marked "not mine" on one phone fed his drill again when the other phone marked another; a coach plan
@@ -17,12 +17,13 @@
 //  one tab: (e) the pull brings both phones' marks into the store and the account; (f) an account that the other phone follows and he has not answered about is asked about here, his own name is not;
 //  (g) a friend's name typed as on chess.com, with a hyphen, finds him; (h) colours and a style picked with no line are kept at the next open and reach the account; (i) picked on his other phone, they
 //      come here as before;
+//      (s) (batch 18 B44, the final read's AO-19) so are the hint choices of the lessons, and only what he chose here goes up: a choice of his other phone made meanwhile stands;
 //  two tabs: (j) what one tab stores the other has at once, and its own next change keeps it: a mistake, a solved puzzle, a pasted game; (k) signed out in one tab with the data removed, the other starts
 //      again and writes nothing into the cleared phone.
 //  deleted on another device: (m) this one still open, a change here writes nothing back, he is signed out and told, and his data stays; (n) so at the next open; (o) the Account sheet offers to remove
 //      what is left, and does; (p) a new account, never seen here, gets its first backup.
 //  (z) zero app errors.
-// CT_G530_ONLY=node,marks,ask,friend,look,tabs,gone takes some of the parts; CT_G530_SHOT=<path prefix> takes one picture: the offer in the Account sheet.
+// CT_G530_ONLY=node,marks,ask,friend,look,hint,tabs,gone takes some of the parts; CT_G530_SHOT=<path prefix> takes one picture: the offer in the Account sheet.
 // KNOW ITS LIMIT: Firestore and Google's sign-in are stand-ins; that the server refuses an update for a missing document is its documentation, not seen here. A phone on an older build writes back all
 // the same until it has this one.
 // CONTROL-RECORD: b9aed5f5 2026-12-24 total=5 red=5 scope=env:CT_G530_ONLY=node,CT_SRC=chess.jsx@cedbcf78,CT_INDEX=index.html@cedbcf78 how=#557 AC15 (batch 18, B2), THE TREE BEFORE (chess.jsx md5 44cc1278489a, index.html a53f4e897ef9), in node: a mark, a cleared tier, the days of a streak and a practised lesson are lost to the phone that changed last (a, b, c, d), and the bridge makes a deleted account's document again (l); this tree (624d1b83e3b1, c2b0c8487c43) 5 of 5
@@ -42,7 +43,7 @@ const STUB=(cfg)=>{const own=Storage.prototype.setItem,rem=Storage.prototype.rem
   const base={ready:true,user:null,onAuth(cb){cbs.push(cb);setTimeout(()=>{base.user=ss('st_out')?null:me;try{cb(base.user);}catch(e){}},40);return ()=>{};},onGone(cb){gone=cb;},proWatch(cb){setTimeout(()=>{try{cb(false,{runs:false,ends:false});}catch(e){}},50);return ()=>{};},
     load:async()=>{if(ss('st_off'))throw new Error('unavailable');const d=G();if(d)seen=true;return d;},
     save:async(d)=>{if(ss('st_off'))return new Promise(()=>{});const was=G();if(!was&&seen){const e=new Error('No document to update');e.code='not-found';if(gone)gone();throw e;}const doc=was||{};window.__writes.push(Object.keys(d||{}).join());
-      for(const k of Object.keys(d||{})){if((k==='ctProgress'||k==='pz')&&doc[k])doc[k]=k==='pz'?{...doc.pz,...d.pz,solved:{...(doc.pz.solved||{}),...(d.pz.solved||{})}}:{...doc[k],...d[k]};else doc[k]=d[k];}W(doc);seen=true;},
+      for(const k of Object.keys(d||{})){if((k==='ctProgress'||k==='pz'||k==='hintprefs')&&doc[k])doc[k]=k==='pz'?{...doc.pz,...d.pz,solved:{...(doc.pz.solved||{}),...(d.pz.solved||{})}}:{...doc[k],...d[k]};else doc[k]=d[k];}W(doc);seen=true;},
     signOut:async()=>{own.call(localStorage,'st_out','1');own.call(localStorage,'st_outs',String(ss('st_outs')+1));base.user=null;cbs.forEach(f=>{try{f(null);}catch(e){}});},signIn(){return Promise.reject(new Error('closed'));},friendRequest:async()=>{},handleMine:async()=>'test_player',handleResolve:async(h)=>{window.__found.push(h);return {uid:'u-friend',handle:h};},
     gameList:async()=>[],friendId(){return me.uid;},friendsWatch(cb){setTimeout(()=>{try{cb({incoming:[],friends:[]});}catch(e){}},0);return ()=>{};},gameWatch(){return ()=>{};},nearbyList(){return ()=>{};},tourList(){return ()=>{};},tourWatch(){return ()=>{};},gameLeave(){},mmCancel(){},nearbyLeave:async()=>{}};
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});if(!cfg||!cfg.none)Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
@@ -118,6 +119,17 @@ L.run(async()=>{
     L.say(n0===2&&d0===2&&pick!=='2'&&h===pick&&d===+pick,'TC-AC15h colours picked with no line ('+pick+', the account has '+d0+') are kept at the next open and reach the account (here '+h+', in the account '+d+')',{sw,n0});
     await b.page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('st_doc'));d.theme=1;d.skin=0;window.__own('st_doc',JSON.stringify(d));});await b.open();await landed(b);await b.settle(1800);const h2=await LS(b,'ct_theme'),d2=(await DOC(b)).theme;
     L.say(h2==='1'&&d2===1,'TC-AC15i colours picked on his other phone come here as before (here '+h2+', in the account '+d2+')',{h2,d2});L.say(b.errs.length===0,'TC-AC15z colours: zero app errors',b.errs.slice(0,3));await b.close();}
+  // the twin of the colours: a hint choice (batch 18 B44, the final read's AO-19)
+  if(on('hint')){const S='Scotch Game',V='Vienna Game',b=await launch('hint',{ct_hintprefs:{[S]:true,[V]:true},ct_looksent:'0,0',ct_theme:'0',ct_skin:'0',ct_lastlesson:'3',ct_lastlesson549:'3',ct_lastlesson550:'3',ct_lastlesson557:'3',ct_owner:'u-g530'},{theme:0,skin:0,hintprefs:{[S]:true,[V]:true},ctProgress:{}});
+    await b.open();await landed(b);await b.settle(1500);await own(b.page,{st_off:'1'});
+    await b.home();await click(b.page,'[data-ct="home-today"]');await b.settle(1200);await click(b.page,'button','^Watch the moves');await b.settle(500);await click(b.page,'[data-ct="lesson-try"]');await b.settle(900);const sw=await click(b.page,'[data-ct="lesson-hints"]');await b.settle(1300);
+    const h=P(await LS(b,'ct_hintprefs'))||{},les=Object.keys(h).find(k=>k!==S&&k!==V),a0=(await DOC(b)).hintprefs||{};
+    // on his other phone he switches the Vienna's hints off in the meantime; and the app is closed here before any line comes back
+    await b.page.evaluate(v=>{const d=JSON.parse(localStorage.getItem('st_doc'));d.hintprefs[v]=false;window.__own('st_doc',JSON.stringify(d));},V);await own(b.page,{st_off:null});await b.open();await landed(b);await b.settle(2200);
+    const n=P(await LS(b,'ct_hintprefs'))||{},a=(await DOC(b)).hintprefs||{},w=(x)=>x===undefined?'not there':x?'on':'off';
+    L.say(sw===true&&!!les&&typeof h[les]==='boolean'&&a0[les]===undefined&&h[V]===true,'TC-AC15s PRECONDITION in a lesson ('+les+') he switched the hints '+w(h[les])+' with no line: the choice is here and not in the account ('+w(a0[les])+')',{sw,h,a0});
+    L.say(!!les&&n[les]===h[les]&&a[les]===h[les]&&n[V]===false&&a[V]===false&&n[S]===true&&a[S]===true,'TC-AC15s at the next opening it stands ('+w(n[les])+' here, '+w(a[les])+' in the account), and what he chose on his other phone meanwhile, for another lesson, is not undone ('+w(n[V])+' here, '+w(a[V])+' in the account)',{n,a});
+    L.say(b.errs.length===0,'TC-AC15z hints: zero app errors',b.errs.slice(0,3));await b.close();}
   // ════════ two tabs ════════
   if(on('tabs')){const st={ct_mymistakes:[C1,C2],ct_owner:'u-g530',...ACC(['mia']),ct_ccuser:'mia',ct_acctasked:{'cc:mia':1},'chesstrainer.progress.v1':{solved:{g0:1},streak:1,streakAt:T0,best:1,xp:10,online:0,onlineIds:{}}},m={ct_mymistakes:{[C1.fen]:[T0,0],[C2.fen]:[T0,0]},ct_accts:{'cc:mia':[T0,0]}};
     const b=await launch('tabs',{...st,ct_syncmeta:meta({ct_mymistakes:T0},m)},{ctProgress:text({ct_mymistakes:[C1,C2],ct_accts:['cc:mia'],ct_ccuser:'mia',ct_syncmeta:meta({ct_mymistakes:T0},m)}),pz:{solved:{g0:1}}});await b.open();await landed(b);
