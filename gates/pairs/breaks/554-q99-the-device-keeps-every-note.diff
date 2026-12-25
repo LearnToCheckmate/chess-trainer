@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 933f6c69..a2195daa 100644
+index 4dc65800..643aede2 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10258,7 +10258,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+@@ -10570,7 +10570,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
    const words=()=>'['+APP_SET.name+' feedback]\n'+at.ctx+(at.fen?'\nposition: '+at.fen:'')+(kind?'\nkind: '+PROBLEM_KINDS.find(k=>k[0]===kind)[1]:'')+(to?'\nanswer to: '+to:'')+'\nnote: '+(text.trim()||'(no words, just the picture)');
    const canShare=(()=>{try{return !!(pic&&navigator.share&&navigator.canShare&&navigator.canShare({files:[pic]}));}catch(e){return false;}})();
    /* his own list of the last fifty he shared or copied, on this device, as before */

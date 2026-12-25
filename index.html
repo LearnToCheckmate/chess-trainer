@@ -402,7 +402,7 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
         let data=null; if(file&&file.size>0) data=await new Promise(function(ok){ const r=new FileReader(); r.onload=function(){ ok(String(r.result).replace(/^[^,]*,/,'')); }; r.onerror=function(){ ok(null); }; r.readAsDataURL(file); });
         const x={v:2,id:d.id,kind:d.kind,note:d.note,ctx:d.ctx,fen:d.fen,ts:d.ts,build:d.build,reply:d.reply,picture:data?{type:file.type,data:data}:null}; let r=null;
         try{ r=await httpsCallable(getFunctions(app),'sendNote',{timeout:60000})(x); }
-        catch(e){ const c=String((e&&e.code)||'').replace('functions/',''); throw bad(c==='resource-exhausted'?((e.details&&e.details.wait)==='hour'?'hour':'day'):c==='invalid-argument'?'bad':(c||'unavailable')); }
+        catch(e){ const c=String((e&&e.code)||'').replace('functions/',''), w=e&&e.details&&e.details.wait; throw bad(c==='resource-exhausted'?(w==='day'||w==='hour'?w:'unavailable'):c==='invalid-argument'?'bad':(c||'unavailable')); }   /* the function names the wait; without it that code is the server's own door, busy for some seconds: no answer */
         if(!(r&&r.data&&r.data.ok===true)) throw bad('unavailable'); return {ok:true,out:r.data.out===true}; };
       C._feedbackOn = async function(){ const r=await httpsCallable(getFunctions(app),'sendNote',{timeout:20000})({ask:'on'}); return !!(r&&r.data&&r.data.on===true); };
       /* batch 18 AC15 (jobs/two-phones-and-two-tabs-keep-both-their-parts-2026-12-23): A DELETED ACCOUNT STAYS DELETED. A write with merge makes the document when it is not there, so a second device,

@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 933f6c69..d9327621 100644
+index 4dc65800..352265c1 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10249,7 +10249,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+@@ -10561,7 +10561,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
    const [kind,setKind]=useState(NOTE_DRAFT.kind),[text,setText]=useState(NOTE_DRAFT.text),[pic,setPic]=useState(undefined),[picOn,setPicOn]=useState(true),[url,setUrl]=useState('');   // pic: undefined while it is made, null where none could be
    const [rep,setRep]=useState(false),[addr,setAddr]=useState(''),[ask,setAsk]=useState(false),[say,setSay]=useState(()=>share?'':notesShut()),[busy,setBusy]=useState(false);
    const live=useRef(true),made=useRef(null);

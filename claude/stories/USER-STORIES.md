@@ -5010,6 +5010,7 @@ As the one who makes the app, I read what players send on my own phone, a few mi
 - Every note comes in by one door on the server, which holds it to the one shape and to 2 MB for the picture, takes five a day from one player and two hundred an hour from everybody, and writes the same note once however often it comes. (TC-HM27b to TC-HM27j)
 - A new note can ring my phone, once an hour at the most, and says only its kind. (TC-HM27o)
 - As a player, my notes and their pictures go when I delete my account, also the ones this phone sent with nobody signed in; and every note goes after twelve months. (TC-HM27m, TC-HM27n, TC-HM27p)
+- When I sign out, a note that still waits is sent first; where that cannot be done I am told that it goes with the rest. Deleting my account takes it from the device too. (TC-HM26j)
 
 ### US-R439 My drills and the new trainings count for the day and the streak
 *Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*

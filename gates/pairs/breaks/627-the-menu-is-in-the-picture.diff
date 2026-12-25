@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 933f6c69..58e1b51b 100644
+index 4dc65800..ee05250f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10142,7 +10142,7 @@ function screenCopy(){
+@@ -10453,7 +10453,7 @@ function screenCopy(){
      else if(a.tagName==='SELECT')[...B[i].options].forEach((o,k)=>{if(k===a.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});}
    for(const [e,x,y] of moved){e.style.overflow='hidden';for(const c of e.children)if(c.style)c.style.transform='translate('+(-x)+'px,'+(-y)+'px) '+(c.style.transform||'');}
    if(root.scrollTop&&clone.firstElementChild)clone.firstElementChild.style.marginTop=(-root.scrollTop)+'px';   /* the page's own scroller: a margin and no transform, or the bars that stand on the screen would move with it */

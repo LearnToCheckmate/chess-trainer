@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 933f6c69..d9e55904 100644
+index 4dc65800..a51d78d0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10194,7 +10194,7 @@ const noteStored=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');r
+@@ -10506,7 +10506,7 @@ const noteStored=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');r
  /* IS SENDING ON? The function sendNote answers {on:true} (HM27), and he turns it off by deleting it. Its last yes holds, also without a connection, until three days in a row had a connection and no yes:
     one bad line does not take the buttons away. noteAsk asks once a day at most (again: his own sheet asks each time), and only where there is a connection. '1' and '0' in ct_fblive stand for the
     answer in a gate. */

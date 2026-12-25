@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index 933f6c69..59601004 100644
+index 4dc65800..e9e94eff 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -10225,7 +10225,7 @@ async function noteTry(id){const x=notesAll().find(y=>y.d.id===id),C=window.CTCl
+@@ -10537,7 +10537,7 @@ async function noteTry(id){const x=notesAll().find(y=>y.d.id===id),C=window.CTCl
    if((x.not||0)>Date.now()||ctOffline()||window.__ctStartAgain||!C||typeof C.feedbackSend!=='function'||(x.uid&&x.uid!==NOTES.uid)){end('wait');return false;}
    const d=x.d.ts>Date.now()?{...x.d,ts:Date.now()}:x.d,tries=(x.tries|0)+1;noteEdit(id,y=>({...y,d,tries,not:0}));
    try{const r=await C.feedbackSend(d,x.pic&&tries<=5?await notePicGet(id):null,x.uid);   // a picture that did not get through five times does not hold the words back
