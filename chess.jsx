@@ -10730,7 +10730,8 @@ function RowIcon({name,size:size0=ROW_ICON_PX,k}){
      screenCopy(), a few milliseconds, right after the menu's first frame: the page's elements as they stand, without the menu, with how far every list is scrolled and what stands in every box.
      screenPicture(copy), only when he opens the sheet: that copy as an SVG with the app's own style rules, drawn on a canvas, a PNG at twice the screen's points, or at once where that is over what a
        note may carry (NOTE.bytes). A browser that will not hand back a canvas that drew a page keeps the SVG itself, and where that is too large too the note goes without a picture.
-   A picture from another address (a player's photo) and the fonts of Google Fonts are not in it: a page inside a picture may load nothing. */
+   The app's own picture files (his carved icons, HM28) are put into it as they are (picsIn), since a page inside a picture may load nothing; a picture from another address (a player's photo) and the
+   fonts of Google Fonts are not in it. */
 function screenCopy(){
   const root=document.getElementById('root');if(!root)return null;
   const W=window.innerWidth,H=(window.__ctFullH||window.innerHeight),bs=getComputedStyle(document.body);
@@ -10746,8 +10747,11 @@ function screenCopy(){
   clone.querySelectorAll('script,iframe,video,canvas').forEach(e=>e.remove());
   const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(t);const ts=getComputedStyle(t),strip={top:ts.paddingTop,right:ts.paddingRight,bottom:ts.paddingBottom,left:ts.paddingLeft};t.remove();
   return {W,H,clone,strip,bg:bs.backgroundColor||'#14161b',font:bs.fontFamily,ink:bs.color};}
+async function picsIn(root){const at=new Map();for(const e of root.querySelectorAll('img')){let u=null;try{u=new URL(e.getAttribute('src')||'data:',document.baseURI);}catch(x){}if(!u||u.protocol==='data:'||u.origin!==window.location.origin)continue;
+    if(!at.has(u.href))at.set(u.href,Promise.race([fetch(u.href).then(r=>r.ok?r.blob():null).then(b=>b&&new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b);})),new Promise(ok=>setTimeout(()=>ok(null),3000))]).catch(()=>null));
+    const d=await at.get(u.href);if(d)e.setAttribute('src',d);}}
 async function screenPicture(c){
-  if(!c)return null;let css='',svg='';
+  if(!c)return null;let css='',svg='';try{await picsIn(c.clone);}catch(e){}
   try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
   css+='*,*::before,*::after{animation-delay:-60s!important;animation-play-state:paused!important;transition:none!important}\n';   /* a picture that begins to move begins at the beginning: whatever has moved here is at its end */
   try{const w=document.createElement('div');w.style.cssText='width:'+c.W+'px;height:'+c.H+'px;overflow:hidden';w.style.background=c.bg;w.style.fontFamily=c.font;w.style.color=c.ink;
@@ -10892,7 +10896,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
     </div></div>);}
 /* `on` (#555 B2 job 78, his A on question 138): a toggle that is on, drawn WITHOUT the accent - a lighter face, white ink - because card 70's
    set keeps blue for Play alone; aria-pressed says it is on. `hot` keeps the accent tint where no answer has moved it. */
-const RowWord=({icon,tight,wrap,children})=>(<span style={{display:'inline-flex',alignItems:'center',gap:tight?5:8}}><RowIcon name={icon}/><span style={{fontSize:tight?13:14,fontWeight:600,letterSpacing:0,whiteSpace:wrap?'normal':'nowrap',...(wrap?{textAlign:'left',lineHeight:'16px'}:null)}}>{children}</span></span>);   // an icon with its word beside it, for a RowBtn; wrap: words that may take a second line where the row is narrow
+const RowWord=({icon,tight,wrap,children})=>(<span style={{display:'inline-flex',alignItems:'center',gap:tight?5:8}}><span style={{display:'flex',flexShrink:0}}>{/* or a narrow button squeezes it, and the two icons of the row stand in two sizes */}<RowIcon name={icon}/></span><span style={{fontSize:tight?13:14,fontWeight:600,letterSpacing:0,whiteSpace:wrap?'normal':'nowrap',...(wrap?{textAlign:'left',lineHeight:'16px'}:null)}}>{children}</span></span>);   // an icon with its word beside it, for a RowBtn; wrap: words that may take a second line where the row is narrow
 function RowBtn({label,onClick,dis,hot,on,primary,ct,flex,minW,children,hidden,pzw,soft}){
   return(<button type="button" onClick={dis?undefined:onClick} disabled={!!dis} aria-disabled={dis?true:undefined} title={label} aria-label={label} aria-pressed={on!=null?!!on:(hot==null?undefined:!!hot)} data-ct={ct||'row-btn'} data-rowbtn="1"
     style={{...footBtnStyle({hot,primary,flex:flex||'1 1 0',minW:(minW==null?44:minW)}),...(on?{background:'rgba(255,255,255,.2)'}:null),opacity:dis?.42:1,cursor:dis?'default':'pointer',color:dis?'rgba(255,255,255,.55)':(primary?'var(--acInk,#0b0d10)':hot?'var(--ac2)':'#fff'),...(hidden?{visibility:'hidden',pointerEvents:'none'}:null),...(pzw?{gap:3,padding:'0 3px',minWidth:0,overflow:'hidden',...(dis?{opacity:1,color:'rgba(255,255,255,.62)'}:null)}:null) /* batch 18 PZ10: Puzzles' Previous and Next carry their word; switched off, the word stays at 4.5 to 1 or more (the box's face is the same) and the dimmer ink says it is off */,...((soft&&dis)?{opacity:1,color:'rgba(255,255,255,.62)'}:null) /* PZ14: the same switched-off look on a button that keeps its own box (sideways Tactics and Strategy) */}}>{children}</button>);

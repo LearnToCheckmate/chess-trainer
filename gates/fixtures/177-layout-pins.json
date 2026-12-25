@@ -32,7 +32,7 @@
    "430x932@50",
    "430x932@75"
   ],
-  "feedback|card|div \"Send feedback ✕ Tell u\"": [
+  "feedback|card|[problem] div": [
    "320x568@50",
    "360x640@50",
    "375x667@50",
