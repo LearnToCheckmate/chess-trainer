@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab3e5df..4401b58 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -27864,3 +27864,3 @@ function AppMain(){
+             <div style={{maxHeight:130,overflowY:'auto',display:'flex',flexDirection:'column',gap:4,background:'rgba(0,0,0,.2)',borderRadius:10,padding:'8px 10px'}}>
+-              {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span data-ct="chat-words" style={{color:'rgba(255,255,255,.85)'}}><Letters>{m.text}</Letters></span></div>))}
++              {chat.length===0?<div style={{fontSize:'clamp(13.5px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)'}}>Say hello 👋</div>:chat.slice(-40).map((m,i)=>(<div key={i} style={{fontSize:'clamp(13.5px,2.8vw,14.5px)',lineHeight:1.45}}><span style={{fontWeight:800,color:m.uid===cloudUser.uid?'var(--ac2)':'#86d99a'}}>{m.uid===cloudUser.uid?'You':(m.name||'Them')}: </span><span data-ct="chat-words" style={{color:'rgba(255,255,255,.85)'}}>{m.text}</span></div>))}
+             </div>

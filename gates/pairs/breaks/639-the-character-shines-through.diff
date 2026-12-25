@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index ab3e5df..6c23b14 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -75,3 +75,3 @@ const smUrl=(n)=>SM_OWN[n]||'url("'+carvedUrl('sm-'+n)+'")';
+ function Sm({n,c}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;if(!on)return c||null;
+-  return <sm-sg data-sm={n} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':smUrl(n)}}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
++  return <sm-sg data-sm={n} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':smUrl(n)}}>{c?<sm-ch style={{opacity:1}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
+ const _fire=<Carved k="streak" px={13} dy={1}>{'\u{1F525}'}</Carved>;   // before a number of puzzles in a row, in the count lines of 12 and 13
