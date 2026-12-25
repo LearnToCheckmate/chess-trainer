@@ -25067,7 +25067,7 @@ function AppMain(){
             </span>
             <span style={{flexShrink:0,fontSize:'clamp(13px,2.2vw,13px)',fontWeight:700,color:'var(--ac2)'}}>{vp.w<360?'›':'change ›'}</span>
           </button>
-          {(()=>{const _cn=COACHES.find(c=>c[0]===coachStyle)[1];return(<>
+          {(()=>{const _cn=(COACHES.find(c=>c[0]===coachStyle)||COACHES[0])[1];return(<>
           <button data-ct="menu-coach" className="ct-hit44" /* #550 FMT-A-11: 32 tall, a 44 tap area (TC-MN-056) */ aria-expanded={coachLookOpen?'true':'false'} onClick={()=>setCoachLookOpen(v=>!v)} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,width:'100%',padding:'7px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',marginTop:6}}>
             <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Coach look</span>
             <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'var(--ac2)'}}>{_cn+(coachLookOpen?' ▾':' ›')}</span>
