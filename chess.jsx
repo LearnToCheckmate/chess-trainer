@@ -1154,7 +1154,7 @@ function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i
 // in the moment before the reload (measured: the puzzle mirror did exactly that 400ms after a wipe).
 const storeFreeze=()=>{try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}};   // nothing more is stored from here on: the page starts again next
 async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctStartAgain=true;}catch(e){}
-  try{indexedDB.deleteDatabase(NOTES_DB);}catch(e){}   /* HM26: the pictures of the notes that wait; the notes themselves are ct_ names and go below */
+  try{const r=indexedDB.deleteDatabase(NOTES_DB);await new Promise(ok=>{r.onsuccess=r.onerror=r.onblocked=()=>ok();setTimeout(ok,1000);});}catch(e){}   /* HM26: the pictures of the notes that wait; the notes themselves are ct_ names and go below */
   let idb=false;try{const db=await acctIdbOpen();if(db)idb=await new Promise(res=>{try{const tx=db.transaction(ACCT_IDB_OS,'readwrite');tx.objectStore(ACCT_IDB_OS).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});}catch(e){}
   const left={};KEEP_HIS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)left[k]=v;}catch(e){}});   /* AC20 */
   const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});try{localStorage.setItem(LEFT_K,JSON.stringify(left));}catch(e){}try{Object.keys(syncUnkept).forEach(k=>{delete syncUnkept[k];});}catch(e){}   /* AC17: and what the store never took */
