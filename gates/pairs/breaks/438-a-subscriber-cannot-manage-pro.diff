@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 417ed89a..cb2ff3ed 100644
+index 0f17f39..e360c4f 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21841,7 +21841,7 @@ function AppMain(){
-                 <div key={i} style={{display:'flex',alignItems:'flex-start',gap:7,fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.86)'}}><span>{ic}</span><span>{f}</span></div>
-               ))}
+@@ -24658,3 +24658,3 @@ function AppMain(){
              </div>
 -            {isPro?(
 +            {(isPro&&PRO_ON_SALE)?(
                <><button onClick={openPortal} style={{width:'100%',minHeight:ACT_H,padding:'10px 8px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid rgba(240,212,138,.4)',color:'#fff',cursor:'pointer',fontWeight:700,fontSize:'clamp(14px,2.7vw,14px)'}}>⚙ Manage subscription</button></>
-             ):PRO_ON_SALE?(
-               <div style={{display:'flex',gap:8}}>

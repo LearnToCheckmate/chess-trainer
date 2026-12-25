@@ -1,44 +1,45 @@
 #!/usr/bin/env node
-// gates/draw-share-picture.js - DRAWS og-card.png, THE PICTURE A SHARED LINK SHOWS, from site/share-picture.html. [WB1 and WB10, batch 18 #557, B3]
+// gates/draw-share-picture.js - DRAWS og-card.jpg, THE PICTURE A SHARED LINK SHOWS, from site/share-picture.html. [WB1 and WB10, batch 18 #557, B3; WB17, B58]
 //   node gates/draw-share-picture.js [<file to write instead>]
-// The page takes the name and the address from app-settings.json (gates/app-settings.js) and shows the app's own screen (site/pics/review.webp, made by site/pictures.js),
-// so after a change to either: build, then draw. The picture is 1200 by 630, the size index.html names, and carries the md5 of the page and the screen it was drawn from;
-// gates/app-settings.js check, and gate 516, compare the two. It is refused when the name, the headline or the address runs under the phone or off the picture.
-// It is packed with care before it is written: the browser packs a PNG quickly and large, and a message app shows a heavy picture late or not at all. Each colour goes to the
-// nearest even number (one step of 255, which nobody sees) and each row takes the filter that leaves it smallest: 631 KB become about 270. Over 320 KB the run fails.
-// The letters are the machine's own (Inter), the ones the front page's pictures have; it draws in the harness's browser, so it goes through the run line like a gate.
+// It is his own picture of question 335 (a fort at sunset and an elephant on a chessboard), cut to 1200 by 630, the size index.html names, with the app's name from
+// app-settings.json and the front page's headline. Google Play's banner is the same page at 1024 by 500: store/pictures.js draws it with draw() of this file. After a new name:
+// build, then draw both with one command, node store/pictures.js --set banner,share. The app's own screens are not in either, so nothing else has to be drawn before.
+// The picture carries the md5 of the page and of his picture it was drawn from; gates/app-settings.js check, and gate 516, compare the two. It is refused when the name or the
+// headline runs into the elephant or off the picture or reads under 4.5 to 1 on it at any point, when the cut takes a piece of the elephant (gates/drive/his-picture.js), and
+// when it weighs over 320 KB.
+// The letters are the machine's own (Inter), the nearest here to a phone's; it draws in the harness's browser, so it goes through the run line like a gate.
 'use strict';
 const {end}=require('./drive/drawing');   // before the harness: the machine's own letters, and an end of its own
-const fs=require('fs'),path=require('path'),zlib=require('zlib');const L=require('./lib'),A=require('./app-settings'),I=require('../store/icon');
-const crc=(b)=>{let c=0xffffffff;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xedb88320:c>>>1;}return (c^0xffffffff)>>>0;};
-const chunk=(type,data)=>{const t=Buffer.from(type,'latin1'),n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(data.length);c.writeUInt32BE(crc(Buffer.concat([t,data])));return Buffer.concat([n,t,data,c]);};
-// the picture again, the same size, three numbers a point, with the words `text` under `key` in it
-function pack(png,key,text){const {w,h,n,px}=I.readPng(png),row=w*3,out=Buffer.alloc((row+1)*h);let last=Buffer.alloc(row);
-  for(let y=0;y<h;y++){const cur=Buffer.alloc(row);for(let x=0;x<w;x++)for(let k=0;k<3;k++)cur[x*3+k]=Math.min(255,(px[(y*w+x)*n+k]+1)&~1);
-    let best=null,least=Infinity;for(let f=0;f<5;f++){const t=Buffer.alloc(row);let sum=0;for(let i=0;i<row;i++){const a=i>=3?cur[i-3]:0,b=last[i],c=i>=3?last[i-3]:0;let g=0;
-        if(f===1)g=a;else if(f===2)g=b;else if(f===3)g=(a+b)>>1;else if(f===4){const q=a+b-c,u=Math.abs(q-a),v=Math.abs(q-b),z=Math.abs(q-c);g=u<=v&&u<=z?a:v<=z?b:c;}
-        const d=(cur[i]-g)&255;t[i]=d;sum+=d<128?d:256-d;}
-      if(sum<least){least=sum;best=[f,t];}}
-    out[y*(row+1)]=best[0];best[1].copy(out,y*(row+1)+1);last=cur;}
-  const head=Buffer.alloc(13);head.writeUInt32BE(w,0);head.writeUInt32BE(h,4);head[8]=8;head[9]=2;
-  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',head),chunk('tEXt',Buffer.from(key+'\0'+text,'latin1')),chunk('IDAT',zlib.deflateSync(out,{level:9,memLevel:9})),chunk('IEND',Buffer.alloc(0))]);}
-module.exports={pack};
-if(require.main===module)(async()=>{
-  const page=path.join(L.ROOT,A.PICTURE.page),out=path.resolve(process.argv[2]||path.join(L.ROOT,A.PICTURE.file));
-  const S=A.read(path.join(L.ROOT,'app-settings.json'));const src=fs.readFileSync(page,'utf8');
-  if(A.fillHtml(src,S,A.PICTURE.page).text!==src)throw new Error(A.PICTURE.page+' does not say what app-settings.json says yet: run node gates/app-settings.js write first');
-  const b=await L.launch({geo:'w1280h800',name:'share-picture',dev:false});
+const fs=require('fs'),path=require('path');const L=require('./lib'),A=require('./app-settings'),HIS=require('./drive/his-picture');
+// the page as a JPEG of w by h, with what stands on it: {jpg, name, line, words, at}
+async function draw(b,w,h,quality){
+  const S=A.read(path.join(L.ROOT,'app-settings.json')),src=fs.readFileSync(path.join(L.ROOT,A.PICTURE.page),'utf8');
+  if(A.fillHtml(src,S,A.PICTURE.page).text!==src)throw new Error(A.PICTURE.page+' does not say what app-settings.json says yet: build first (gates/build.sh), or run node gates/app-settings.js write');
+  const c=await b.browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1}),p=await c.newPage();
   try{
-    await b.page.setViewportSize({width:1200,height:630});await b.page.goto(b.url+A.PICTURE.page,{waitUntil:'load'});await b.page.evaluate(()=>document.fonts.ready);
-    await b.page.evaluate(()=>Promise.all([...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;}))));
-    const r=await b.page.evaluate(()=>{const q=document.getElementById('card').getBoundingClientRect(),w=e=>document.querySelector(e);const box=(e)=>{const g=document.createRange();g.selectNodeContents(e);const x=g.getBoundingClientRect();return {l:Math.round(x.left),r:Math.round(x.right),t:Math.round(x.top),b:Math.round(x.bottom)};};
-      const ph=w('.phone').getBoundingClientRect(),n=box(w('.name')),h=box(w('h1')),a=box(w('.at'));return {x:q.x,y:q.y,w:q.width,h:q.height,phone:Math.round(ph.left),n,h1:h,a,pics:[...document.images].map(i=>i.complete&&i.naturalWidth>0),size:getComputedStyle(w('.name')).fontSize,letters:getComputedStyle(w('h1')).fontFamily.split(',')[0]};});
-    if(r.w!==1200||r.h!==630||r.x||r.y)throw new Error('the page is not 1200 by 630: '+JSON.stringify(r));
-    if(!r.pics.length||!r.pics.every(Boolean))throw new Error('the app\'s screen is not there to draw: make it first (node site/pictures.js review)');
-    const edge=r.phone-12;if(r.n.r>edge||r.h1.r>edge||r.a.r>edge||r.n.l<0||r.n.b>r.h1.t||r.h1.b>r.a.t||r.a.b>630)throw new Error('the name, the headline or the address does not fit beside the phone (which starts at '+r.phone+'): '+JSON.stringify({name:r.n,headline:r.h1,address:r.a}));
-    const png=await b.page.screenshot({clip:{x:0,y:0,width:1200,height:630}});if(png.readUInt32BE(16)!==1200||png.readUInt32BE(20)!==630)throw new Error('the picture came out '+png.readUInt32BE(16)+' by '+png.readUInt32BE(20));
-    const light=pack(png,A.PICTURE.key,A.pictureFrom(L.ROOT));if(light.length>320*1024)throw new Error('it weighs '+Math.round(light.length/1024)+' KB, over 320');
-    fs.writeFileSync(out,light);
-    console.log(path.relative(L.ROOT,out)+' drawn for "'+S.name+'", '+A.values(S).host+', the name '+r.size+', the headline ends at '+r.h1.r+' and the phone starts at '+r.phone+', '+fs.statSync(out).size+' bytes');
-  }finally{await b.close();}
+    await p.goto(b.url+A.PICTURE.page,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);
+    await p.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
+    const r=await p.evaluate(()=>{const q=document.getElementById('card').getBoundingClientRect(),w=e=>document.querySelector(e);const box=(e)=>{const g=document.createRange();g.selectNodeContents(e);const x=g.getBoundingClientRect();return {l:Math.round(x.left),r:Math.round(x.right),t:Math.round(x.top),b:Math.round(x.bottom)};};
+      const say=(e)=>e.innerText.replace(/\s+/g,' ').trim();return {x:q.x,y:q.y,w:q.width,h:q.height,n:box(w('.name')),h1:box(w('h1')),name:say(w('.name')),line:say(w('h1')),size:getComputedStyle(w('.name')).fontSize};});
+    const e=await p.evaluate(HIS.AT,['.art',HIS.ELEPHANT]);
+    if(r.w!==w||r.h!==h||r.x||r.y)throw new Error('the page is not '+w+' by '+h+': '+JSON.stringify(r));
+    if(!e)throw new Error('his picture is not there to draw (site/pics/top-wide.webp)');
+    if(!e.whole)throw new Error('the cut to '+w+' by '+h+' takes a piece of the elephant: '+JSON.stringify(e.at));
+    const edge=e.at.l-w*.015;if(r.n.r>edge||r.h1.r>edge||r.n.l<0||r.n.t<0||r.n.b>r.h1.t||r.h1.b>h)throw new Error('the name or the headline does not fit left of the elephant (which starts at '+Math.round(e.at.l)+'): '+JSON.stringify({name:r.n,headline:r.h1}));
+    const clip={x:0,y:0,width:w,height:h},lines=await p.evaluate(HIS.LINES,'#card'),off=await p.addStyleTag({content:HIS.NO_WORDS}),seen=HIS.read(await p.screenshot({clip}),lines,0,0),pale=seen.filter(x=>x.low<4.5);
+    if(seen.length<3||pale.length)throw new Error('a line reads under 4.5 to 1 on the picture: '+JSON.stringify(pale.slice(0,2)));await off.evaluate(x=>x.remove());
+    return {low:Math.min(...seen.map(x=>x.low)),jpg:await p.screenshot({type:'jpeg',quality,clip}),name:r.name,line:r.line,words:r.name+' '+r.line,at:{size:r.size,name:r.n,line:r.h1,elephant:e.at}};
+  }finally{await c.close();}
+}
+// og-card.jpg itself, or the file named instead; says what it wrote
+async function share(b,file){
+  const out=path.resolve(file||path.join(L.ROOT,A.PICTURE.file)),d=await draw(b,1200,630,88),z=A.jpegSize(d.jpg);if(!z||z.w!==1200||z.h!==630)throw new Error('the picture came out '+(z?z.w+' by '+z.h:'as something else than a JPEG'));
+  const jpg=A.putNote(d.jpg,A.PICTURE.key,A.pictureFrom(L.ROOT));if(jpg.length>320*1024)throw new Error('it weighs '+Math.round(jpg.length/1024)+' KB, over 320');
+  fs.writeFileSync(out,jpg);
+  return path.relative(L.ROOT,out)+' drawn for "'+d.name+'", "'+d.line+'"; the name '+d.at.size+', the headline ends at '+d.at.line.r+' and the elephant starts at '+Math.round(d.at.elephant.l)+', the words read at '+d.low+' to 1 or better, '+jpg.length+' bytes';
+}
+module.exports={draw,share};
+if(require.main===module)(async()=>{
+  const b=await L.launch({geo:'w1280h800',name:'share-picture',dev:false});
+  try{console.log(await share(b,process.argv[2]));}finally{await b.close();}
 })().then(()=>end(0),e=>{console.error('draw-share-picture: '+e.message);end(1);});

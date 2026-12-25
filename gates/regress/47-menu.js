@@ -867,13 +867,13 @@ if(blk('S')){
    for(const g of [L.GEOS.kunal730,{w:320,h:568,safe:''}]){
     const b=await L.launch({geo:L.geoKey(g),name:'menu-owl-'+g.w});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
-    const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Side part|Short back|Smooth top|Combed back|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('svg'),l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
+    const looks=await b.page.evaluate(()=>[...document.querySelectorAll('button')].filter(x=>/^(Side part|Short back|Smooth top|Elephant|Owl)$/.test((x.innerText||'').trim())).map(x=>{const q=x.getBoundingClientRect();return {t:(x.innerText||'').trim(),svg:!!x.querySelector('svg,img[data-cv="coach"]') /* RE-KEYED batch 18 HM28 (his answer to question 333): the look everybody had, Combed back, is his carved elephant now, a picture and not a drawing */,l:Math.round(q.left),r:Math.round(q.right),vw:innerWidth};}));
     const tag=g.w+'x'+g.h;
     L.say(ok&&looks.length===5&&looks.some(x=>x.t==='Owl'),tag+': TC-MN-049 the Coach look picker offers five looks, Owl among them',looks.map(x=>x.t));
     L.say(looks.length===5&&looks.every(x=>x.svg&&x.l>=0&&x.r<=x.vw),tag+': TC-MN-049 every look is a drawing inside its button and inside the screen\'s width',looks);
     let st=null;const ow=b.page.locator('button',{hasText:/^Owl$/}).first();
     if(await ow.count()){await ow.scrollIntoViewIfNeeded();await ow.click();await b.settle(400);st=await b.page.evaluate(()=>localStorage.getItem('ct_coachstyle'));}
-    L.say(st==='owl',tag+': TC-MN-049 tapping Owl chooses it (ct_coachstyle '+st+')',{st});
+    L.say(st==='own-owl',tag+': TC-MN-049 tapping Owl chooses it (ct_coachstyle '+st+')' /* HM28: a look chosen since the elephant came is kept with own- before it */,{st});
     L.say(b.errs.length===0,tag+': TC-MN-049 zero app errors',b.errs.slice(0,2));
     await b.close();}}
   // TC-MN-050 [#549, item (10); jobs/ship-the-owl-coach-drawing-approved-14-sept-2026-10-10, acceptance E]: EACH OF THE FIVE LOOKS
@@ -886,7 +886,7 @@ if(blk('S')){
   // reads ct_coachstyle back; then the five tiles' svgs (found by their labels, not a hook) must be the SAME size and pairwise DIFFERENT.
   // Size and theme are held fixed; the look is the only thing varied. Reviving the Home card is NOT this job (mustNotDo: no new place).
   if(blk('O')){const MD=require('../drive/menu');
-   const LOOKS=[['side','Side part'],['recede','Short back'],['bald','Smooth top'],['comb','Combed back'],['owl','Owl']];
+   const LOOKS=[['own-side','Side part'],['own-recede','Short back'],['own-bald','Smooth top'],['comb','Elephant'],['own-owl','Owl']];   /* RE-KEYED batch 18 HM28: comb is the elephant, and a drawn look chosen since then is kept with own- before it */
    const b=await L.launch({geo:'kunal761',name:'menu-owl-reload'});await b.open();
    for(const [k,t] of LOOKS){let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(400);const tl=b.page.locator('button',{hasText:new RegExp('^'+t+'$')}).first();
@@ -896,7 +896,7 @@ if(blk('S')){
     L.say(ok&&st===k,'375x761: TC-MN-050 '+t+' picked in the menu reads back as ct_coachstyle '+k+' after a reload (read '+st+')',{k,st,ok});}
    let ok=true;try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}
    const got=await b.page.evaluate((names)=>names.map(t=>{const x=[...document.querySelectorAll('button')].find(e=>(e.innerText||'').trim()===t);
-      const sv=x&&x.querySelector('svg');if(!sv)return {t,svg:null};const q=sv.getBoundingClientRect();return {t,svg:sv.innerHTML,w:Math.round(q.width),h:Math.round(q.height)};}),LOOKS.map(l=>l[1]));
+      const sv=x&&x.querySelector('svg,img[data-cv]');if(!sv)return {t,svg:null};const q=sv.getBoundingClientRect();return {t,svg:sv.innerHTML||sv.getAttribute('src'),w:Math.round(q.width),h:Math.round(q.height)};}),LOOKS.map(l=>l[1]));
    const sz=got.filter(g=>g.svg).map(g=>g.w+'x'+g.h);
    L.say(ok&&sz.length===5&&new Set(sz).size===1,'375x761: TC-MN-050 PRECONDITION all five look tiles carry a drawing, every one at the same size ('+[...new Set(sz)].join(',')+')',got.map(g=>g.t+':'+(g.svg?g.w+'x'+g.h:'none')));
    const n=new Set(got.filter(g=>g.svg).map(g=>g.svg)).size;
@@ -908,7 +908,7 @@ if(blk('S')){
   // label) lies inside the menu sheet's own box horizontally, no two overlap, no label is cut (its scrollWidth fits its clientWidth),
   // each tile is at least 40 by 40 CSS px (the floor gate 30 holds the piece chips to), and no tile sits alone on a later row.
   if(blk('O2')){const MD=require('../drive/menu');
-   const NAMES=['Side part','Short back','Smooth top','Combed back','Owl'];
+   const NAMES=['Side part','Short back','Smooth top','Elephant' /* HM28: it was Combed back */,'Owl'];
    for(const geo of ['se','kunal','390']){
     const b=await L.launch({geo:L.geoKey(geo),name:'menu-owl-'+geo});await b.open();let ok=true;
     try{await MD.states['menu-bottom'](b);await b.settle(500);}catch(e){ok=false;}

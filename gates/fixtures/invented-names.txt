@@ -282,6 +282,8 @@ Milo
 Astrid
 Viktor
 Computer (1500)
+White
+Black
 You
 me
 

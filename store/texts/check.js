@@ -3,7 +3,7 @@
 // [WB11, batch 18 #557, builder seat B15; jobs/the-store-texts-2026-12-23]
 //
 //   node store/texts/check.js          every check, one PASS or FAIL line each; exit 1 when one fails
-//   node store/texts/check.js write    write store/texts/index.html, the page to read and copy the two versions from
+//   node store/texts/check.js write    write store/texts/index.html, the page to read and copy the two versions from, and the panel "More in the app" of the website's front page (WB16)
 //   node store/texts/check.js count    after lessons or puzzles were added: put the app's own numbers of today into both versions, the picture lines (store/words.json) and
 //                                      the claims, and write the page. Only a figure in a line that makes that claim changes; a number written as a word is named for a person
 //
@@ -11,22 +11,28 @@
 // texts.json's nameRoom letters (the longest on his list of 23 Dec 2026; he picked the name on 24 Dec, question 321), so another name of that length or less changes no verdict.
 // texts.json holds two versions. Each line of a text names the claims it makes; each claim has its proof in the code or on our privacy or support page, and the
 // screen it can be seen on. A number in a text is counted here from the app's own data, so a new lesson turns the old number red.
+// A LINE THAT IS NOT TRUE YET WAITS IN texts.json UNDER "waiting" (WB16, B58), whole: its words, its place, its claim with screen and proof, the front page's own words, and the reason. Set its
+// "on" to true and run write: both versions, the front page and gate 522 have it. It cannot come in while the words of the app it names under "not" still stand there.
 // Gate 522 runs this file, opens those screens in the app and draws the page. What a script cannot hold: which of the two is the better text. That is Kunal's to say.
 'use strict';
 const fs=require('fs'),path=require('path');const W=require('../pages/check.js'),F=require('../forms/check.js');const A=require('../../gates/app-settings.js');
 const HERE='store/texts/';const {esc}=W;
 const read=(root,f)=>{try{return fs.readFileSync(path.join(root,f),'utf8');}catch(e){return null;}};
-const FIELDS=['name','subtitle','short','full','keywords','news'];
+const FIELDS=['name','subtitle','short','full','keywords','news'],FRONT='site/index.html';
 const text=(v,f)=>f==='full'?v.full.map(x=>x.t).join('\n'):v[f];
 const named=(t,S)=>String(t).replace(/\{name\}/g,S.name);
 // how many of each thing the app holds, counted in its own data
-function counts(root){const s=read(root,'chess.jsx')||'',l=read(root,'lessons.js')||'';const win={};try{new Function('window','self','globalThis','document',l)(win,win,win,{});}catch(e){}const C=win.CTLESSONS||{};
+function counts(root){const s=read(root,'chess.jsx')||'',l=read(root,'lessons.js')||'';const win={};for(const x of [l,read(root,'great-games.js')||''])try{new Function('window','self','globalThis','document',x)(win,win,win,{});}catch(e){}const C=win.CTLESSONS||{};
   const lit=(name)=>{const at='const '+name+'=[';const i=s.indexOf(at);if(i<0)return null;let d=0,q=null,k=i+at.length-1;const st=k;for(;k<s.length;k++){const c=s[k];if(q){if(c==='\\')k++;else if(c===q)q=null;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}
       if(c==='/'&&s[k+1]==='*'){k=s.indexOf('*/',k)+1;continue;}if(c==='/'&&s[k+1]==='/'){k=s.indexOf('\n',k);continue;}if(c==='['||c==='{'||c==='(')d++;else if(c===']'||c==='}'||c===')'){d--;if(!d)break;}}try{return new Function('return '+s.slice(st,k+1))();}catch(e){return null;}};
   const elo=/const ELO_MIN=(\d+), ELO_MAX=(\d+);/.exec(s)||[],tile=/sub:'(\d+) puzzles, easy to hard'/.exec(s)||[];
-  return {lessons:(C.OPENINGS||[]).length+(C.ENDGAMES||[]).length+(C.MORE||[]).length,puzzles:+tile[1]||0,tactics:(lit('TACTICS')||[]).length,strategy:(lit('STRAT')||[]).length,bots:(lit('BOTS')||[]).length,ranks:(lit('_RANKS')||[]).length,eloMin:+elo[1]||0,eloMax:+elo[2]||0};}
-const WORDS={five:5};
-function load(root){let T=null;try{T=JSON.parse(read(root,HERE+'texts.json'));}catch(e){}let S={name:''};try{S=A.read(path.join(root,'app-settings.json'));}catch(e){}return {T,S};}
+  return {lessons:(C.OPENINGS||[]).length+(C.ENDGAMES||[]).length+(C.MORE||[]).length,puzzles:+tile[1]||0,tactics:(lit('TACTICS')||[]).length,strategy:(lit('STRAT')||[]).length,bots:(lit('BOTS')||[]).length,ranks:(lit('_RANKS')||[]).length,eloMin:+elo[1]||0,eloMax:+elo[2]||0,
+    firstSteps:(win.CTFIRST||[]).length,greatGames:(win.CTGAMES||[]).length,runMinutes:(+(/const RUN_MS=(\d+),/.exec(s)||[])[1]||0)/60000};}
+const WORDS={five:5,ten:10,twelve:12},NUMBER=/\d+|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|hundreds|thousands)\b/gi;
+// a line that waited comes in: into both versions behind the line it names, its claim behind that line's claim, its words onto the front page
+function comeIn(T,w){for(const v of T.versions){const i=v.full.findIndex(x=>(x.c||[]).includes(w.after));v.full.splice(i<0?v.full.length:i+1,0,{t:w.line,c:[w.id]});}
+  const i=T.claims.findIndex(c=>c.id===w.after);T.claims.splice(i<0?T.claims.length:i+1,0,w.claim);T.front.lines.push(Object.assign({c:[w.id]},w.front));return T;}
+function load(root){let T=null;try{T=JSON.parse(read(root,HERE+'texts.json'));(T.waiting||[]).filter(w=>w.on).forEach(w=>comeIn(T,w));}catch(e){}let S={name:''};try{S=A.read(path.join(root,'app-settings.json'));}catch(e){}return {T,S};}
 function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,msg,detail});const {T,S}=load(root);if(!T){say(false,'TC-WB11a','store/texts/texts.json cannot be read');return {results:R};}
   const list=(x)=>x.length?'; '+x.join('; '):'';const V=T.versions||[],cl={};(T.claims||[]).forEach(c=>{cl[c.id]=c;});
   // a. two versions, every field of both stores, each within its limit
@@ -49,8 +55,9 @@ function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,m
   const N=counts(root),c=[];for(const x of (T.claims||[]).filter(x=>x.count)){if(N[x.count.of]!==x.count.n)c.push(x.id+' says '+x.count.n+', the app has '+N[x.count.of]);
     // the words gate 522 looks for on the claim's screen carry the number too (LS42: '166 lessons' had stood there through three new counts)
     for(const w of (x.see&&x.see.words)||[]){const m=/^(\d+) ([a-z]+)/.exec(w),q=/^\d+ of (\d+)$/.exec(w),noun=(/^\d+ ([a-z]+)/.exec(x.say)||[])[1];if((q&&+q[1]!==x.count.n)||(!q&&m&&m[2]===noun&&+m[1]!==x.count.n))c.push(x.id+' looks for "'+w+'" on its screen, and the number is '+x.count.n);}}
-  const ok=new Set((T.claims||[]).filter(x=>x.count).map(x=>x.count.n));for(const v of V)for(const f of FIELDS)for(const m of (text(v,f)||'').matchAll(/\d+|\b(?:two|three|four|five|six|seven|eight|nine|ten|hundreds|thousands)\b/gi)){const w=m[0].toLowerCase();const n=/\d/.test(w)?+w:WORDS[w];if(w==='two'&&/two people/.test(text(v,f)))continue;if(!ok.has(n))c.push('version '+v.id+', '+f+': "'+m[0]+'" is not a number of the app\'s');}
-  say(ok.size>=6&&!c.length,'TC-WB11c','every number is counted from the app\'s own data today: '+Object.keys(N).map(k=>k+' '+N[k]).join(', ')+list(c));
+  const ok=new Set((T.claims||[]).filter(x=>x.count).map(x=>x.count.n));for(const x of (T.front||{lines:[]}).lines)for(const m of (x.b+' '+x.t).matchAll(NUMBER))if(!ok.has(/\d/.test(m[0])?+m[0]:WORDS[m[0].toLowerCase()]))c.push('the front page, "'+x.b+'": "'+m[0]+'" is not a number of the app\'s');
+  for(const v of V)for(const f of FIELDS)for(const m of (text(v,f)||'').matchAll(NUMBER)){const w=m[0].toLowerCase();const n=/\d/.test(w)?+w:WORDS[w];if(w==='two'&&/two people/.test(text(v,f)))continue;if(!ok.has(n))c.push('version '+v.id+', '+f+': "'+m[0]+'" is not a number of the app\'s');}
+  say(ok.size>=9&&!c.length,'TC-WB11c','every number is counted from the app\'s own data today: '+Object.keys(N).map(k=>k+' '+N[k]).join(', ')+list(c));
   // d. the names of others: only in the full description, only where the app reads a player's games from them
   const d=[];for(const v of V){for(const f of FIELDS.filter(f=>f!=='full'))if(/chess\.com|lichess|google|apple|android|iphone|ipad|play store|app store|youtube|stockfish/i.test(text(v,f)))d.push('version '+v.id+', '+f+' names somebody else');
     for(const x of v.full){if(/chess\.com|lichess/i.test(x.t)&&!((x.c||[]).includes('fetch')))d.push('version '+v.id+': "'+x.t.slice(0,40)+'" names Chess.com or Lichess and is not about reading games from them');if(/google|apple|android|iphone|ipad|play store|app store|youtube|stockfish|\bbeth\b|carlsen/i.test(x.t))d.push('version '+v.id+': "'+x.t.slice(0,40)+'" names somebody else');}
@@ -74,7 +81,22 @@ function run(root){const R=[];const say=(ok,id,msg,detail)=>R.push({ok:!!ok,id,m
   const want=(()=>{try{return render(root);}catch(x){return 'x'+x.message;}})(),have=read(root,HERE+'index.html'),bare=(t)=>String(t).replace(/<span class="ln">[^<]*<\/span>/g,'');
   const hisPick=T.said&&T.said.what&&/\b\d{3} [A-Z]\b.*\d{4}$/.test(T.said.when||'');
   say(V.some(v=>v.id===T.pick)&&T.why&&have!==null&&bare(have)===bare(want),'TC-WB11g','the page to read them on, store/texts/index.html, says what texts.json says, '+(hisPick?'the version he picked ('+T.pick+', '+T.said.when+')':'my pick (version '+T.pick+')')+' first'+(have===null?'; it is not there':bare(have)===bare(want)?'':'; run "node store/texts/check.js write"'));
+  news16(root,T,S,STAND,say);
   return {results:R,claims:T.claims,versions:V,counts:N};}
+// ── WHAT IS NEW [WB16, batch 18 #557, B58; his question 332] ── in both texts, on the front page in its own words, and the line that waits
+const COME=/(<!-- more in the app: [^>]*-->\n)[\s\S]*?(<!-- end of more in the app -->)/;
+const panel=(T)=>'<section class="pan wide list"><div><h2>'+esc(T.front.title)+'</h2><ul>\n'+T.front.lines.map(x=>'<li><b>'+esc(x.b)+'</b> '+esc(x.t)+'</li>').join('\n')+'\n</ul></div></section>\n';
+function news16(root,T,S,STAND,say){const list=(x)=>x.length?'; '+x.join('; '):'',lines=((T.front||{}).lines)||[],ids=lines.map(x=>(x.c||[])[0]),max=4000;
+  const a=[];for(const v of T.versions)for(const i of ids){const n=v.full.filter(x=>(x.c||[])[0]===i&&x.c.length===1&&/^• /.test(x.t)).length;if(n!==1)a.push('version '+v.id+' names "'+i+'" in '+n+' lines');}for(const x of lines)if(!x.b||!x.t||[...x.b].length>32||[...x.t].length>90||!/\.$|\?$/.test(x.t))a.push('the front page\'s line "'+(x.b||'')+'" is too long or not a sentence');
+  say(ids.length>=5&&new Set(ids).size===ids.length&&!a.length,'TC-WB16a','each of the '+ids.length+' new things ('+lines.map(x=>x.b).join(', ')+') has a line of its own in both texts and one on the front page, each with its claim'+list(a),a);
+  const h=read(root,FRONT)||'',m=COME.exec(h);say(!!m&&h.includes(m[1]+panel(T)+m[2]),'TC-WB16b','the front page\'s panel "'+((T.front||{}).title||'')+'" says what texts.json says'+(m?h.includes(m[1]+panel(T)+m[2])?'':'; run "node store/texts/check.js write"':'; it has no place for it'));
+  // on: at most one; off: nowhere. Each could come in as it is: its words fit, its claim is whole, and the app does not say the opposite
+  const c=[],raw=JSON.parse(read(root,HERE+'texts.json')),W0=raw.waiting||[],all=raw.versions.map(v=>v.full.map(x=>x.t).join('\n')).join('\n')+(h.replace(/<!--[\s\S]*?-->/g,''));let room=0;if(W0.filter(w=>w.on).length>1)c.push('two of them are on');
+  for(const w of W0){const no=w.not&&(read(root,w.not[0])||'').includes(w.not[1]);if(!w.why||!w.line||!w.front||!w.claim||w.claim.id!==w.id||!w.claim.screen||!w.claim.see||!(w.claim.proof||[]).length||!raw.claims.some(x=>x.id===w.after))c.push(w.id+' is not whole');
+    if(w.on&&no)c.push(w.id+' is on, and the app still says "'+w.not[1]+'"');if(!w.on&&(all.includes(w.line)||h.includes('<b>'+esc((w.front||{}).b||'?')+'</b>')||raw.claims.some(x=>x.id===w.id)))c.push(w.id+' waits, and its line is there already');
+    const T2=comeIn(JSON.parse(JSON.stringify(Object.assign({},raw,{waiting:[]}))),w);for(const v of T2.versions){const n=[...named(text(v,'full'),STAND)].length;room=Math.max(room,n);if(n>max||[...w.line].length>110)c.push(w.id+' does not fit version '+v.id+' ('+n+' of '+max+')');}
+    for(const [kind,where,proof] of (w.claim||{}).proof||[]){const q=W.find(root,{},where,proof);if(kind!=='code'||q.n!==1)c.push(w.id+': its proof stands '+q.n+' times in '+where);}}
+  say(!c.length,'TC-WB16c',(W0.length?'what waits is in no text and not on the front page until it is switched on, is whole, and fits then too (at most '+room+' of '+max+' letters): ':'nothing waits')+W0.map(w=>'"'+w.line.replace(/^• /,'')+'"'+(w.on?' IS ON':w.not&&(read(root,w.not[0])||'').includes(w.not[1])?', and the app still says "'+w.not[1]+'"':', ready')).join('; ')+list(c),c);}
 // ── THE PAGE ──
 function render(root){const {T,S}=load(root),cache={};const D=W.load(root),by={},rows={};D.S.forEach(s=>{by[s.id]=s;});D.proof.forEach(r=>{(rows[r.id]=rows[r.id]||[]).push(r);});const lim={};T.limits.forEach(l=>{lim[l.field]=l;});
   const order=T.versions.slice().sort((x,y)=>(y.id===T.pick)-(x.id===T.pick));
@@ -92,19 +114,24 @@ function render(root){const {T,S}=load(root),cache={};const D=W.load(root),by={}
   const html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex, nofollow">\n<title>Texts for the stores</title>\n<style>\n'+css+'\n</style>\n</head>\n<body>\n'
     +'<!-- Written by "node store/texts/check.js write" from texts.json. Do not change it by hand. The line numbers are those of the day it was written. -->\n<div class="wrap">\n<h1>Texts for the stores</h1>\n<p>Two versions of what Google Play and the App Store show about the app. Every line says only what the app does today.</p>\n<div class="pick"><p>'+(T.said&&T.said.what?'<b>You picked version '+esc(T.pick)+'.</b> <span class="w">'+esc(T.said.when)+'.</span> '+esc(T.said.so||''):'<b>My pick: version '+esc(T.pick)+'.</b> '+esc(T.why))+'</p>'+(T.nameRoomWhy?'<p class="w">'+esc(T.nameRoomWhy)+'</p>':'')+'</div>\n'
     +order.map(v=>'<h2>Version '+esc(v.id)+': '+esc(v.title)+'</h2>\n<p>'+esc(v.forWhom)+'</p>\n'+FIELDS.map(f=>field(v,f)).join('\n')+over(v)).join('\n')
+    +((T.waiting||[]).some(w=>!w.on)?'\n<h2>Lines that wait</h2>\n<ul>'+T.waiting.filter(w=>!w.on).map(w=>'<li><b>'+esc(w.line.replace(/^• /,''))+'</b> <span class="w">'+esc(w.why)+'</span></li>').join('')+'</ul>':'')
     +'\n<h2>Where each claim can be seen</h2>\n<ul>\n'+seen+'\n</ul>\n<h2>The stores\' rules for these texts</h2>\n<ul>'+T.rules.map(r=>'<li>'+esc(r.store)+': '+esc(r.say)+' <span class="w"><a href="'+esc(r.url)+'">'+esc(r.url.replace(/^https:\/\//,'').split('/')[0])+'</a>, '+esc(r.how)+', '+esc(r.read)+'.</span></li>').join('')+'</ul>\n</div>\n<script>'+js+'</script>\n</body>\n</html>\n';
   return A.fillHtml(html,S,HERE+'index.html').text;}
+// the front page with its panel written anew; null when it has no place for it
+function front(root){const h=read(root,FRONT)||'',{T}=load(root);return COME.test(h)?h.replace(COME,(m,a,b)=>a+panel(T)+b):null;}
+const writeAll=(root)=>{fs.writeFileSync(path.join(root,HERE+'index.html'),render(root));const f=front(root);if(f===null)throw new Error(FRONT+' has no place for the panel');const old=read(root,FRONT);if(f!==old)fs.writeFileSync(path.join(root,FRONT),f);console.log(HERE+'index.html written'+(f!==old?', and the panel of '+FRONT:''));};
 // the app's own numbers of today in the place of the old ones (the command count). Nothing else of a line is touched, and a line that does not make the claim is never touched.
 function recount(root,N){const T=JSON.parse(read(root,HERE+'texts.json')),raw=read(root,'store/words.json'),P=JSON.parse(raw);let words=raw;const said=[],left=[];N=N||counts(root);
   for(const c of T.claims.filter(c=>c.count)){const a=c.count.n,b=N[c.count.of];if(!b||a===b)continue;const re=new RegExp('\\b'+a+'\\b','g');let n=0;const put=(t)=>String(t).replace(re,()=>{n++;return String(b);});
     c.say=put(c.say);(c.proof||[]).forEach(p=>{p[2]=put(p[2]);if(p[3])p[3]=put(p[3]);});if(c.see&&c.see.words)c.see.words=c.see.words.map(put);n=0;
     for(const v of T.versions){for(const [f,k] of [['subtitle','subtitleClaims'],['short','shortClaims'],['news','newsClaims']])if((v[k]||[]).includes(c.id))v[f]=put(v[f]);v.full.forEach(x=>{if((x.c||[]).includes(c.id))x.t=put(x.t);});}
+    for(const x of T.front.lines)if((x.c||[]).includes(c.id)){x.b=put(x.b);x.t=put(x.t);}
     for(const s of ['pictures','picturesB'])for(const k of Object.keys(P[s]||{}))if(((P.claims||{})[k]||[]).includes(c.id)){const was=P[s][k],now=put(was);if(now!==was){words=words.replace(JSON.stringify(was),()=>JSON.stringify(now));P[s][k]=now;}}
     c.count.n=b;(n?said:left).push(c.id+': '+a+' is now '+b+(n?', in '+n+' lines':', and no line has it as a figure: change the word by hand'));}
   return {texts:JSON.stringify(T,null,1)+'\n',words,said,left};}
-module.exports={run,load,render,counts,recount,text,named,FIELDS};
+module.exports={run,load,render,front,comeIn,counts,recount,text,named,FIELDS};
 if(require.main===module){const root=path.resolve(__dirname,'..','..');
-  if(process.argv[2]==='write'){fs.writeFileSync(path.join(root,HERE+'index.html'),render(root));console.log(HERE+'index.html written');}
-  else if(process.argv[2]==='count'){const q=recount(root);if(q.said.length||q.left.length){fs.writeFileSync(path.join(root,HERE+'texts.json'),q.texts);fs.writeFileSync(path.join(root,'store/words.json'),q.words);}fs.writeFileSync(path.join(root,HERE+'index.html'),render(root));
-    console.log(q.said.concat(q.left).join('\n')||'every number is the app\'s already');console.log(HERE+'index.html written');process.exitCode=q.left.length?1:0;}
+  if(process.argv[2]==='write')writeAll(root);
+  else if(process.argv[2]==='count'){const q=recount(root);if(q.said.length||q.left.length){fs.writeFileSync(path.join(root,HERE+'texts.json'),q.texts);fs.writeFileSync(path.join(root,'store/words.json'),q.words);}
+    console.log(q.said.concat(q.left).join('\n')||'every number is the app\'s already');writeAll(root);process.exitCode=q.left.length?1:0;}
   else{const r=run(root);for(const x of r.results)console.log((x.ok?'PASS ':'FAIL ')+x.id+' '+x.msg);process.exitCode=r.results.every(x=>x.ok)?0:1;}}
