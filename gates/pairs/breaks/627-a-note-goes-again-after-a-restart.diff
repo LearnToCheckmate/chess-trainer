@@ -1,5 +1,5 @@
 diff --git a/chess.jsx b/chess.jsx
-index 10ddd467..193379c0 100644
+index 933f6c69..59601004 100644
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -10225,7 +10225,7 @@ async function noteTry(id){const x=notesAll().find(y=>y.d.id===id),C=window.CTCl
