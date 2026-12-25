@@ -193,7 +193,9 @@ L.run(async()=>{
     const bd0=await b.board();
     /* the planted text takes the place of the bubble's own words: the head and the text after it, wherever each is drawn */
     const planted=ok&&await b.page.evaluate((LONG)=>{const e=[...document.querySelectorAll('[role=dialog]')].find(x=>x.getBoundingClientRect().height>1&&getComputedStyle(x).backgroundColor==='rgb(245, 243, 238)');if(!e)return false;
-      const sc=[...e.querySelectorAll('*')].find(x=>/auto|scroll/.test(getComputedStyle(x).overflowY));if(!sc)return false;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);const ns=[];let n;while((n=w.nextNode()))if(/\S/.test(n.data))ns.push(n);if(!ns.length)return false;
+      const sc=[...e.querySelectorAll('*')].find(x=>/auto|scroll/.test(getComputedStyle(x).overflowY));if(!sc)return false;
+      for(const t of [...e.querySelectorAll('sm-tx')])t.replaceWith(document.createTextNode(t.textContent));/* batch 18 HM31: 'Try again, or tap' and his bulb are a text with a sign in it, three nodes that would keep their words; one plain text again before it is overwritten */
+      const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);const ns=[];let n;while((n=w.nextNode()))if(/\S/.test(n.data))ns.push(n);if(!ns.length)return false;
       const i=LONG.indexOf(',')+1;const inS=ns.filter(x=>sc.contains(x)),out=ns.filter(x=>!sc.contains(x));if(!inS.length)return false;
       for(const x of ns){const g=x.parentElement&&x.parentElement.closest('[data-san-piece]');if(g)g.remove();else x.data='';}
       const host=inS.find(x=>x.isConnected)||null;if(!host)return false;if(out.length&&out[0].isConnected){out[0].data=LONG.slice(0,i);host.data=LONG.slice(i+1);}else host.data=LONG;return true;},LONG);
