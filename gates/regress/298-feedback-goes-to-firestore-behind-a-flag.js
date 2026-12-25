@@ -9,10 +9,12 @@
 // player may only create it), the screenshot in Storage under feedback/, and the two rules files in the repo, with the send switched off by a
 // flag until Kunal deploys the rules himself in the Firebase console. No Firebase command from any run.
 // WHAT IT ASSERTS, at kunal761, on the bundle under test (CT_G298_FLAG=on says the bundle was built with FB_CLOUD_SEND true, a test-only trial):
-//  a  DENOMINATOR the feedback sheet opened from Home, the note was sent ('Copy for Claude'), and the device kept it: 50 notes stored after
+// RE-KEYED batch 18 HM26 (jobs/a-player-reports-a-problem-2026-12-24; gate 627 holds the new way whole): the flag is no constant of the app any more. The function that takes the notes says whether sending is on, and
+// localStorage ct_fblive stands for its answer in a gate; every note goes through CTCloud.feedbackSend(note, picture, account). While it is not on his own account copies or shares, as before, and that is lines a and b.
+//  a  DENOMINATOR the sheet opened from Home, the note was copied ('Copy'), and the device kept it: 50 notes stored after
 //     sending a 51st (seeded with 50), the newest the gate's own, the oldest seeded one gone;
-//  b  FLAG OFF (the shipped build): CTCloud.feedbackSend is never called - nothing leaves the device. FLAG ON (the trial): it is called once,
-//     with exactly {note, ctx, ts, build, status:'open'}, the note the gate typed, a ts, the screen in ctx, and the picture as a PNG or SVG file;
+//  b  SENDING NOT ON: CTCloud.feedbackSend is never called - nothing leaves the device. SENDING ON (CT_G298_FLAG=on): it is called once,
+//     with the note the gate typed, a time, the screen in ctx, and the picture as a PNG or SVG file;
 //  c  the document the bridge writes (CTCloud.fbDoc, index.html) has exactly the seven keys firestore.rules' feedback block allows, the
 //     owner's uid, the picture's path, the note capped at 4000;
 //  d  the rules text: firestore.rules' feedback/{id} allows CREATE only, for the signed-in owner (uid == me(), the id the owner's), with keys
@@ -28,25 +30,25 @@ const L=require('../lib');const M=require('../drive/menu');const fs=require('fs'
 const ON=process.env.CT_G298_FLAG==='on';
 const KEYS=['build','ctx','note','picture','status','ts','uid'];
 const SEED=JSON.stringify(Array.from({length:50},(_,i)=>({t:'seed '+i,ctx:'build=#1 · screen=home',ts:1790000000000+i})));
-const SPY=()=>{window.__fbCalls=[];const put=()=>{try{if(window.CTCloud&&!window.CTCloud.__spied){window.CTCloud.feedbackSend=(d,f)=>{window.__fbCalls.push({d:JSON.parse(JSON.stringify(d||null)),file:f?{type:f.type,size:f.size}:null});return Promise.resolve('spy');};window.CTCloud.__spied=true;}}catch(e){}};
+const SPY=()=>{window.__fbCalls=[];const put=()=>{try{if(window.CTCloud&&!window.CTCloud.__spied){window.CTCloud.feedbackOn=()=>Promise.reject(new Error('not-found'));window.CTCloud.feedbackSend=(d,f)=>{window.__fbCalls.push({d:JSON.parse(JSON.stringify(d||null)),file:f?{type:f.type,size:f.size}:null});return Promise.resolve({ok:true,out:true});};window.CTCloud.__spied=true;}}catch(e){}};
   put();document.addEventListener('DOMContentLoaded',put);setInterval(put,50);};
 const read=(p)=>{try{return fs.readFileSync(path.join(L.ROOT,p),'utf8');}catch(e){return '';}};
 const block=(txt,head)=>{const i=txt.indexOf(head);if(i<0)return '';let d=0,j=txt.indexOf('{',i+head.length);   /* the block's own brace, past the {id} in its head */for(let k=j;k<txt.length;k++){if(txt[k]==='{')d++;else if(txt[k]==='}'){d--;if(!d)return txt.slice(i,k+1);}}return '';};
 L.run(async()=>{
-  const b=await L.launch({geo:'kunal761',name:'298-'+(ON?'on':'off'),store:{ct_pool:'1',ct_feedback_notes:SEED}});await b.ctx.addInitScript(SPY);
+  const b=await L.launch({geo:'kunal761',name:'298-'+(ON?'on':'off'),store:{ct_pool:'1',ct_feedback_notes:SEED,...(ON?{ct_fblive:'1'}:{})}});await b.ctx.addInitScript(SPY);
   try{await b.open();await M.states['feedback-home'](b);await b.settle(900);
-    await b.page.locator('textarea').first().fill('gate 298 note');
-    await b.page.locator('button',{hasText:/^Copy for Claude$/}).first().click({timeout:5000});await b.settle(900);
+    await b.page.locator('[data-ct="problem-text"]').fill('gate 298 note');
+    await b.page.locator('[data-ct="problem-'+(ON?'send':'copy')+'"]').click({timeout:5000});await b.settle(ON?4000:900);
     const r=await b.page.evaluate(()=>{let n=[];try{n=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');}catch(e){}
       return {notes:n.length,last:n.length?n[n.length-1].t:null,first:n.length?n[0].t:null,calls:window.__fbCalls||null,spied:!!(window.CTCloud&&window.CTCloud.__spied),
-        sent:/Copied!|Saved\./.test(document.body.innerText||''),
+        sent:/^(Copied\.|It could not be copied|Thank you)/.test((document.querySelector('[data-ct="problem-say"]')||{}).textContent||''),
         doc:(window.CTCloud&&typeof window.CTCloud.fbDoc==='function')?window.CTCloud.fbDoc('u-a',{note:'x'.repeat(5000),ctx:'build=#554 · screen=home',ts:7,build:'#554',status:'open'},'feedback/u-a/u-a-7-abc.png'):null};});
-    L.say(r.spied&&r.sent&&r.notes===50&&r.last==='gate 298 note'&&r.first==='seed 1','kunal761: TC-R539a DENOMINATOR the note was sent from the sheet and the device kept its last 50 ('+r.notes+' stored, newest "'+r.last+'", oldest "'+r.first+'"; the spy on CTCloud.feedbackSend in place: '+r.spied+')',{notes:r.notes,last:r.last,first:r.first,sent:r.sent});
+    L.say(r.spied&&r.sent&&r.notes===50&&(ON?r.first==='seed 0':r.last==='gate 298 note'&&r.first==='seed 1'),'kunal761: TC-R539a DENOMINATOR the note was sent from the sheet and the device kept its last 50 ('+r.notes+' stored, newest "'+r.last+'", oldest "'+r.first+'"; the spy on CTCloud.feedbackSend in place: '+r.spied+')',{notes:r.notes,last:r.last,first:r.first,sent:r.sent});
     const calls=r.calls||[];
-    if(!ON)L.say(Array.isArray(r.calls)&&calls.length===0,'kunal761: TC-R539b FLAG OFF (the shipped build): nothing leaves the device - CTCloud.feedbackSend called '+calls.length+' times',calls);
+    if(!ON)L.say(Array.isArray(r.calls)&&calls.length===0,'kunal761: TC-R539b SENDING NOT ON: nothing leaves the device - CTCloud.feedbackSend called '+calls.length+' times',calls);
     else{const c=calls[0]||{};const d=c.d||{};const ks=Object.keys(d).sort().join(',');
-      L.say(calls.length===1&&ks==='build,ctx,note,status,ts'&&d.note==='gate 298 note'&&d.status==='open'&&typeof d.ts==='number'&&/screen=home/.test(d.ctx||'')&&/^#?\d+/.test(d.build||'')&&!!c.file&&/^image\/(png|svg\+xml)$/.test(c.file.type)&&c.file.size>0,
-        'kunal761: TC-R539b FLAG ON (the test-only trial): CTCloud.feedbackSend called once ('+calls.length+') with {'+ks+'}, the typed note, status open, the screen in ctx, and the picture ('+(c.file&&c.file.type)+', '+(c.file&&c.file.size)+' bytes)',calls);}
+      L.say(calls.length===1&&ks==='build,ctx,fen,id,kind,note,reply,ts'&&d.note==='gate 298 note'&&typeof d.ts==='number'&&/screen=Home/.test(d.ctx||'')&&/^#?\d+/.test(d.build||'')&&!!c.file&&/^image\/(png|svg\+xml)$/.test(c.file.type)&&c.file.size>0,
+        'kunal761: TC-R539b SENDING ON: CTCloud.feedbackSend called once ('+calls.length+') with {'+ks+'}, the typed note, the screen in ctx, and the picture ('+(c.file&&c.file.type)+', '+(c.file&&c.file.size)+' bytes)',calls);}
     const dd=r.doc||{};
     L.say(!!r.doc&&Object.keys(dd).sort().join(',')===KEYS.join(',')&&dd.uid==='u-a'&&dd.note.length===4000&&dd.picture==='feedback/u-a/u-a-7-abc.png'&&dd.status==='open'&&dd.ts===7,'kunal761: TC-R539c the document the bridge writes (CTCloud.fbDoc) has exactly the seven keys the rules allow ('+Object.keys(dd).sort().join(',')+'), the owner\'s uid, the picture\'s path and the note capped at 4000 ('+(dd.note&&dd.note.length)+')',{keys:Object.keys(dd),uid:dd.uid,picture:dd.picture});
     L.say(b.errs.length===0,'kunal761: TC-R539e zero app errors',b.errs.slice(0,3));
