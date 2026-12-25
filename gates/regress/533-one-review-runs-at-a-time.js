@@ -55,7 +55,7 @@
 // Geometries: kunal761 (his phone) runs all of it, se (320x568) two, kept, deeper and card, w812h375r (his phone sideways, its real insets) and w1280h800 card. CT_G533_GEOS and CT_G533_ONLY=two,played,
 // kept,deeper,live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
 // CONTROLS: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json.
-const fs=require('fs');const L=require('../lib');const P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
+const fs=require('fs');const L=require('../lib');const RV=require('../drive/review'),P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
 const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,kept,deeper,live,card,sheet').split(',');
 const SHOT=process.env.CT_G533_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});
 // ── the games
@@ -120,7 +120,7 @@ const row=(s,re)=>(s.rows||[]).find(x=>re.test(x.t));
 const tapRow=async(b,re)=>{const s=await until(b,x=>!!row(x,re),20000);const r=row(s,re);if(!r)return false;await b.page.evaluate((y)=>{const R=document.getElementById('root');if(R&&y>innerHeight-120)R.scrollTop+=y-innerHeight/2;},r.y);await b.settle(200);const q=row(await look(b),re)||r;await b.page.mouse.click(q.x,q.y);return true;};
 const toList=async(b)=>{for(let i=0;i<4;i++){const s=await look(b);if(s.rows.length)return s;await b.page.evaluate(()=>{const on=(e)=>e&&e.getBoundingClientRect().width>1;const x=document.querySelector('[data-ct="rev-summary-back"]'),y=document.querySelector('[data-ct="rev-back"]');if(on(x))x.click();else if(on(y))y.click();});await b.settle(700);}return look(b);};
 const shot=async(b,n)=>{if(SHOT)await b.page.screenshot({path:SHOT+'/533-'+n+'.png'}).catch(()=>{});};
-const guard=async(T,what,f)=>{try{await f();}catch(e){L.say(false,T+what+' was walked to its end: '+String(e&&e.message||e).replace(/\s+/g,' ').slice(0,220));}};
+const guard=async(T,what,f,b)=>{try{await f();}catch(e){if(b)await shot(b,T.trim()+'-'+what+'-stopped').catch(()=>{});L.say(false,T+what+' was walked to its end: '+String(e&&e.message||e).replace(/\s+/g,' ').slice(0,220));}};
 const PGA=HEAD('gatefriend','Otherguy','0-1','[EndTime "1"]\n')+text(LONG)+' 0-1',PGD=HEAD('gatefriend','Shortgame','1-0','[EndTime "2"]\n')+text(SHORT)+' 1-0',PGS=HEAD('gatefriend','Longgame','1/2-1/2','[EndTime "3"]\n')+text(SHUFFLE)+' 1/2-1/2';
 const lrow=(pgn,black,wr,date)=>({src:'cc',acct:'gatefriend',pgn,white:'gatefriend',black,wr,tc:'rapid',date});
 const STORE={ct_ccuser:'gateme',ct_liuser:'',ct_acctask_swept:'1',ct_accts:['cc:gatefriend'],ct_acctmine:{'cc:gatefriend':true},ct_acctasked:{'cc:gatefriend':1},ct_pool:'3',ct_bril_reset_v1:'1',
@@ -188,7 +188,7 @@ async function keptOver(geo){const T=geo+' ';const b=await launch(geo,'kept',Obj
     L.say(o2.ok&&run&&e.ok&&/Otherguy/.test(f.ready||'')&&f.sum&&f.plies===B.n,T+'TC-RV72s the other one is done while he reads the kept one: '+(f.ready?'the card "'+f.ready.slice(0,70)+'" comes':'no card comes')+' and '+(f.sum&&f.plies===B.n?'the review he reads stays':'the review he reads does not stay')+(run?'':'; PRECONDITION it was done before he opened it'),{now:f.plies});
     await b.tapCt('rev-ready-open',0).catch(()=>{});const g=await until(b,s=>s.sum&&s.plies===A.n&&!s.ready,8000),E1=g.whole[A.key]||[],bad=A.F.filter((q,i)=>E1[i]!==val(q)).length;
     L.say(g.ok&&g.black==='Otherguy'&&E1.length===A.F.length&&bad===0,T+'TC-RV72t Open the review opens '+(g.ok?'the first game\'s':'another one, or none')+': '+E1.length+' scores, '+bad+' not the engine\'s',{plies:g.plies});
-  });
+  },b);
   errs(b,T,'kept');await b.close();}
 
 // ── deeper: a deeper level picked in a kept review that stands over one that runs ends that one, and says so
@@ -196,11 +196,11 @@ async function keptDeeper(geo){const T=geo+' ';const b=await launch(geo,'deeper'
   const again=async()=>{await P.states['pp-scholar-mate'](b);await b.tapCt('play-review',0);};
   await guard(T,'deeper',async()=>{await again();const r0=await until(b,s=>s.sum&&s.plies===B.n&&!!s.whole[B.key],30000);
     await toList(b);await setFish(b,300);await tapRow(b,/Shortgame/);const d=await until(b,s=>kept(s,D).length>=4,30000);await setFish(b,6000);await again();const o3=await until(b,s=>s.sum&&s.plies===B.n,8000);
-    await b.tapCt('rev-summary-start',400);await b.page.evaluate(()=>{window.__said='';setInterval(()=>{for(const e of document.querySelectorAll('div,span')){const t=(e.textContent||'').trim();if(e.children.length===0&&/^Your other review waits at move \d+ of \d+\.$/.test(t)&&e.getBoundingClientRect().width>1)window.__said=t;}},40);
+    await RV.startReview(b);await b.page.evaluate(()=>{window.__said='';setInterval(()=>{for(const e of document.querySelectorAll('div,span')){const t=(e.textContent||'').trim();if(e.children.length===0&&/^Your other review waits at move \d+ of \d+\.$/.test(t)&&e.getBoundingClientRect().width>1)window.__said=t;}},40);
       const x=document.querySelector('[data-ct="rev-more"]')||[...document.querySelectorAll('button')].find(q=>/^More$/.test((q.getAttribute('aria-label')||q.innerText||'').trim())&&q.getBoundingClientRect().width>1);if(x)x.click();});await b.settle(500);
     await b.tapCt('rev-depth').catch(()=>{});const z=await look(b);await b.page.evaluate(()=>{const x=document.querySelector('[data-ct="depth-opt"][data-level="1"]');if(x)x.click();});await b.settle(700);await shot(b,geo+'-kept-deeper');
     const said=await b.page.evaluate(()=>window.__said),q=await look(b),want=inMoves(D,kept(q,D).length);await setFish(b,25);const l=await toList(b),n=noteOf(row(l,/Shortgame/));
-    L.say(r0.ok&&d.ok&&o3.ok&&kept(z,D).length>0&&!z.whole[D.key]&&said==='Your other review waits at move '+want+' of '+D.mv+'.'&&!!n&&n.k===want&&n.n===D.mv,T+'TC-RV72u a deeper level picked in the kept one ends the one that runs, and '+(said?'a note says "'+said+'"':'nothing says so')+'; its card says '+(n?n.w+' '+n.k+' of '+n.n:'nothing about it'),{kept:kept(q,D).length,done:!!z.whole[D.key]});});
+    L.say(r0.ok&&d.ok&&o3.ok&&kept(z,D).length>0&&!z.whole[D.key]&&said==='Your other review waits at move '+want+' of '+D.mv+'.'&&!!n&&n.k===want&&n.n===D.mv,T+'TC-RV72u a deeper level picked in the kept one ends the one that runs, and '+(said?'a note says "'+said+'"':'nothing says so')+'; its card says '+(n?n.w+' '+n.k+' of '+n.n:'nothing about it'),{kept:kept(q,D).length,done:!!z.whole[D.key]});},b);
   errs(b,T,'deeper');await b.close();}
 
 // ── live: a game in progress
