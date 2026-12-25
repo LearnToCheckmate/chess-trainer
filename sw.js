@@ -51,14 +51,18 @@ const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']])
 const AGE = 'cache-control', ASK = 'no-cache';
 const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
-const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);
+// A PAGE IS NOT A FILE (SC5, batch 18, B35, 24 Dec 2026; gates 28 TC-SC-062 and 161 TC-WB12aa). A network that answers every address with a page of its own, or a host that shows one for what it has not got, may
+// say 200 all the same. Such a page was kept under the file's name, and what is kept there is not asked for again: on that phone the photo reader, or the engine, was gone for good. So a page is kept, and
+// handed out from here, only under the name of a page; and an app of which one file is a page did not arrive.
+const fits = (r, u) => /(\/|\.html)$/.test(new URL(u, self.location).pathname) || !/^\s*text\/html/i.test(r.headers.get('content-type') || '');
+const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok && fits(r, u)) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);
 // Where the line went while they came in, the old ones stayed beside the new app until another build came (batch 18, the final read; gate 161 TC-WB12s). So LATE stands in the store until each is in, with the number
 // of openings that have asked for them; the fifth is the last, for a phone with no room, or a page that is gone.
 const LATE = './pages-late';
 const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
 const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});
 let resting = null;   // one round at a time
-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit && fits(hit, u) ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));
 // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
 // opened a second copy of the app. Any other page says there is no connection; a file that is not a page fails, as a file does.
@@ -87,7 +91,7 @@ let writing = '', asking = null;
 async function newer(use) {
   const kept = await Promise.all(SET.map((u) => use ? use.c.match(u) : null));
   const res = (await Promise.all(SET.map((u) => fetch(u, { cache: 'no-cache' })))).map(plain);   // past the browser's own cache (Pages sends max-age=600), revalidated by ETag
-  if (res.some((r) => !r || !r.ok)) return 'none';
+  if (res.some((r, i) => !r || !r.ok || !fits(r, SET[i]))) return 'none';
   const same = res.map((r, i) => !!kept[i] && tag(r) !== '' && tag(r) === tag(kept[i]));
   res.forEach((r, i) => { if (same[i]) drop(r); });
   if (same.every(Boolean)) return 'same';
@@ -180,8 +184,8 @@ self.addEventListener('fetch', (e) => {
     }));
   } else {
     e.respondWith(
-      caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
+      caches.match(e.request).then((hit) => hit && fits(hit, e.request.url) ? hit : fetch(e.request).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic' && fits(res, e.request.url)) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }
