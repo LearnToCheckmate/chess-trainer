@@ -47,6 +47,7 @@
 // CONTROL-RECORD: 1ba7e123 2026-12-24 total=11 red=8 scope=env:CT_G632_ONLY=look,trial:3d2c3c4d3b91 how=the break a-coach-drawn-before-is-kept (the word an older app stored is kept as it is: TC-HM28m for side, recede, bald and comb, and the menu's list falls over; the owl and nobody's choice stay green)
 // CONTROL-RECORD: 1ba7e123 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=photo,trial:0e154e4ee93a how=the break the-door-keeps-the-bust (signed in with no photo the door shows the gray bust: TC-HM28s)
 // CONTROL-RECORD: 1ba7e123 2026-12-24 total=8 red=2 scope=env:CT_G632_ONLY=node,trial:fcc73245a7c1 how=the break the-bullseye-is-back-in-a-goal (a strategy lesson's goal begins with the bullseye: TC-HM28t and c)
+// CONTROL-RECORD: 05642fd2 2026-12-24 total=4 red=1 scope=env:CT_G632_ONLY=coach,CT_G632_GEOS=se,trial:5fc82307fcec how=the break five-coaches-in-one-row-on-a-small-phone (on a 320 wide phone the five portraits of 50 stand in fifths of 49: TC-HM28q)
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),{standIn}=require('../drive/stand-in-account');const SWD=require('../drive/worker'),MD=require('../drive/menu'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review');
 const ONLY=process.env.CT_G632_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k);
