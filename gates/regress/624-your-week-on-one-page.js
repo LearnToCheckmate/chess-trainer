@@ -26,14 +26,15 @@
 //   TC-HM25n the runner prints the page's words for the weeks of a file of games (his forty of the test store, from their stored reviews); this gate prints no number of theirs.
 // IN A BROWSER, the made-up player, the page opened by the line on Review:
 //   TC-HM25p the full week at every size: the words, the bar, the two cards, the seven days, the totals and the badges, in this order; nothing cut, nothing under 12 points, every tap 44 or more, no scroll sideways.
-//   TC-HM25q a week with too few games, a phone with no games and a first week: what stands in the cards' place.
+//   TC-HM25q a week with too few games, a phone with no games and a first week: what stands in the cards' place; and the two headings the full week does not have.
 //   TC-HM25r games not read yet: the engine on the phone reads them, the page says how many are read, and then the two cards stand; what stands under them moves by 60 points at the most.
 //   TC-HM25s the button opens the training by its own name, for each of the things that can be still there, and its way back is this page.
 //   TC-HM25t the line on Review says that the week is ready, opens the page, and says his totals again after it; the line keeps its height. A week later it is ready once more.
 //   TC-HM25u what he does by hand is on the page: a puzzle, a lesson and a drill of today, and nothing of it leaves the phone when he is signed in.
 //   TC-HM25v Back, the browser's Back and the tab lead where they do from Trouble spots; the badges open and come back.
+//   TC-HM25w from this page to Trouble spots, to a spot's games move by move (DR22) and to those games in Review's list, and back the same way, by the arrows and by the browser's Back.
 //   TC-HM25z zero app errors.
-// SIZES: kunal761 (375x761), se (320x568), w375h667, w667h375 with his side insets, w820h1180; q, r, s, t, u and v at his phone, q at 320x568 too. CT_G624_GEOS narrows the sizes, CT_G624_PARTS the parts: node (a to m, a second), run (n, ten seconds: the engine is asked about 160 positions), p, q, r, s, t, u, v.
+// SIZES: kunal761 (375x761), se (320x568), w375h667, w667h375 with his side insets, w820h1180; q to w at his phone, q and w at 320x568 too. CT_G624_GEOS narrows the sizes, CT_G624_PARTS the parts: node (a to m, a second), run (n, ten seconds: the engine is asked about 160 positions), p, q, r, s, t, u, v, w.
 // THE ENGINE BRANCH: every launch passes ct_pool. Only part r asks the app's own analysis engine, over short games.
 // KNOW ITS LIMIT: his own games are read by the orchestrator, with the runner.
 // CONTROLS: gates/pairs/jobs/your-week-on-one-page-2026-12-24.json.
@@ -45,7 +46,7 @@ process.env.TZ='America/New_York';   // before anything reads a date: this proce
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const L=require('../lib'),E=require('../engine-extract.js'),WK=require('../drive/week-games.js');
 const ROOT=path.join(__dirname,'..','..'),J=JSON.stringify,A=WK.ADAY,DAYMS=864e5;
-const PARTS=(process.env.CT_G624_PARTS||'node,run,p,q,r,s,t,u,v').split(','),on=(k)=>PARTS.includes(k);
+const PARTS=(process.env.CT_G624_PARTS||'node,run,p,q,r,s,t,u,v,w').split(','),on=(k)=>PARTS.includes(k);
 const GEOS=(process.env.CT_G624_GEOS||'kunal761,se,w375h667,w667h375,w820h1180').split(',').filter(Boolean);
 console.log('624: MEASURING '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const NOW=A(2026,11,2,9);   // Monday 2 November 2026, nine in the morning: the last whole week is the picture's, 26 October to 1 November
@@ -57,7 +58,7 @@ const FULL=[{kind:'won',at:A(2026,10,26,10),n:9},{kind:'up',at:A(2026,10,27,10),
   {kind:'g6',at:A(2026,9,20,9),n:6},{kind:'quiet',at:A(2026,9,18,9),n:3}];
 const DAYS={from:'2026-10-01',d:{'2026-10-26':{p:9,l:['Italian Game'],t:['drill:mistake']},'2026-10-27':{p:6,l:[],t:[]},'2026-10-29':{p:8,l:[],t:['drill:mistake','look:3']},'2026-10-31':{p:3,l:['Colle System'],t:[]},'2026-11-01':{p:5,l:[],t:['drill:great']}}};
 const SHOWN={date:'Monday 26 October to Sunday 1 November',games:'25 games',ended:'12 won, 13 lost',before:'The week before: 20 games, 7 won, 13 lost.',better:'Better: wins you kept',betterSay:'You were three pawns ahead in 15 games and won 12 of them. The week before it was 7 of 12.',
-  still:'Still there: moves that let through',stillSay:'In 13 games a move let the other side win something at once. The week before in 11.',did:'5 days. 31 puzzles, 2 lessons, 4 drills.'};
+  still:'Still there: moves that let something through',stillSay:'In 13 games a move let the other side win something at once. The week before in 11.',did:'5 days. 31 puzzles, 2 lessons, 4 drills.'};
 const may=(P)=>{const by=new Map(P.games.map(g=>[(g.src||'cc')+':'+g.date+':'+g.white+':'+g.black,g.pgn]));return (r)=>E.clkMay(by.get(r.k));};
 const page=(P,o)=>E.weekPage(Object.assign({now:NOW,had:true,any:true,rows:P.rows,cut:0,days:DAYS,back:[],R:{w:P.W,t:P.X,l:P.V,may:may(P),spots:[]}},o||{}));
 const ymd=(t)=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+' '+d.getHours()+':'+d.getMinutes();};
@@ -79,7 +80,7 @@ function counted(G){const n=(f)=>G.filter(f).length,L0=(f)=>n(g=>f(g)&&g.res==='
   o.fast={n:n(times),bad:n(g=>g.fast===1)};o.fast.good=o.fast.n-o.fast.bad;o.fast.cost=o.fast.bad;
   o.let={n:G.length,bad:n(lets)};o.let.good=o.let.n-o.let.bad;o.let.cost=L0(lets)+D(lets)/2;
   SPOTS.forEach((x,i)=>{const f=(g)=>g.spot===i;o['spot|'+x.id]={n:n(f),good:n(g=>f(g)&&g.res==='win')+D(f)/2,bad:L0(f)+D(f)/2,cost:L0(f)+D(f)/2,w:n(g=>f(g)&&g.res==='win'),d:D(f),l:L0(f)};});return o;}
-const KEYS={'wins you kept':'wins','wins that got away':'wins','level endings you held':'ends','level endings you lost':'ends','taking your time':'fast','moves made too fast':'fast','what you let through':'let','moves that let through':'let','Colle against e6':'spot|'+SPOTS[0].id,'Englund Gambit: takes e5':'spot|'+SPOTS[1].id};
+const KEYS={'wins you kept':'wins','wins that got away':'wins','level endings you held':'ends','level endings you lost':'ends','taking your time':'fast','moves made too fast':'fast','what you let through':'let','moves that let something through':'let','Colle against e6':'spot|'+SPOTS[0].id,'Englund Gambit: takes e5':'spot|'+SPOTS[1].id};
 const words=(n)=>n==='none'?0:n==='one'?1:+n,num='(\\d+|none|one)';
 const ended3=(x)=>[[x.w,'won'],[x.d,'drawn'],[x.l,'lost']].filter(q=>q[0]).map(q=>q.join(' ')).join(', ');
 /* a card's sentence read back into the counts it states: {x: {n, v}, y: {n, v} or null} - n the games, v how many of them the sentence speaks of - or null where it is none of the forms the page has */
