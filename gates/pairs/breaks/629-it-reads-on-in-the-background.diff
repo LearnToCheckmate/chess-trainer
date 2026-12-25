@@ -2,8 +2,8 @@ diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
 @@ -11284,7 +11284,7 @@ function voxMind(){if(VOX.minds||!voiceLive())return;VOX.minds=true;let key=0,ha
-   W.addEventListener('keydown',()=>{key=Date.now();},true);W.addEventListener('touchstart',()=>{hand=Date.now();},{capture:true,passive:true});
-   W.addEventListener('pointerdown',(e)=>{if(e.isTrusted&&(droid?e.pointerType==='mouse'&&e.width===1&&e.height===1&&e.pressure===0:e.width===0&&e.height===0))reader();else hand=Date.now();},true);
+   W.addEventListener('keydown',()=>{key=Date.now();},true);W.addEventListener('touchstart',(e)=>{const t=e.touches&&e.touches[0];if(!t||t.radiusX||t.radiusY)hand=Date.now();},{capture:true,passive:true});
+   W.addEventListener('pointerdown',(e)=>{if(droid&&e.isTrusted&&e.pointerType==='mouse'&&e.width===1&&e.height===1&&e.pressure===0)reader();else if(e.pointerType==='mouse'||e.width||e.height)hand=Date.now();},true);
    W.addEventListener('click',(e)=>{if(!e.isTrusted||!voiceLive())return;const t=Date.now();if(e.detail===0&&t-key>1500&&t-hand>1500){reader();return;}if(voiceMode()==='always')voxOpen();},true);
 -  D.addEventListener('visibilitychange',()=>{if(D.hidden)voxStop();});W.addEventListener('pagehide',voxStop);if(W.MutationObserver&&D.documentElement)new W.MutationObserver(voxTell).observe(D.documentElement,{attributes:true,attributeFilter:['inert'],subtree:true});
 +  W.addEventListener('pagehide',voxStop);if(W.MutationObserver&&D.documentElement)new W.MutationObserver(voxTell).observe(D.documentElement,{attributes:true,attributeFilter:['inert'],subtree:true});

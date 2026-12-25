@@ -4621,7 +4621,7 @@ As a player who looks at the board and not at the text, I let the coach read his
 - The next bubble, a move, a sound of the app, another screen, the app in the background and a call stop it. Nothing is read twice, and nothing of the bubble before. (TC-LS47o, TC-LS47q)
 - With Always, a line that plays by itself waits until its sentence is read. (TC-LS47q)
 - On an iPhone nothing may speak before I have touched the page, so Always begins with my first tap. (TC-LS47p)
-- Where the phone has no voice, or it stays silent for two seconds, the speaker is gone and nothing else has changed. With a screen reader on there is no speaker: it reads the bubble itself. (TC-LS47i, TC-LS47r)
+- Where the phone has no voice, or it stays silent for two seconds, the speaker is gone and nothing else has changed. With a screen reader on there is no speaker, from its first press on: it reads the bubble itself. (TC-LS47i, TC-LS47r, TC-LS47u)
 - A screen reader hears the same words for a move as the coach's voice says. (TC-LS47t)
 - NOT PROVEN HERE: how his iPhone's own voice sounds. That is for his ear, in the gallery.
 ### US-R391 A side line tells me what it is before it plays
