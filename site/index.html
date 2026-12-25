@@ -56,7 +56,7 @@ p{margin-top:12px;color:var(--soft);max-width:36em}.lead{font-size:18px;margin-t
 .list ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:18px 44px}.list li{padding-left:16px;border-left:3px solid var(--go);color:var(--soft)}.list b{display:block;color:var(--ink);font-size:18px}
 .last{position:relative;overflow:hidden;text-align:center;padding:64px 0 150px;background:linear-gradient(var(--bg),#24170e)}.last p{margin-left:auto;margin-right:auto}.last .in{position:relative}
 footer{background:#060302;padding:22px 0 calc(24px + env(safe-area-inset-bottom,0px))}
-footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;text-decoration:none;color:#e9dfd1}footer nav a:hover{text-decoration:underline}footer p{font-size:14px;color:#b3a18c}
+footer nav{display:grid;grid-template-columns:repeat(2,max-content);gap:0 44px}footer nav a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;text-decoration:none;color:#e9dfd1}footer nav a:hover{text-decoration:underline}footer p{font-size:14px;color:#b3a18c}
 @media(min-width:760px){
  .in{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}
  .name{font-size:20px}
@@ -70,7 +70,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer nav a{display:inline-fl
  .first .cut{flex-basis:290px;max-height:none}
  .list ul{grid-template-columns:1fr 1fr;margin-top:26px}.list b{font-size:20px}
  .last{padding:96px 0 220px}
- footer .in{display:flex;justify-content:space-between;align-items:center}footer p{margin:0}
+ footer .in{display:flex;justify-content:space-between;align-items:center}footer nav{display:flex;gap:0 24px}footer p{margin:0}
 }
 @media(min-width:1000px){.first .cut{margin-right:0}.first .more{display:block;flex-basis:250px;aspect-ratio:5/6;margin:56px 56px 0 20px}}
 /* an iPad held upright, and every wide screen that is nearly as tall: the words, and the picture fills what is left of the first screen */

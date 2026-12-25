@@ -19,7 +19,8 @@
 //  TC-WB10d pictures kept in store/pictures/ (when there are any): each is the file the list names, as large as its set says, with no see-through, light enough, made for
 //           today's name, and no real person's name stood on its screen. None kept is said in a note, never counted as a pass of this line's subject.
 // THE COMMAND ITSELF, run here into a folder of its own (a real browser; CT_G523_WORDS=<file> gives other lines than WB11's store/words.json; without any, e and f are red with
-// the reason and the icons and the banner, which need no line, are made and read all the same):
+// the reason and the icons and the banner, which need no line, are made and read all the same). In parts for a short run: CT_G523_ONLY=files,phone,ipad,icons,banner,review, one or more; j reads
+// whatever the parts have made:
 //  TC-WB10e DENOMINATOR an Android phone's puzzle and lesson: the command ends with 0 and writes two pictures of 1080 by 1920, JPEG, each with its line, the words of its
 //           screen, today's name and the build in the list.
 //  TC-WB10f an iPad's puzzle: 2064 by 2752.
@@ -38,7 +39,7 @@
 // CONTROL-RECORD: 126a6279 2026-12-24 total=4 red=1 scope=env:CT_G523_ONLY=files how=the break 523-the-banner-has-a-headline-of-its-own (the command types a headline in place of reading the front page's): TC-WB10c red, the other three green; and the break 523-a-set-says-the-wrong-size: TC-WB10a red, the other three green. The lines that run the command, and the third break, are the pairs run's.
 // CONTROL-RECORD: 722a2356 2026-12-24 total=6 red=2 scope=env:CT_G523_ONLY=files how=the break 523-one-minute-for-the-whole-command (the minute is begun once and never again): TC-WB10l names "ipad, opening the app" in place of the puzzle and TC-WB10m stops at the first of three pictures that all come; the other four green.
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),crypto=require('crypto');const L=require('../lib');const A=require('../app-settings'),W=require('../drive/showcase'),I=require('../../store/icon');
-const ROOT=L.ROOT,STORE=path.join(ROOT,'store'),ONLY=process.env.CT_G523_ONLY||'',WORDS=path.resolve(process.env.CT_G523_WORDS||path.join(STORE,'words.json'));
+const ROOT=L.ROOT,STORE=path.join(ROOT,'store'),ONLY=process.env.CT_G523_ONLY||'',PARTS=['files','phone','ipad','icons','banner','review'],on=(k)=>!ONLY||ONLY.split(',').includes(k),WORDS=path.resolve(process.env.CT_G523_WORDS||path.join(STORE,'words.json'));
 const SCREENS=['review','summary','mistakes','lesson','puzzle','play','road'];
 const read=(f)=>{try{return fs.readFileSync(f,'utf8');}catch(e){return '';}};
 const plain=(h)=>h.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>/g,' ').replace(/<br\s*\/?>/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
@@ -97,25 +98,28 @@ function run(out,args){const env=Object.assign({},process.env);delete env.CT_G52
   return {rc:r.status,out:((r.stdout||'')+(r.stderr||'')).trim()};}
 
 L.run(async()=>{
+  const odd=ONLY.split(',').filter(k=>k&&!PARTS.includes(k));if(odd.length){L.say(false,'TC-WB10 PRECONDITION this test does not know '+odd.join(', ')+' (parts: '+PARTS.join(', ')+')');return;}
   const NAME=A.appName();const F=theFiles(NAME);if(ONLY==='files')return;
   if(!F.Z){L.say(false,'TC-WB10e DENOMINATOR the command could not be run: store/sizes.json cannot be read',null);return;}
   const out=fs.mkdtempSync(path.join(os.tmpdir(),'ct523-'));tmp.push(out);const list=()=>{try{return JSON.parse(read(path.join(out,'list.json')));}catch(e){return {};}};
   const get=(f)=>{try{return kind(fs.readFileSync(path.join(out,f)));}catch(e){return null;}};const tail=(r)=>r.out.split('\n').slice(-3).join(' | ').slice(0,300);
   const LN=F.lines||{},none=F.lines?'':' - THE LINES ARE NOT IN THIS TREE (TC-WB10b)';
-  let r=run(out,['--set','android','--screen','puzzle,lesson']);let l=list();const a1=get('android/5-puzzle.jpg'),a2=get('android/4-lesson.jpg'),e1=l['android/5-puzzle.jpg']||{},e2=l['android/4-lesson.jpg']||{};
+  let r,l;
+  if(on('phone')){r=run(out,['--set','android','--screen','puzzle,lesson']);l=list();const a1=get('android/5-puzzle.jpg'),a2=get('android/4-lesson.jpg'),e1=l['android/5-puzzle.jpg']||{},e2=l['android/4-lesson.jpg']||{};
   const full=(e,k)=>!!LN[k]&&e.line===LN[k]&&!!(e.words||'').trim()&&e.name===NAME&&/^#\d{3,4}$/.test(e.build||'')&&e.px&&e.px.join()==='1080,1920';
-  L.say(r.rc===0&&!!a1&&!!a2&&a1.k==='jpg'&&a2.k==='jpg'&&a1.w===1080&&a1.h===1920&&a2.w===1080&&a2.h===1920&&full(e1,'puzzle')&&full(e2,'lesson'),'TC-WB10e DENOMINATOR an Android phone\'s puzzle and lesson: the command ended with '+r.rc+' and wrote '+(a1?a1.w+' by '+a1.h+' '+a1.k:'nothing')+' and '+(a2?a2.w+' by '+a2.h+' '+a2.k:'nothing')+', each with its line ("'+(e1.line||'')+'", "'+(e2.line||'')+'"), its words, the name and the build'+(none||(r.rc?' - '+tail(r):'')),{rc:r.rc,a1,a2,e1:{line:e1.line,name:e1.name,build:e1.build},tail:tail(r)});
-  r=run(out,['--set','ipad','--screen','puzzle']);const p1=get('ipad/5-puzzle.jpg');
-  L.say(r.rc===0&&!!p1&&p1.k==='jpg'&&p1.w===2064&&p1.h===2752,'TC-WB10f an iPad\'s puzzle: '+(p1?p1.w+' by '+p1.h+' '+p1.k:'nothing')+' (2064 by 2752)'+(none||(r.rc?' - the command ended with '+r.rc+': '+tail(r):'')),{rc:r.rc,p1,tail:tail(r)});
-  r=run(out,['--set','icons']);const i5=get('icon-512.png'),i10=get('icon-1024.png');let w5=0;try{w5=fs.statSync(path.join(out,'icon-512.png')).size;}catch(e){}
+  L.say(r.rc===0&&!!a1&&!!a2&&a1.k==='jpg'&&a2.k==='jpg'&&a1.w===1080&&a1.h===1920&&a2.w===1080&&a2.h===1920&&full(e1,'puzzle')&&full(e2,'lesson'),'TC-WB10e DENOMINATOR an Android phone\'s puzzle and lesson: the command ended with '+r.rc+' and wrote '+(a1?a1.w+' by '+a1.h+' '+a1.k:'nothing')+' and '+(a2?a2.w+' by '+a2.h+' '+a2.k:'nothing')+', each with its line ("'+(e1.line||'')+'", "'+(e2.line||'')+'"), its words, the name and the build'+(none||(r.rc?' - '+tail(r):'')),{rc:r.rc,a1,a2,e1:{line:e1.line,name:e1.name,build:e1.build},tail:tail(r)});}
+  if(on('ipad')){r=run(out,['--set','ipad','--screen','puzzle']);const p1=get('ipad/5-puzzle.jpg');
+  L.say(r.rc===0&&!!p1&&p1.k==='jpg'&&p1.w===2064&&p1.h===2752,'TC-WB10f an iPad\'s puzzle: '+(p1?p1.w+' by '+p1.h+' '+p1.k:'nothing')+' (2064 by 2752)'+(none||(r.rc?' - the command ended with '+r.rc+': '+tail(r):'')),{rc:r.rc,p1,tail:tail(r)});}
+  if(on('icons')){r=run(out,['--set','icons']);const i5=get('icon-512.png'),i10=get('icon-1024.png');let w5=0;try{w5=fs.statSync(path.join(out,'icon-512.png')).size;}catch(e){}
   const twin=[['icon-512.png','android/store_icon.png'],['icon-1024.png','ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png']].filter(([a,b])=>{try{const p=I.readPng(fs.readFileSync(path.join(out,a))),q=I.readPng(fs.readFileSync(path.join(ROOT,b)));return !(p.w===q.w&&p.h===q.h&&p.n===q.n&&p.px.equals(q.px));}catch(e){return true;}}).map(x=>x[1]);
-  L.say(r.rc===0&&!!i5&&!!i10&&i5.k==='png'&&i5.w===512&&i5.h===512&&i5.ct===6&&w5>0&&w5<=1048576&&i10.k==='png'&&i10.w===1024&&i10.h===1024&&i10.ct===2&&!twin.length,'TC-WB10g the icons: '+(i5?i5.w+' by '+i5.h+', colour type '+i5.ct+', '+Math.round(w5/1024)+' KB':'no 512')+' (Google: 32-bit, under 1,024 KB) and '+(i10?i10.w+' by '+i10.h+', colour type '+i10.ct:'no 1024')+' (Apple: no see-through), each the icon the store app itself has'+(twin.length?' - BUT NOT '+twin.join(', '):'')+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,i5,i10,w5,twin});
-  r=run(out,['--set','banner']);l=list();const bn=get('banner.jpg'),eb=l['banner.jpg']||{};
-  L.say(r.rc===0&&!!bn&&bn.k==='jpg'&&bn.w===1024&&bn.h===500&&eb.line===NAME+' / '+F.head&&eb.words===NAME+' '+F.head,'TC-WB10h the banner: '+(bn?bn.w+' by '+bn.h+' '+bn.k:'nothing')+', and its line is "'+(eb.line||'')+'" (today\'s name and the front page\'s headline), the only words on it'+(eb.words===NAME+' '+F.head?'':' - BUT it says "'+(eb.words||'')+'"')+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,bn,line:eb.line,tail:tail(r)});
-  r=run(out,['--set','android','--screen','review']);l=list();const er=l['android/1-review.jpg']||{};
+  L.say(r.rc===0&&!!i5&&!!i10&&i5.k==='png'&&i5.w===512&&i5.h===512&&i5.ct===6&&w5>0&&w5<=1048576&&i10.k==='png'&&i10.w===1024&&i10.h===1024&&i10.ct===2&&!twin.length,'TC-WB10g the icons: '+(i5?i5.w+' by '+i5.h+', colour type '+i5.ct+', '+Math.round(w5/1024)+' KB':'no 512')+' (Google: 32-bit, under 1,024 KB) and '+(i10?i10.w+' by '+i10.h+', colour type '+i10.ct:'no 1024')+' (Apple: no see-through), each the icon the store app itself has'+(twin.length?' - BUT NOT '+twin.join(', '):'')+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,i5,i10,w5,twin});}
+  if(on('banner')){r=run(out,['--set','banner']);l=list();const bn=get('banner.jpg'),eb=l['banner.jpg']||{};
+  L.say(r.rc===0&&!!bn&&bn.k==='jpg'&&bn.w===1024&&bn.h===500&&eb.line===NAME+' / '+F.head&&eb.words===NAME+' '+F.head,'TC-WB10h the banner: '+(bn?bn.w+' by '+bn.h+' '+bn.k:'nothing')+', and its line is "'+(eb.line||'')+'" (today\'s name and the front page\'s headline), the only words on it'+(eb.words===NAME+' '+F.head?'':' - BUT it says "'+(eb.words||'')+'"')+(r.rc?' - the command ended with '+r.rc+': '+tail(r):''),{rc:r.rc,bn,line:eb.line,tail:tail(r)});}
+  if(on('review')){r=run(out,['--set','android','--screen','review']);l=list();const er=l['android/1-review.jpg']||{};
   const made=Object.keys(l).filter(f=>!/^icon-/.test(f)),real=made.filter(f=>W.realIn(l[f].words)),players=!F.lines||(/\bRobin\b/.test(er.words||'')&&/\bSam\b/.test(er.words||''));
   // the line over the review picture says a move was brilliant (WB11), so the word must have stood on that screen
   const says=/brilliant/i.test(LN.review||''),shows=/\bBrilliant\b/.test(er.words||'');
-  L.say(made.length>=(F.lines?5:1)&&!real.length&&players&&(!says||shows),'TC-WB10i no real person\'s name stood on any of the '+made.length+' screens that were drawn'+(real.length?' - BUT on: '+real.join(', '):'')+', and the example players stand on the review picture'+(players?'':' - NOT'+(r.rc?' ('+tail(r)+')':''))+(says?'; the line over the review picture says "'+LN.review+'", and the reviewed move '+(shows?'is':'IS NOT')+' marked Brilliant on that screen':''),{made,real,says,shows});
+  L.say(made.length>=(ONLY?1:F.lines?5:1)&&!real.length&&players&&(!says||shows),'TC-WB10i no real person\'s name stood on any of the '+made.length+' screens that were drawn'+(real.length?' - BUT on: '+real.join(', '):'')+', and the example players stand on the review picture'+(players?'':' - NOT'+(r.rc?' ('+tail(r)+')':''))+(says?'; the line over the review picture says "'+LN.review+'", and the reviewed move '+(shows?'is':'IS NOT')+' marked Brilliant on that screen':''),{made,real,says,shows});}
+  l=list();
   L.say(...checkList(out,l,F.Z,NAME,'TC-WB10j the '+Object.keys(l).length+' pictures this run made'));
 });
