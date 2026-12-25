@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 58ba351e..427596fe 100644
+index 9cc8663..75b8df3 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -6961,3 +6961,3 @@ const migVarKey=(k)=>{const i=k.indexOf('\u00a7');if(i<0)return k;const v=k.slic
+@@ -8494,3 +8494,3 @@ const migVarKey=(k)=>{const i=k.indexOf('\u00a7');if(i<0)return k;const v=k.slic
  /* the key of a line's days today: a renamed lesson or line under its name, one of LS42's under the line it is now */
 -const libLineKey=(k)=>{const i=k.indexOf('\u00a7'),n=i<0?k:k.slice(0,i),f=LIB_FOLDED[n];return f?f[0]+(f[1]?'\u00a7'+f[1]:''):migVarKey((LIB_RENAMED[n]||n)+(i<0?'':k.slice(i)));};
 +const libLineKey=(k)=>{const i=k.indexOf('\u00a7'),n=i<0?k:k.slice(0,i),f=null;return f?f[0]+(f[1]?'\u00a7'+f[1]:''):migVarKey((LIB_RENAMED[n]||n)+(i<0?'':k.slice(i)));};
- const migLearnProg=(o)=>{if(!o||typeof o!=='object')return o;let ch=false;const out={...o};
+ /* batch 18 (B42; the last read's lessons-2): A MARK HE HAS EARNED STAYS. A lesson is Learned when each of its lines was played clean, and three lessons got more lines in batch 18 (LS40): the Colle, the Rosen

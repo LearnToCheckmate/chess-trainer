@@ -9,7 +9,7 @@
 //
 // WHY [#557 LS46, batch 18 B26; jobs/great-games-six-of-indias-2026-12-24 (and the six of jobs/great-games-the-screen-and-six-classics-2026-12-24, LS45); his yes to question 311, 12:03pm ET, Thu 24 Dec 2026]:
 // he plays through a famous game and finds the winner's moves. What he is shown is only worth something when the game is the one that was played and when each sentence is so on the board in front of him.
-//  TC-LS46a the twelve games are there, six a shelf, in their order, and each ends as the record has it: the number of half-moves, the last move, mate or given up, who won, and the last board.
+//  TC-LS46a the twelve games are there, in one list by year, and each ends as the record has it: the number of half-moves, the last move, mate or given up, who won, and the last board.
 //  TC-LS46b each score is the same, move for move, in a second source (gates/fixtures/611-great-games-second-source.json, kept as plain moves), and both sources are named in the game's entry.
 //  TC-LS46c the moves to find: 6 to 12 a game, none before the game gets sharp, and no stretch that plays by itself is longer than LONGEST half-moves, but for the two named in FAST, where the engine finds every
 //           move as good and nothing can be asked (the screen plays a stretch of more than 12 fast, gate 610).
@@ -37,20 +37,20 @@ const fs=require('fs'),path=require('path');const L=require('../lib');const E=re
 const FIX=path.join(__dirname,'..','fixtures'),read=(f)=>JSON.parse(fs.readFileSync(path.join(FIX,f),'utf8')),TWO=read('611-great-games-second-source.json').games,CLAIMS=read('611-great-games-claims.json').games;
 console.log('611-twelve-great-games: MEASURING '+T.FILE+' by the rules of '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const GAMES=T.load()||[],no=T.no,LONGEST=11,FAST={'sultan-khan-1930':53,'gukesh-2024':49},FAMOUS={'anand-2013 45':['Qh4!',35]},J=JSON.stringify,bare=(s)=>String(s).replace(/[+#]/g,'');
-// THE RECORD, written by hand: id, shelf, half-moves, the last move, mate or given up, who won, the last board (White's men in capitals)
+// THE RECORD, written by hand, in the order of the page (by year, the oldest first): id, half-moves, the last move, mate or given up, who won, the last board (White's men in capitals)
 const KNOWN=[
- ['anand-2013','india',46,'Be3','given up','b','2r3k1/pb4p1/4p3/1p3p1q/5Pn1/P1NQb2P/1P4P1/R1B2R1K'],
- ['sultan-khan-1930','india',129,'Rb8','given up','w','1R6/7p/1P1pknpP/pB1p4/P2Pp1b1/4P1Bq/3K1P2/2R5'],
- ['gukesh-2024','india',116,'Ke5','given up','b','8/8/8/4kp2/6p1/4K1P1/8/8'],
- ['praggnanandhaa-2024','india',73,'Rxh7','given up','w','5kr1/7R/p4p2/2qppp2/4P3/1Q5P/P5PK/8'],
- ['koneru-2020','india',69,'bxc3','given up','w','r3k3/6Q1/p1q1pp2/1p6/3R1n2/2P1R3/P4PPP/6K1'],
- ['divya-2024','india',55,'Rh3#','mate','w','3r3r/R6p/3b3k/2p2Qp1/1P6/1P2P2R/6PP/6K1'],
- ['opera-1858','classics',33,'Rd8#','mate','w','1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5'],
- ['immortal-1851','classics',45,'Be7#','mate','w','r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1'],
- ['evergreen-1852','classics',47,'Bxe7#','mate','w','1r3kr1/pbpBBp1p/1b3P2/8/8/2P2q2/P4PPP/3R2K1'],
- ['rubinstein-1907','classics',50,'Rh3','given up','b','6k1/5ppp/pb2p3/1p2P3/1P2bPnP/P6r/1B4QP/R4R1K'],
- ['century-1956','classics',82,'Rc2#','mate','b','1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/2r3P1/2K5'],
- ['kasparov-1999','classics',87,'Qa7','given up','w','8/Q6p/6p1/5p2/5P2/2p3P1/3r3P/2K1k3']];
+ ['immortal-1851',45,'Be7#','mate','w','r1bk3r/p2pBpNp/n4n2/1p1NP2P/6P1/3P4/P1P1K3/q5b1'],
+ ['evergreen-1852',47,'Bxe7#','mate','w','1r3kr1/pbpBBp1p/1b3P2/8/8/2P2q2/P4PPP/3R2K1'],
+ ['opera-1858',33,'Rd8#','mate','w','1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5'],
+ ['rubinstein-1907',50,'Rh3','given up','b','6k1/5ppp/pb2p3/1p2P3/1P2bPnP/P6r/1B4QP/R4R1K'],
+ ['sultan-khan-1930',129,'Rb8','given up','w','1R6/7p/1P1pknpP/pB1p4/P2Pp1b1/4P1Bq/3K1P2/2R5'],
+ ['century-1956',82,'Rc2#','mate','b','1Q6/5pk1/2p3p1/1p2N2p/1b5P/1bn5/2r3P1/2K5'],
+ ['kasparov-1999',87,'Qa7','given up','w','8/Q6p/6p1/5p2/5P2/2p3P1/3r3P/2K1k3'],
+ ['anand-2013',46,'Be3','given up','b','2r3k1/pb4p1/4p3/1p3p1q/5Pn1/P1NQb2P/1P4P1/R1B2R1K'],
+ ['koneru-2020',69,'bxc3','given up','w','r3k3/6Q1/p1q1pp2/1p6/3R1n2/2P1R3/P4PPP/6K1'],
+ ['praggnanandhaa-2024',73,'Rxh7','given up','w','5kr1/7R/p4p2/2qppp2/4P3/1Q5P/P5PK/8'],
+ ['divya-2024',55,'Rh3#','mate','w','3r3r/R6p/3b3k/2p2Qp1/1P6/1P2P2R/6PP/6K1'],
+ ['gukesh-2024',116,'Ke5','given up','b','8/8/8/4kp2/6p1/4K1P1/8/8']];
 // the winners as they write their own names, and what stands beside one of them alone
 const WHO={'anand-2013':['Anand','Viswanathan Anand'],'sultan-khan-1930':['Sultan Khan','Sultan Khan'],'gukesh-2024':['Gukesh','Gukesh Dommaraju'],'praggnanandhaa-2024':['Praggnanandhaa','Praggnanandhaa Rameshbabu'],'koneru-2020':['Humpy','Humpy Koneru'],
  'divya-2024':['Divya','Divya Deshmukh'],'opera-1858':['Morphy','Paul Morphy'],'immortal-1851':['Anderssen','Adolf Anderssen'],'evergreen-1852':['Anderssen','Adolf Anderssen'],'rubinstein-1907':['Rubinstein','Akiba Rubinstein'],'century-1956':['Fischer','Bobby Fischer'],
@@ -58,8 +58,8 @@ const WHO={'anand-2013':['Anand','Viswanathan Anand'],'sultan-khan-1930':['Sulta
 const PLAY=Object.fromEntries(GAMES.map(G=>[G.id,T.play(G)])),TEXT=(G)=>(G.find||[]).flatMap(x=>[[x,'ask',(G.ask||{})[x]||''],[x,'why',(G.why||{})[x]||'']]);
 L.run(async()=>{
  // ── a: the twelve, and how each ended
- L.say(J(GAMES.map(G=>G.shelf+' '+G.id))===J(KNOWN.map(k=>k[1]+' '+k[0])),'TC-LS46a the twelve games stand in the file, India\'s six first, each on its shelf: '+GAMES.map(G=>G.id).join(', '),GAMES.map(G=>G.shelf+' '+G.id));
- for(const [id,,n,last,how,won,men] of KNOWN){const G=GAMES.find(g=>g.id===id),P=G&&PLAY[id],z=P&&P.bad<0?P.at[n]:null,mate=!!P&&P.end==='checkmate',end=z?E.toFEN(z).split(' ')[0]:'';
+ L.say(J(GAMES.map(G=>G.id))===J(KNOWN.map(k=>k[0]))&&KNOWN.length===12,'TC-LS46a the twelve games stand in the file, the oldest first: '+GAMES.map(G=>G.id).join(', '),GAMES.map(G=>G.id));
+ for(const [id,n,last,how,won,men] of KNOWN){const G=GAMES.find(g=>g.id===id),P=G&&PLAY[id],z=P&&P.bad<0?P.at[n]:null,mate=!!P&&P.end==='checkmate',end=z?E.toFEN(z).split(' ')[0]:'';
   L.say(!!P&&P.bad<0&&P.sans.length===n&&P.sans[n-1]===last&&mate===(how==='mate')&&G.side===won&&end===men&&P.sans.join(' ')===G.moves&&(n%2===1)===(won==='w'),'TC-LS46a '+id+': '+n+' half-moves by the app\'s rules, the last '+no(n-1)+last+', '+how+', won by '+(won==='w'?'White':'Black')+' ('+(G?G.who:'?')+'), and the board stands as the record has it',{bad:P&&P.bad,n:P&&P.sans.length,last:P&&P.sans[P.sans.length-1],end:P&&P.end,side:G&&G.side,men:end});}
 
  // ── b: the second source

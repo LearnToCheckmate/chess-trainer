@@ -108,7 +108,7 @@ function run(root){
     const pk=[...(read(root,'chess.jsx')||'').matchAll(/^import [^\n]*? from "([^"]+)";/gm)].map(m=>m[1]);try{pk.push(...Object.keys(JSON.parse(read(root,'ios/package.json')).dependencies));}catch(e){wrong.push('ios/package.json cannot be read');}
     pk.push(...[...(read(root,'android/app/build.gradle')||'').matchAll(/^\s*implementation\s*\(?\s*['"]([^'":]+:[^'":]+):/gm)].map(m=>m[1]));const newer=[...new Set(pk)].filter(p=>!PACKAGES[p]);if(pk.length<5)wrong.push('only '+pk.length+' packages found');
     if(newer.length)wrong.push('nobody has read the license of '+newer.join(', ')+' yet: name it on licenses.html, or say in store/pages/check.js that it asks for nothing');
-    if((b.match(/<h1\b/g)||[]).length!==1||/<(?:script|link|img|iframe)\b/.test(b))wrong.push('it needs one title, and loads nothing');
+    if((b.match(/<h1\b/g)||[]).length!==1||/<(?:script|link|img|iframe)\b/.test(b.replace(/<link rel="icon" type="image\/png" href="\.\/icon-48\.png\?v=[0-9a-f]{8}">/,'')))wrong.push('it needs one title, and loads nothing but the icon of its tab (WB14)');
     if(!/href="\.\/licenses\.html"/.test(D.P['privacy.html']||''))wrong.push('the privacy page does not lead there');if(!/^const PAGES = \[[^\]]*'\.\/licenses\.html'/m.test(read(root,'sw.js')||''))wrong.push('sw.js does not keep it for a phone with no connection');
     say(!wrong.length,'TC-WB3s','the licenses page has '+Object.keys(LICENSES).length+' licenses word for word, names each of the '+THEIRS.length+' works of other people that we pass on beside its own, is kept for no connection, and the app and the two store projects bring no package nobody has looked at ('+[...new Set(pk)].length+' packages)'+(wrong.length?'; not: '+wrong.join('; '):''),wrong);}
   // j. the readable copy is the one these files make
@@ -121,7 +121,9 @@ function open(root){const S=(()=>{try{return JSON.parse(read(root,'app-settings.
 const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 // a sentence with the values of app-settings.json as marks, not as words: the settings' own tool fills them (gate 516: the name and the address are typed nowhere)
 const GAP={seller:'[to be added: operator name or company]',mailto:'[to be added: contact email]',email:'[to be added: contact email]'};
-const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>'<span data-app="'+k+'"'+(GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>');
+// while a value is empty the page may have words of its own for the place (data-app-else): the copy says what the page says
+const elseOf=(s,k)=>(new RegExp('\\sdata-app="'+k+'"[^>]*?\\sdata-app-else="([^"]*)"').exec(s.html)||[])[1];
+const marked=(s)=>esc(s.said).replace(/\{([a-zA-Z]+)\}/g,(m,k)=>{const e=elseOf(s,k);return '<span data-app="'+k+'"'+(e?' data-app-else="'+e+'"':GAP[k]?' data-gap="'+GAP[k]+'"':'')+'></span>';});
 const KIND_SAY={code:'The code',none:'Not in the code',page:'The service\'s own page',gate:'A check of ours',his:'Yours to say',text:'Nothing to prove'};
 const PAGE_SAY={'privacy.html':'Privacy page','delete-account.html':'Delete page','support.html':'Support page'};
 function proofHtml(root,cache,r){let at='';if(r.kind==='code'){const q=find(root,cache,r.where,r.proof);at='<code class="f">'+esc(r.where)+'</code> <span class="ln">line '+(q.line||'?')+'</span><code class="c">'+esc(r.proof.length>150?r.proof.slice(0,147)+'...':r.proof)+'</code>';}
