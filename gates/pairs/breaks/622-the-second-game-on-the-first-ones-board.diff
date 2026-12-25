@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 1910615..be61d8a 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -16696,5 +16696,5 @@ function AppMain(){
+       }else if(!preMvRef.current)setPreMv(mine);
+     }
+-  },[mode,opponent,myColor,onlineGame?onlineRatedKey(onlineGame):''/* AO-17: another game with as many moves is another board */,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
++  },[mode,opponent,myColor,(onlineGame&&onlineGame.moves)?onlineGame.moves.length:0,onlineGame&&onlineGame.status,onlineGame&&onlineGame.result]);
+   useEffect(()=>{if(mode==='play'&&opponent==='online'&&myColor)setFlip(myColor==='b');},[mode,opponent,myColor,onlineGame&&onlineGame.status]);   /* PZ18: his side at the bottom of his game, as for the other two kinds of game: a friend who joined turned the puzzle he was on, and back from a puzzle his own game stood the puzzle's way up */
+ 
