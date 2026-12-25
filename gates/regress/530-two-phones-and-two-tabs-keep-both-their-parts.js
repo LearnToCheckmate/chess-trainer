@@ -130,7 +130,7 @@ L.run(async()=>{
     await b.page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('st_doc'));d.theme=1;d.skin=0;window.__own('st_doc',JSON.stringify(d));});await b.open();await landed(b);await b.settle(1800);const h2=await LS(b,'ct_theme'),d2=(await DOC(b)).theme;
     L.say(h2==='1'&&d2===1,'TC-AC15i colours picked on his other phone come here as before (here '+h2+', in the account '+d2+')',{h2,d2});L.say(b.errs.length===0,'TC-AC15z colours: zero app errors',b.errs.slice(0,3));await b.close();}
   // the twin of the colours: a hint choice (batch 18 B44, the final read's AO-19)
-  if(on('hint')){const S='Scotch Game',V='Vienna Game',b=await launch('hint',{ct_hintprefs:{[S]:true,[V]:true},ct_looksent:'0,0',ct_theme:'0',ct_skin:'0',ct_lastlesson:'3',ct_lastlesson549:'3',ct_lastlesson550:'3',ct_lastlesson557:'3',ct_owner:'u-g530'},{theme:0,skin:0,hintprefs:{[S]:true,[V]:true},ctProgress:{}});
+  if(on('hint')){const S='Scotch Game',V='Caro-Kann Defense',b=await launch('hint',{ct_hintprefs:{[S]:true,[V]:true},ct_looksent:'0,0',ct_theme:'0',ct_skin:'0',ct_lastlesson:'3',ct_lastlesson549:'3',ct_lastlesson550:'3',ct_lastlesson557:'3',ct_owner:'u-g530'},{theme:0,skin:0,hintprefs:{[S]:true,[V]:true},ctProgress:{}});
     await b.open();await landed(b);await b.settle(1500);await own(b.page,{st_off:'1'});
     await b.home();await click(b.page,'[data-ct="home-today"]');await b.settle(1200);await click(b.page,'button','^Watch the moves');await b.settle(500);await click(b.page,'[data-ct="lesson-try"]');await b.settle(900);const sw=await click(b.page,'[data-ct="lesson-hints"]');await b.settle(1300);
     const h=P(await LS(b,'ct_hintprefs'))||{},les=Object.keys(h).find(k=>k!==S&&k!==V),a0=(await DOC(b)).hintprefs||{};
