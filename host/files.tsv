@@ -1,21 +1,22 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 294 files, 12361 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
-index.html	68774	page	the app's page
-app.js	2452445	ask	the app
-sw.js	11277	ask	the worker: no connection, and a new build whole or not at all
+# 347 files, 13430 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+index.html	82357	page	the app's page
+app.js	2546895	ask	the app
+sw.js	11876	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	789	ask	the name and icon on a Home Screen
 icon-192.png	4270	ask	the icon
 icon-512.png	8556	ask	the icon
 apple-touch-icon.png	3976	ask	the icon
 lessons.js	292088	ask	the lessons
 support.html	6811	page	a page of text
-privacy.html	31142	page	a page of text
+privacy.html	31522	page	a page of text
 terms.html	7294	page	a page of text
 refund.html	4469	page	a page of text
-delete-account.html	9244	page	a page of text
+delete-account.html	9284	page	a page of text
 licenses.html	51438	page	a page of text
 great-games.js	29797	ask	the great games, when their page is opened
+sets/chips-1.webp	11176	year	a carved set: its pieces, its board
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
@@ -278,6 +279,58 @@ flags/zw.png	1317	ask	a flag beside a player's name
 flags/gb-eng.png	196	ask	a flag beside a player's name
 flags/gb-sct.png	984	ask	a flag beside a player's name
 flags/gb-wls.png	3416	ask	a flag beside a player's name
+sets/fort-wk-1.webp	12566	year	a carved set: its pieces, its board
+sets/fort-wq-1.webp	13742	year	a carved set: its pieces, its board
+sets/fort-wr-1.webp	11862	year	a carved set: its pieces, its board
+sets/fort-wb-1.webp	10720	year	a carved set: its pieces, its board
+sets/fort-wn-1.webp	14742	year	a carved set: its pieces, its board
+sets/fort-wp-1.webp	9362	year	a carved set: its pieces, its board
+sets/fort-bk-1.webp	13564	year	a carved set: its pieces, its board
+sets/fort-bq-1.webp	15102	year	a carved set: its pieces, its board
+sets/fort-br-1.webp	13110	year	a carved set: its pieces, its board
+sets/fort-bb-1.webp	11440	year	a carved set: its pieces, its board
+sets/fort-bn-1.webp	16462	year	a carved set: its pieces, its board
+sets/fort-bp-1.webp	10166	year	a carved set: its pieces, its board
+sets/fort-board-1.webp	54914	year	a carved set: its pieces, its board
+sets/court-wk-1.webp	16900	year	a carved set: its pieces, its board
+sets/court-wq-1.webp	10940	year	a carved set: its pieces, its board
+sets/court-wr-1.webp	14110	year	a carved set: its pieces, its board
+sets/court-wb-1.webp	17370	year	a carved set: its pieces, its board
+sets/court-wn-1.webp	14602	year	a carved set: its pieces, its board
+sets/court-wp-1.webp	9216	year	a carved set: its pieces, its board
+sets/court-bk-1.webp	17572	year	a carved set: its pieces, its board
+sets/court-bq-1.webp	11524	year	a carved set: its pieces, its board
+sets/court-br-1.webp	14606	year	a carved set: its pieces, its board
+sets/court-bb-1.webp	17616	year	a carved set: its pieces, its board
+sets/court-bn-1.webp	15200	year	a carved set: its pieces, its board
+sets/court-bp-1.webp	9812	year	a carved set: its pieces, its board
+sets/court-board-1.webp	65100	year	a carved set: its pieces, its board
+sets/wood-wk-1.webp	10894	year	a carved set: its pieces, its board
+sets/wood-wq-1.webp	12022	year	a carved set: its pieces, its board
+sets/wood-wr-1.webp	9294	year	a carved set: its pieces, its board
+sets/wood-wb-1.webp	10000	year	a carved set: its pieces, its board
+sets/wood-wn-1.webp	12986	year	a carved set: its pieces, its board
+sets/wood-wp-1.webp	8690	year	a carved set: its pieces, its board
+sets/wood-bk-1.webp	11946	year	a carved set: its pieces, its board
+sets/wood-bq-1.webp	13214	year	a carved set: its pieces, its board
+sets/wood-br-1.webp	10302	year	a carved set: its pieces, its board
+sets/wood-bb-1.webp	10906	year	a carved set: its pieces, its board
+sets/wood-bn-1.webp	14438	year	a carved set: its pieces, its board
+sets/wood-bp-1.webp	9386	year	a carved set: its pieces, its board
+sets/wood-board-1.webp	91342	year	a carved set: its pieces, its board
+sets/marble-wk-1.webp	14418	year	a carved set: its pieces, its board
+sets/marble-wq-1.webp	14510	year	a carved set: its pieces, its board
+sets/marble-wr-1.webp	11738	year	a carved set: its pieces, its board
+sets/marble-wb-1.webp	11722	year	a carved set: its pieces, its board
+sets/marble-wn-1.webp	16540	year	a carved set: its pieces, its board
+sets/marble-wp-1.webp	9844	year	a carved set: its pieces, its board
+sets/marble-bk-1.webp	15954	year	a carved set: its pieces, its board
+sets/marble-bq-1.webp	16234	year	a carved set: its pieces, its board
+sets/marble-br-1.webp	12848	year	a carved set: its pieces, its board
+sets/marble-bb-1.webp	12718	year	a carved set: its pieces, its board
+sets/marble-bn-1.webp	17630	year	a carved set: its pieces, its board
+sets/marble-bp-1.webp	10660	year	a carved set: its pieces, its board
+sets/marble-board-1.webp	142046	year	a carved set: its pieces, its board
 og-card.png	268692	ask	the picture a shared link shows
 site/index.html	10416	page	the front page
 site/pics/review.webp	44176	year	a picture of the front page
@@ -294,4 +347,4 @@ store/forms/pics/nearby.jpg	50111	ask	a picture on it
 store/forms/pics/tournaments.jpg	50483	ask	a picture on it
 store/forms/pics/account.jpg	105525	ask	a picture on it
 404.html	1063	page	for an address that is not there
-_headers	1753	-	for the host: how long each file may be kept
+_headers	1814	-	for the host: how long each file may be kept

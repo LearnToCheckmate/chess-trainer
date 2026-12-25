@@ -46,10 +46,13 @@ function lists(swFile){let got=[[],[]];try{got=JSON.parse(cp.execFileSync(proces
   return {first:f,later:l};}
 // the flags the app can draw: its own table of country codes, and the three countries it names one by one (England, Scotland, Wales)
 const flags=(src)=>((/\bFLAG_KEYS=new Set\('([a-z ]+)'\.split\(' '\)\)/.exec(src)||[])[1]||'').split(' ').concat([...src.matchAll(/\breturn '(gb-[a-z]{3})';/g)].map(m=>m[1])).filter(Boolean).map(k=>'flags/'+k+'.png');
+// the pictures of the carved sets, which the app asks for when a set is on (HM29, batch 18, B57): its own table CSETS says which sets there are and the number at the end of their files' names
+const SET_MEN=['wk','wq','wr','wb','wn','wp','bk','bq','br','bb','bn','bp','board'];
+const sets=(src)=>[...((/\nconst CSETS=\{(.*)\};\n/.exec(src)||[])[1]||'').matchAll(/(\w+):\{name:'[^']*',v:(\d+)/g)].flatMap(m=>SET_MEN.map(f=>'sets/'+m[1]+'-'+f+'-'+m[2]+'.webp'));
 // every file of the two lists that this tree has, and what the app asks for by itself; the ones of the second list it does not have are in kept.absent
 function kept(swFile){const l=lists(swFile),root=path.dirname(swFile),has=(f)=>fs.existsSync(path.join(root,f)),gone=l.first.filter(f=>!has(f));
   if(gone.length)stop('the web app cannot open without '+gone.join(', ')+', and the tree does not have '+(gone.length>1?'them':'it'));
-  const src=has('chess.jsx')?fs.readFileSync(path.join(root,'chess.jsx'),'utf8'):'',asked=[(/\bREADER_FILE='([\w.-]+)'/.exec(src)||[])[1]].concat(flags(src)).filter(f=>f&&!l.first.concat(l.later).includes(f));
+  const src=has('chess.jsx')?fs.readFileSync(path.join(root,'chess.jsx'),'utf8'):'',asked=[(/\bREADER_FILE='([\w.-]+)'/.exec(src)||[])[1]].concat(flags(src),sets(src)).filter(f=>f&&!l.first.concat(l.later).includes(f));
   const all=l.first.concat(l.later.filter(has),asked.filter(has));all.absent=l.later.concat(asked).filter(f=>!has(f));return all;}
 const BUILD=/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET[^"'\\]{0,24}/;
 const GSTATIC=/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-([a-z-]+)\.js/g;
@@ -84,7 +87,7 @@ function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};f
   const bundle=fs.readFileSync(app,'utf8'),b=BUILD.exec(bundle);if(!b)stop('app.js carries no build number');
   const info={build:b[0],number:+/#(\d+)/.exec(b[0])[1],firebase:o.firebase?p.version:null,absent:k.absent,files};fs.writeFileSync(path.join(out,'version.json'),JSON.stringify(info,null,1)+'\n');return Object.assign(info,{wants:p.version,parts:p.parts});}
 
-module.exports={build,kept,lists,flags,page,firebaseFile,ROOT,BUILD};
+module.exports={build,kept,lists,flags,sets,page,firebaseFile,ROOT,BUILD};
 if(require.main===module&&opt('--lists')){askWorker(opt('--lists')).then(l=>{console.log(JSON.stringify(l));process.exit(0);},()=>process.exit(1));}
 else if(require.main===module){try{
   const own=!opt('--out'),out=path.resolve(opt('--out')||path.join(__dirname,'www')),fb=path.join(__dirname,'node_modules','firebase');
