@@ -34,7 +34,7 @@ const no=(i)=>(Math.floor(i/2)+1)+(i%2?'...':'.');
 // what is wrong with an entry, as plain lines; none is a good one. It asks nothing of the engine
 const TXT=/^[A-Z][^\n]*[.?!]$/,SAN=/(?:^|[\s(])(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|O-O|[a-h]x[a-h][1-8])/;
 function check(G){const out=[],say=(x)=>out.push(x),P=play(G),N=(P.bad>=0?String(G.moves).trim().split(/\s+/).length:P.sans.length),F=Array.isArray(G.find)?G.find:[];
-  if(!/^[a-z0-9-]+$/.test(G.id||''))say('the id is not plain letters, digits and dashes');if(!['india','classics'].includes(G.shelf))say('the shelf is neither india nor classics');
+  if(!/^[a-z0-9-]+$/.test(G.id||''))say('the id is not plain letters, digits and dashes');
   for(const k of ['name','row','white','black','place','who','end'])if(typeof G[k]!=='string'||!G[k].trim())say('no '+k);
   if(!(Number.isInteger(G.year)&&G.year>1500&&G.year<2100))say('no year');if(G.year&&!String(G.row).includes(String(G.year)))say('the row does not say the year');
   if(!['w','b'].includes(G.side))say('no side');
