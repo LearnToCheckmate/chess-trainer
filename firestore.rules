@@ -353,7 +353,7 @@ service cloud.firestore {
       function roundOver(o, n) {
         let c = o.ids.size();
         let m = c % 2 == 0 ? c - 1 : c;
-        let x = (o.round - 1) * ((m + 1) / 2) % m;
+        let x = (o.round - 1) * int((m + 1) / 2) % m;
         return pairOver(n, c, m, x, 0) && pairOver(n, c, m, x, 1) && pairOver(n, c, m, x, 2) && pairOver(n, c, m, x, 3)
           && (o.round < m ? n.round == o.round + 1 && n.roundAt == request.time && n.status == 'live' && !('endedAt' in n)
                           : n.round == o.round && n.roundAt == o.roundAt && n.status == 'over' && n.endedAt == request.time);

@@ -19,6 +19,7 @@
 // math.floor/ceil/abs, request.time toMillis() year() month() day(). A word it does not know STOPS IT with the line's number: it never guesses.
 // A FIELD THAT IS NOT THERE IS AN ERROR, and an error refuses. Whether a true on the other side of || saves it is said in two ways by people who use it, so every request
 // is answered both ways: ok is the strict answer (an error refuses at once), lenient the other. A gate asks that the two agree, so none of our rules stands on that point.
+// The same with a division of two whole numbers [PL19]: strict keeps the whole part, lenient the fraction.
 // looks: how many documents get() and exists() read; the service allows ten for one request. steps: how many expressions were worked out (every one but a plain name or value); the service stops at 1000, by a
 // count of its own that is not told, so a gate keeps well under it. X.mostSteps, X.mostOf: the largest seen through forBridge, X.last: the last answer whole, X.read: every document looked at so far (the service bills them). [PL19]
 // A QUERY (X.list) IS ALLOWED ONLY WHEN WHAT IT ASKS FOR PROVES THE RULE, as the service has it ("rules are not filters"): the list lines are asked about a document that has the
@@ -96,7 +97,7 @@ function load(src){const top=parse(src);
           if(!err&&l===stop)return stop;const r=yes(run(e.r,S));if(err&&r!==stop)throw err;return r;}
       const a=run(e.l,S),b=run(e.r,S);if(op==='==')return eq(a,b);if(op==='!=')return !eq(a,b);if(op==='in'){if(Array.isArray(b))return b.some(x=>eq(x,a));if(b instanceof RSet)return b.a.some(x=>eq(x,a));if(isMap(b))return has(b,a);return no('in of no list');}
       if(op==='+'&&typeof a==='string'&&typeof b==='string')return a+b;if(typeof a==='string'&&typeof b==='string'&&'<=>='.indexOf(op)>=0)return op==='<'?a<b:op==='<='?a<=b:op==='>'?a>b:a>=b;
-      if(typeof a!=='number'||typeof b!=='number')no(op+' of two values that are no numbers');switch(op){case '<':return a<b;case '<=':return a<=b;case '>':return a>b;case '>=':return a>=b;case '+':return a+b;case '-':return a-b;case '*':return a*b;case '%':return b?a%b:no('% 0');case '/':return b?(Number.isInteger(a)&&Number.isInteger(b)?Math.trunc(a/b):a/b):no('/ 0');}}}
+      if(typeof a!=='number'||typeof b!=='number')no(op+' of two values that are no numbers');switch(op){case '<':return a<b;case '<=':return a<=b;case '>':return a>b;case '>=':return a>=b;case '+':return a+b;case '-':return a-b;case '*':return a*b;case '%':return b?a%b:no('% 0');case '/':return b?(!X.lenient&&Number.isInteger(a)&&Number.isInteger(b)?Math.trunc(a/b):a/b):no('/ 0');}}}
     throw new Error('rules.js: '+e.t);}
   // every allow line that speaks for this path, with the names its path gives
   const lines=(B,seg,S,out)=>{const vars={};let i=0;for(const s of B.pat){if(s.all){vars[s.v]=seg.slice(i).join('/');i=seg.length;break;}if(i>=seg.length)return;if(s.s!==undefined){if(s.s!==seg[i])return;}else vars[s.v]=seg[i];i++;}
