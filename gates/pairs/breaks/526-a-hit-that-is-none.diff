@@ -1,11 +1,9 @@
 diff --git a/lessons.js b/lessons.js
-index 5628d316..fa915471 100644
+index bc84951..35e40f0 100644
 --- a/lessons.js
 +++ b/lessons.js
-@@ -1420,5 +1420,5 @@ const MORE=[
-     line:["e4","e6","d4","d5","e5","c5","c3","Nc6","Nf3","Qb6","Bd3","cxd4","cxd4","Bd7","O-O","Nxd4","Nxd4","Qxd4","Nc3"],
-     idea:"The Milner-Barry: in the French Advance, White offers the d4 pawn to open lines against Black's cramped, light-square-weak camp and to chase the queen. Roughly equal with accurate defense, but genuinely dangerous over the board.",
+@@ -1397,3 +1397,3 @@ const MORE=[
+     idea:"The Milner-Barry: in the French Advance, White offers the d4 pawn to open lines against Black's cramped, light-square-weak camp and to chase the queen. Black is a little better with accurate defense, but it is genuinely dangerous over the board.",
 -    notes:["Claim the center and open lines for the pieces.","Black prepares ...d5 to hit e4.","Build the big pawn center.","Challenge the center at once.","Lock the chain and grab space; the Advance Variation.","Chip at the base of the chain.","Prop up d4 so the center holds.","Add a second attacker to d4.","Defend d4 and develop toward the kingside.","Hit d4 a third time and pressure b2.","The gambit: give up d4 and aim the bishop at h7 and the light squares.","Black grabs the offered pawn.","Recapture and keep a mobile center.","Prepare to round up the d4 pawn cleanly.","Tuck the king away before the storm.","Black wins the pawn.","Recapture with the knight.","The queen takes the knight back and sits in the middle, a pawn up.","Develop, heading for Nb5 to hit the queen. White has a lead in development and open lines for the pawn."],
 +    notes:["Claim the center and open lines for the pieces.","Black prepares ...d5 to hit e4.","Build the big pawn center.","Challenge the center at once.","Lock the chain and grab space; the Advance Variation.","Chip at the base of the chain.","Prop up d4 so the center holds.","Add a second attacker to d4.","Defend d4 and develop toward the kingside.","Hit d4 a third time and pressure b2.","The gambit: give up d4 and aim the bishop at h7 and the light squares.","Black grabs the offered pawn.","Recapture and keep a mobile center.","Prepare to round up the d4 pawn cleanly.","Tuck the king away before the storm.","Black wins the pawn.","Recapture with the knight.","The queen takes the knight back and sits in the middle, a pawn up.","Develop with tempo, hitting the queen and heading for Nb5. White has a lead in development and open lines for the pawn."],
      plans:"Use your lead in development: Nb5 hits the queen, and if Black stops it with …a6, guard e5 with Qe2 and bring a rook to the open c-file. His king is still in the middle." },
-   { name:"Portuguese Gambit", eco:"B01", side:"b", cat:"⚔️ Gambits as Black",

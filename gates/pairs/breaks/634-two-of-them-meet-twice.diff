@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..b92b49b4 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -323,5 +323,5 @@ const TOUR_STALE_MS=12*3600000;   // a round that opened so long ago: they have
+ const tourLast=(n)=>n%2?n:n-1;   // how many rounds it takes
+ const tourWhite=(a,b,n)=>{const z=n-1;if(n%2===0&&(a===z||b===z)){const x=a===z?b:a;return x<n/2?x:z;}return (a+b)%2?Math.min(a,b):Math.max(a,b);};
+-const tourPairs=(n,r)=>{const m=tourLast(n),x=(r-1)*((m+1)/2)%m,out=[],put=(a,b)=>{const w=tourWhite(a,b,n);out.push([w,w===a?b:a]);};if(n%2===0)put(x,n-1);for(let i=1;i<=(m-1)/2;i++)put((x+i)%m,(x-i+m)%m);return out;};   // [White, Black] as places in the list
++const tourPairs=(n,r)=>{const m=tourLast(n),x=(r-1)*((m-1)/2)%m,out=[],put=(a,b)=>{const w=tourWhite(a,b,n);out.push([w,w===a?b:a]);};if(n%2===0)put(x,n-1);for(let i=1;i<=(m-1)/2;i++)put((x+i)%m,(x-i+m)%m);return out;};   // [White, Black] as places in the list
+ const tourBye=(n,r)=>n%2?(r-1)*((n+1)/2)%n:-1;   // who has no game in a round of an odd number
+ const tourKey=(p)=>''+p[0]+p[1];

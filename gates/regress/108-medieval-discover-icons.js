@@ -25,7 +25,7 @@ const read=(b)=>b.page.evaluate((LABELS)=>{const out=[];for(const lab of LABELS)
 L.run(async()=>{
   for(const geo of ['kunal761','se']){
     for(const [id,skin,name] of [['TC-LS-061a','2','Medieval'],['TC-LS-061b','1','Classic'],['TC-LS-061c','0','Playful']]){
-      const b=await L.launch(L.geoOpts({geo,name:'disc-'+name+'-'+geo,pro:true,store:{ct_skin:skin}}));   /* #550 SEC-01: Pro through the subscription stand-in, ct_pro is gone */await b.open();
+      const b=await L.launch(L.geoOpts({geo,name:'disc-'+name+'-'+geo,pro:true,store:{ct_skin:skin}}));   /* #550 SEC-01: Pro through the subscription stand-in, ct_pro is gone */await b.ctx.route(/\/icons\//,r=>r.abort());   /* RE-KEYED batch 18 HM28 (his answer to question 333, 24 Dec 2026): his carved icons stand on Discover in every style (gate 632, TC-HM28l). What each style drew is what stands there where a picture does not come, so it is read with his pictures refused */await b.open();
       let ok=true;try{await D.states['discover'](b);await b.settle(1200);}catch(e){ok=false;}
       const t=ok?await read(b):[];
       L.say(t.length===7&&t.every(Boolean),geo+' '+name+': '+id+' DENOMINATOR the seven Discover tiles were found by their labels',t);

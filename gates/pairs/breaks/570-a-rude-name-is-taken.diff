@@ -1,0 +1,14 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..479d3bdc 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1764,3 +1764,3 @@ function useTour(user,netOn,ARef){
+   const takeBack=(d)=>{const go=async()=>C().tourLeave(d.id);go().catch(()=>{if(d.p)d.p.then(go).catch(()=>{});});};
+-  const make=async()=>{const c=C(),nm=tourName.replace(/\s+/g,' ').trim();if(!c||!uid)return;if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}if(inId){setTourMsg('You are in a tournament already. Leave it first.');return;}if(ARef.current.needNet('tourney',make))return;
++  const make=async()=>{const c=C(),nm=tourName.replace(/\s+/g,' ').trim();if(!c||!uid)return;if(!nm){setTourMsg('Give it a name.');return;}if(inId){setTourMsg('You are in a tournament already. Leave it first.');return;}if(ARef.current.needNet('tourney',make))return;
+     /* SS7 (gate 513 TC-WB12z): ONE TOURNAMENT, HOWEVER OFTEN HE TAPS CREATE. It has its ID before the first try, so the next try writes the same one; when he has left the form before it arrived, it is taken back.
+@@ -17433,3 +17433,3 @@ function AppMain(){
+   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
+-    const h=handleNorm(want);if(!h||rudeWord(h)){setHandleErr({msg:h?RUDE_NAME:HANDLE_RULE});return;}
++    const h=handleNorm(want);if(!h){setHandleErr({msg:HANDLE_RULE});return;}
+     if(h===myHandle){setHandleEdit(null);setHandleErr(null);return;}

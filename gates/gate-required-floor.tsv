@@ -432,3 +432,6 @@
 539	538	raise	2026-12-25	557	build__1797783639411	HM26 (batch 18): a player reports a problem from every menu and from Home; the picture of the screen, the move and the position go along, and a note waits while there is no connection	-	243b6f6902d8
 540	539	raise	2026-12-25	557	build__1797783639411	HM27 (batch 18): the list of the notes players send, for his account alone, and the server function every note goes through	-	9690317708f3
 541	540	raise	2026-12-25	557	build__1797783639411	WB14 (batch 18): his own picture is the icon in every size, made by one script from one file	-	3ab1063dda75
+542	541	raise	2026-12-25	557	build__1797783639411	HM28 (batch 18): his carved pictures on every screen that had a sign, as files of their own that load behind the app	-	3bf929df9551
+543	542	raise	2026-12-25	557	build__1797783639411	WB17 (batch 18): the website's front page opens with his own picture of the fort and the elephant, in the colors of the app icon	-	a787737a7511
+544	543	raise	2026-12-25	557	build__1797783639411	PL19 (batch 18): a tournament that works - everybody plays everybody, the rounds and the table follow by themselves, a player who does not come loses his game	-	828ac91f07f4

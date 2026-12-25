@@ -2,39 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1200">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title data-app="{name}: the picture a shared link shows">Chess Sidekick: the picture a shared link shows</title>
-<!-- THE PICTURE A SHARED LINK SHOWS [WB1 and WB10, batch 18 #557]. og-card.png at the root is a picture of this page, 1200 by 630, taken by: node gates/draw-share-picture.js
-     It is what a phone shows when somebody shares the app's address. Its look is the front page's (his answer 298 A: dark, the app in front) and its headline is the one the
-     stores and the front page show (his answer 297 A). The name and the address come from app-settings.json through the marks (gates/app-settings.js): change them there,
-     build, and draw the picture again. The app's own screen in it is site/pics/review.webp, which site/pictures.js makes from an example game.
-     The picture remembers which page and which screen it was drawn from, and gate 516 goes red when either is newer than the picture. -->
+<!-- THE TWO PICTURES THAT CARRY THE APP'S NAME [WB1 and WB10; WB17, batch 18 #557, B58]: og-card.jpg at the root, which a phone shows when somebody shares the app's address
+     (1200 by 630: node gates/draw-share-picture.js), and Google Play's banner (1024 by 500: node store/pictures.js, the set banner). BOTH AT ONCE, after a new name:
+         bash gates/build.sh '#NNN' && node store/pictures.js --set banner,share
+     Both are his own picture of question 335, a fort at sunset and an elephant on a chessboard (pics/top-wide.webp, the front page's), cut to the size of the window this page
+     is opened in, with the dark from the left, the name and one line. The name comes from app-settings.json through the mark (gates/app-settings.js) and the line is the
+     front page's headline: gate 523 compares the two. No address stands in it: every message app writes the address under the picture by itself, and the one in the very first
+     picture belonged to somebody else. og-card.jpg remembers which page and which picture it was drawn from, and gate 516 goes red when either is newer. -->
 <style>
-html,body{margin:0;background:#0b1322}
-#card{position:relative;width:1200px;height:630px;overflow:hidden;color:#f3f7fb;background:radial-gradient(70% 95% at 76% 50%,#2a4d74 0,#172b47 48%,#0b1322 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+html,body{margin:0;background:#0a0605}
+#card{position:relative;width:100vw;height:100vh;overflow:hidden;color:#faf4ea;background:#0a0605;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
 #card>*{position:absolute}
-.floor{left:-30%;right:-30%;bottom:0;height:250px;background:repeating-conic-gradient(#25405f 0 25%,#142640 0 50%) 50% 0/230px 230px;transform:perspective(620px) rotateX(64deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
-.knight{right:-36px;bottom:-12px;width:330px}.knight svg{display:block;width:100%;height:auto}
-.phone{right:112px;top:60px;width:296px;padding-top:14px;border-radius:44px;border:9px solid #04080f;background:#04080f;box-shadow:0 0 0 1.5px #5d83a8,0 0 90px rgba(120,180,235,.3);overflow:hidden}
-.phone img{display:block;width:100%;height:auto}
-.name{left:64px;top:56px;width:690px;white-space:nowrap;font-size:32px;font-weight:800}
-h1{left:64px;top:182px;margin:0;white-space:nowrap;font-size:84px;line-height:1.05;font-weight:800;letter-spacing:-.028em}
-.at{left:64px;bottom:56px;width:690px;white-space:nowrap;font-size:27px;color:#b9c9d9}
+.art{inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 46%}
+.veil{inset:0;background:linear-gradient(90deg,rgba(10,6,5,.88),rgba(10,6,5,.72) 28%,rgba(10,6,5,.42) 44%,rgba(10,6,5,0) 61%)}
+.name{left:5.4vw;top:8.6vh;max-width:50vw;white-space:nowrap;font-size:2.75vw;font-weight:800}
+h1{left:5.4vw;top:50%;transform:translateY(-46%);margin:0;white-space:nowrap;font-size:5.8vw;line-height:1.06;font-weight:800;letter-spacing:-.028em}
 </style>
 </head>
 <body>
 <div id="card">
-<div class="floor"></div>
-<span class="knight"><svg viewBox="0 0 240 240"><path d="M66 188C66 160 104 150 110 118C100 127 90 130 80 129C75 137 65 142 54 137C45 133 36 127 36 116C36 105 46 98 53 88C61 76 67 60 82 50C83 38 88 26 98 14C103 22 107 32 108 42C152 42 184 82 182 136C182 156 176 174 168 188Z" fill="#33557c"/><path d="M108 42C152 42 184 82 182 136C182 156 176 174 168 188L130 188C152 162 156 126 142 92C134 72 121 54 108 42Z" fill="#213d5e"/><path d="M108 42C152 42 184 82 182 136C182 156 176 174 168 188L153 188C170 158 172 118 156 88C145 67 128 50 108 42Z" fill="#172d48"/><path d="M110 118C114 107 112 97 107 91C116 95 124 108 119 124C112 148 83 160 75 188L66 188C66 160 104 150 110 118Z" fill="#2a4a6e"/><path d="M98 14C103 22 107 32 108 42C104 44 99 47 96 50C95 38 96 26 98 14Z" fill="#213d5e"/><path d="M76 81C80 74 88 73 94 76C92 83 83 86 76 81Z" fill="#0a1526"/><path d="M47 110C50 107 54 109 53 114C50 116 46 114 47 110Z" fill="#0a1526"/><path d="M57 134C62 132 67 129 71 125" fill="none" stroke="#0a1526" stroke-width="2.4" stroke-linecap="round"/><path d="M62 188L172 188C178 188 182 192 182 196C182 201 178 204 172 204L62 204C56 204 52 201 52 196C52 192 56 188 62 188Z" fill="#33557c"/><path d="M130 188L172 188C178 188 182 192 182 196C182 201 178 204 172 204L124 204C130 199 132 194 130 188Z" fill="#213d5e"/><path d="M66 204L168 204C186 206 198 212 200 224L36 224C38 212 48 206 66 204Z" fill="#33557c"/><path d="M128 204L168 204C186 206 198 212 200 224L120 224C128 218 131 212 128 204Z" fill="#213d5e"/><path d="M54 137C45 133 36 127 36 116C36 105 46 98 53 88C61 76 67 60 82 50C83 38 88 26 98 14" fill="none" stroke="#9ecbf0" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></svg></span>
-<span class="phone"><img src="pics/review.webp" width="560" height="1213" alt=""></span>
+<img class="art" src="pics/top-wide.webp" width="1672" height="941" alt="">
+<div class="veil"></div>
 <div class="name" data-app="name">Chess Sidekick</div>
 <h1>Learn chess.<br>Understand why.</h1>
-<div class="at" data-app="host">learntocheckmate.github.io/chess-trainer</div>
 </div>
 <script>
-/* a longer name or address is drawn smaller, until it ends left of the phone */
-(function(){for(const e of document.querySelectorAll('.name,.at')){let s=parseFloat(getComputedStyle(e).fontSize);while(s>14&&e.scrollWidth>e.clientWidth){s-=1;e.style.fontSize=s+'px';}}})();
+/* a longer name is drawn smaller, until it ends well left of the elephant */
+(function(){const e=document.querySelector('.name');let s=parseFloat(getComputedStyle(e).fontSize);while(s>14&&e.scrollWidth>e.clientWidth){s-=1;e.style.fontSize=s+'px';}})();
 </script>
 </body>
 </html>

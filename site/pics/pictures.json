@@ -12,14 +12,14 @@
  },
  "review": {
   "file": "pics/review.webp",
-  "md5": "9adfc0cb1537a27e2d146ab885bd85a1",
-  "bytes": 44176,
+  "md5": "ae3c21e27ef276f29b38ac0d8f7d0f1b",
+  "bytes": 38652,
   "w": 560,
-  "h": 1213,
+  "h": 971,
   "quality": 0.82,
   "build": "#557",
-  "bundle": "242002eaaddd",
-  "words": "Game review ⋯ ☰ . c3 g6 ?! 5 . xe5 !! xd1 ?? 6 . why ♚ Sam +1.7 6 5 4 3 b f g Brilliant !! ♔ Robin + 1 Black's best 3 1 dxe5 +1.7 2 Be6 +1.9 3 d5 +2.8"
+  "bundle": "fbd9835caae9",
+  "words": "Game review ⋯ ☰ . c3 g6 ?! 5 . xe5 !! xd1 ?? 6 . why ♚ Sam +1.7 6 5 4 3 b f g Brilliant !! ♔ Robin + 1"
  },
  "puzzle": {
   "file": "pics/puzzle.webp",
@@ -53,5 +53,23 @@
   "build": "#557",
   "bundle": "242002eaaddd",
   "words": "🏠 Play The knight on f6 attacks your pawn on e4. ☰ +1.1 Pip 500 6 5 4 3 MOVES 1 . e4 c6 2 . f3 f6"
+ },
+ "top-wide": {
+  "file": "pics/top-wide.webp",
+  "md5": "0812bf2453d26dd36dc04f86d67fb8ba",
+  "bytes": 118586,
+  "w": 1672,
+  "h": 941,
+  "his": "question 335, 24 Dec 2026",
+  "shows": "a fort at sunset and an elephant on a chessboard"
+ },
+ "top-phone": {
+  "file": "pics/top-phone.webp",
+  "md5": "9d48fa310dc9472eeba051a355598276",
+  "bytes": 53926,
+  "w": 792,
+  "h": 881,
+  "his": "question 335, 24 Dec 2026",
+  "shows": "a fort at sunset and an elephant on a chessboard"
  }
 }

@@ -1,0 +1,7 @@
+diff --git a/site/index.html b/site/index.html
+--- a/site/index.html
++++ b/site/index.html
+@@ -121,3 +121,2 @@
+ <li><b>Twelve great games</b> Play through them yourself and find the winner's moves.</li>
+-<li><b>Trouble spots</b> The openings that cost you the most, found in your own games, with practice.</li>
+ <li><b>A board in a book or on a screen</b> Take a photo and play on from there.</li>

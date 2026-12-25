@@ -1,13 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index f3e4bf5..b07c860 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -1373,7 +1373,7 @@ const RUDE_AS={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','
- function rudeWord(text){const flat=String(text||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-   const toks=flat.split(/[^a-z0-9@$!]+/).map(w=>w.replace(/^!+|!+$/g,'')).filter(Boolean),all=[];let run='';
+@@ -1544,3 +1544,3 @@
    for(const w of toks.concat('')){if(w.length===1){run+=w;continue;}if(run.length>2)all.push(run);run='';if(w)all.push(w);}   // f u c k is one word
 -  for(const w of all)for(const x of [w,w.replace(/[013457@$!]/g,c=>RUDE_AS[c])])for(const y of [x,x.replace(/(.)\1{2,}/g,'$1$1'),x.replace(/(.)\1{2,}/g,'$1')])if(RUDE_WORDS.has(y)||y.indexOf(RUDE_IN)>=0||RUDE_START.some(s=>y.indexOf(s)===0))return w;
 +  for(const w of all)for(const x of [w,w.replace(/[013457@$!]/g,c=>RUDE_AS[c])])for(const y of [x,x.replace(/(.)\1{2,}/g,'$1$1'),x.replace(/(.)\1{2,}/g,'$1')])if([...RUDE_WORDS].some(r=>y.indexOf(r)>=0)||y.indexOf(RUDE_IN)>=0||RUDE_START.some(s=>y.indexOf(s)===0))return w;
    const line=' '+toks.join(' ')+' ';for(const s of RUDE_SAYINGS)if(line.indexOf(' '+s+' ')>=0)return s;return '';}
- /* HIS BLOCKS, as this device has them: ct_blocks, {account: {n: the name he knew, at, up: 1 once his account has it}}. They count here at once, without a connection too, and also before the
-    rules that hold them for everybody are published. blocksJoin: the account's own list (there) is his; one that had arrived and is not there any more was taken back on his other phone; one

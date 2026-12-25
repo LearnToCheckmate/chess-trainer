@@ -1,0 +1,7 @@
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -4508,3 +4508,3 @@
+   if(r&&ctx&&!ctx.engRep&&!ctx.next&&!ctx.nextPly&&sayBare(r.line)){const c2={...ctx,engRep:true},q=reviewText0(a,c2);if(q&&!sayBare(q.line)){r=q;ctx=c2;}}   /* the last move there is (rtRep) */
+-  if(r&&!(ctx&&ctx.bare)&&r.more&&r.line&&r.line.length>w-14){const r2=reviewText0(a,{...ctx,maxw:w-14});if(r2)return {...r2,more:r2.more||r.more};}return r;}
++  if(r&&r.more&&r.line&&r.line.length>w-14){const r2=reviewText0(a,{...ctx,maxw:w-14});if(r2)return {...r2,more:r2.more||r.more};}return r;}
+ function reviewText0(a,ctx){

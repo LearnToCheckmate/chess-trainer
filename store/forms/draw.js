@@ -8,9 +8,9 @@
 //   DRAW THEM ALL AGAIN ON THE LAST TREE BEFORE THE APP GOES TO A STORE, and look at each: a screen that changed since is wrong here and nothing else says so.
 // batch 18 SC4: scanning a board and Ask why are drawn for the developer's own account alone, so no reviewer can reach them and they have no picture here any more.
 //
-// The real app at 375x761, signed in on a stand-in for the cloud: no live service is asked for anything. Robin, Alex, Sam and Noor are invented, and so is the address.
+// The real app at 375x761, signed in on a stand-in for the cloud: no live service is asked for anything. Robin, Alex, Sam, Noor, Rosa, Pip and Lee are invented, and so is the address.
 'use strict';
-const fs=require('fs'),path=require('path');const G=path.join(__dirname,'..','..','gates');const L=require(path.join(G,'lib')),inTime=require(path.join(G,'drive','in-time'));
+const fs=require('fs'),path=require('path');const G=path.join(__dirname,'..','..','gates');const L=require(path.join(G,'lib')),inTime=require(path.join(G,'drive','in-time')),T=require(path.join(G,'drive','tour'));   // T: the made-up tournaments (PL19)
 const OUT=process.env.CT_DRAW_OUT||path.join(__dirname,'pics');const ALL=['online-start','online-game','chat','friends','nearby','tournaments','account'];
 const WHICH=process.argv[2]?process.argv[2].split(','):ALL;const want=(n)=>WHICH.includes(n);const STORE={ct_pool:'3',ct_welcome:'1',ct_demodone:'1'};
 const STUB=()=>{
@@ -24,7 +24,6 @@ const STUB=()=>{
     blocksWatch(cb){return later(cb,[]);},   /* ON8: he has blocked nobody */
     handleMine:async()=>'robin_r',handlesOf:async()=>({'u-alex':'alex_plays','u-sam':'samknight','u-noor':'noor64'}),handleClaim:async(h)=>h,
     nearbyJoin:async()=>true,nearbyLeave:async()=>{},nearbyList(g,cb){return later(cb,[{uid:'u-sam',name:'Sam',geo:g,at:now-36e5},{uid:'u-noor',name:'Noor',geo:g,at:now-864e5}]);},
-    tourList(cb){return later(cb,[{id:'t1',name:'Friday blitz',format:'roundrobin',tc:{init:300,inc:3},startAt:now+36e5,status:'upcoming',host:'u-alex',players:[{uid:'u-alex',name:'Alex'},{uid:'u-sam',name:'Sam'},{uid:'u-me',name:'Robin'}]},{id:'t2',name:'Sunday knockout',format:'knockout',tc:{init:600,inc:0},startAt:now+2*864e5,status:'upcoming',host:'u-noor',players:[{uid:'u-noor',name:'Noor'},{uid:'u-alex',name:'Alex'}]}]);},tourWatch(){return ()=>{};},
     };
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
@@ -32,7 +31,7 @@ const STUB=()=>{
 const shot=async(b,name)=>{const cdp=await b.ctx.newCDPSession(b.page);const r=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:84,clip:{x:0,y:0,width:375,height:761,scale:2}});await cdp.detach();fs.mkdirSync(OUT,{recursive:true});const buf=Buffer.from(r.data,'base64');fs.writeFileSync(path.join(OUT,name+'.jpg'),buf);
   const t=await b.page.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').length);L.say(buf.length>20000&&t>50&&!b.errs.length,'WB9-draw '+name+': drawn, '+Math.round(buf.length/1024)+' KB, no page error',b.errs.slice(0,2));};
 const press=(b,re)=>b.page.evaluate((src)=>{const re=new RegExp(src);const e=[...document.querySelectorAll('button')].find(x=>{const q=x.getBoundingClientRect();return re.test(x.innerText.trim())&&q.width>1&&q.height>1;});if(!e)return false;e.scrollIntoView({block:'center'});e.click();return true;},re.source);
-const start=async(name,url)=>{inTime(name+'.jpg');const b=await L.launch({geo:'kunal761',name:'wb9-'+name,dev:false,store:STORE});await b.ctx.addInitScript(STUB);await b.open(url);await b.settle(400);return b;};
+const start=async(name,url)=>{inTime(name+'.jpg');const b=await L.launch({geo:'kunal761',name:'wb9-'+name,dev:false,store:STORE});await b.ctx.addInitScript(STUB);await b.ctx.addInitScript({content:'('+T.put+')({uid:"u-me",name:"Robin"});'});await b.open(url);await b.settle(400);return b;};
 const setup=async(b)=>{await b.tile('Play');await b.settle(500);};
 module.exports={ALL};
 if(require.main===module)L.run(async()=>{

@@ -105,7 +105,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // RV69 (batch 18, B8): the words of the summary second box, part of Coach s take now, and the take as the summary prints it, so gates 169 and 201 run them in node (no apostrophe here, gate 79 X1)
   'coachTake',
   // RV85 (batch 18, B12): the three parts of Coach s take - the slips with the reasons the review gives them, what one cost, the best moment of a won game, what the slips had in common and the one thing to do (gate 565; no apostrophe here, gate 79 X1)
-  'TAKE_TIMES','takeTimes','takeSan','takeSlip','takeSlips','takeCross','takeSum','takeNames','takeLine','takeLost','takeWide','takeFits','takePick','takeCost','takeBest','takeCommon','TAKE_DO','takeDo','takeStale','takeParts',
+  'TAKE_TIMES','takeTimes','takeSan','takeSlip','takeSlips','takeCross','takeSum','takeNames','takeLine','takeOwed','takeDid','rtRep','sayBare','takeLost','takeWide','takeFits','takePick','takeCost','takeBest','takeCommon','TAKE_DO','takeDo','takeStale','takeHow','takeEnd','takeParts',
   // DR1 (batch 17, B4): the version-2 re-key of a version-1 card, which typeMistakes now calls, so gate 347 TC-R556dr runs it in node
   'MISTAKE_V1_DEF','mistakeMigrate','mistakeMigrateList',
   // DR7 (batch 18, B8): when a saved mistake is dealt again after a right answer, so gate 464 runs the shipped rule in node (no apostrophe here, gate 79 X1)
@@ -168,7 +168,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 LY41 (gate 604): a piece style that is gone is Classic - the rule, and what the start does to a store that still names it (no apostrophe here, gate 79 X1)
   'pieceOf','pieceGone',
   // batch 18, the final read AO-E and AO-Q (gate 622): an online game as one phone counts it - the flag, the end of a position, a move as the fields of the record, and the hand that knows whose clock runs since when, so the gate plays both phones with the shipped functions (no apostrophe here, gate 79 X1)
-  'FLAG_GRACE_MS','ctOffline','flagEnd','onlineFlagEnd','onlineOut','onlineClocked','onlineAt','onlineOver','onlineGameAt','onlinePush','ONLINE_LATE_MS','onlineHand','REMATCH_MS','onlineAsks','onlineCounts','onlineRatedKey','onlineBack','onlineEndSay','onlineTakeBack','tourDraw','tourRounds',
+  'FLAG_GRACE_MS','ctOffline','flagEnd','onlineFlagEnd','onlineOut','onlineClocked','onlineAt','onlineOver','onlineGameAt','onlinePush','ONLINE_LATE_MS','onlineHand','REMATCH_MS','onlineAsks','onlineCounts','onlineRatedKey','onlineBack','onlineEndSay','onlineTakeBack','TOUR_MIN','TOUR_MAX','TOUR_COME_MS','TOUR_START_MS','TOUR_STALE_MS','tourLast','tourWhite','tourPairs','tourBye','tourKey','tourOfGame','tourRes','TOUR_PTS','tourPoints','tourRoundNow','tourTable','tourWinners','tourStale','tourMayStart','tourMe','tourTime','tourSay','tourStep','tourLong','tourAbsent','TOUR_GUESS','tourDue','tourHand',
   // batch 18 LS45 (gate 610): the great games - a game played out, what the bubble says before and after each move to find and at the end, the right end of a row, and where he is in each game (no apostrophe here, gate 79 X1)
   'greatList','GREAT_LONG','greatWalk','greatMove','greatWho','greatAsk','greatOk','greatSaid','greatThen','greatFast','greatFound','greatEndTxt','greatRowTxt','greatWorkTidy','greatWorkJoin'];
 
