@@ -12001,12 +12001,14 @@ function sayPlace(box,self,long){const B=box.getBoundingClientRect(),w=B.width,h
     if(p.closest('.ct-hasmore,.ct-hasless')&&!n.nextSibling&&R.length){const m=R[R.length-1];put({left:m.right,right:m.right+54,top:m.top,bottom:m.bottom},inS,true);}}   /* the word more and its arrow, which no text holds */
   for(const e of box.querySelectorAll('[data-san-piece],[data-aloud],.ct-lnmore,.ct-lnless'))if(not(e)&&seen(e))put(e.getBoundingClientRect(),!!sc&&sc.contains(e),e.hasAttribute('data-san-piece'));
   if(!line)return null;const I=SAY_IC/2,T=SAY_BOX,V8=SAY_IC*0.4/* of the 20 the drawing fills 16 in height */,low=box.getAttribute('data-mvb')==='up'||box.querySelector('[data-ct="lesson-bubble-tail"]:not([data-side])')?7:0;
-  const over=(q,x,y,m)=>{const v=m>5?V8+3:V8;return q[0]<x+I+m&&q[2]>x-I-m&&q[1]<y+v&&q[3]>y-v;},free=(x,y,m)=>x-I>=2&&x+I<=w-3&&y-V8>=1&&y+V8<=h-1&&!W.some(q=>over(q,x,y,m))&&!stops.some(q=>(!close||q!==close.q)&&over(q,x,y,m));
+  const P=[[6,13,13],[5,11,11],[4,8,9]];   // how far the drawing keeps from the words, at its sides and above and below, and the disc it is lit on there
+  const over=(q,x,y,p)=>q[0]<x+I+p[0]&&q[2]>x-I-p[0]&&q[1]<y+p[1]&&q[3]>y-p[1],free=(x,y,p)=>x-I>=2&&x+I<=w-3&&y-V8>=1&&y+V8<=h-1&&!W.some(q=>over(q,x,y,p))&&!stops.some(q=>(!close||q!==close.q)&&over(q,x,y,p));
   const hold=(x,y)=>{let best=null,d0=1e9;for(let l=Math.ceil(x+I+1-T);l<=x-I-1;l++)for(let t=Math.ceil(y+I-T);t<=y-I;t++){if(l<0||l+T>w||t<0||t+T>h+low||stops.some(q=>q[0]<l+T-0.25&&q[2]>l+0.25&&q[1]<t+T-0.25&&q[3]>t+0.25))continue;const d=Math.abs(l+T/2-x)+Math.abs(t+T/2-y);if(d<d0){d0=d;best=[l,t];}}return best;};
-  const row=(y,x1,x0,at,m)=>{for(let x=x1;x>=x0;x-=2){if(!free(x,y,m))continue;const c=hold(x,y);if(c)return {l:c[0],t:c[1],x:x-c[0],y:y-c[1],r:Math.max(9,Math.min(m>5?13:11,h-y,y))/* the disc it is lit on */,at};}return null;};
+  const row=(y,x1,x0,at,p)=>{for(let x=x1;x>=x0;x-=2){if(!free(x,y,p))continue;const c=hold(x,y);if(c)return {l:c[0],t:c[1],x:x-c[0],y:y-c[1],r:Math.max(9,Math.min(p[2],h-y,y)),at};}return null;};
   const top=close?close.y:Math.min(...W.map(q=>(q[1]+q[3])/2)),x1=close?close.q[0]-13:w-18,R=w-18,half=w*0.45,mid=(line[1]+line[3])/2,rest=[...new Set(ys.map(y=>Math.round(y)))].sort((a,b)=>b-a);
-  for(const m of [6,4]){const p=row(top,x1,w*0.3,'head',m)||(h-line[3]>=SAY_IC?row(h-I-3,R,half,'foot',m):null)||row(Math.min(h-I-1,mid),R,half,'foot',m)||row(h-I+1,R,half,'foot',m);if(p)return p;}
-  for(const y of rest){const p=row(y,R,half,'line',5);if(p)return p;}return null;}
+  const strip=h-line[3],head=(p)=>row(top,x1,w*0.3,'head',p),foot=(p)=>(strip>=32?row(h-18,R-2,half,'foot',p):null)||row(Math.min(h-I-1,mid),R,half,'foot',p)||(strip>=SAY_IC?row(h-I-3,R,half,'foot',p):null)||row(h-I+1,R,half,'foot',p);
+  const p=head(P[0])||head(P[1])||foot(P[0])||foot(P[1])||head(P[2])||foot(P[2]);if(p)return p;
+  for(const y of rest){const q=row(y,R,half,'line',P[2]);if(q)return q;}return null;}
 /* THE SPEAKER. A bubble draws it as its last thing: <CoachSay/>; it finds the bubble it stands in by itself */
 const CoachSay=()=>voiceLive()?<SaySpot/>:null;
 const SayIcon=()=>(<svg data-ct="say-ic" viewBox="0 0 24 24" width={SAY_IC} height={SAY_IC} aria-hidden="true" style={{display:'block'}}><path d="M3.6 9.4v5.2h3.7l5 4.1V5.3l-5 4.1z" fill="currentColor" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><path d="M15.8 8.9a4.4 4.4 0 0 1 0 6.2M18.7 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round"/></svg>);

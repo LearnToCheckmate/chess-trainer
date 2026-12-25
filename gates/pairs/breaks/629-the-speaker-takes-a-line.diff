@@ -1,7 +1,7 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12037,7 +12037,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
+@@ -12039,7 +12039,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
    const tap=(e)=>{e.stopPropagation();const b=boxOf(),x=e.detail&&b?wordAt(b,e.clientX,e.clientY,'[data-word],[data-ct="say-ic"]'):null;
      if(x&&x.hasAttribute('data-word')){x.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:e.clientX,clientY:e.clientY}));return;}   /* a chess word keeps its own 44: of the two the nearer one takes the tap */
      clearTimeout(m.t);m.on=false;if(VOX.soon===m)VOX.soon=null;if(VOX.by===m){voxStop();return;}VOX.open=true;m.txt=bubbleWords(b);read(true);};
