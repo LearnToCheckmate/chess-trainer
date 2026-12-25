@@ -176,7 +176,7 @@ L.run(async()=>{
       /* #554 q19 C (65bdd101): on an upright phone the grade row (rev-move-line, with the N/M counter) and the explanation (rev-why, rev-why-txt) are drawn only in the grade sheet (chess.jsx _q19); opened for TC-R264d; the analysis board after it never draws it */
       await RV.goPly(b,20);const gs187=await gsOpen(RV,b);await b.settle(500);const before=await rd(b);const bd0=await b.board();
       L.say(gs187!==false,G+'TC-R264d PRECONDITION the grade sheet holding the best chip and the sentence is open where q19 C draws them there ('+gs187+')',{gs187});
-      let tapped=true;try{await b.tapCt('rev-best');}catch(e){tapped=false;}await b.settle(3500);const af=await rd(b);const bd1=await b.board();
+      /* batch 18 RV64: the words and the buttons under them are the scrolling body of the white bubble; Best stands under its fold at this move, so the bubble is scrolled to it, as a finger does (drive/review gradeTap). A tap where it was drawn hit the foot under the bubble, Back a move */let tapped=true;try{const w=await RV.gradeTap(b,'rev-best',300);if(w===false)tapped=false;}catch(e){tapped=false;}await b.settle(3500);const af=await rd(b);const bd1=await b.board();
       L.say(tapped&&before.say===null&&/slip/.test(before.txt||''),G+'TC-R264d PRECONDITION at ply 20 the row says the played move\'s sentence first and the best chip is there - "'+before.txt+'"');
       // the line on screen, replayed by this gate: the sentence's claims are checked against THAT line, not a stored string
       let chk={s:'',errs:['no line row']};const ml=/^best line (.+)$/.exec(af.bl||'');

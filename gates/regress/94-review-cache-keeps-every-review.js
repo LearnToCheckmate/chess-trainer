@@ -41,10 +41,12 @@ L.run(async()=>{
     const fill=await b.page.evaluate(()=>{const all={};const t=Date.now()-86400000*30;const pad='x'.repeat(150000);
       for(let i=0;i<20;i++)all['gseed'+i+'-40']={evW:new Array(41).fill(0.1),pad,at:t+i*1000};
       localStorage.setItem('ct_evalcache',JSON.stringify(all));
-      let fillLen=0;let step=1<<20;localStorage.setItem('ct_fill','');
-      while(step>=256){try{localStorage.setItem('ct_fill','f'.repeat(fillLen+step));fillLen+=step;}catch(e){step>>=1;}}
-      localStorage.setItem('ct_fill','f'.repeat(Math.max(0,fillLen-512)));
-      let refused=false;try{localStorage.setItem('ct_probe','p'.repeat(4096));localStorage.removeItem('ct_probe');}catch(e){refused=true;}
+      /* the browser's own setItem, out of a fresh frame: since RV71 the app makes room in ct_evalcache for any write that is refused, so a filler written through the page's one ate all 20 */
+      const fr=document.body.appendChild(document.createElement('iframe')),raw=fr.contentWindow.Storage.prototype.setItem,put=(k,v)=>raw.call(localStorage,k,v);
+      let fillLen=0;let step=1<<20;put('ct_fill','');
+      while(step>=256){try{put('ct_fill','f'.repeat(fillLen+step));fillLen+=step;}catch(e){step>>=1;}}
+      put('ct_fill','f'.repeat(Math.max(0,fillLen-512)));
+      let refused=false;try{put('ct_probe','p'.repeat(4096));localStorage.removeItem('ct_probe');}catch(e){refused=true;}fr.remove();
       return {fillLen,refused,cached:Object.keys(JSON.parse(localStorage.getItem('ct_evalcache'))).length};});
     L.say(fill.refused&&fill.cached===20,'TC-R182b DENOMINATOR the store is full before the review: 20 reviews of ~150KB cached (under the old cap of 24, so only the quota path can make room), filler '+fill.fillLen+' chars, and a 4KB write is refused',fill);
     let ok=true;try{await R.ensureReview(b,'opera');await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:120000});await b.settle(800);}catch(e){ok=false;L.say(false,'TC-R182b the Opera review reached its summary on a full store',String(e).slice(0,160));}

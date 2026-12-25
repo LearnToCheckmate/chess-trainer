@@ -531,7 +531,10 @@ async function blockHM(){
       let menuHit=null;if(m){const q=m.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);menuHit=h?((h===m||m.contains(h))?'top-menu':(h.getAttribute('data-ct')||h.tagName)):null;}
       const taken=[...document.querySelectorAll('button')].filter(x=>!(bar&&bar.contains(x))).map(x=>({x,q:x.getBoundingClientRect()}))
         .filter(o=>o.q.width>1&&o.q.height>1&&o.q.left+o.q.width/2>=0&&o.q.left+o.q.width/2<=innerWidth&&o.q.top+o.q.height/2>=0&&o.q.top+o.q.height/2<=innerHeight)
-        .filter(o=>mine(document.elementFromPoint(o.q.left+o.q.width/2,o.q.top+o.q.height/2))).map(o=>(o.x.getAttribute('data-ct')||(o.x.innerText||o.x.getAttribute('aria-label')||'').trim().slice(0,20)));
+        .filter(o=>mine(document.elementFromPoint(o.q.left+o.q.width/2,o.q.top+o.q.height/2)))
+        /* 25 Dec 2026: the review's list is what stands under the bar now, and at 320 wide its three boxes are 90 wide: the centres of the outer two lie under the rounds, but the bar lets a tap through beside
+           them. So a thing counts as taken when its centre is gone AND a finger is left with less than half of it (the \u2630 of the job was 44 wide under a round of 44); the \u2630 itself is asked by HM1, centre and all */
+        .filter(o=>{const q=o.q;let n=0,own=0;for(let x=q.left+4;x<q.right;x+=6)for(let y=q.top+4;y<q.bottom;y+=6){if(x<0||y<0||x>=innerWidth||y>=innerHeight)continue;n++;const h=document.elementFromPoint(x,y);if(h&&(h===o.x||o.x.contains(h)))own++;}o.free=n?own/n:0;if(o.free>=0.5)return false;return true;}).map(o=>(o.x.getAttribute('data-ct')||(o.x.innerText||o.x.getAttribute('aria-label')||'').trim().slice(0,20)));
       return {up:!!bar,done:!!d,back:!!bk,bar:bar&&R(bar),doneR:d&&R(d),backR:bk&&R(bk),menu:m&&R(m),menuHit,taken,vw:innerWidth,vh:innerHeight};});
     L.say(st.up&&st.done&&st.back,'HM '+glab+': TC-GL-012 PRECONDITION the held instruction bar is up with its ‹ and ✕ controls',st);
     L.say(!!st.menu&&st.menu.t>=0&&st.menu.r<=st.vw,'HM '+glab+': TC-GL-012 PRECONDITION the Review screen\'s header ☰ ([data-ct="top-menu"], or the side rail\'s ☰ in landscape) is on screen under the held bar',st.menu);
@@ -959,7 +962,7 @@ L.run(async()=>{
   const MODE_AUTO='it plays itself', MODE_MANUAL='YOUR HANDS';   // QA47: the words on the cards' own badges, and in the panel's sentence
   /* QA47 (batch 18, B7): no ask card is his to play any more; what needs his hands is a line of the hands-on list, held on the bar until he hides it.
      So the blocks a29 left NOT RUN (M4 to M7, M9b to M13, and M6 at the narrow and the sideways screens) run again, on that line. */
-  const EXPECTED_MANUAL=0, EXPECTED_AUTO=24, HOLD_MS=30000;   // QA47: every card plays itself
+  const EXPECTED_MANUAL=0, EXPECTED_AUTO=EXPECTED_N, HOLD_MS=30000;   // QA47: every card plays itself
   ST.play('M modes',async()=>{
     const b=await L.launch({geo:'kunal730',name:'modes-kunal730',store:{ct_pool:'3'}});await b.open();
     await b.home();await b.page.locator('button[title="Preview gallery (dev)"]').click();await b.settle(500);

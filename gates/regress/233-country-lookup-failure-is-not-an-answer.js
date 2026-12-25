@@ -33,7 +33,7 @@ L.run(async()=>{
   const reqs=[];b.page.on('request',r=>{const m=/api\.chess\.com\/pub\/player\/([^/?#]+)$/.exec(r.url());if(m)reqs.push(decodeURIComponent(m[1]));});
   await b.open();
   const who=(from)=>{const s=reqs.slice(from);return {morphy:s.filter(u=>u==='morphy').length,duke:s.filter(u=>u==='duke karl / count isouard').length};};
-  const review=async(start)=>{await b.tile('Review');await b.page.locator('textarea').first().fill(PGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});
+  const review=async(start)=>{await b.tile('Review');await require('../drive/review').openAdd(b);/* the box Add games is folded, and Analyze stands in it */await b.page.locator('textarea').first().fill(PGN);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:200});
     let s=true;try{await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:90000});}catch(e){s=false;}
     await b.settle(1500);if(s&&start){await b.tapText(/^Start review/,{wait:900});await b.settle(600);}return s;};
   const cache=()=>b.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_country')||'{}');}catch(e){return {bad:true};}});

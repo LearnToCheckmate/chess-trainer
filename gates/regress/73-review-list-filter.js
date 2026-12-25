@@ -216,8 +216,14 @@
 //    one game at a time, 60ms apart, while the Review screen is open. So "how many games are graded" is a
 //    MOVING quantity, and a gate that pinned it would be the flaky assertion #387 warns about - worse than no
 //    assertion, and two runs would not even reliably find it.
-//    g6 and g7 therefore carry PGN HEADERS WITH NO MOVES. analyzeGameCounts returns null on that input at its
-//    first line (`const sans=parsePGN(pgn); if(!sans||!sans.length)return null;`) and the caller only records
+//    g6 and g7 therefore carry A START POSITION THAT CANNOT BE READ (an empty board in the [FEN] header) over the same
+//    five moves. analyzeGameCounts returns null on that input (`const _st=pgnStart(pgn);if(_st.err)return null;`, #547
+//    item 78). RE-KEYED batch 18 (25 Dec 2026, B63): they were headers with no moves, and since this batch a game counts
+//    in his results from two half-moves on, so a game without moves is in none of the numbers this file reads.
+//    AND SINCE RV75 (batch 18) A GAME THAT CAN NEVER BE GRADED IS NOT 'STILL TO GRADE': the pass notes it and the line
+//    leaves it out. So block C and E7 hold the pass itself (holdPass): its first step is to load the lesson library,
+//    whose file never arrives there, and g6 and g7 are what the line is about, games it has not come to yet.
+//    The caller only records
 //    a truthy result (`if(c)recordGameStats(...)`), so those two games stay ungraded PERMANENTLY and every
 //    number in block C is stable.
 //    WHAT IT MODELS: the render state, exactly. The screen's only question is whether ct_gamestats has an
@@ -262,12 +268,16 @@ const rmAcct=async(b,u)=>{const g=b.page.locator('button[aria-label="Manage acco
   const d=b.page.locator('[role="dialog"] button').filter({hasText:/^Done$/});if(await d.count())await d.first().click();return true;};
 const chipSel=(u)=>'[aria-label="Mark '+u+' as your account"],[aria-label="Mark '+u+' as not your account"]';
 
+// the background pass waits for the lesson library (analyzeGameCounts: `if(!_libReady)await libLoad()`), so a library that never comes keeps every game without a tally 'still to grade'
+const holdPass=(b)=>b.ctx.route(/\/lessons\.js/,()=>{});
+
 // ── the fixture, built once so every launch in this file sees byte-identical rows
 const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 1-0';
 function pgn(w,b,res,withMoves){
   const h=['[Event "Live Chess"]','[Site "Chess.com"]','[Date "2026.09.01"]','[White "'+w+'"]','[Black "'+b+'"]',
            '[Result "'+res+'"]','[TimeControl "180"]','[WhiteElo "1500"]','[BlackElo "1480"]','[ECO "C70"]',''];
-  return h.join('\n')+(withMoves?(MOVES+'\n'):'');
+  if(!withMoves)h.splice(-1,0,'[SetUp "1"]','[FEN "8/8/8/8/8/8/8/8 w - - 0 1"]');   // never graded: see the header (g6 and g7)
+  return h.join('\n')+MOVES+'\n';
 }
 // date is part of gkey, so every row needs a distinct one
 const G=[
@@ -646,7 +656,7 @@ function mkTap(b,READ){
   //    the obvious implementation of this feature reproduces the complaint that opened the job.
   {
     const b=await L.launch({geo:L.geoKey(GEO),store:STORE,name:'C-coverage'});
-    await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
+    await holdPass(b);await b.open(); await b.tile('Review'); await b.settle(1200); await openF(b);
     const base=await READ(b);
     L.say(!base.ungFound,'C0 with no grade filter on, no coverage line is shown (it is not noise on the default screen)',{line:base.ungraded});
 
@@ -1125,7 +1135,7 @@ function mkTap(b,READ){
         ct_acctask_swept:'1',ct_accts:['cc:alpha','cc:beta'],
         ct_acctgames:{'cc:alpha':G.slice(0,4).map(row),'cc:beta':G.slice(4).map(row)},
         ct_gamestats:T4}});
-      await b3.open(); await b3.tile('Review'); await b3.settle(1200); await openF(b3);   // #548 item (123): this block launches as b3, so the b. sweep missed it
+      await holdPass(b3);await b3.open(); await b3.tile('Review'); await b3.settle(1200); await openF(b3);   // #548 item (123): this block launches as b3, so the b. sweep missed it
       await b3.page.waitForTimeout(6000);
       const tapE=mkTap(b3,READ);
       const c=await tapE('gf-blun');

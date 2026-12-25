@@ -207,7 +207,7 @@ L.run(async()=>{
     else L.say(!m.txtFull&&m.txtClient<=2*m.lh+1,P+'TC-R557st7 the take fits two lines here ('+m.txtClient+'px of '+(2*m.lh)+'), so no more tap is offered and none is needed',{});
     // TC-RV69d: his one blunder, as Black: the count the take points at is on the summary, and its tap goes to the move the take named
     if(own){if(own.id!=='lostB')return;let r=null;try{await b.page.locator('[data-ct="rev-summary"] button[aria-label^="Black Blunder:"]').first().click();await b.settle(1200);await R.slotShow(b,'moves');
-        r=await b.page.evaluate(()=>{const c=document.querySelector('[data-mstrip] [data-cur="1"]'),rv=window.__ctReview,p=rv&&rv.plies[29];return {sm:!!document.querySelector('[data-ct="rev-summary"]'),cur:c?(c.textContent||'').trim():null,san:p?(p.san||p):null};});}catch(e){L.note(P+'blunder count: '+String(e).slice(0,120));}
+        r=await b.page.evaluate(()=>{const c=document.querySelector('[data-mstrip] [data-cur="1"]')||document.querySelector('[data-ct="rev-side-slot"] [data-ct="rev-walk"]')&&document.querySelector('[data-ct="rev-side-say"]')/* 568x320: see st8 */,rv=window.__ctReview,p=rv&&rv.plies[29];return {sm:!!document.querySelector('[data-ct="rev-summary"]'),cur:c?(c.textContent||'').trim():null,san:p?(p.san||p):null};});}catch(e){L.note(P+'blunder count: '+String(e).slice(0,120));}
       L.say(!!r&&!r.sm&&!!r.cur&&r.cur.indexOf('d7')>=0&&/Nxd7/.test(r.san||'')&&/^15\.\.\.Nxd7 /.test(m.take||''),P+'TC-RV69d a tap on his Blunder count goes to the moment the take named: current move "'+(r&&r.cur)+'", half move 30 is '+(r&&r.san),r);
       return;}
     // st8: a count taps to its move - the move it lands on is White's first Best (the app's own rule: the first move of that side and grade)
@@ -215,9 +215,11 @@ L.run(async()=>{
     // first, so the tap lands on the right move with no list on screen. The list is read after the slot's own switch shows it, which is what a player does and
     // what the driver's goPly does (drive/review slotShow: it presses nothing where there is no such slot, which is every other size here). This size was new
     // to this gate with RV43's gap; the line read red there on the tree before the gap's fix as well, so it was the gate and not the table.
+    // AND SINCE WB6 (batch 18) THE WALK ALONG THE GRADE HAS THAT SLOT WHILE IT IS ON: a tap on a count starts it ('Best, 1 of 4' and its arrow, 189 of the 206 there), and graph and list stay away until
+    // the next step of another kind. So there the move is read where it is written, over the board's side (rev-side-say, '5. Qxf3'), and the walk stands for the list.
     {let moved=null,sw=false;try{await b.page.locator('[data-ct="rev-summary"] button[aria-label^="White Best:"]').first().click();await b.settle(1400);sw=await R.slotShow(b,'moves');
-        moved=await b.page.evaluate(()=>{const rv=window.__ctReview;const sm=!!document.querySelector('[data-ct="rev-summary"]');const strip=!!document.querySelector('[data-ct="strip-row"]');
-          const cur=document.querySelector('[data-mstrip] [data-cur="1"]');const S=rv&&rv.summary,an=(rv&&rv.analysis)||[],base=(rv&&rv.plyBase)||0;let want=-1;
+        moved=await b.page.evaluate(()=>{const rv=window.__ctReview;const sm=!!document.querySelector('[data-ct="rev-summary"]');const walk=document.querySelector('[data-ct="rev-side-slot"] [data-ct="rev-walk"]');const strip=!!document.querySelector('[data-ct="strip-row"]')||(!!walk&&/^Best 1 of \d+$/.test((walk.innerText||'').replace(/\s+/g,' ').trim()));
+          const cur=document.querySelector('[data-mstrip] [data-cur="1"]')||(walk?document.querySelector('[data-ct="rev-side-say"]'):null);const S=rv&&rv.summary,an=(rv&&rv.analysis)||[],base=(rv&&rv.plyBase)||0;let want=-1;
           for(let i=0;i<an.length;i++){const white=((i+base)%2)===0;const lab=i<((S&&S.book)||0)?'Book':(an[i]&&an[i].cls&&an[i].cls.label);if(white&&lab==='Best'){want=i;break;}}
           const san=want>=0&&rv.plies[want]?String(rv.plies[want].san||rv.plies[want]):null;
           return {sm,strip,cur:cur?(cur.textContent||'').trim():null,want,san,dest:san?san.replace(/[+#=QRBN]+$/,'').slice(-2):null};});}catch(e){L.note(P+'count tap: '+String(e).slice(0,100));}

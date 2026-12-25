@@ -340,7 +340,7 @@ const layer=(b)=>b.page.evaluate(()=>{
       if(!on)return {onScreen:false,own:false,what:'(OUTSIDE THE VIEWPORT)'};
       if(cx<clip.l||cx>=clip.r||cy<clip.t||cy>=clip.b)return {onScreen:false,own:false,clipped:true,what:'(CLIPPED BY A USER-SCROLLABLE ANCESTOR)'};
       const e=document.elementFromPoint(cx,cy);
-      return {onScreen:true,own:!!(e&&(e===x||x.contains(e))),what:nm(e).slice(0,34)};};
+      return {onScreen:true,y:r2(cy),own:!!(e&&(e===x||x.contains(e))),what:nm(e).slice(0,34)};};
     const fully=r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;
     return {t:nm(x).slice(0,30),rect:[r2(r.left),r2(r.top),r2(r.width),r2(r.height)],bottom:r2(r.bottom),
             fullyOnScreen:fully,p25:pt(.25),p50:pt(.5),p75:pt(.75)};};
@@ -565,7 +565,10 @@ for(const geo of GEOS){
     const c=await cta(b);
     const foot=ly.bars.filter(x=>x.z===471)[0]||null;
     measured++;
-    if(c&&foot&&c.bottom>foot.top)reachingTheBar++;
+    /* batch 18 (LS39, over #548 item 163), 25 Dec 2026: until then this counted the button, `c.bottom>foot.top`. The button stands over the codes line and the related lessons now, and the two texts over it
+       have a cap each, so no card of the library brings it down to the bar (deepest 491.47 at 320x568 against 513, O'Kelly's and Légal's alike). What stands in the bar's band is the card's codes line,
+       and B1 reads its points like every control's: one of them behind the bar is what a lost z-index would redden. So a card counts when a measured point of ANY of its controls lies in the band. */
+    if(foot&&ly.els.some(x=>[x.p25,x.p50,x.p75].some(pt=>pt.onScreen&&pt.y>=foot.top)))reachingTheBar++;
     // B1a THE DENOMINATOR, IN ITS OWN L.say AND NOT INSIDE B1's MESSAGE STRING. Antagonist A's hardest finding:
     // B1 is `bad.length===0` over ly.els, and an EMPTY ly.els makes that its loudest PASS over nothing. The gate's
     // own header used to claim B2 covered this - B2 counts CARDS, a different denominator entirely. The E block had
@@ -706,7 +709,7 @@ for(const geo of GEOS){
   // assertion is B3G below, over the whole run. This is the empty-denominator rule: "make it a red, or an
   // explicit note that says it did not run, and never a PASS".
   if(reachingTheBar>=1){
-    L.say(true,'74 B3 ['+geo+'] ANTI-VACUITY: '+reachingTheBar+' of '+measured+' measured cards have their CTA reaching INTO the fixed bar\'s band, so B1 is capable of failing at this geometry',{reachingTheBar,measured});
+    L.say(true,'74 B3 ['+geo+'] ANTI-VACUITY: '+reachingTheBar+' of '+measured+' measured cards have a control with a measured point IN the fixed bar\'s band, so B1 is capable of failing at this geometry',{reachingTheBar,measured});
   }else{
     VACUOUS.push(geo);
     L.note('74 B3 ['+geo+'] NOT EXERCISED HERE, reported rather than credited: 0 of '+measured+' measured cards reach the fixed bar\'s band at this geometry, so B1\'s green above is a POSITIVE CONTROL (nothing collides) and NOT evidence about the defect. This is expected at 375x730 and 375x679: the defect is a SHORT-SCREEN one and the job that raised it says so. No PASS is emitted for B3 at this geometry.');
@@ -989,7 +992,7 @@ L.say(D2EXERCISED.length>=1,
   '74 D2G ANTI-VACUITY FOR BLOCK D, global: at least one geometry in this run put D2 to a REAL scroll gesture - a drag that moved a scroller inside the card with no click anywhere - so D2 is capable of failing somewhere. Without this, a geometry set where the cap never binds would report D2 green over cards that have no gesture to survive. Exercised at: '+(D2EXERCISED.join(' | ')||'NONE'),
   {count:D2EXERCISED.length,items:D2EXERCISED});
 L.say(VACUOUS.length<GEOS.length,
-  '74 B3G ANTI-VACUITY, THE HARD ONE: at least one of the '+GEOS.length+' geometries exercises the defect - i.e. has a card whose CTA reaches the fixed bar - so B1 and C1 are capable of failing somewhere in this run. Geometries that did NOT exercise it: '+(VACUOUS.join(',')||'none'),
+  '74 B3G ANTI-VACUITY, THE HARD ONE: at least one of the '+GEOS.length+' geometries exercises the defect - i.e. has a card with a control whose measured point lies behind the fixed bar\'s place - so B1 is capable of failing somewhere in this run (C1 taps the button, which no card brings down to the bar since batch 18: there it is a positive control, and A3 pins the two z-indexes). Geometries that did NOT exercise it: '+(VACUOUS.join(',')||'none'),
   {geometries:GEOS,notExercised:VACUOUS});
 };
 
