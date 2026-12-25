@@ -71,6 +71,14 @@
     "his phone, the voice",
     "sideways"
    ]
+  },
+  {
+   "name": "the-long-name-on-a-narrow-phone",
+   "patch": "breaks/629-the-long-name-on-a-narrow-phone.diff",
+   "why": "the menu's row keeps its long name on a phone 320 wide, so its last choice, Off, sticks out of the row",
+   "mustFailIn": [
+    "320x568"
+   ]
   }
  ],
  "timeoutSec": 900
