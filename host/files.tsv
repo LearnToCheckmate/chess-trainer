@@ -1,9 +1,9 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 369 files, 14223 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 409 files, 14278 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	85296	page	the app's page
-app.js	2523561	ask	the app
-sw.js	13400	ask	the worker: no connection, and a new build whole or not at all
+app.js	2458819	ask	the app
+sw.js	14112	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	980	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
 badge-96.png	1543	ask	the icon
@@ -81,6 +81,46 @@ icons/newgame-pass-and-play-1.webp	19336	year	one of his carved icons
 icons/newgame-friends-1.webp	17146	year	one of his carved icons
 icons/newgame-nearby-1.webp	18080	year	one of his carved icons
 icons/newgame-tournaments-1.webp	21114	year	one of his carved icons
+icons/small-house-1.webp	3780	year	one of his small signs
+icons/small-person-1.webp	2714	year	one of his small signs
+icons/small-flame-1.webp	2990	year	one of his small signs
+icons/small-star-1.webp	3224	year	one of his small signs
+icons/small-calendar-1.webp	2734	year	one of his small signs
+icons/small-bolt-1.webp	2840	year	one of his small signs
+icons/small-link-1.webp	3888	year	one of his small signs
+icons/small-refresh-1.webp	1998	year	one of his small signs
+icons/small-bubble-1.webp	2894	year	one of his small signs
+icons/small-handshake-1.webp	3166	year	one of his small signs
+icons/small-flag-1.webp	2846	year	one of his small signs
+icons/small-plus-1.webp	1960	year	one of his small signs
+icons/small-pin-1.webp	2010	year	one of his small signs
+icons/small-camera-1.webp	2258	year	one of his small signs
+icons/small-picture-1.webp	2150	year	one of his small signs
+icons/small-stopwatch-1.webp	3678	year	one of his small signs
+icons/small-pawn-up-1.webp	3430	year	one of his small signs
+icons/small-glasses-1.webp	2516	year	one of his small signs
+icons/small-bulb-1.webp	2840	year	one of his small signs
+icons/small-eye-1.webp	3014	year	one of his small signs
+icons/small-laurel-1.webp	5244	year	one of his small signs
+icons/small-book-1.webp	2552	year	one of his small signs
+icons/small-screen-1.webp	2860	year	one of his small signs
+icons/small-hand-1.webp	2930	year	one of his small signs
+icons/small-thumb-up-1.webp	2726	year	one of his small signs
+icons/small-thumb-down-1.webp	2700	year	one of his small signs
+icons/small-spark-1.webp	4170	year	one of his small signs
+icons/small-die-1.webp	2864	year	one of his small signs
+icons/small-check-1.webp	2194	year	one of his small signs
+icons/small-medal-1.webp	3284	year	one of his small signs
+icons/small-lock-1.webp	2942	year	one of his small signs
+icons/small-unlock-1.webp	3084	year	one of his small signs
+icons/small-palette-1.webp	3482	year	one of his small signs
+icons/small-masks-1.webp	3964	year	one of his small signs
+icons/small-gear-1.webp	4038	year	one of his small signs
+icons/small-cloud-check-1.webp	2518	year	one of his small signs
+icons/small-clipboard-1.webp	2446	year	one of his small signs
+icons/small-magnifier-1.webp	3132	year	one of his small signs
+icons/small-key-1.webp	3294	year	one of his small signs
+icons/small-trophy-1.webp	3812	year	one of his small signs
 stockfish-18-lite-single.js	20670	year	the engine
 stockfish-18-lite-single.wasm	7295411	year	the engine
 board-reader-1.js	1014283	year	the board reader, at the first photo
