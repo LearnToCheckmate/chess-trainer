@@ -4,6 +4,7 @@
 // THE SCENE HAS NO SWITCH FOR A TEST, and needs none: it draws one moment for every frame the browser gives it, by the time that comes with the frame. HOLD puts another clock behind requestAnimationFrame, which goes
 // 48 milliseconds a frame until the moment asked for and then stands still, so the app itself draws that moment, over and over. When it begins is seen by the first thing it draws: it clears its canvas.
 //   await S.init(b)                 before b.open(): the clock is there from the first frame on; the scene waits at its beginning
+//   await S.noWorker(b)             before b.open(): the worker stays out, so b.ctx.route sees every picture asked for
 //   await S.hold(b)                 on a page that is open: the clock is put in and the scene begun again
 //   await S.at(b,1.62)              the scene stands at that second of its own (it only goes forwards); past its end: true when it has ended
 //   await S.again(b)                it begins anew, by the click a touch on the stage makes
@@ -24,15 +25,18 @@ const two=(b)=>b.page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>req
 const begun=(b,ms)=>b.page.waitForFunction(()=>window.__scene.at()>=0,null,{timeout:ms||12000}).then(()=>true,()=>false);
 const init=(b)=>b.ctx.addInitScript(CLOCK);
 const again=async(b)=>{await b.page.evaluate((e)=>{window.__scene.again();document.querySelector('.ct-intro').parentElement.click();},E);return begun(b);};
+// a launch whose pictures are held back or refused on the line: no worker, which would ask for them by itself, where no test can hold them (before b.open())
+const noWorker=(b)=>b.ctx.addInitScript(()=>{try{ServiceWorkerContainer.prototype.register=()=>new Promise(()=>{});}catch(e){}});
 const hold=async(b)=>{await b.page.evaluate(CLOCK);return again(b);};
 async function at(b,t){await b.page.evaluate((t)=>window.__scene.to(t),t);const ok=await b.page.waitForFunction(([t,e])=>Math.abs(window.__scene.at()-t)<1e-6||!!document.querySelector(e+'[data-end="1"]'),[t,E],{timeout:15000}).then(()=>true,()=>false);await two(b);return ok&&b.page.evaluate((e)=>!!document.querySelector(e+'[data-end="1"]'),E);}
 const read=(b)=>b.page.evaluate((E)=>{const r2=(v)=>Math.round(v*100)/100,q=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return {x:r2(r.left),y:r2(r.top),w:r2(r.width),h:r2(r.height)};},st=document.querySelector('.ct-intro'),e=document.querySelector(E),c=e&&e.querySelector('canvas'),im=e&&e.querySelector('img'),h=document.querySelector('[data-ct="home-scroller"]'),op=(x)=>x?+getComputedStyle(x).opacity:null;
   return {stage:q(st),on:!!e,end:!!e&&e.dataset.end==='1',canvas:q(c),px:c?[c.width,c.height]:null,last:q(im),lastOp:op(im),lastIn:!!im&&im.complete&&im.naturalWidth>0,light:op(e&&e.children[0]),shade:op(e&&e.children[1]),parts:e?e.children.length:0,queen:document.querySelectorAll('.ct-qdrop').length,pawns:document.querySelectorAll('.ct-topl,.ct-topr').length,svgs:st?st.querySelectorAll('svg').length:0,
     wide:h?h.scrollWidth-h.clientWidth:null,tall:h?h.scrollHeight-h.clientHeight:null,vw:innerWidth,vh:innerHeight,dpr:devicePixelRatio};},E);
-async function his(b,t){if(!b.__his){b.__his=true;await b.ctx.route(/\/__start\//,(r)=>r.fulfill({contentType:'image/webp',body:fs.readFileSync(path.join(DIR,path.basename(new URL(r.request().url()).pathname)))}));await b.page.addScriptTag({content:fs.readFileSync(path.join(DIR,'scene.js'),'utf8')});}
-  await b.page.evaluate(async([names,par,t,E])=>{const st=document.querySelector('.ct-intro');let h=document.getElementById('his-scene');if(!h){h=document.createElement('div');h.id='his-scene';h.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';st.appendChild(h);
-      window.__his=window.__scene4(h,{art:Object.fromEntries(names.map(n=>[n,'./__start/'+n+'.webp'])),pawn:'./__start/pawn.webp',par},{});await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode()));}
-    document.querySelector(E).style.visibility='hidden';h.style.display='';window.__his(t);},[NAMES.slice().sort(),PAR,t,E]);await two(b);}
+const url=(n)=>'data:image/webp;base64,'+fs.readFileSync(path.join(DIR,n+'.webp')).toString('base64');
+async function his(b,t){if(!b.__his){b.__his=true;await b.page.addScriptTag({content:fs.readFileSync(path.join(DIR,'scene.js'),'utf8')});await b.page.evaluate((o)=>{window.__drawings=o;},{art:Object.fromEntries(NAMES.slice().sort().map(n=>[n,url(n)])),pawn:url('pawn')});}
+  await b.page.evaluate(async([par,t,E])=>{const st=document.querySelector('.ct-intro');let h=document.getElementById('his-scene');if(!h){h=document.createElement('div');h.id='his-scene';h.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';st.appendChild(h);
+      window.__his=window.__scene4(h,{...window.__drawings,par},{});await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode()));}
+    document.querySelector(E).style.visibility='hidden';h.style.display='';window.__his(t);},[PAR,t,E]);await two(b);}
 const mine=(b)=>b.page.evaluate((E)=>{const h=document.getElementById('his-scene');if(h)h.style.display='none';document.querySelector(E).style.visibility='';},E).then(()=>two(b));
 async function photo(b){const s=await b.page.evaluate(()=>{const r=document.querySelector('.ct-intro').getBoundingClientRect();return [r.top,r.height,innerWidth];}),y=Math.max(0,Math.floor(s[0]-30));return b.page.screenshot({clip:{x:0,y,width:s[2],height:Math.ceil(s[0]+s[1]+22)-y}});}
 // how much two photographs of one part differ: the mean over all points, and over the square of 8 points where it is the most, of 255
@@ -50,4 +54,4 @@ async function whole(b){if(!(await b.page.evaluate((E)=>!!document.querySelector
   const set=await b.page.evaluate((E)=>{const e=document.querySelector(E),st=e.closest('.ct-intro'),h=e.closest('[data-ct="home-scroller"]'),n=st.parentElement.nextElementSibling;let cuts=0;for(let x=e;x&&x!==h;x=x.parentElement)if(getComputedStyle(x).overflow!=='visible'||getComputedStyle(x).clipPath!=='none')cuts++;return {box:Math.round(st.getBoundingClientRect().height*10)/10,cuts,next:n?n.getBoundingClientRect().top:innerHeight};},E);
   for(let i=1;i<=24;i++){await at(b,i*.17);const k=await ink(b,128);if(k&&k.any)out.push(Math.max(k.top>10||k.foot>10?99:0,-k.t,k.b-set.next));}
   return {n:4,box:set.box,worst:Math.round(Math.max(0,...out)*10)/10,read:out.length,none:set.cuts};}
-module.exports={ink,whole,DIR,NAMES,PAR,E,CLOCK,init,hold,again,begun,at,read,his,mine,photo,unlike,two};
+module.exports={ink,whole,noWorker,DIR,NAMES,PAR,E,CLOCK,init,hold,again,begun,at,read,his,mine,photo,unlike,two};
