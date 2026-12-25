@@ -195,16 +195,18 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
        it must accept and reject; it is not an assertion about the live card set, and it carries gate 15's real
        invariant - that every card actually played, in order, with a coherent n/N token. Nothing here weakens it. */
 /* RE-PINNED batch 18 QA47 (jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20): every
-   #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: the upright cards 1-13, then the sideways cards
-   14-24. They play on an example copy of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it
-   names is on the screen. Gate 468 reads each named thing and his store; this pin owns the order, and the walk the board and the page. */
-const PINNED_IDS='1 FST|2 LES|3 WAI|4 LSL|5 KEP|6 TAC|7 PUZ|8 RDY|9 MIS|10 MOV|11 WHY|12 GIP|13 LIS|14 SWP|15 ACC|16 WEL|17 SRE|18 SWH|19 SLE|20 STA|21 SPU|22 SPL|23 SOU|24 BRX|25 PAS|26 HED';
-const EXPECTED_N=24;
-/* THE WALK: every upright card, once, at real speed (about 4 minutes; the #556 set needed 11 for seven cards). ct_galstay keeps the page after
-   the end, which the app otherwise loads again on his own store - the frame recorder and the log would go with it. */
-const UP_N=13;
-const WALK_SEG={ct_galstay:'1'};
-const WALK_N=(n)=>Math.min(n,UP_N);
+   #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: 51 cards, of them 36 upright. They play on an example copy
+   of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it names is on the screen. Gate 468 reads each
+   named thing and his store; this pin owns the order, and the walk the board and the page. */
+const PINNED_IDS='1 FST|2 LES|3 NEW|4 WAI|5 LSL|6 WRD|7 KEP|8 TAC|9 PUZ|10 RDY|11 MIS|12 MOV|13 SHR|14 WHY|15 GIP|16 LIS|17 SWP|18 ACC|19 REP|20 TOU|21 ONL|22 LNK|23 ICO|24 TRB|25 WEL|26 SRE|27 SWH|28 SLE|29 STA|30 SPU|31 SPL|32 SOU|33 BRX|34 PAS|35 HED|36 LET|37 WIN|38 FAS|39 END|40 LKT|41 TMN|42 VSF|43 MND|44 GRT|45 MAP|46 WEK|47 ONE|48 SEV|49 SNW|50 PAD|51 WID';
+const EXPECTED_N=51;
+/* THE WALK, CUT IN TWO [batch 18 QA47, B66]: the upright recording has grown to 36 cards and 175 steps, about 17 minutes of holds, and one gate has 15. Gate 15 walks
+   its first 18 cards (FST to ACC, 86 steps) at 375x679, gate 249 the same at 375x812, gate 641 the other 18 (REP to ONE, 89 steps) at both sizes. This gate walks the first part.
+   The holds run at twice the pace (ct_galx 2): a step still stands 1.6 to 3 seconds, longer than the 900ms the baseline needs and one sample more; every frame
+   is read for overflow whatever the pace. ct_galstay keeps the page after the end, which the app otherwise loads again on his own store. */
+const PART=[0,18];
+const WALK_SEG={ct_galstay:'1',ct_galx:'2',ct_walkfrom:String(PART[0]),ct_walkn:String(PART[1])};
+const WALK_N=(n)=>Math.min(n-PART[0],PART[1]);
 /* a caption that says the step is on its way: the app is changing screens under it, so no board or page is read against it */
 const ONWAY=(cap)=>/ \d+x\d+ Next: /.test(String(cap||''));
 /* #451: WHICH PINNED CARDS SHOW A BOARD, AS AN EXPLICIT TWO-SIDED PIN - and this is the assertion that would

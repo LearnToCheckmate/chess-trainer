@@ -32,7 +32,7 @@ const ONLY=(process.env.CT_G397_ONLY||'').split(',').filter(Boolean);
 const KEYS=['up','sw','pdu','pds','dsk'];
 const NAMES={up:/iPhone/,sw:/iPhone/,pdu:/iPad upright/,pds:/iPad sideways/,dsk:/computer screen/};
 const GEO={up:'kunal761',sw:'w761h375',pdu:'w820h1180',pds:'w1180h820',dsk:'w1100h800'};
-const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND-OUT','HND-SHR','HND-SCN','HND-CPY','HND-PRV','HND-LTX','HND-CC'];   /* RE-KEYED [batch 18 QA47, B7]: + Copy moves in a lesson (LS4, it needs a real finger) and what is synced (AC6); [batch 18 SC5, B18]: + sharing a picture (RV80), which this list did not have yet, and three pictures of his own for the scan (SC5) */
+const HANDS_NEED=['HND-DEV','HND-ON','HND-PH','HND-GIP','HND-IPD','HND-AIR','HND-OUT','HND-SHR','HND-ICN','HND-WEB','HND-SCN','HND-CPY','HND-PRV','HND-LTX','HND-CC'];   /* RE-KEYED [batch 18 QA47, B7]: + Copy moves in a lesson (LS4, it needs a real finger) and what is synced (AC6); [batch 18 SC5, B18]: + sharing a picture (RV80), which this list did not have yet, and three pictures of his own for the scan (SC5); [batch 18, B66]: + the new icon on his Home Screen (WB14) and the front page of the website (WB17), which are no screens of the app */
 const NOT_DESK=['WAI','RDY','SWP','GIP'];   /* RE-KEYED: what the computer item leaves out - the long review and its card, a finger across the board, the game he plays while he looks */
 const openGallery=async(b)=>{await b.home();const gb=b.page.locator('button[title="Preview gallery (dev)"]');await gb.waitFor({state:'visible',timeout:8000});await gb.click();await b.page.waitForTimeout(500);};
 L.run(async()=>{
@@ -47,12 +47,12 @@ L.run(async()=>{
     L.say(rec.length===5&&rec.every((x,i)=>NAMES[KEYS[i]].test(x.t)&&!x.dis)&&/upright/i.test(rec[0].t)&&/sideways/i.test(rec[1].t),'TC-R557qa47a each Record button names its device and is enabled ('+rec.map(x=>x.t.slice(0,38)).join(' ; ')+')',rec.map(x=>x.t));
     L.say(m.handsShown===0,'TC-R557qa47a the hands-on list is folded until asked for ('+m.handsShown+' shown)',m.handsShown);
     const it=m.items||[];const gal=m.gal||[];const ids=g=>gal.filter(x=>x.g===g).map(x=>x.id);const cardsOf=k=>(it.find(x=>x.k===k)||{cards:[]}).cards;
-    const sub=(a,b2)=>{let j=0;for(const x of a){j=b2.indexOf(x,j);if(j<0)return false;j++;}return true;};
     L.say(it.length===5&&JSON.stringify(it.map(x=>x.k))===JSON.stringify(KEYS),'TC-R557qa47b five items, in order ('+it.map(x=>x.k).join(',')+')',it.map(x=>x.k));
     L.say(it.length===5&&it[0].sound&&it[1].sound&&!it[2].sound&&!it[3].sound&&!it[4].sound,'TC-R557qa47b only the two iPhone items open with the test sound',it.map(x=>x.sound));
-    L.say(JSON.stringify(cardsOf('up'))===JSON.stringify(ids('up'))&&cardsOf('up').length>0&&JSON.stringify(cardsOf('sw'))===JSON.stringify(ids('sw'))&&cardsOf('sw').length>0&&JSON.stringify(cardsOf('pds'))===JSON.stringify(ids('sw')),'TC-R557qa47b the iPhone items hold every card of their orientation, and iPad sideways every sideways card ('+cardsOf('up').length+', '+cardsOf('sw').length+', '+cardsOf('pds').length+')');
+    L.say(JSON.stringify(cardsOf('up'))===JSON.stringify(ids('up'))&&cardsOf('up').length>0&&JSON.stringify(cardsOf('sw'))===JSON.stringify(ids('sw'))&&cardsOf('sw').length>0&&ids('wd').length>0&&JSON.stringify(cardsOf('pds'))===JSON.stringify(ids('wd').concat(ids('sw'))),'TC-R557qa47b the iPhone items hold every card of their orientation, and iPad sideways its own card and then every sideways card ('+cardsOf('up').length+', '+cardsOf('sw').length+', '+cardsOf('pds').length+')');
     const up=ids('up');const pdu=cardsOf('pdu'),dsk=cardsOf('dsk');
-    L.say(JSON.stringify(pdu)===JSON.stringify(up)&&pdu.length>0&&dsk.length>0&&sub(dsk,up)&&NOT_DESK.every(x=>up.includes(x)&&!dsk.includes(x))&&dsk.length===up.length-NOT_DESK.length,'TC-R557qa47b iPad upright holds every upright card, and the computer the same in queue order without the '+NOT_DESK.length+' that are the phone\'s own ('+pdu.length+' and '+dsk.length+' of '+up.length+')',{pdu,dsk});
+    /* RE-KEYED [batch 18, B66]: since LY37 to LY40 the two iPad items and the computer play a card of their own first */
+    L.say(ids('pd').length>0&&JSON.stringify(pdu)===JSON.stringify(ids('pd').concat(up))&&JSON.stringify(dsk)===JSON.stringify(ids('wd').concat(up.filter(x=>!NOT_DESK.includes(x))))&&NOT_DESK.every(x=>up.includes(x)),'TC-R557qa47b iPad upright holds its own card and then every upright card, and the computer its own and the same in queue order without the '+NOT_DESK.length+' that are the phone\'s own ('+pdu.length+' and '+dsk.length+' of '+up.length+')',{pdu,dsk});
     const handIds=(m.hands||[]).map(h=>h.id);
     L.say(handIds.length>0&&handIds.every(h=>!gal.some(c=>c.id===h)),'TC-R557qa47b no hands-on item is a card in the queue ('+handIds.length+' items)',handIds);
     /* RE-KEYED: a step has no pause to wait in any more (gate 468 plays both phone recordings to their end with no touch); what is read here is that no step's words ask him to do something */
@@ -65,9 +65,9 @@ L.run(async()=>{
     const caps=(m.hands||[]).map(x=>x.c);
     L.say(caps.length===HANDS_NEED.length&&caps.every(c=>c.length>=60&&c.length<=260),'TC-R557qa47c every caption says what to do in 60..260 characters ('+caps.map(c=>c.length).join(',')+')',caps.map(c=>c.length));
     const all=(m.hands||[]).flatMap(x=>x.looks).join(',');
-    const need=['AC4','AC5','LY4','ON1','ON2','ON3','PL5','RV21','RV37','RV15','RV2','LY15','LY18','RV13','QA23','ON4','ON5','LS4','AC6','PZ9','RV80','SC5'];
+    const need=['AC4','AC5','LY4','ON1','ON2','ON3','PL5','RV21','RV37','RV15','RV2','LY15','LY18','RV13','QA23','ON4','ON5','LS4','AC6','PZ9','RV80','SC5','WB14','WB17'];
     const miss=need.filter(x=>!all.includes(x));
-    L.say(miss.length===0,'TC-R557qa47c the Desk sittings carried (206 207 144 146 210), Airplane mode, the tap outside the menu, Larger Text, Copy moves, what is synced, sharing a picture and his own three photos are all named by an item (missing: '+(miss.join(', ')||'none')+')',miss);
+    L.say(miss.length===0,'TC-R557qa47c the Desk sittings carried (206 207 144 146 210), Airplane mode, the tap outside the menu, Larger Text, Copy moves, what is synced, sharing a picture, his own three photos, the new icon and the front page are all named by an item (missing: '+(miss.join(', ')||'none')+')',miss);
     await b.page.locator('[data-hand="HND-AIR"]').click();await b.page.waitForTimeout(500);
     const cap=await b.page.evaluate(()=>{const c=document.querySelector('[data-ct="rec-cap"]');return c?{t:c.innerText,done:!!c.querySelector('[data-ct="rec-cap-done"]'),back:!!c.querySelector('[data-ct="rec-cap-back"]')}:null;});
     L.say(!!cap&&/Airplane mode/.test(cap.t)&&cap.done&&cap.back,'TC-R557qa47c tapping an item holds its caption on the bar with the hide and back controls ('+(cap?cap.t.replace(/\n/g,' | ').slice(0,90):'no bar')+')',cap);
