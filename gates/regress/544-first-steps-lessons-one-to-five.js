@@ -43,19 +43,24 @@ const F=require('../drive/first-steps');
 const TC='TC-LS30',FROM=1,TO=5,STEPS=25;
 const CELLS=[{tag:'kunal761',all:true,roomy:true},{tag:'w375h667',roomy:true},{tag:'se'},{tag:'w820h1180',roomy:true,type:[18,25] /* batch 18 LY37 (B20; his A on question 282, gate 591): what he reads on an upright iPad is 17 to 20 points */},{tag:'w812h375-insets',geo:'w812h375',ins:'0,21,47,47',roomy:true},{tag:'w568h320'}];
 const ONLY=(process.env.CT_G544_CELLS||'').split(',').filter(Boolean),NODE=process.env.CT_G544_ONLY==='node',SHOT=process.env.CT_G544_SHOT||'';
+// ── TWO SIZES AT A TIME [batch 18, B60, 25 Dec 2026, #557] ── as test 545, which was stopped at its 900 seconds: six browsers one after another, nearly all of it fixed waits with the machine idle. Each size is a block of
+// gates/drive/stage.js now, two wide, in the order they always ran in, and a tap is read when the page has answered it and not after a time (first-steps.js, until and drawn). No L.say line is changed. CT_STAGE_SERIAL=1
+// runs one size at a time, as it was.
+const ST=require('../drive/stage')(L,{width:2});
 L.run(async()=>{
   const N=F.node({tc:TC,from:FROM,to:TO});
   if(NODE){L.note('CT_G544_ONLY=node: the browser lines were not run');return;}
   if(!N){L.say(false,TC+'d the document or the app could not be read, so nothing was walked');return;}
+  await L.serve();   // two first launches at once would each start the bundle's server
   for(const cell of CELLS){if(ONLY.length&&!ONLY.includes(cell.tag))continue;const T=cell.tag+' ',ins=(cell.ins||'0,0,0,0').split(',').map(Number);
-    const b=await L.launch(Object.assign({geo:cell.geo||cell.tag,name:'g544-'+cell.tag,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));await b.open();await b.settle(500);
+    ST.play('the walk '+cell.tag,async()=>{const b=await L.launch(Object.assign({geo:cell.geo||cell.tag,name:'g544-'+cell.tag,store:{ct_pool:'3'}},cell.ins?{realInsets:cell.ins}:{}));await b.open();await b.settle(500);
     const pic=SHOT?(n)=>b.page.screenshot({path:SHOT+'-'+cell.tag+'-'+n+'.png'}):null;
     // ════════ the way to the page, and the board it has to equal ════════
     const tac=await F.tacticsBoard(b);const t=await F.openCourse(b);let r=await F.READ(b);
     const bar=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('div')].filter(d=>getComputedStyle(d).position==='fixed'&&d.getBoundingClientRect().width>1&&/Discover/.test(d.innerText||'')&&/Puzzles/.test(d.innerText||'')&&/Review/.test(d.innerText||'')).pop();return e?e.getBoundingClientRect().height:0;});
     const tile=(x)=>!!x&&x.met&&x.h>=44-0.05&&x.l>=ins[2]-0.5&&x.r<=t.vw-ins[3]+0.5&&x.t>=ins[0]-0.5&&x.b<=t.vh-ins[1]+0.5;
     L.say(!!tac&&tile(t.first)&&tile(t.note)&&/First steps/.test(t.first.txt)&&r.title==='First steps'&&r.head===F.E.FSTEPS[0].steps[0].head&&!!r.board&&bar===0,TC+'d '+T+'PRECONDITION Discover shows First steps ('+(t.first?Math.round(t.first.w)+'x'+Math.round(t.first.h):'absent')+') beside Read chess notation ('+(t.note?Math.round(t.note.w)+'x'+Math.round(t.note.h):'absent')+'), whole and under a finger; a tap opens lesson 1 at "'+r.head+'", with no tab bar on the page',{first:t.first,note:t.note,title:r.title});
-    if(!r.board){L.say(false,TC+'f '+T+'the page did not open, so nothing was walked');await b.close();continue;}
+    if(!r.board){L.say(false,TC+'f '+T+'the page did not open, so nothing was walked');await b.close();return;}
     // ════════ the walk of lessons 1 to 5, and what a finished lesson does to the day ════════
     const days=[];
     const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,type:cell.type,ins,D:N.D,pic,atEnd:async(l,e)=>{days.push({l,count:e.count,d3:e.d3,place:e.place});}});
@@ -87,5 +92,6 @@ L.run(async()=>{
     // a lesson left finished opens the next one that is not
     await b.page.evaluate((n)=>localStorage.setItem('ct_firststeps',JSON.stringify({l:0,s:n,d:[0,1,2,3,4]})),F.E.FSTEPS[0].steps.length);await b.open();await b.settle(500);await F.openCourse(b);const nx=await F.READ(b);
     L.say(nx.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(nx.navTxt||''),TC+'l '+T+'left at the end of a finished lesson with five done, it opens the next one that is not: "'+nx.head+'", "'+nx.navTxt+'"',{head:nx.head,nav:nx.navTxt});
-    L.say(b.errs.length===0,TC+'o '+T+'zero app errors',b.errs.slice(0,3));await b.close();}
+    L.say(b.errs.length===0,TC+'o '+T+'zero app errors',b.errs.slice(0,3));await b.close();});}
+  await ST.all();
 },'544-first-steps-lessons-one-to-five');

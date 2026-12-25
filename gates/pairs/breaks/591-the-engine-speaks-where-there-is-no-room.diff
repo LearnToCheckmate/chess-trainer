@@ -1,13 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 26c325f9..1080d376 100644
+index a4ee3bb..8c0b2cc 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25533,7 +25533,7 @@ function AppMain(){
-         /* LY37 (24 Dec 2026): WHAT THE ENGINE SAYS IN REVIEW ON AN UPRIGHT IPAD - on the analysis board its best line and the words about his move, else the three best moves - stands over the strip, in the graph's
-            place. The two shortest iPads (768x1024, 810x1080) have 0 to 14 points there, so nothing of it was seen. There (_engLow) it stands over the opponent's bar while it is on: 44 tall, the board, the strip and
+@@ -27271,3 +27271,3 @@ function AppMain(){
             the evaluation bar where they were, and the bar is back when it goes. */
 -        const _engLow=padUp&&revStream&&revFit.head&&reviewView!=='summary'&&boardAtFor('rev')<44;
 +        const _engLow=false;
-         const _engTopEl=(_engTop||(padUp&&anaMode))?(<div data-ct="rev-engline-top" className="scroll" style={{width:'100%',maxHeight:'100%',overflowY:'auto',padding:'0 10px',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:_engLow?0:2}}>{padUp&&!!anaTxt&&<div data-ct="rev-why-txt" data-say="ana" style={{fontSize:17,lineHeight:_engLow?'20px':'22px',color:'rgba(255,255,255,.9)'}}>{sanTx(anaTxt)}</div>/* LY37: an upright iPad has no room for it under the board */}{_engTop&&_engLineEls()}</div>):null;
-         const _cardsTopEl=(!anaMode&&_padCards)?(<div data-ct="rev-lines-top" style={{width:'100%',padding:'0 '+PAD_GUT+'px',boxSizing:'border-box'}}>{_padCards}</div>):null;
-         const _board=(<>
+         const _engTopEl=(_engTop||(padUp&&anaMode))?(<div data-ct="rev-engline-top" className="scroll" style={{width:'100%',maxHeight:'100%',overflowY:'auto',padding:'0 10px',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:_engLow?0:2}}>{padUp&&!!anaTxt&&<div data-ct="rev-why-txt" data-say="ana" style={{fontSize:17,lineHeight:_engLow?'20px':'22px',color:'rgba(255,255,255,.9)'}}>{sanTx(anaTxt,2)}</div>/* LY37: an upright iPad has no room for it under the board */}{_engTop&&_engLineEls()}</div>):null;

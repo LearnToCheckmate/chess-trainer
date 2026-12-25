@@ -165,7 +165,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <ul>
 <li>Nobody has seen it build. The first run of step 3 shows that, once the test build is switched on.</li>
 <li>Texas, and California from January 2027, make Google tell the app the age group of its user. The part that reads it is built and switched off. Before step 9 Claude switches it on, and you try it with a test account from the Play Console.</li>
-<li>Pro is not on sale. If you sell it inside the Android app, Google asks for its own way of paying.</li>
+<li>Pro is not on sale. If you sell it inside the Android app, Google asks for its own way of paying. Support the app does not show in the Android app for the same reason.</li>
 </ul>
 
 <h2>Where this comes from</h2>

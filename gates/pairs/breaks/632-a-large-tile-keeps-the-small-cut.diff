@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index ab3e5df..36b45ec 100644
+index 045820c8..da2d95de 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -86,3 +86,3 @@ const carvedShade=(s)=>'0 '+Math.min(6,s*.075)+'px '+Math.min(14,s*.175)+'px rgb
+@@ -43,3 +43,3 @@ const carvedShade=(s)=>'0 '+Math.min(6,s*.075)+'px '+Math.min(14,s*.175)+'px rgb
     over: so many points the picture reaches over its tile on every side; the row does not know it */
 -function CarvedTile({k:k0,s:s0,z,over,now,style,hook,sign,sf,old,children}){const L=k0+'-l',big=!!CARVED[L]&&s0*(z||1)*(window.devicePixelRatio||1)>288,onL=useCarved(big?L:'',now),k=big&&onL?L:k0,onS=useCarved(k0,big&&onL?false:now),on=big&&onL||onS,s=s0+2*(over||0);
 +function CarvedTile({k:k0,s:s0,z,over,now,style,hook,sign,sf,old,children}){const L=k0+'-l',big=false&&!!CARVED[L]&&s0*(z||1)*(window.devicePixelRatio||1)>288,onL=useCarved(big?L:'',now),k=big&&onL?L:k0,onS=useCarved(k0,big&&onL?false:now),on=big&&onL||onS,s=s0+2*(over||0);
-   return on?(<div style={{...style,...(over?{width:s,height:s,margin:-over}:null),background:CARVED[k][1],border:'none',borderRadius:_cvR(k,s),boxShadow:carvedShade(s),opacity:1}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}><Letters>{sign}</Letters></span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)
+   return on?(<div style={{...style,...(over?{width:s,height:s,margin:-over}:null),background:CARVED[k][1],border:'none',borderRadius:_cvR(k,s),boxShadow:carvedShade(s),opacity:1}}>{sign?<span data-ct={hook} style={{fontSize:sf,lineHeight:1,display:'block',opacity:0}}>{sign}</span>:null}<span data-ct={sign?undefined:hook} style={{position:'absolute',inset:0}}><CarvedPic k={k} now={now}/></span>{children}</div>)

@@ -160,6 +160,31 @@
    "mustFailIn": [
     "his phone upright"
    ]
+  },
+  {
+   "name": "the-old-sign-flashes-up-at-the-start",
+   "patch": "breaks/632-the-old-sign-flashes-up-at-the-start.diff",
+   "why": "a place draws the sign of before until its picture is in, so every start shows the old signs for a moment and then the new ones",
+   "mustFailIn": [
+    "pictures on their way, never answered, or back again"
+   ]
+  },
+  {
+   "name": "a-picture-says-its-own-name",
+   "patch": "breaks/632-a-picture-says-its-own-name.diff",
+   "why": "each picture has a name for a screen reader beside the one its button has, so every button reads two names",
+   "mustFailIn": [
+    "his phone upright",
+    "the smallest phone"
+   ]
+  },
+  {
+   "name": "five-coaches-in-one-row-on-a-small-phone",
+   "patch": "breaks/632-five-coaches-in-one-row-on-a-small-phone.diff",
+   "why": "on a 320 wide phone the five portraits of 50 stand in fifths of 49",
+   "mustFailIn": [
+    "the coach's page and the open Coach look"
+   ]
   }
  ],
  "timeoutSec": 900

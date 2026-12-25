@@ -90,6 +90,14 @@
     "812x375-sideways",
     "568x320-sideways"
    ]
+  },
+  {
+   "name": "the-graph-goes-while-a-grade-is-walked",
+   "patch": "breaks/b36-455-the-graph-goes-while-a-grade-is-walked.diff",
+   "why": "on his phone the graph over the board goes while a grade is walked, as it does only at 568x320, where the walk needs its room",
+   "mustFailIn": [
+    "kunal761"
+   ]
   }
  ],
  "timeoutSec": 1800

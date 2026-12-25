@@ -1,7 +1,7 @@
 'use strict';
 // gates/regress/379-sideways-review-take-4.js - SIDEWAYS REVIEW AS DRAWN IN TAKE 4: the sentence in a light bubble whose tail is at the move's
 // square, Back / More / the menu on a top row of their own, both player bars 44, the three best moves, a taller graph, the buttons at the foot.
-// TC-RV42a..t.
+// TC-RV42a..v.
 //
 // WHY [#557 batch 18 B2; jobs/sideways-review-take-4-the-bubble-its-own-top-row-equal-bars-the-best-three-and-the-buttons-at-the-foot-2026-12-20,
 // his pick on picture 4d 'Sideways Review, take 4' ('Yes, take 4', Sat 19 Dec)]: sideways Review read, top to bottom, the top player's bar
@@ -42,9 +42,12 @@
 //     back on 7.Qb3
 //  n  with it up (6...Nf6, 7.Qb3, 12.O-O-O, 5.Qxf3) it ends at the three cards (it covers them, as he said) and the graph, the moves, the bottom
 //     bar and all four step buttons take their taps (the B2 seat's finding: opening on every move covered the step row)
-//  o  it starts under the top row (3 under it) when its sentence fits down to the cards; when it does not it grows UP over the top row, ending at
-//     the cards, and only at the column's top does its sentence scroll inside (with a fade at its foot, so the cut is never silent); at 568x320 the long 5.Qxf3 sentence is over the top row and its x
-//     gives Back its tap back
+//  o  [RE-KEYED 24 Dec 2026, B46: the second reader's finding 18, by his rule on questions 214 and 231 that a bubble HE opens may grow over the top row] opened by itself at a move it stands under the top
+//     row (3 under it); a sentence that does not fit down to the cards scrolls inside, with a fade at its foot. Opened by HIM (its x, then a tap on the move) it grows UP over the top row, ending at the
+//     cards, and only at the column's top does it scroll: at 568x320 the long 5.Qxf3 sentence is over the top row then, and its x gives Back its tap back. It grew over the row by itself before: at
+//     667x375 Back, More and the menu were under it on 12 of the 33 moves
+//  u  at all 33 moves of the game, stepped through with the bubble opening by itself: Back, More and the menu take their taps, and
+//  v  no move in its sentence is cut over two lines, nor parted from its number (finding 7: a line ended on '11.' and the queen, and the next began 'xb4')
 //  p  568x320: the top row is its own (a); one slot under the three cards holds the graph, with a 44 switch IN it (no row of its own); the
 //     switch shows the moves there instead with the board and the bottom bar unmoved, the choice survives a reload, and the switch puts the graph
 //     back. Elsewhere the graph and the moves are both drawn and there is no switch
@@ -103,9 +106,15 @@ const READ=()=>{const r1=v=>Math.round(v*100)/100;const R=e=>{if(!e)return null;
     linesW:(()=>{const e=[...document.querySelectorAll('[data-ct="rev-lines"]')].filter(vis)[0];return e?r1(e.getBoundingClientRect().width):null;})(),cardsB:(cards.length?Math.max(...cards.map(c=>c.box.b)):null),cardFs:[...document.querySelectorAll('[data-ct="rev-line-first"]')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)),scoreFs:[...document.querySelectorAll('[data-ct="rev-line-score"]')].filter(vis).map(e=>parseFloat(getComputedStyle(e).fontSize)),
     under:[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(vis).every(c=>{const f=c.querySelector('[data-ct="rev-line-first"]'),s=c.querySelector('[data-ct="rev-line-score"]');return !!f&&!!s&&s.getBoundingClientRect().top>=f.getBoundingClientRect().bottom-1;}),
     gHit:(()=>{const e=[...document.querySelectorAll('[data-ct="eval-graph"]')].filter(vis)[0];return e?hit(e):null;})(),sHit:(()=>{const e=q('strip-row');return vis(e)?hit(e):null;})(),
-    pbHit:hit(pb),backHit:hit(back),
+    pbHit:hit(pb),backHit:hit(back),moreHit:hit(more),menuHit:hit(menu),
     bubTx:(()=>{if(!bub)return null;const t=[...bub.querySelectorAll('div')].find(e=>getComputedStyle(e).overflowY==='auto');return t?{sh:t.scrollHeight,ch:t.clientHeight,fade:[...bub.querySelectorAll('div')].some(e=>/linear-gradient/.test(getComputedStyle(e).backgroundImage)&&vis(e))}:null;})(),
     sw:(()=>{const e=byName('Show the moves')[0]||byName('Show the graph')[0]||null;return e?{name:e.getAttribute('aria-label'),box:R(e),hit:hit(e)}:null;})()};};
+// (u, v) one move of the walk: the three buttons of the top row, and the moves of the sentence that stand on two lines (a word with a square in it, the piece's picture among its letters)
+const WALK=()=>{const vis=e=>{const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';},bub=[...document.querySelectorAll('div')].filter(e=>vis(e)&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&getComputedStyle(e).position==='absolute'&&(e.innerText||'').trim().length>10).sort((a,c)=>c.getBoundingClientRect().height-a.getBoundingClientRect().height)[0];if(!bub)return null;
+  const T=[...bub.querySelectorAll('div')].find(e=>getComputedStyle(e).overflowY==='auto'),split=[];let tk='',ys=[];const end=()=>{if(/[a-h][1-8]|O-O/.test(tk)&&ys.length&&Math.max(...ys)-Math.min(...ys)>8)split.push(tk);tk='';ys=[];};
+  if(T){const w=document.createTreeWalker(T,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const g=n.parentElement.closest('[role="img"]');for(let i=0;i<n.length;i++){if(/\s/.test(n.data[i])){end();continue;}tk+=n.data[i];let r;if(g)r=g.getBoundingClientRect();else{const q=document.createRange();q.setStart(n,i);q.setEnd(n,i+1);r=q.getClientRects()[0];}if(r&&r.height>0)ys.push((r.top+r.bottom)/2);}}end();}
+  const hit=nm=>{const e=[...document.querySelectorAll('button')].filter(x=>x.getAttribute('aria-label')===nm&&vis(x)).sort((x,y)=>x.getBoundingClientRect().top-y.getBoundingClientRect().top)[0];if(!e)return null;const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
+  return {split,under:['Back','More','Menu and settings'].filter(n=>hit(n)!==true),moves:((T&&T.innerText||'').match(/[a-h][1-8]|O-O/g)||[]).length,scroll:T?T.scrollHeight>T.clientHeight+1:null};};
 const waitReady=async b=>{let st=null;for(let i=0;i<50;i++){await b.page.waitForTimeout(400);st=await b.page.evaluate(()=>(document.querySelector('[data-ct="rev-lines"]')||{getAttribute:()=>null}).getAttribute('data-state'));if(st==='ready')break;}return st;};
 const SQI=(name)=>{const f='abcdefgh'.indexOf(name[0]),rk=+name[1];return (8-rk)*8+f;};   // the board is not flipped here (White at the bottom)
 const tipIn=(m,name)=>{if(!m||!m.tail||!m.sq||!m.board)return false;const s=m.sq[SQI(name)];if(!s)return false;return m.tail.y>=s.t-0.5&&m.tail.y<=s.b+0.5&&m.tail.x>=m.board.r-0.5&&!!m.bub&&m.tail.x<=m.bub.l+0.5;};
@@ -137,13 +146,15 @@ L.run(async()=>{
         await b.page.locator('[data-ct="rev-line-card"]').first().click();await b.settle(900);ml=await b.page.evaluate(READ);}
     }catch(e){err=String(e).slice(0,220);L.note(P+'drive: '+err);}
     /* #557 B4: the bubble on every move, its x until the next move, where it lies, its growing over the top row; the 568x320 slot; the cards' text */
-    let n1=null,n2=null,n3=null,n4=null,n9=null,n9c=null,n28=null,s0=null,s1=null,s2=null,s3=null;
+    let n1=null,n2=null,n3=null,n4=null,n9=null,n9h=null,n9c=null,n28=null,wk=[],s0=null,s1=null,s2=null,s3=null;
     if(!up){try{
       const cl=b.page.locator('button[aria-label="Hide the sentence"]');const step=async t=>{await b.page.locator('button[title="'+t+'"]:visible').last().click();await b.settle(900);};
       await R.goPly(b,13);await b.settle(700);n1=await b.page.evaluate(READ);
       if(await cl.count()){await cl.first().click();}await b.settle(1200);n2=await b.page.evaluate(READ);
       await step('Next move');n3=await b.page.evaluate(READ);await step('Previous move');n4=await b.page.evaluate(READ);
-      await R.goPly(b,9);await b.settle(900);n9=await b.page.evaluate(READ);if(await cl.count()){await cl.first().click();await b.settle(500);}n9c=await b.page.evaluate(READ);
+      await R.goPly(b,9);await b.settle(900);n9=await b.page.evaluate(READ);if(await cl.count()){await cl.first().click();await b.settle(500);}
+      {const say=b.page.locator('[data-ct="rev-move-line"] [role="button"][aria-label^="Why "]');if(await say.count()){await say.first().click();await b.settle(600);}n9h=await b.page.evaluate(READ);if(await cl.count()){await cl.first().click();await b.settle(500);}}n9c=await b.page.evaluate(READ);
+      await b.page.locator('button[title="First move"]:visible').last().click();await b.settle(300);for(let k=1;k<=33;k++){await b.page.locator('button[title="Next move"]:visible').last().click();await b.settle(110);const x=await b.page.evaluate(WALK);if(x)wk.push({k,...x});}
       await R.goPly(b,28);await waitReady(b);await b.settle(600);n28=await b.page.evaluate(READ);
       s0=n28;const sw=b.page.locator('button[aria-label="Show the moves"]:visible');
       if(await sw.count()){await sw.first().click();await b.settle(600);s1=await b.page.evaluate(READ);
@@ -187,9 +198,12 @@ L.run(async()=>{
     const cov=x=>!!x&&!!x.bub&&x.cardsB!=null&&x.bub.b<=x.cardsB+3.5&&x.gHit!==false&&x.sHit!==false&&x.pbHit&&x.steps.every(s=>s.hit);
     L.say(cov(m)&&cov(n1)&&cov(m23)&&cov(n9),P+'TC-RV42n with it up it ends at the three cards and the graph, the moves, the bottom bar and the four step buttons take their taps: '+[['6...Nf6',m],['7.Qb3',n1],['12.O-O-O',m23],['5.Qxf3',n9]].map(([k,x])=>k+' '+bt(x)+' cards end '+(x&&x.cardsB)+' graph '+(x&&x.gHit)+' moves '+(x&&x.sHit)+' bar '+(x&&x.pbHit)+' steps '+(x&&x.steps.filter(s=>s.hit).length)).join('; '));
     const fits=x=>!!x&&!!x.bub&&!!x.back&&!!x.bubTx&&((x.bub.h-x.bubTx.ch+x.bubTx.sh)<=(x.cardsB+2-(x.back.b+3))+1);
-    const placed=x=>!!x&&!!x.bub&&!!x.back&&(fits(x)?Math.abs(x.bub.t-(x.back.b+3))<=1:(x.bub.t<x.back.b-0.5&&x.bub.t>=-0.5&&(x.bub.t>2.5?Math.abs(x.bub.b-(x.cardsB+2))<=1:(x.bubTx.sh>x.bubTx.ch&&x.bubTx.fade))));
-    L.say([m,n1,m23,n9].every(placed),P+'TC-RV42o it starts under the top row and grows up over it only when its sentence needs the room, then scrolls inside: '+[['6...Nf6',m],['7.Qb3',n1],['12.O-O-O',m23],['5.Qxf3',n9]].map(([k,x])=>k+' '+bt(x)+' (top row ends '+(x&&x.back&&x.back.b)+', '+(fits(x)?'fits':'needs more')+(x&&x.bubTx?', text '+x.bubTx.sh+' in '+x.bubTx.ch+(x.bubTx.fade?' with a fade':''):'')+')').join('; '));
-    if(short)L.say(!!n9&&!!n9.bub&&!!n9.back&&n9.bub.t<n9.back.b-0.5&&!!n9c&&!n9c.bub&&n9c.backHit,P+'TC-RV42o at 568x320 the long 5.Qxf3 sentence is over the top row ('+bt(n9)+', the row ends '+(n9&&n9.back&&n9.back.b)+') for as long as it is up: its x gives Back its tap back ('+(n9c&&n9c.backHit)+')');
+    const placed=x=>!!x&&!!x.bub&&!!x.back&&Math.abs(x.bub.t-(x.back.b+3))<=1&&x.backHit&&x.moreHit&&x.menuHit&&(fits(x)||(Math.abs(x.bub.b-(x.cardsB+2))<=1&&x.bubTx.sh>x.bubTx.ch&&x.bubTx.fade));
+    L.say([m,n1,m23,n9].every(placed),P+'TC-RV42o opened by itself it stands under the top row, whose buttons take their taps, and a sentence that needs more room scrolls inside: '+[['6...Nf6',m],['7.Qb3',n1],['12.O-O-O',m23],['5.Qxf3',n9]].map(([k,x])=>k+' '+bt(x)+' (top row ends '+(x&&x.back&&x.back.b)+', '+(fits(x)?'fits':'needs more')+(x&&x.bubTx?', text '+x.bubTx.sh+' in '+x.bubTx.ch+(x.bubTx.fade?' with a fade':''):'')+')').join('; '));
+    if(short)L.say(!!n9h&&!!n9h.bub&&!!n9h.back&&!!n9&&!!n9.back&&n9h.bub.t<n9.back.b-0.5&&n9h.bub.t>=-0.5&&n9h.bubTxt===n9.bubTxt&&!!n9c&&!n9c.bub&&n9c.backHit,P+'TC-RV42o at 568x320 the long 5.Qxf3 sentence opened by him (its x, then a tap on the move) grows over the top row ('+bt(n9h)+', the row ends '+(n9&&n9.back&&n9.back.b)+', by itself it was '+bt(n9)+'): its x gives Back its tap back ('+(n9c&&n9c.backHit)+')');
+    {const un=wk.filter(x=>x.under.length),sp=wk.filter(x=>x.split.length);
+      L.say(wk.length===33&&!un.length,P+'TC-RV42u stepped through all '+wk.length+' moves, the bubble opening by itself: Back, More and the menu are under it at '+un.length+' of them ('+wk.filter(x=>x.scroll).length+' sentences scroll inside)',un.slice(0,6).map(x=>[x.k,x.under]));
+      L.say(wk.reduce((n,x)=>n+x.moves,0)>=15&&!sp.length,P+'TC-RV42v of the '+wk.reduce((n,x)=>n+x.moves,0)+' moves its sentences name, '+sp.length+' sentences have one on two lines',sp.slice(0,6).map(x=>[x.k,x.split]));}
     if(short){
       L.say(!!s0&&!!s0.sw&&s0.sw.name==='Show the moves'&&Math.abs(s0.sw.box.w-44)<=0.5&&Math.abs(s0.sw.box.h-44)<=0.5&&s0.sw.hit&&!!s0.graph&&!s0.strip&&s0.sw.box.t>=s0.cardsB-0.5&&!!s0.pb&&s0.sw.box.b<=s0.pb.t+0.5&&s0.steps.every(x=>!!x.box&&x.box.b<=s0.vh+0.5),
         P+'TC-RV42p 568x320: the graph in the slot under the three cards and its 44 switch in the same slot (no row of its own): switch '+J(s0&&s0.sw)+', graph '+J(s0&&s0.graph)+', moves '+(s0&&s0.strip?'DRAWN':'not drawn')+', cards end '+(s0&&s0.cardsB)+', bottom bar from '+(s0&&s0.pb&&s0.pb.t));

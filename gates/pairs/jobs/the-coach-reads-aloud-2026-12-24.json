@@ -1,0 +1,74 @@
+{
+ "job": "the-coach-reads-aloud-2026-12-24",
+ "about": "Batch 18 LS47, gate 629's lines without a browser, TC-LS47a, e to j and u: 41 texts as they are said, every move of the 40 games said and read back on the board, the test's own reader, and the shipped voice on a stand-in with an iPhone's habits. NOT covered here: every sentence of the lessons, the puzzles and Review (TC-LS47b, c, d: the same function, minutes of machine time) and the page (the job file with --the-page). The source is read, so no bundle is built.",
+ "gate": "gates/regress/629-the-coach-reads-aloud.js",
+ "checks": [
+  "TC-LS47[a-ju]"
+ ],
+ "env": {
+  "CT_G629_BLOCKS": "words,voice",
+  "CT_G629_WORDS": "hand,moves"
+ },
+ "build": "never",
+ "situations": [
+  {
+   "name": "the words",
+   "match": "^TC-LS47[aef] "
+  },
+  {
+   "name": "the voice",
+   "match": "^TC-LS47[g-ju] "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-check-is-not-said",
+   "patch": "breaks/629-a-check-is-not-said.diff",
+   "why": "the words leave out that a move gives check or mate, so a listener has another move in his head than the one on the board",
+   "mustFailIn": [
+    "the words"
+   ]
+  },
+  {
+   "name": "a-score-keeps-its-sign",
+   "patch": "breaks/629-a-score-keeps-its-sign.diff",
+   "why": "a score goes to the voice as it is written: +0.4 is read without its sign, or as a sum",
+   "mustFailIn": [
+    "the words"
+   ]
+  },
+  {
+   "name": "no-cancel-before-a-reading",
+   "patch": "breaks/629-no-cancel-before-a-reading.diff",
+   "why": "a reading begins without emptying the queue, so on an iPhone whose queue hangs nothing is ever said again",
+   "mustFailIn": [
+    "the voice"
+   ]
+  },
+  {
+   "name": "a-silent-voice-keeps-its-speaker",
+   "patch": "breaks/629-a-silent-voice-keeps-its-speaker.diff",
+   "why": "a voice that said nothing for two seconds is not remembered as silent: the speaker stays, and does nothing",
+   "mustFailIn": [
+    "the voice"
+   ]
+  },
+  {
+   "name": "a-servers-voice-is-taken",
+   "patch": "breaks/629-a-servers-voice-is-taken.diff",
+   "why": "a voice that sends the words to a server is used where the phone has none of its own",
+   "mustFailIn": [
+    "the voice"
+   ]
+  },
+  {
+   "name": "the-switch-is-on",
+   "patch": "breaks/629-the-switch-is-on.diff",
+   "why": "the speaker is shipped switched on, before he has heard it",
+   "mustFailIn": [
+    "the voice"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}

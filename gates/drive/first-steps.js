@@ -94,15 +94,15 @@ function way(g0,a,b){let q=[[g0,a,[]]];const seen=new Set([a]);for(let d=1;d<10&
       n.push([Object.assign({},E.makeMove(white(g),m),{turn:'w',ep:null}),t,w.concat(t)]);}q=n;}return null;}
 
 // ── a wrong tap of the document, as taps ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-/* {board, taps, wait, undo}: which of a tell step's boards it is made on, the squares to tap, how long the page takes before it reads again, and the tap that lets go of a piece picked up */
+/* {board, taps, back, undo}: which of a tell step's boards it is made on, the squares to tap, how long after the tap a move may take to be back, and the tap that lets go of a piece picked up */
 function wrongTaps(st,x){const lb=x.label;let m;
-  if(st.k==='tell'){m=/^([a-h][1-8])( on the last board)?$/.exec(lb);return m?{board:m[2]?st.boards.length-1:0,taps:[m[1]],wait:250}:null;}
-  if(['sq','line','men','reach','can'].includes(st.k))return /^[a-h][1-8]$/.test(lb)?{taps:[lb],wait:250}:null;
+  if(st.k==='tell'){m=/^([a-h][1-8])( on the last board)?$/.exec(lb);return m?{board:m[2]?st.boards.length-1:0,taps:[m[1]]}:null;}
+  if(['sq','line','men','reach','can'].includes(st.k))return /^[a-h][1-8]$/.test(lb)?{taps:[lb]}:null;
   const g=game(st.fen);
-  if(st.k==='go'){if(!/^[a-h][1-8]$/.test(lb))return null;const p=at(g,lb);if(st.any&&p&&p.c==='w')return {taps:[lb],wait:250};return {taps:[st.at,lb],wait:250,undo:st.at};}
-  if(st.k==='do'){const mv=legal(g).find(k=>san(g,k)===lb);if(mv)return {taps:[SQ(mv.fr,mv.fc),SQ(mv.tr,mv.tc)],wait:350,back:1200,legal:true};
-    if((m=/^(king|queen|rook|bishop|knight|pawn) to ([a-h][1-8])$/.exec(lb))){const t=Object.keys(E.PNAME).find(k=>E.PNAME[k]===m[1]),c=men(g,'w',t),a=c.length>1?c.find(s=>s[0]===m[2][0]):c[0];return a?{taps:[a,m[2]],wait:250,undo:a}:null;}
-    if(/^[a-h][1-8]$/.test(lb)){const a=men(g,'w')[0];return a?{taps:[a,lb],wait:250,undo:a}:null;}}
+  if(st.k==='go'){if(!/^[a-h][1-8]$/.test(lb))return null;const p=at(g,lb);if(st.any&&p&&p.c==='w')return {taps:[lb]};return {taps:[st.at,lb],undo:st.at};}
+  if(st.k==='do'){const mv=legal(g).find(k=>san(g,k)===lb);if(mv)return {taps:[SQ(mv.fr,mv.fc),SQ(mv.tr,mv.tc)],back:1550,legal:true};
+    if((m=/^(king|queen|rook|bishop|knight|pawn) to ([a-h][1-8])$/.exec(lb))){const t=Object.keys(E.PNAME).find(k=>E.PNAME[k]===m[1]),c=men(g,'w',t),a=c.length>1?c.find(s=>s[0]===m[2][0]):c[0];return a?{taps:[a,m[2]],undo:a}:null;}
+    if(/^[a-h][1-8]$/.test(lb)){const a=men(g,'w')[0];return a?{taps:[a,lb],undo:a}:null;}}
   return null;}
 
 // ── node: the document, the rules and the page's own counting agree ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -192,14 +192,26 @@ const xy=(a)=>a?a.l+','+a.t+' '+a.w+'x'+a.h:'no board';
 const countSays=(r,l)=>{const short=!!r.nav&&!!r.board&&r.nav.l>=r.board.r-0.5&&r.nav.w<300;return r.navSub==='First steps'&&new RegExp('^'+(short?'':'Lesson ')+l+' of 10 ?\u25be?$').test(r.navTxt||'');};
 async function tapSq(b,s,wait){const p=await b.page.evaluate((s)=>{const e=document.querySelector('[data-ct="fs-board"] [data-sq="'+s+'"]');if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},s);if(!p)throw new Error('no square '+s+' on the board');await b.page.mouse.click(p.x,p.y);await b.settle(wait==null?130:wait);}
 async function tapCt(b,ct,wait){const p=await b.page.evaluate((ct)=>{const e=[...document.querySelectorAll('[data-ct="'+ct+'"]')].find(x=>{const q=x.getBoundingClientRect();return q.width>1&&q.height>1;});if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};},ct);if(!p)return false;await b.page.mouse.click(p.x,p.y);await b.settle(wait==null?250:wait);return true;}
+/* A WAIT FOR THE THING AND NOT FOR A TIME [batch 18, B60, 25 Dec 2026: test 545 was stopped at its 900 seconds on a quiet machine; of 114 s of one walk 108 were fixed waits]. The page is asked at every frame whether it
+   has come. ms is how long after the tap it was read before; when they are over the page is read as it stands, so what comes later than it was allowed to is as red as it was, and what has come is not waited for any
+   longer. Then the page has `tail` to draw it. */
+async function until(b,f,arg,ms,tail){await b.page.waitForFunction(f,arg,{timeout:ms,polling:'raf'}).catch(()=>{});await b.settle(tail==null?100:tail);}
+/* what a tap did is drawn: the page answers a click inside it and fits the bubble to its words in the frame after, so two of its own frames are waited for (however long they take) and 40 ms more */
+const drawn=(b)=>b.page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,40)))));
+const pieces=(b)=>b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="fs-board"] [data-sq]')].map(c=>{const i=c.querySelector('img');return i?c.dataset.sq+i.getAttribute('src'):'';}).join('|'));   // what stands where, in one string
+const backTo=(b,p,ms)=>until(b,(p)=>[...document.querySelectorAll('[data-ct="fs-board"] [data-sq]')].map(c=>{const i=c.querySelector('img');return i?c.dataset.sq+i.getAttribute('src'):'';}).join('|')===p,p,ms);   // the board is what it was
+const past=(b,ct,t,ms)=>until(b,([ct,t])=>{const e=document.querySelector('[data-ct="'+ct+'"]'),x=e?(e.innerText||'').replace(/\s+/g,' ').trim():'';return !!x&&x!==t;},[ct,t],ms);   // that place has other words now
+const pastHead=(b,h,ms)=>past(b,'fs-bubble-head',h,ms);   // another step is up: no two steps of the course have one title
+/* A PERSON'S PACE after a tap whose button goes with it (a tile, Go on): the app takes a second tap within 350 ms and 24 points for the same one (HM14), so the next is 450 ms after it at the soonest. t: when it was tapped */
+const pace=(b,t)=>b.settle(Math.max(0,450-(Date.now()-t)));
 /* Discover, by its words; the tile of the course, by its words */
 // a button by its words, brought on the screen as a finger would; row: only in the row that has these words too
 async function tapWords(b,src,wait,row){const at=await b.page.evaluate(async([src,row])=>{const re=new RegExp(src,'iu'),t=e=>(e.innerText||'').replace(/\s+/g,' ').trim(),R=row&&new RegExp(row,'iu');const el=[...document.querySelectorAll('button')].find(x=>re.test(t(x))&&x.getBoundingClientRect().width>1&&(!R||R.test(t(x.parentElement))));if(!el)return null;el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,200));const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};},[src,row||null]);if(!at)return false;await b.page.mouse.click(at.x,at.y);await b.settle(wait||700);return true;}
-async function discover(b){await b.home();await b.tile('Discover');await b.settle(800);}
+async function discover(b){await b.home();await b.tile('Discover');await until(b,()=>[...document.querySelectorAll('button')].some(e=>/Read chess notation/.test(e.innerText||'')&&e.getBoundingClientRect().width>1),null,800,200);}
 const TILE=(b)=>b.page.evaluate(()=>{const tx=e=>(e.innerText||'').replace(/\s+/g,' ').trim();const R=e=>{const q=e.getBoundingClientRect();return {l:q.left,t:q.top,r:q.right,b:q.bottom,w:q.width,h:q.height,x:q.left+q.width/2,y:q.top+q.height/2};};
   const t=[...document.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().width>1);const f=t.find(e=>/First steps/.test(tx(e))&&!/Read chess notation/.test(tx(e))),n=t.find(e=>/Read chess notation/.test(tx(e))&&!/First steps/.test(tx(e)));
   const met=e=>{const q=R(e),h=document.elementFromPoint(q.x,q.y);return !!h&&(h===e||e.contains(h));};return {first:f?Object.assign(R(f),{txt:tx(f),met:met(f)}):null,note:n?Object.assign(R(n),{txt:tx(n),met:met(n)}):null,vw:innerWidth,vh:innerHeight};});
-async function openCourse(b){await discover(b);const t=await TILE(b);if(!t.first)return t;await b.page.mouse.click(t.first.x,t.first.y);await b.settle(800);return t;}
+async function openCourse(b){await discover(b);const t=await TILE(b);if(!t.first)return t;const t0=Date.now();await b.page.mouse.click(t.first.x,t.first.y);await until(b,()=>{const e=document.querySelector('[data-ct="fs-board"]');return !!e&&e.getBoundingClientRect().width>1;},null,800,200);await pace(b,t0);return t;}
 /* the Tactics page's board at this size, on the page the app opens from its tile */
 async function tacticsBoard(b){await discover(b);const ok=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button')].find(x=>/Tactics & strategy/.test(x.innerText||'')&&x.getBoundingClientRect().width>1);if(!e)return false;e.click();return true;});await b.settle(900);
   const g=ok?await b.board():null;return g?{l:Math.round(g.x*10)/10,t:Math.round(g.y*10)/10,w:Math.round(g.w*10)/10,h:Math.round(g.h*10)/10}:null;}
@@ -215,7 +227,8 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
     if(r.box){W.wordsN++;const w=o.type||[14,18];if(Math.abs(r.box.fs-w[0])>0.05||Math.abs(r.box.lh-w[1])>0.05)W.words.push(id+' '+what+': '+r.box.fs+' on '+r.box.lh);const cut=r.box.sh>r.box.ch+1;if(cut)W.scrolled++;
       if(cut&&o.roomy)W.words.push(id+' '+what+': '+r.box.ch+' of '+r.box.sh+' shown');else if(cut&&(!r.box.last||!r.box.last.in||Math.abs((r.box.ch-r.box.pt)/r.box.lh-Math.round((r.box.ch-r.box.pt)/r.box.lh))>0.12))W.words.push(id+' '+what+': cut inside a line or not reached by scrolling ('+r.box.ch+' of '+r.box.sh+', '+r.box.pt+' over the first line)');}   /* KEYED [B33, 24 Dec 2026]: the points over the first line (4 on the smallest phone, where the title runs into the words) are no part of a line: 76 is 4 and four lines of 18. The sum left them out, and every bubble that scrolls there was red */
     return r;};
-  const press=async(ct,wait)=>{W.taps++;return tapCt(b,ct,wait);},tap=async(s,wait)=>{W.taps++;return tapSq(b,s,wait);};
+  const press=async(ct)=>{W.taps++;const ok=await tapCt(b,ct,0);await drawn(b);return ok;},tap=async(s)=>{W.taps++;await tapSq(b,s,0);await drawn(b);};
+  const goOn=async(h,ms)=>{const t0=Date.now();await press('fs-go');await pastHead(b,h,ms);await pace(b,t0);};
   try{for(let l=o.from;l<=o.to;l++){const F=E.FSTEPS[l-1],DL=o.D[l-1];
     for(let j=0;j<F.steps.length;j++){const st=F.steps[j],d=DL.steps[j],id=l+'.'+(j+1);W.steps++;const fill=(t,q)=>t.replace('{sq}',q).replace('{f}',q[0]).replace('{r}',q[1]);
       const g0=game(st.k==='tell'?st.boards[0]+' b - - 0 1':st.fen),ask0=st.k==='men'?st.ask[0][1]:st.k==='sq'?fill(st.txt,st.ask[0]):st.txt;
@@ -224,26 +237,26 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
       if(r.head!==st.head||r.words!==ask0||!sameSets(r.groups,kinds(g0))||r.pw.some(k=>Math.abs(k-1.06)>0.012)||!countSays(r,l)||r.title!=='First steps')W.up.push(id+': "'+r.head+'" / "'+String(r.words).slice(0,50)+'" / '+r.groups.length+' kinds of piece for '+kinds(g0).length+', drawn '+r.pw.join(' and ')+' of a square / "'+r.navTxt+'"');
       if(o.pic&&j===0)await o.pic('lesson-'+l+'-step-1');
       for(const k of ['fs-back','fs-menu','fs-hint','fs-show','fs-flip','fs-prev','fs-count-box','fs-next','fs-bubble-close']){W.btnN++;const q=r.btns[k];if(!q||q.h<44-0.05||q.w<44-0.05||!q.met||q.l<ins[2]-0.5||q.r>r.vw-ins[3]+0.5||q.t<ins[0]-0.5||q.b>r.vh-ins[1]+0.5)W.btn.push(id+' '+k+' '+(q?q.w+'x'+q.h+(q.met?'':' not under a finger'):'absent'));}
-      if(st.k==='play'){if(o.play)await o.play(b,st,d,id,W,{see,tap,press},!!o.all);else W.stopped=id+': a step to play on, and this gate has no player';if(W.stopped)break;}
+      if(st.k==='play'){if(o.play)await o.play(b,st,d,id,W,{see,tap,press,goOn},!!o.all);else W.stopped=id+': a step to play on, and this gate has no player';if(W.stopped)break;}
       else{
       // ── the eye: what is right lights up, and nothing else ──
       const mine0=['sq'].includes(st.k)?[own(st,d,0)[0]]:['line','men','reach','can','tell'].includes(st.k)?own(st,d,0):null;
-      await press('fs-show',150);r=await see(id,'the eye');W.eyeN++;
+      await press('fs-show');r=await see(id,'the eye');W.eyeN++;
       if(mine0){if(!same(r.lit,mine0))W.eye.push(id+': lit '+sorted(r.lit).join(' ')+', right '+sorted(mine0).join(' '));}
       else{const a=r.lit.find(s=>{const p=at(g0,s);return p&&p.c==='w';}),t=r.lit.find(s=>s!==a),mv=a&&t?from(g0,a).find(m=>SQ(m.tr,m.tc)===t):null;
         const ok=!!mv&&r.lit.length===2&&(st.k==='go'?(()=>{const w0=way(g0,st.at,st.to),h=Object.assign({},E.makeMove(white(g0),mv),{turn:'w',ep:null}),w1=t===st.to?[]:way(h,t,st.to);return !!w0&&!!w1&&w1.length===w0.length-1;})():does(st,g0,mv));
         if(!ok)W.eye.push(id+': lit '+r.lit.join(' ')+', which is no move that does it');}
-      await press('fs-show',120);
+      await press('fs-show');
       // ── the bulb: the document's line ──
-      await press('fs-hint',150);r=await see(id,'the bulb');W.bulbN++;if(r.hint!=='\u{1F4A1} '+d.bulb)W.bulb.push(id+': "'+r.hint+'", the document "'+d.bulb+'"');await press('fs-hint',120);
+      await press('fs-hint');r=await see(id,'the bulb');W.bulbN++;if(r.hint!=='\u{1F4A1} '+d.bulb)W.bulb.push(id+': "'+r.hint+'", the document "'+d.bulb+'"');await press('fs-hint');
       // ── the document's wrong taps ──
       const todo=(o.all?d.wrong:d.wrong.slice(0,1)).map(x=>({x,w:wrongTaps(st,x)})),later=todo.filter(e=>e.w&&e.w.board>0);
-      const wrong=async(e,g)=>{const {x,w}=e;if(!w){W.wrong.push(id+' "'+x.label+'" cannot be made');return;}const b4=await READ(b);for(const s of w.taps)await tap(s,w.wait);const a=await see(id,'the wrong tap '+x.label);W.wrongN++;const hit=w.taps[w.taps.length-1];
+      const wrong=async(e,g)=>{const {x,w}=e;if(!w){W.wrong.push(id+' "'+x.label+'" cannot be made');return;}const b4=await READ(b),p4=w.legal?await pieces(b):null;for(const s of w.taps)await tap(s);const a=await see(id,'the wrong tap '+x.label);W.wrongN++;const hit=w.taps[w.taps.length-1];
         const single=st.k==='go'&&w.taps.length===1;   // a pawn that cannot be picked up
         if(a.words!==x.line||a.ink!=='bad'||a.marks[single?w.taps[0]:hit]!=='wrong'||a.count!==b4.count&&!w.legal)W.wrong.push(id+' '+x.label+': "'+a.words+'"'+(a.ink==='bad'?'':' not in the red ink')+(a.marks[hit]==='wrong'?'':', the square not marked')+(a.count===b4.count?'':', the count "'+a.count+'" was "'+b4.count+'"')+'; the document "'+x.line+'"');
-        if(w.legal){if(sameSets(a.groups,kinds(g)))W.wrong.push(id+' '+x.label+': the move is not shown on the board');await b.settle(w.back);const c=await see(id,'after the move '+x.label+' is taken back');if(!sameSets(c.groups,kinds(g)))W.wrong.push(id+' '+x.label+': the move is not taken back');}
+        if(w.legal){if(sameSets(a.groups,kinds(g)))W.wrong.push(id+' '+x.label+': the move is not shown on the board');await backTo(b,p4,w.back);const c=await see(id,'after the move '+x.label+' is taken back');if(!sameSets(c.groups,kinds(g)))W.wrong.push(id+' '+x.label+': the move is not taken back');}
         else if(!sameSets(a.groups,kinds(g)))W.wrong.push(id+' '+x.label+': the pieces moved');
-        if(w.undo)await tap(w.undo,120);};
+        if(w.undo)await tap(w.undo);};
       for(const e of todo.filter(e=>!(e.w&&e.w.board>0)))await wrong(e,g0);
       // ── done right, tap by tap ──
       const R=rightOf(d);let okLine=null;
@@ -257,24 +270,24 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
         okLine=st.k==='line'?(st.line.length>2?'The whole diagonal.':st.line>='a'?'The whole '+st.line+'-file.':'The whole '+({1:'1st',2:'2nd',3:'3rd'}[st.line]||st.line+'th')+' rank.'):st.k==='sq'?(total>1?'All '+total+' found.':'That is '+own(st,d,0)[0]+'.'):total>1?'All '+total+' found.':'That is the one.';
         if(st.k==='line'){const a=await READ(b);if(!same(Object.keys(a.marks).filter(k=>a.marks[k]==='found'),own(st,d,0)))W.right.push(id+': the whole line is not lit');}}
       else if(st.k==='tell'){for(let i=0;i<st.boards.length;i++){const g=game(st.boards[i]+' b - - 0 1');if(i){const a=await see(id,'board '+(i+1));if(!sameSets(a.groups,kinds(g))||a.count!==(i+1)+' of '+st.boards.length)W.right.push(id+' board '+(i+1)+' is not up ("'+a.count+'")');}
-          for(const e of later.filter(e=>e.w.board===i))await wrong(e,g);const s=own(st,d,i)[0];await tap(s,200);const a=await READ(b);W.rightN++;const want=R.tell[i].is==='checkmate'?'\u2713 Check, and no way out: checkmate.':'\u2713 No check, and no move: stalemate, a draw.';
-          if(a.count!==want)W.right.push(id+' board '+(i+1)+': "'+a.count+'", wanted "'+want+'"');await b.settle(1800);}
+          for(const e of later.filter(e=>e.w.board===i))await wrong(e,g);const s=own(st,d,i)[0];await tap(s);const a=await READ(b);W.rightN++;const want=R.tell[i].is==='checkmate'?'\u2713 Check, and no way out: checkmate.':'\u2713 No check, and no move: stalemate, a draw.';
+          if(a.count!==want)W.right.push(id+' board '+(i+1)+': "'+a.count+'", wanted "'+want+'"');await past(b,'fs-count',a.count,2000);}
         okLine='All '+st.boards.length+' right.';}
-      else if(st.k==='go'){const w=way(g0,st.at,st.to);let cur=st.at;for(let k=0;k<w.length;k++){await tap(cur);await tap(w[k],250);W.rightN++;
-          if(st.promo&&k===w.length-1){let a=await READ(b);if(!a.promo)W.right.push(id+': no choice of a piece on the last rank');else{await press('fs-promo-n',250);a=await see(id,'a knight chosen');
-              if(a.words!=='That is allowed too. But try the queen: no piece can do more.'||a.ink!=='bad')W.right.push(id+': a knight chosen says "'+a.words+'"');await tap(w[k],250);await press('fs-promo-q',300);}}
+      else if(st.k==='go'){const w=way(g0,st.at,st.to);let cur=st.at;for(let k=0;k<w.length;k++){await tap(cur);await tap(w[k]);W.rightN++;
+          if(st.promo&&k===w.length-1){let a=await READ(b);if(!a.promo)W.right.push(id+': no choice of a piece on the last rank');else{await press('fs-promo-n');a=await see(id,'a knight chosen');
+              if(a.words!=='That is allowed too. But try the queen: no piece can do more.'||a.ink!=='bad')W.right.push(id+': a knight chosen says "'+a.words+'"');await tap(w[k]);await press('fs-promo-q');}}
           else if(k<w.length-1){const a=await READ(b);const want=(k+1)+(k?' moves so far':' move so far');if(!st.promo&&a.count!==want)W.right.push(id+' after '+w[k]+': "'+a.count+'", wanted "'+want+'"');}
           cur=w[k];}
         okLine=st.promo?'A new queen!':'There in '+w.length+(w.length===1?' move. ':' moves. ')+'That is the fewest.';}
-      else if(st.k==='do'){const ms=legal(g0).filter(m=>does(st,g0,m)),m=ms[0];await tap(SQ(m.fr,m.fc));await tap(SQ(m.tr,m.tc),300);W.rightN++;const cap=g0.board[m.tr][m.tc],p=g0.board[m.fr][m.fc];
+      else if(st.k==='do'){const ms=legal(g0).filter(m=>does(st,g0,m)),m=ms[0];await tap(SQ(m.fr,m.fc));await tap(SQ(m.tr,m.tc));W.rightN++;const cap=g0.board[m.tr][m.tc],p=g0.board[m.fr][m.fc];
         okLine=st.test==='out'?(cap?'You took it.':p.t==='k'?'You stepped away.':'You put a piece between.'):st.test==='take'?'Taken.':st.test==='most'?'The '+E.PNAME[cap.t]+' is worth '+WORTH[cap.t]+'. Nothing here is worth more.':st.test==='free'?'A free '+E.PNAME[cap.t]+'. Nothing can take back.'
           :st.test==='check'?'Check!':st.test==='mate'?'Checkmate!':st.test==='castle'?'Castled. King and rook moved together.':'The black pawn is gone.';}
       // ── the step is done: its line, then the line to read with Go on, or the next step by itself ──
       r=await see(id,'done');W.goN++;
       if(r.count!=='\u2713 '+okLine)W.done.push(id+': "'+r.count+'", wanted "\u2713 '+okLine+'"');
       if(st.then){if(r.words!==st.then||!r.go||r.go.txt!=='Go on \u203a'||!r.go.met||r.go.reach<43.5)W.go.push(id+': after it "'+String(r.words).slice(0,40)+'" and '+(r.go?'"'+r.go.txt+'"'+(r.go.reach>=43.5?'':' '+r.go.reach+' to a finger'):'no Go on'));
-        await b.settle(1500);const s2=await READ(b);if(s2.head!==st.head)W.go.push(id+': it went on by itself past a line to read');await press('fs-go',350);}
-      else{if(r.go)W.go.push(id+': a Go on with nothing to read');await b.settle(1350);}}
+        await b.settle(1500);const s2=await READ(b);if(s2.head!==st.head)W.go.push(id+': it went on by itself past a line to read');await goOn(st.head,350);}
+      else{if(r.go)W.go.push(id+': a Go on with nothing to read');await pastHead(b,st.head,1500);}}
     }
     if(W.stopped)break;
     // ── the lesson is done ──
@@ -282,7 +295,7 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
     if(r.head!=='Lesson '+l+' is done'||r.words!==F.end||!r.go||r.go.txt!==(last?'Italian Game \u203a':'Next lesson \u203a')||r.go.reach<43.5)W.ends.push(l+': "'+r.head+'" / "'+r.words+'" / '+(r.go?'"'+r.go.txt+'"'+(r.go.reach>=43.5?'':' '+r.go.reach+' to a finger'):'no button'));
     W.lastEnd=r;if(o.pic)await o.pic('lesson-'+l+'-done');
     if(o.atEnd)await o.atEnd(l,r,W);
-    if(l<o.to)await press('fs-go',500);}
+    if(l<o.to)await goOn(r.head,500);}
   }catch(e){W.stopped=String(e&&e.message||e).split('\n')[0];}
   W.board=b0;return W;}
 /* THE STEPS WHERE HE PLAYS ON (lesson 10): a king and a queen against the app's own king, to checkmate. Every move is chosen here from the gates' own table of the ending
@@ -290,19 +303,21 @@ async function walk(b,o){const W={steps:0,up:[],eye:[],eyeN:0,bulb:[],bulbN:0,wr
    and must be refused with their lines and taken back; a move that wins more slowly than the quickest must be kept; after every kept move the king's answer is read off the board,
    must be legal and hold out as long as any answer could, and the bubble's count must be the table's. o.all: the stalemate is steered to as well (some moves longer). */
 const KT=require('../lone-king-table');
-async function play(b,st,d,id,W,h3,all){const {see,tap}=h3;let g=game(st.fen),n=0;const say=(x)=>W.play.push(id+': '+x);
+async function play(b,st,d,id,W,h3,all){const {see,tap,press,goOn}=h3;let g=game(st.fen),n=0;const say=(x)=>W.play.push(id+': '+x);
   const STALE='Stalemate: Black has no move left, and it is not check. That is only a draw. Leave the king a square.',HANG='The black king takes your queen there.';
   let r=null;for(let k=0;k<30;k++){r=await READ(b);if(/^Checkmate can come in \d+ moves?$/.test(r.count||''))break;await b.settle(300);}
   const far=()=>{const v=KT.keep(g.board,'w');return v==null?null:'Checkmate can come in '+((v+1)/2)+(v>1?' moves':' move');};
   W.playN++;if(r.count!==far())say('as it opens the bubble says "'+r.count+'", the table "'+far()+'"');
   // the eye lights a quickest move
-  await tapCt(b,'fs-show',150);r=await READ(b);{const a=r.lit.find(s=>{const p=at(g,s);return p&&p.c==='w';}),t=r.lit.find(s=>s!==a),mv=a&&t?from(g,a).find(m=>SQ(m.tr,m.tc)===t):null;const best=Math.min(...legal(g).map(m=>{const h=E.makeMove(g,m);if(E.getStatus(h)==='checkmate')return 0;const v=KT.keep(h.board,'b');return v==null?999:v;}));
+  await press('fs-show');r=await READ(b);{const a=r.lit.find(s=>{const p=at(g,s);return p&&p.c==='w';}),t=r.lit.find(s=>s!==a),mv=a&&t?from(g,a).find(m=>SQ(m.tr,m.tc)===t):null;const best=Math.min(...legal(g).map(m=>{const h=E.makeMove(g,m);if(E.getStatus(h)==='checkmate')return 0;const v=KT.keep(h.board,'b');return v==null?999:v;}));
     const mine=mv?(()=>{const h=E.makeMove(g,mv);if(E.getStatus(h)==='checkmate')return 0;const v=KT.keep(h.board,'b');return v==null?999:v;})():null;W.eyeN++;if(!mv||mine!==best)W.eye.push(id+': the eye lights '+r.lit.join(' ')+', which is not a quickest move by the table');}
-  await tapCt(b,'fs-show',120);
+  await press('fs-show');
   const opts=()=>legal(g).map(m=>{const h=E.makeMove(g,m),s=E.getStatus(h);return {m,h,s,keep:s==='checkmate'?0:s==='stalemate'?null:KT.keep(h.board,'b'),stale:s==='stalemate'?0:KT.toStalemate(h.board,'b'),hang:s!=='stalemate'&&s!=='checkmate'&&E.getLegal(h).some(x=>!!h.board[x.tr][x.tc])};});
-  const make=async(o,wait)=>{await tap(SQ(o.m.fr,o.m.fc));await tap(SQ(o.m.tr,o.m.tc),wait);};
-  const refused=async(o,line,what)=>{await make(o,300);const a=await see(id,what);W.playN++;if(a.words!==line||a.ink!=='bad')say(what+' ('+san(g,o.m)+') says "'+a.words+'"');await b.settle(1250);const c=await see(id,what+', taken back');if(!sameSets(c.groups,kinds(g)))say(what+' ('+san(g,o.m)+') is not taken back');};
-  const kept=async(o,what)=>{await make(o,850);n++;W.playN++;if(o.s==='checkmate'){g=o.h;return true;}const a=await see(id,what);const occ=[].concat(...a.groups),bk=occ.filter(s=>{const p=at(o.h,s);return !(p&&p.c==='w');})[0];
+  const make=async(o)=>{await tap(SQ(o.m.fr,o.m.fc));await tap(SQ(o.m.tr,o.m.tc));};
+  const refused=async(o,line,what)=>{const p4=await pieces(b);await make(o);const a=await see(id,what);W.playN++;if(a.words!==line||a.ink!=='bad')say(what+' ('+san(g,o.m)+') says "'+a.words+'"');await backTo(b,p4,1550);const c=await see(id,what+', taken back');if(!sameSets(c.groups,kinds(g)))say(what+' ('+san(g,o.m)+') is not taken back');};
+  const kept=async(o,what)=>{const k0=men(g,'b')[0];await make(o);
+    if(o.s!=='checkmate')await until(b,(s)=>{const e=document.querySelector('[data-ct="fs-board"] [data-sq="'+s+'"]');return !!e&&!e.querySelector('img');},k0,850);   // the black king has left its square, so it has answered
+    n++;W.playN++;if(o.s==='checkmate'){g=o.h;return true;}const a=await see(id,what);const occ=[].concat(...a.groups),bk=occ.filter(s=>{const p=at(o.h,s);return !(p&&p.c==='w');})[0];
     const mv=bk?E.getLegal(o.h).find(x=>SQ(x.tr,x.tc)===bk&&o.h.board[x.fr][x.fc].t==='k'):null;if(!mv||occ.length!==3){say(what+' ('+san(g,o.m)+'): the king\'s answer is not a legal move (pieces on '+occ.join(' ')+')'+(a.ink?', and the bubble says "'+a.words+'"':''));return null;}
     const ng=E.makeMove(o.h,mv),v=KT.keep(ng.board,'w'),bestB=Math.max(...E.getLegal(o.h).map(x=>{const q=KT.keep(E.makeMove(o.h,x).board,'w');return q==null?999:q;}));if(v==null||v!==bestB)say(what+' ('+san(g,o.m)+'): the king answers '+bk+', mate in '+v+' half-moves, and could hold out '+bestB);
     g=ng;if(a.count!==far())say(what+': the bubble says "'+a.count+'", the table "'+far()+'"');if(a.ink)say(what+' ('+san(white(o.h),o.m)+'): a red line after a move that still wins: "'+a.words+'"');return false;};
@@ -316,8 +331,8 @@ async function play(b,st,d,id,W,h3,all){const {see,tap}=h3;let g=game(st.fen),n=
   if(!mated){say('no checkmate in 30 moves');return;}
   r=await see(id,'checkmate');W.goN++;W.rightN+=n;const want='\u2713 Checkmate in '+n+' moves!';if(r.count!==want)W.done.push(id+': "'+r.count+'", wanted "'+want+'"');
   if(!did.hang)say('no move put the queen where the king takes it, so that line was not read');if(!did.slow)say('no slower winning move was there to try');
-  if(st.then){if(r.words!==st.then||!r.go||r.go.txt!=='Go on \u203a'||!r.go.met||r.go.reach<43.5)W.go.push(id+': after it "'+String(r.words).slice(0,40)+'" and '+(r.go?'"'+r.go.txt+'"':'no Go on'));await tapCt(b,'fs-go',350);}
-  else{if(r.go)W.go.push(id+': a Go on with nothing to read');await b.settle(1350);}}
+  if(st.then){if(r.words!==st.then||!r.go||r.go.txt!=='Go on \u203a'||!r.go.met||r.go.reach<43.5)W.go.push(id+': after it "'+String(r.words).slice(0,40)+'" and '+(r.go?'"'+r.go.txt+'"':'no Go on'));await goOn(st.head,350);}
+  else{if(r.go)W.go.push(id+': a Go on with nothing to read');await pastHead(b,st.head,1500);}}
 
 /* what a walk found, said as the gate's lines. o: {T, tc, tac, cell, span} */
 function sayWalk(W,o){const T=o.tc,P=o.T,n=(a)=>a.length?' - '+a.length+' wrong':'';
@@ -330,4 +345,4 @@ function sayWalk(W,o){const T=o.tc,P=o.T,n=(a)=>a.length?' - '+a.length+' wrong'
   L.say(W.wordsN>=o.steps*4&&W.words.length===0&&W.bub.length===0&&W.off.length===0,T+'j '+P+'the words are '+(o.type||[14,18]).join(' points on ')+', '+(o.roomy?'all of them shown at every step':'in whole lines'+(W.scrolled?', the rest of '+W.scrolled+' readings reached by scrolling the bubble':', all shown'))+'; the bubble stays off the board, under the top row and on the screen ('+W.wordsN+' readings)'+n(W.words.concat(W.bub,W.off)),W.words.concat(W.bub,W.off).slice(0,8));
   L.say(W.btnN>=o.steps*8&&W.btn.length===0&&W.small.length===0,T+'k '+P+'no words of the page under 12 points, and Back, the menu, the bulb, the eye, Flip, Previous, the count and Next and the bubble\'s close are 44 and under a finger at every step ('+W.btnN+' read)'+n(W.btn.concat(W.small)),W.btn.concat(W.small).slice(0,8));}
 
-module.exports={E,FROM_FILE,LESSONS,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,countSays,READ,TILE,tapSq,tapCt,tapWords,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};
+module.exports={E,FROM_FILE,LESSONS,words,rightOf,where,own,does,way,wrongTaps,node,walk,play,sayWalk,countSays,READ,TILE,tapSq,tapCt,tapWords,until,drawn,pace,discover,openCourse,tacticsBoard,kinds,sameSets,boxEq,xy,game,white,legal,from,men,king,san,at,hits,same,sorted,uniq,SQ,RC,ALL,DOC,WORTH};

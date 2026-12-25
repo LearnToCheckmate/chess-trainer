@@ -181,7 +181,7 @@ const shut=async(b)=>{const ok=await ev(b,()=>{const e=[...document.querySelecto
 const del=async(b)=>{const n0=await OPENS(b);if(await says(b,'[data-ct="acct-delete-go"]')===null){await sheet(b);await click(b,'[data-ct="acct-delete"]');await b.settle(500);}
   const at=await NOW(b),go=await click(b,'[data-ct="acct-delete-go"]');
   const msg=await till(b,async()=>{if((await OPENS(b))!==n0)return 'RELOADED';const t=await says(b,'[data-ct="acct-delete-msg"]');return t&&!/^Deleting your account/.test(t)?t:null;},20000),took=(await NOW(b))-at;
-  if(msg&&/are deleted\.$/.test(msg))await till(b,async()=>(await OPENS(b))!==n0,8000);   // the finished deletion clears the phone and loads the page again 1.2 s later
+  if(msg&&/^Your account and \S+ \S+ are deleted\./.test(msg))await till(b,async()=>(await OPENS(b))!==n0,8000);   // the finished deletion clears the phone and loads the page again 1.2 s later; also where the sentence goes on (AO-14: his name in somebody else's tournament)
   return {go,msg:msg==='RELOADED'?null:msg,at,took,reloaded:(await OPENS(b))!==n0};};
 const mark=(b,name)=>ev(b,(n)=>{const o=JSON.parse(localStorage.getItem('ct_learnprog')||'{}');o[n]={learned:true,days:['2026-12-24'],bseq:1};localStorage.setItem('ct_learnprog',JSON.stringify(o));return Date.now();},name);   // one lesson marked here, by the store's own door (the app counts it for the backup)
 const lessons=(d)=>Object.keys(P(((d||{}).ctProgress||{}).ct_learnprog)||{});

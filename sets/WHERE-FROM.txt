@@ -1,0 +1,10 @@
+Where these pictures come from
+
+The four carved sets of Look and feel: The Fort, Royal Court, Wood and Marble. Twelve pieces and a board each.
+The owner of this app made them himself, with ChatGPT, on 24 December 2026. They are his own; nobody else has to be named.
+
+<set>-<piece>-<number>.webp   288 by 288, clear ground, a thin line round the piece (wk is the white king, bn the black knight)
+<set>-board-<number>.webp     the whole board, 1280 by 1280, a light square at the top left
+chips-<number>.webp           the four small pictures in Look and feel, made of the ones above
+
+gates/carved-sets.py puts them here. A picture that changes gets the next number, in chess.jsx (CSETS).

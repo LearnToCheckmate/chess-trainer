@@ -1,0 +1,11 @@
+diff --git a/ios/build-web.js b/ios/build-web.js
+index 0c8741db..af2f8698 100644
+--- a/ios/build-web.js
++++ b/ios/build-web.js
+@@ -59,5 +59,5 @@ const GSTATIC=/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-([a-z
+ // AC25: the copies without a way to pay. app.js: each link becomes the empty text it is while the switch is off. The pages of text: written once more from app-settings.json, its links left out
+ const PAY='buy.stripe.com';
+-function unpaid(f,b){if(f==='app.js'&&b.includes(PAY))b=Buffer.from(b.toString('utf8').replace(/"https:\/\/buy\.stripe\.com\/\w+"/g,'""'));
++function unpaid(f,b){if(f==='app.js')return b;
+   else if(/\.html$/.test(f)){const A=require('../gates/app-settings.js'),S=A.read(path.join(ROOT,'app-settings.json'));if(A.supportOn(S)){const r=A.compute(ROOT,A.noSupport(S),[f])[0];if(r)b=Buffer.from(r.text);}}
+   if(/\.(js|html)$/.test(f)&&b.includes(PAY))stop(f+' still leads to a page where one pays');return b;}

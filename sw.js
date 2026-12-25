@@ -35,6 +35,10 @@ const GAMES = './great-games.js';
 // #557 HM28 (batch 18, B53; story US-R448, gate 632): his carved icons are files of their own (chess.jsx, CARVED, names the same ones; the gate holds the two lists and the folder together). They are kept like the
 // engine: behind the app and before the engine, so they are there with no connection, and never asked for again under the same name. A picture that changes gets a new number at the end of its name.
 const ICONS = ['home-discover-1', 'home-puzzles-1', 'home-review-1', 'home-play-1', 'home-coach-1', 'home-streak-1', 'learn-openings-1', 'learn-gambits-1', 'learn-endgames-1', 'learn-tactics-1', 'learn-first-steps-1', 'learn-notation-1', 'learn2-great-games-1', 'learn2-your-openings-1', 'train-mistakes-1', 'train-brilliant-1', 'train-trouble-spots-1', 'train-look-twice-1', 'train-in-your-head-1', 'train-three-minutes-1', 'train-your-week-1', 'train-one-opponent-1', 'ranks-novice-1', 'ranks-apprentice-1', 'ranks-student-1', 'ranks-adept-1', 'ranks-skilled-1', 'ranks-expert-1', 'ranks-master-1', 'ranks-grandmaster-1', 'badges-first-solve-1', 'badges-sharp-eye-1', 'badges-tactician-1', 'badges-on-a-roll-1', 'badges-habit-forming-1', 'badges-student-1', 'badges-theorist-1', 'badges-self-aware-1', 'badges-analyst-1', 'badges-brilliant-1', 'bots-pip-1', 'bots-rosa-1', 'bots-milo-1', 'bots-astrid-1', 'bots-viktor-1', 'bots-computer-1', 'home-large-discover-1', 'home-large-puzzles-1', 'home-large-review-1', 'home-large-play-1', 'learn-large-openings-1', 'learn-large-gambits-1', 'learn-large-endgames-1', 'learn-large-tactics-1', 'coach-elephant-1', 'coach-professor-1', 'coach-teacher-1', 'coach-trainer-1', 'coach-owl-1', 'coach-no-photo-1', 'newgame-online-1', 'newgame-computer-1', 'newgame-pass-and-play-1', 'newgame-friends-1', 'newgame-nearby-1', 'newgame-tournaments-1', 'small-house-1', 'small-person-1', 'small-flame-1', 'small-star-1', 'small-calendar-1', 'small-bolt-1', 'small-link-1', 'small-refresh-1', 'small-bubble-1', 'small-handshake-1', 'small-flag-1', 'small-plus-1', 'small-pin-1', 'small-camera-1', 'small-picture-1', 'small-stopwatch-1', 'small-pawn-up-1', 'small-glasses-1', 'small-bulb-1', 'small-eye-1', 'small-laurel-1', 'small-book-1', 'small-screen-1', 'small-hand-1', 'small-thumb-up-1', 'small-thumb-down-1', 'small-spark-1', 'small-die-1', 'small-check-1', 'small-medal-1', 'small-lock-1', 'small-unlock-1', 'small-palette-1', 'small-masks-1', 'small-gear-1', 'small-cloud-check-1', 'small-clipboard-1', 'small-magnifier-1', 'small-key-1', 'small-trophy-1', 'small-party-popper-1', 'small-crown-1', 'small-wave-1', 'small-two-people-1', 'small-globe-1', 'small-hourglass-1', 'small-mountain-flag-1', 'small-books-1'].map((n) => './icons/' + n + '.webp');
+// #557 HM29 (batch 18, B57; story US-R451, gate 635): A CARVED SET OF LOOK AND FEEL is thirteen pictures beside the app (chess.jsx, CSETS). Only the set that is on is fetched, so there is no list of them here: the page
+// names its files once they are in (a message of kind 'keep' with sets), and they are kept like the engine, so they are there with no connection and never asked for again under the same name. What this worker
+// hands to the page it keeps by itself (the fetch handler's last part); the message is for the first visit, whose pictures came before it was in charge. The chips' small pictures are one file, kept for everybody.
+const CHIPS = './sets/chips-1.webp', SET_FILE = /^\.\/sets\/[\w-]+\.webp$/;
 // WB15 (batch 18, B29; story US-R431, gate 614): A HOST MAY SEND ./index.html ON TO ./ AND ./privacy.html ON TO ./privacy. Cloudflare does (GitHub does not). fetch goes along, and the answer remembers that it
 // came by such a road; a browser opens no page from an answer like that. So a copy that remembers nothing is what is kept (plain), or from the second opening on the app would not open at such a host. The copy
 // has a mark of ours: only at a host that did this is a page looked for without its ending, below. An answer that was not sent on is kept as it came, so at GitHub this worker does what it did.
@@ -51,15 +55,20 @@ const plain = (r) => (r && r.redirected) ? again(r, [...r.headers, [ROAD, '1']])
 const AGE = 'cache-control', ASK = 'no-cache';
 const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
-const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);
+// A PAGE IS NOT A FILE (SC5, batch 18, B35, 24 Dec 2026; gates 28 TC-SC-062 and 161 TC-WB12aa). A network that answers every address with a page of its own, or a host that shows one for what it has not got, may
+// say 200 all the same. Such a page was kept under the file's name, and what is kept there is not asked for again: on that phone the photo reader, or the engine, was gone for good. So a page is kept, and
+// handed out from here, only under the name of a page; and an app of which one file is a page did not arrive.
+const fits = (r, u) => /(\/|\.html)$/.test(new URL(u, self.location).pathname) || !/^\s*text\/html/i.test(r.headers.get('content-type') || '');
+const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok && fits(r, u)) ? c.put(u, plain(r)).then(() => true) : false).catch(() => false);
 // Where the line went while they came in, the old ones stayed beside the new app until another build came (batch 18, the final read; gate 161 TC-WB12s). So LATE stands in the store until each is in, with the number
 // of openings that have asked for them; the fifth is the last, for a phone with no room, or a page that is gone.
 const LATE = './pages-late';
 const keepPages = (n) => caches.open(CACHE).then((c) => c.put(LATE, new Response(String(n))).then(() => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).then((all) => all.every(Boolean) ? c.delete(LATE) : null)).catch(() => {});
 const latePages = () => caches.match(LATE).then((r) => r ? r.text() : '').then((n) => +n > 0 && +n < 5 ? keepPages(+n + 1) : null).catch(() => {});
 let resting = null;   // one round at a time
-const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
+const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ICONS, CHIPS, ENGINE).map((u) => c.match(u).then((hit) => hit && fits(hit, u) ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));
+const keepSets = (l) => caches.open(CACHE).then((c) => Promise.all((Array.isArray(l) ? l : []).filter((u) => SET_FILE.test(u)).map((u) => c.match(u).then((hit) => hit && fits(hit, u) ? null : keep(c, u)).catch(() => {})))).catch(() => {});
 // WITH NO NETWORK AND NOTHING KEPT: the app opens at the app's own address only. It used to be handed back for every address, so a legal link
 // opened a second copy of the app. Any other page says there is no connection; a file that is not a page fails, as a file does.
 const OWN = new URL('./', self.location).pathname;
@@ -87,7 +96,7 @@ let writing = '', asking = null;
 async function newer(use) {
   const kept = await Promise.all(SET.map((u) => use ? use.c.match(u) : null));
   const res = (await Promise.all(SET.map((u) => fetch(u, { cache: 'no-cache' })))).map(plain);   // past the browser's own cache (Pages sends max-age=600), revalidated by ETag
-  if (res.some((r) => !r || !r.ok)) return 'none';
+  if (res.some((r, i) => !r || !r.ok || !fits(r, SET[i]))) return 'none';
   const same = res.map((r, i) => !!kept[i] && tag(r) !== '' && tag(r) === tag(kept[i]));
   res.forEach((r, i) => { if (same[i]) drop(r); });
   if (same.every(Boolean)) return 'same';
@@ -134,7 +143,7 @@ self.addEventListener('install', (e) => {
   const app = sets().then((s) => newer(s.filter((x) => x.whole).pop())).then((r) => { if (r === 'none') throw new Error('the app did not arrive whole'); });
   e.waitUntil(Promise.all([app, caches.open(CACHE).then((c) => c.addAll(ASSETS))]).then(() => self.skipWaiting()));
 });
-self.addEventListener('message', (e) => { if (e.data && e.data.kind === 'keep') e.waitUntil(keepRest()); });
+self.addEventListener('message', (e) => { if (e.data && e.data.kind === 'keep') e.waitUntil(Promise.all([keepRest(), keepSets(e.data.sets)])); });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -180,8 +189,8 @@ self.addEventListener('fetch', (e) => {
     }));
   } else {
     e.respondWith(
-      caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
+      caches.match(e.request).then((hit) => hit && fits(hit, e.request.url) ? hit : fetch(e.request).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic' && fits(res, e.request.url)) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy));
         }

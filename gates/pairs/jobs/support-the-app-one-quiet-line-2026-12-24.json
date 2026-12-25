@@ -1,0 +1,45 @@
+{
+ "job": "support-the-app-one-quiet-line-2026-12-24",
+ "about": "AC25 (#557, batch 18 B61; question 342 and its picture, Kunal's answer of 24 Dec 2026): Support the app. THIS FILE GRADES THE NODE LINES of gate 638 (CT_G638_ONLY=node, five seconds, no browser): the switch and the mistakes it refuses, the pages without and with the four links and the stores' own check of them on both sides, no key and no word of it on the server, the two places that open the sheet, the iPhone app made without the links, and no promise about ads. The row, the sheet, the way to Stripe and back, the website's line and the Android app's window are the second file's (--in-the-app). NOT COVERED: Stripe itself, a payment, a real store app.",
+ "gate": "gates/regress/638-support-the-app-one-quiet-line.js",
+ "env": {
+  "CT_G638_ONLY": "node"
+ },
+ "checks": [
+  "^node TC-AC25"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "node",
+   "match": "^node TC-AC25"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-iphone-app-keeps-the-links",
+   "patch": "breaks/638-the-iphone-app-keeps-the-links.diff",
+   "why": "ios/build-web.js: the links stay in the iPhone app's copy of app.js, so its menu has the row and Apple refuses the app",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-refund-sentence-stands-without-the-links",
+   "patch": "breaks/638-the-refund-sentence-stands-without-the-links.diff",
+   "why": "gates/app-settings.js: the refunds page speaks of a payment to support the app while nobody can make one",
+   "mustFailIn": [
+    "node"
+   ]
+  },
+  {
+   "name": "the-sheet-comes-by-itself",
+   "patch": "breaks/638-the-sheet-comes-by-itself.diff",
+   "why": "chess.jsx: the sheet opens by itself a moment after the start, as a pop-up that asks for money",
+   "mustFailIn": [
+    "node"
+   ]
+  }
+ ],
+ "timeoutSec": 300
+}

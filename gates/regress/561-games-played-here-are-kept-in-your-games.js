@@ -25,6 +25,7 @@
 //            position of the game searched again;
 //  TC-RV79-h the bin asks on the card, which keeps its height; Remove takes the card away, and it stays away after a restart;
 //  TC-RV79-i a game on one device ended by mate: one row, both names and the bare result, and its review is opened from White's side as from its own last screen;
+//            and [the second reader's finding 16, 24 Dec 2026] its card counts both players' moves, as a pasted game's does: it counted White's alone and said so nowhere;
 //  TC-RV79-j an online game that ends: one row from its record, the other side's name, WON; the same record again (a word of chat) is no second row;
 //  TC-RV79-k its row removed, the next word of chat does not bring it back; TC-AC16p (batch 18, B2, jobs/his-pasted-games-are-kept-in-the-account-2026-12-23) nor does the record read again after
 //            the app was closed: the mark of what he took off is the account's, so it holds on his other phone too;
@@ -56,7 +57,7 @@ const rows=(b)=>b.page.evaluate(()=>{try{return (JSON.parse(localStorage.getItem
 const review=(b)=>b.page.evaluate(()=>{const rv=window.__ctReview;const T=(s)=>{const e=document.querySelector(s);return e?(e.innerText||'').replace(/\s+/g,' ').trim():null;};if(!rv)return null;
   const pos=(rv.positions||[]).map(p=>{const o=[];for(let r=0;r<8;r++){let row='',e=0;for(let k=0;k<8;k++){const x=p.board[r][k];if(x){if(e){row+=e;e=0;}row+=x.c==='w'?x.t.toUpperCase():x.t;}else e++;}if(e)row+=e;o.push(row);}return o.join('/');});
   const asked=(window.__ctPos||[]).map(x=>({i:pos.indexOf(x.b),cards:x.lines===3}));const uc=rv.summary&&rv.summary.userColor||null;const mine=(k)=>uc?((rv.summary[uc].counts||{})[k]||0):null;
-  return {plies:rv.plies.length,acc:[rv.summary.w.accuracy,rv.summary.b.accuracy],path:rv.engine&&rv.engine.path,players:T('[data-ct="sum-players"]'),key:rv.meta&&rv.meta.key||null,uc,mine:{bril:mine('Brilliant'),blun:mine('Blunder')},
+  return {plies:rv.plies.length,acc:[rv.summary.w.accuracy,rv.summary.b.accuracy],path:rv.engine&&rv.engine.path,players:T('[data-ct="sum-players"]'),key:rv.meta&&rv.meta.key||null,uc,mine:{bril:mine('Brilliant'),blun:mine('Blunder')},both:Object.fromEntries([['bril','Brilliant'],['best','Best'],['great','Great'],['blun','Blunder']].map(([k,n])=>[k,((rv.summary.w.counts||{})[n]||0)+((rv.summary.b.counts||{})[n]||0)])),white:Object.fromEntries([['bril','Brilliant'],['best','Best'],['great','Great'],['blun','Blunder']].map(([k,n])=>[k,(rv.summary.w.counts||{})[n]||0])),
     you:/\bYou\b|\bYOU\b/.test(T('[data-ct="rev-summary"]')||''),searched:asked.filter(x=>!x.cards&&x.i>=0).length};});
 const toSummary=(b,ms)=>b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:ms||180000}).then(()=>b.settle(900));
 const back=async(b)=>{await b.tapCt('rev-summary-back');await b.page.locator('[data-ct="add-games-toggle"],textarea').first().waitFor({state:'visible',timeout:20000});await b.settle(700);};
@@ -138,6 +139,7 @@ L.run(async()=>{const ONLY=process.env.CT_G561_ONLY||'';const on=(k)=>!ONLY||ONL
     const row=r.rows&&r.rows[0],c=r.cards&&r.cards[0],why=r.err?' ('+r.err+')':'';
     L.say(!!r.rows&&r.rows.length===1&&row.here==='p'&&row.white==='White'&&row.black==='Black'&&row.res==='0-1'&&row.n===14&&!!c&&r.cards.length===1&&c.names==='White vs Black'&&c.src==='Played here'&&c.res==='0-1'&&c.side===null&&!!r.rev&&r.rev.key==='pg:'+row.id&&r.rev.uc==='w',
       T+'i a game on one device, mate in 14 half moves: one row ('+(row?row.white+' vs '+row.black+', '+row.res+', '+row.n+' half moves':'NONE')+'), its card "'+(c&&c.text)+'" with both names and the bare result, its review that row\'s, from White\'s side ('+(r.rev&&r.rev.key)+', '+(r.rev&&r.rev.uc)+')'+why,{rows:r.rows,card:c});
+    const K=['bril','best','great','blun'],V=(o)=>o?K.map(k=>o[k]).join(', '):'none';L.say(!!c&&!!r.rev&&V(c.counts)===V(r.rev.both)&&V(r.rev.both)!==V(r.rev.white),T+'i its card counts both players\' moves: '+V(c&&c.counts)+' (the review has '+V(r.rev&&r.rev.both)+', White\'s alone are '+V(r.rev&&r.rev.white)+')'+why,{card:c&&c.counts,rev:r.rev&&[r.rev.both,r.rev.white]});
     await errs(b,T,'a game on one device');}
   // ---- an online game ----
   if(on('online')){const T='kunal761: TC-RV79-';const b=await start('kunal761','online',{},{color:'w'});const r={};

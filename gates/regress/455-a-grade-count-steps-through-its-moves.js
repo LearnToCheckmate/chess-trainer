@@ -24,6 +24,8 @@
 //           move of the same grade does not bring it back, nor does stepping back to the move it stood on.
 //  TC-RV56e nothing moves for it: the board, the eval bar, both player bars, the graph, the moves row, 'why' and the button row stand exactly where they
 //           stand on the same move reached through the moves list. Only the list's own box is narrower.
+//           WHERE A GRAPH HAS TO BE IS WRITTEN DOWN [#557 B36, 24 Dec 2026]: a row that is not drawn at all was no row that moved, so a graph that was gone passed. GRAPH below says it for
+//           every size, on the move as it stands and during the walk: at 320x568 Review has no room for one (FB-07), at 568x320 it steps aside for the walk and is back after it (WB6).
 //  TC-RV56f it stands in the moves row beside the current move, whole: its words on one line each and not cut, 12 points or more, the arrow a 44 point tap
 //           that owns its centre, over no neighbour.
 //  TC-RV56g the arrow is drawn as the app's next-item symbol, a hollow triangle and a bar - not the star, not a solid triangle (gate 227 holds the rule).
@@ -46,6 +48,7 @@ const SHOT=process.env.CT_G455_SHOT||process.env.CT_SHOTS||'';   // where its pi
 const ALL={kunal761:1};
 const SOME=[['White','Brilliant'],['Black','Inaccuracy'],['Black','Blunder']];
 const GR=['Brilliant','Great','Best','Excellent','Good','Book','Inaccuracy','Miss','Mistake','Blunder'];
+const GRAPH={kunal761:[1,1],se:[0,0],w812h375r:[1,1],w568h320:[1,0],w1280h800:[1,1]};   // [on the move as it stands, while the walk is on]
 const ROWS=['board','eval','pbar-top','pbar-bottom','eval-graph','rev-side-slot','rev-side-slot-switch','strip-row','rev-why-chip','rev-row1','rev-list','rev-move-line'];
 // the counts of the summary, by where they stand
 function counts(GR){
@@ -154,6 +157,8 @@ L.run(async()=>{
         L.say(!!a.walk&&z.ply===bk[1]&&!z.walk&&y.ply===bk[0]&&!y.walk,P+'TC-RV56d and it stays ended: from White\'s first Book move two steps forward reach the second ('+z.ply+') with no "2 of '+bk.length+'"'+(z.walk?' - but it says "'+z.walk.txt+'"':'')+', and two back the first ('+y.ply+') with no "1 of '+bk.length+'"'+(y.walk?' - but it says "'+y.walk.txt+'"':''),{a:a.walk&&a.walk.txt,z:z.walk&&z.walk.txt,ply:z.ply,y:y.walk&&y.walk.txt,back:y.ply});}}
     // e: the same move with the walk on and reached through the moves list
     {const key='White Brilliant';await tapCount(key);await b.settle(900);const a=await look();await b.page.keyboard.press('ArrowRight');await b.settle(400);await R.goPly(b,ow[key][0]);await b.settle(1200);const z=await look();
+      const gr=[+!!z.rows['eval-graph'],+!!a.rows['eval-graph']],has=(v)=>v?'a graph':'none';
+      L.say(!!GRAPH[geo]&&eq(gr,GRAPH[geo]),P+'TC-RV56e the graph is where this size has one: '+has(gr[0])+' on the move as it stands, '+has(gr[1])+' while the walk is on'+(GRAPH[geo]?(eq(gr,GRAPH[geo])?'':' - it should be '+GRAPH[geo].map(has).join(' and ')):' - NOTHING IS WRITTEN FOR THIS SIZE'),{gr,want:GRAPH[geo],graph:[z.rows['eval-graph'],a.rows['eval-graph']]});
       const same=ROWS.filter(k=>a.rows[k]&&z.rows[k]),moved=ROWS.filter(k=>!eq(a.rows[k],z.rows[k])).map(k=>k+' '+JSON.stringify(z.rows[k])+' to '+JSON.stringify(a.rows[k]));
       // where the graph shares the slot (568x320) it gives up the width, as the list does in its own row: its top and height hold
       // RE-KEYED batch 18 WB6 (B5, 24 Dec 2026): the column there is 206 beside the full board and the walk would leave the graph 17 to 39 wide, so it steps aside for the walk and is back after it

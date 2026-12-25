@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 045820c8..83acf9ab 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -26,4 +26,4 @@ if(typeof window!=='undefined'){for(const k of ['discover','puzzles','review','p
+ // is the picture of k drawn at this place? now false: the place is behind another screen, so nothing is asked for yet
+-function useCarved(k,now){const [,up]=useState(0),on=!!CARVED[k]&&_cvAt[k]!==2;
+-  useEffect(()=>{if(!CARVED[k]||now===false)return;let was=on;const f=(x)=>{const is=_cvAt[k]!==2;if(x===k&&is!==was){was=is;up(n=>n+1);}};_cvOn.add(f);carvedAsk(k);f(k);return()=>{_cvOn.delete(f);};},[k,now]);
++function useCarved(k,now){const [,up]=useState(0),on=!!CARVED[k]&&_cvAt[k]===1;
++  useEffect(()=>{if(!CARVED[k]||now===false)return;let was=on;const f=(x)=>{const is=_cvAt[k]===1;if(x===k&&is!==was){was=is;up(n=>n+1);}};_cvOn.add(f);carvedAsk(k);f(k);return()=>{_cvOn.delete(f);};},[k,now]);
+   return on;}

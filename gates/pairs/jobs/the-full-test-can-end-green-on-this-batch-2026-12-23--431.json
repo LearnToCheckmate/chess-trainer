@@ -1,0 +1,33 @@
+{
+ "job": "the-full-test-can-end-green-on-this-batch-2026-12-23--431",
+ "about": "#557 B36 (batch 18), after the final reading of the tests: gate 431's TC-TS3l (Strategy sideways: the box under the card has room for two lines of its text when the lesson is folded, the bubble that opens by itself shows two whole lines or more at rest, and the lesson's last line can be reached in it). With TS9 the line had come to ask for one. Read at two of the gate's sizes. NOT COVERED: the eyes line in the card (its break is in the job file of gate 405, eyes-line-back-in-the-card).",
+ "gate": "gates/regress/431-sideways-strategy-eyes-line-whole.js",
+ "checks": [
+  "TC-TS3l"
+ ],
+ "env": {
+  "CT_G431_GEOS": "w812h375i,w568h320"
+ },
+ "situations": [
+  {
+   "name": "his phone sideways",
+   "match": "^812x375"
+  },
+  {
+   "name": "568x320",
+   "match": "^568x320"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-folded-box-has-one-line",
+   "patch": "breaks/b36-431-the-folded-box-has-one-line.diff",
+   "why": "folded, the box under the card is held to 40: one line of its text and no more",
+   "mustFailIn": [
+    "his phone sideways",
+    "568x320"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

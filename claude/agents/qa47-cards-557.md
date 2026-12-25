@@ -51,7 +51,7 @@ new step is written for it; the lead decides whether it still needs a look.
 A step holds until everything its words name is on the screen, then 3 to 7 seconds, as long as its words take to read once; while it is on its way the bar says "Next: ...". It plays on an
 example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), so his own are neither read nor written. The words below are the app's own.
 
-### iPhone upright (26 cards, 134 steps)
+### iPhone upright (31 cards, 142 steps)
 
 | card | steps, in the words on the bar | jobs |
 |---|---|---|
@@ -81,6 +81,11 @@ example copy of the app's storage and a stand-in account (`GAL` in chess.jsx), s
 | TMN Three minutes: how many puzzles can you solve | 1. Puzzles has a third small tile, 3 minutes, with your best under it 2. The clock stands while you look, and starts with your first move 3. Solved: the next comes at once. Skip or a wrong move is a red mark 4. Three marks, 0:00 or Stop end it, and you see your number 5. The ones you missed open on the drill’s screen, with hints and with no clock | PZ25 |
 | MND In your head: see the board when the pieces have moved | 1. Puzzles has a new row, In your head. It is there once you have solved twenty puzzles 2. The board stands still: two moves come in words, and you play the next one 3. A tap where the rook stood before: the bubble names the square you forgot 4. From e8, empty on the board, to f8. The moves run, and a line says why 5. Show me plays the moves for you. That one does not count toward the ten | PZ26 |
 | GRT Great games: you find the winner’s moves | 1. Discover has a new door, Great games. The three small doors stand in one row now 2. Twelve famous games, the oldest first. Each row says how many moves there are to find 3. You play the winner. One sentence says what is going on, then it asks for the move that was played 4. A wrong move goes back, and the bubble says why 5. Found: the move in words, why it works, and the answer to it. Then it is your move again 6. Back leads to the list. The row says which move you are at, and you go on there 7. The end: how many you found, why the game is famous, and Play it through | LS45 LS46 |
+| VRV The coach reads a review aloud | 1. Listen: a tap on the speaker reads the bubble. The move in words, its grade and the sentence | LS47 |
+| VLS The coach reads a lesson aloud | 1. A lesson: the move and its note, read the same way | LS47 |
+| VHN The coach reads a hint aloud | 1. A hint in Puzzles, read aloud | LS47 |
+| VAL Always: each new bubble is read once | 1. The menu has a new row under Sound: On tap, Always or Off. Here it goes to Always 2. Always: the bubble comes up and is read, and nobody taps. The first move 3. The second move: the next bubble, read once 4. The third move. The next move would stop the voice, and so would leaving the screen | LS47 |
+| VST A second tap stops the voice | 1. A long note is being read. In the middle of it a second tap stops the voice | LS47 |
 
 ### iPhone sideways (12 cards, 60 steps)
 
@@ -125,6 +130,8 @@ look at a game in progress).
 | iPad sideways | 13 | 65 | 5 min 51 s | WID 25, WEL 18, SRE 25, SWH 18, SLE 36, STA 10, SPU 31, SPL 30, SOU 24, BRX 38, PAS 15, HED 40, SEV 32 |
 | the computer screen | 23 | 131 | 12 min 28 s | WID 25, FST 25, LES 19, NEW 14, LSL 60, WRD 30, KEP 35, TAC 60, PUZ 43, MIS 32, MOV 25, SHR 21, WHY 54, LIS 30, ACC 11, TRB 61, WIN 36, FAS 20, END 23, LKT 29, TMN 22, MND 28, GRT 36 |
 
+The five cards of LS47 (VRV, VLS, VHN, VAL and VST, 8 steps, after GRT on the upright items and on the computer) are not in these sums: each stands until the phone's own voice is through, about a minute together.
+
 Worked out from the holds in the app and the time each step took to come up on the walks of 24 December (headless Chromium, 375x761, 761x375, 820x1180 and
 1180x820); his phone brings a step up sooner. RDY counts 1.5 seconds: the long review has run behind the cards between WAI and it, and the step waits only if it is not done yet.
 
@@ -135,7 +142,7 @@ screen, the app raised no error, and the picture was looked at.
 
 | size | which cards | |
 |---|---|---|
-| 375x761, his phone upright | all 26 cards, 134 steps | TRB, WIN, FAS, END, LKT, TMN, MND and GRT on the evening's trees; TAC, PUZ, RDY, MIS, LSL, WAI, WHY and LIS on the afternoon's, the others on the morning's |
+| 375x761, his phone upright | all 31 cards, 142 steps | TRB, WIN, FAS, END, LKT, TMN, MND and GRT on the evening's trees; TAC, PUZ, RDY, MIS, LSL, WAI, WHY and LIS on the afternoon's, the others on the morning's; VRV, VLS, VHN, VAL and VST in the night, with a voice of our own in the place of the phone's (headless Chromium has none) |
 | 761x375, his phone sideways | all 12 cards, 60 steps | SEV and SOU on the evening's trees; WEL, HED, BRX, SWH and SRE on the afternoon's, the others on the morning's |
 | 820x1180, an iPad upright | PAD, 5 steps | the phone's cards on the iPad: not walked |
 | 1180x820, an iPad sideways | WID, 5 steps | the phone's cards on the iPad: not walked |
