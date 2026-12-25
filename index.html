@@ -265,6 +265,11 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       tourWatch:function(id,cb){ return this._tourWatch ? this._tourWatch(id,cb) : this._lateWatch('_tourWatch',[id,cb]); },
       tourJoin:function(id,p){ return this._tourJoin ? this._tourJoin(id,p) : this._late('_tourJoin',[id,p]); },
       tourUpdate:function(id,patch){ return this._tourUpdate ? this._tourUpdate(id,patch) : Promise.resolve(); },
+      /* HM27 (batch 18, B48): his list of the notes players send, the reading side: nobody but his own account is answered (firestore.rules feedback/{id}, functions/ notePicture). See C._notesNew below. */
+      notesNew:function(){ return this._notesNew ? this._notesNew() : this._late('_notesNew',[]); },
+      notesPage:function(more){ return this._notesPage ? this._notesPage(more) : this._late('_notesPage',[more]); },
+      noteDone:function(id,done){ return this._noteDone ? this._noteDone(id,done) : this._late('_noteDone',[id,done]); },
+      notePicture:function(path){ return this._notePicture ? this._notePicture(path) : this._late('_notePicture',[path]); },
       /* batch 18 AC15: while this device deletes the account nothing of it is read or written here (_holding): a backup on its way would have made the document again.
          AC19 (jobs/a-deletion-that-stops-half-way-puts-nothing-back-into-the-account-2026-12-23): THE HOLD LASTS AS LONG AS THE DOCUMENT IS GONE AND THIS PAGE LIVES, whatever stopped the
          rest (Google wanting a fresh sign-in, a line that dropped before the last step, a second try he closed): _docGone is set by the step that removes the document and never taken
@@ -808,7 +813,20 @@ html.ct-fullh body{bottom:auto;transform:translateZ(0)}
       C._reviewQueue=async function(d){ const r=await httpsCallable(getFunctions(app),'reviewQueue',{timeout:40000})(d); return (r&&r.data)||null; };
       C._reviewStop=async function(id){ const r=await httpsCallable(getFunctions(app),'reviewStop',{timeout:40000})({jobId:id}); return (r&&r.data)||null; };
       /* batch 18 AC23 (functions/leftovers.js): our server removes what only it may, his own and nobody else's. Asked by C._deleteAccount alone; true: all of it is gone */
-      C._leftovers=async function(){ const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})({}); return !!(r&&r.data&&r.data.ok===true); };
+      C._leftovers=async function(){ let ids=null; try{ ids=JSON.parse(localStorage.getItem('ct_notes_out')||'null'); }catch(e){}   /* HM27: the numbers of the notes this phone sent with nobody signed in: only the phone knows that they were his */
+        const r=await httpsCallable(getFunctions(app),'accountLeftovers',{timeout:10000})(Array.isArray(ids)&&ids.length?{notes:ids}:{}); return !!(r&&r.data&&r.data.ok===true); };
+      /* HM27 (batch 18, B48; jobs/his-list-of-the-players-notes-2026-12-24; his answer A to question 327; gate 628): THE NOTES PLAYERS SEND, AS HIS LIST READS THEM. The database answers his account alone.
+         _notesNew: the ones that are open, in no order and a hundred at most. _notesPage: every note, the newest first, NOTES_PAGE at a time; more: the next ones after the last answer. Both ask the server and
+         never take the SDK's memory for its answer; where the database refuses (another account, or its rules are not published yet) they end in 'permission-denied'.
+         _noteDone: open becomes done, or done open again. _notePicture: one picture as a Blob; Storage lets nobody read from the app, so the server's function hands it over after it has looked who asks. */
+      const NOTES_PAGE=40; let notesLast=null;
+      const _notesOf=function(sn){ const out=[]; _fromMem(sn).forEach(function(d){ out.push(Object.assign({},d.data()||{},{id:d.id})); }); return out; };
+      C._notesNew=async function(){ return _notesOf(await getDocs(query(collection(db,'feedback'),where('status','==','open'),storeMod.limit(100)))); };
+      C._notesPage=async function(more){ if(!more) notesLast=null; const q=[collection(db,'feedback'),storeMod.orderBy('ts','desc')]; if(notesLast) q.push(storeMod.startAfter(notesLast)); q.push(storeMod.limit(NOTES_PAGE));
+        const sn=await getDocs(query.apply(null,q)), out=_notesOf(sn); if(sn.size) notesLast=sn.docs[sn.size-1]; return {notes:out,more:sn.size===NOTES_PAGE}; };
+      C._noteDone=function(id,done){ return updateDoc(doc(db,'feedback',id),{status:done?'done':'open'}); };
+      C._notePicture=async function(path){ const r=await httpsCallable(getFunctions(app),'notePicture',{timeout:30000})({path:path}); const d=(r&&r.data)||{};
+        const b=atob(String(d.data||'')), a=new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i]=b.charCodeAt(i); if(!a.length) throw new Error('empty'); return new Blob([a],{type:d.type==='image/png'?'image/png':'image/svg+xml'}); };
       C._reviewWatch=function(id,cb){ try{ return onSnapshot(doc(db,'reviewJobs',String(id)), function(d){ try{cb(d.exists()?d.data():null);}catch(e){} }, function(){ try{cb(null);}catch(e){} }); }catch(e){ return function(){}; } };
       /* the notification: permission first (asked only when he picks the server review), then this device's FCM token, kept in pushTokens/{uid}.
          CT_VAPID_KEY is the Web Push certificate from the Firebase console (Cloud Messaging); empty, no token is made and false comes back. */
