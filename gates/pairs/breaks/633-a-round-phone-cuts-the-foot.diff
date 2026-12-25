@@ -1,9 +1,9 @@
 diff --git a/manifest.webmanifest b/manifest.webmanifest
-index 7759eaa..3086f0e 100644
+index c2f4372..70379af 100644
 --- a/manifest.webmanifest
 +++ b/manifest.webmanifest
 @@ -36,3 +36,3 @@
      {
--      "src": "./icon-maskable-512.png?v=4c8e09c6",
+-      "src": "./icon-maskable-512.png?v=19428be0",
 +      "src": "./icon-512.png?v=b82316b9",
        "sizes": "512x512",

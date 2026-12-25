@@ -1,12 +1,12 @@
 # host/files.tsv - every file of the folder that goes to the host, and nothing else goes there. A file that is not on this list stops host/build.js, and gate 614 is red for it.
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
-# 301 files, 12803 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
+# 301 files, 12800 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	82788	page	the app's page
 app.js	2541512	ask	the app
 sw.js	11574	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	976	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
-badge-96.png	907	ask	the icon
+badge-96.png	912	ask	the icon
 lessons.js	292088	ask	the lessons
 support.html	6878	page	a page of text
 privacy.html	31589	page	a page of text
@@ -283,8 +283,8 @@ apple-touch-icon.png	23249	ask	the icon
 apple-touch-icon-167.png	20211	ask	the icon
 apple-touch-icon-152.png	16854	ask	the icon
 icon-512.png	179380	ask	the icon
-icon-maskable-192.png	14353	ask	the icon
-icon-maskable-512.png	79751	ask	the icon
+icon-maskable-192.png	14054	ask	the icon
+icon-maskable-512.png	77005	ask	the icon
 og-card.png	268692	ask	the picture a shared link shows
 site/index.html	10416	page	the front page
 site/pics/review.webp	44176	year	a picture of the front page
