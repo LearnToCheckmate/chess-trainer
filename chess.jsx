@@ -10719,8 +10719,8 @@ function scanUpright(pic,corners,k){let {g,w,h,cv}=pic,cs=corners.slice(k).conca
     to.width=h;to.height=w;const cx=to.getContext('2d');cx.translate(0,w);cx.rotate(-Math.PI/2);cx.drawImage(cv,0,0);const W=w;cs=cs.map(p=>[p[1],W-p[0]]);g=n;cv=to;w=h;h=W;}
   return {g,w,h,cv,corners:cs};}
 let _strips=null;
-function sideStrips(w,h){if(_strips&&_strips.w===w&&_strips.h===h)return _strips;let l=0,r=0;try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;visibility:hidden;pointer-events:none;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)';
-    document.body.appendChild(d);const q=d.getBoundingClientRect();d.remove();if(q.width>0){l=Math.max(0,q.left);r=Math.max(0,w-q.right);}}catch(e){}return _strips={w,h,l,r};}
+function sideStrips(w,h){if(_strips&&_strips.w===w&&_strips.h===h&&(_strips.l||_strips.r||Date.now()-_strips.t<1000)/* none: asked again a second later, for a phone that is just being turned */)return _strips;let l=0,r=0;try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;visibility:hidden;pointer-events:none;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px)';
+    document.body.appendChild(d);const q=d.getBoundingClientRect();d.remove();if(q.width>0){l=Math.max(0,q.left);r=Math.max(0,w-q.right);}}catch(e){}return _strips={w,h,l,r,t:Date.now()};}
 function scanQuad(q){const x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
   const dx1=x1-x2,dx2=x3-x2,sx=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;let g=0,h=0;
   if(!((Math.abs(sx)<1e-12&&Math.abs(sy)<1e-12)||Math.abs(den)<1e-12)){g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den;}
