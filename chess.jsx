@@ -19856,6 +19856,14 @@ function AppMain(){
   /* and THE REVIEW THAT STARTS IS THE ONE HE GOES BACK FROM: one left open under a lesson, a puzzle or a game stood under the waiting screen, and Stop review, or Back to games on the panel of a review that failed,
      brought another game's review and not the list (US-R238). The last review stays one tap away there, on the list's own arrow. */
   useLayoutEffect(()=>{if(analyzing&&review&&!review.fromDrill)setReview(null);},[analyzing]);
+  /* THE ANALYSIS BOARD AS HE LEFT IT. It plays on the app's one board (game), and so do Play, the lessons and the drills: after "Play the computer from here" the tab Review showed the position that game had come to, as if
+     he had tried it in the review. What stands on the analysis board is noted (anaLeftRef: of which review, the position, its last move); while he is elsewhere the note waits, and when he is back it is on the board again. */
+  const anaLeftRef=useRef(null);
+  useLayoutEffect(()=>{const k=anaLeftRef.current;
+    if(!anaModeRef.current||!review){anaLeftRef.current=null;return;}
+    if(mode!=='analyze'||homeScreen){if(k)k.away=true;return;}
+    const back=!!(k&&k.away&&k.of===_revOf);anaLeftRef.current=back?{of:_revOf,game:k.game,last:k.last}:{of:_revOf,game,last:lastMv};
+    if(back&&k.game!==game){setGame(k.game);setLastMv(k.last);UI.current={sel:null,tgts:[],drag:null,dragging:false};}},[anaMode,_revOf,mode,homeScreen,game,lastMv]);
   useEffect(()=>{if(!anaMode)setAnaFwd([]);},[anaMode]);   // #553: the stepped-past moves belong to one analysis board
   /* the board goes, and what was open on Review comes back: the review he had there, or one that finished behind the board */
   const dropAnaBoard=()=>{const d=drillAnaRef.current;drillAnaRef.current=null;anaModeRef.current=false;setAnaMode(false);_engRestore();setAnaHist([]);setReview(d?d.review:null);setReviewView(d&&d.reviewView?d.reviewView:'summary');setPly(d&&d.ply?d.ply:0);return d;};

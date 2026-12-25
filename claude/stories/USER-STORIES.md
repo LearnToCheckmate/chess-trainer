@@ -3643,6 +3643,7 @@ As a player looking at a move where I missed a brilliant one, a tap on Show me s
 - What Best or Play it out shows me - the green arrow, the engine's line - is for that move: on the next one, and in the next game I open, it is gone. What I switch on in More stays until I switch it off. (TC-RV76g, TC-RV76h, TC-RV83f) [batch 18, B46: the second reader's finding 2]
 - When a best move's line closes, by its cross or by something I open over it, the board is my game's again. (TC-RV76f, TC-RV83g) [batch 18, B46: the second reader's finding 1]
 - When I leave the moves while the game plays by itself, it stops, and no move is heard behind another screen. A Brilliant's own sound comes once each time I come to the move. (TC-RV76i, TC-RV76j) [batch 18, B46: the second reader's finding 8 and 17]
+- The review's analysis board is as I left it when I come back from a game I played from there, or from any other screen. (TC-RV76k) [batch 18, B46]
 ### US-R368 A tap on a grade tells me what it means
 *Added in batch 18 (#557, builder seat B8), jobs/each-grade-explains-itself-on-a-tap-2026-12-23 (RV77), from the second app audit of 23 Dec 2026 (docs/app-audit-2-words, finding B4-01, checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. The summary of every review listed ten grades and nothing said what one meant.*
 As a player reading a review, I tap a word I do not know and read one plain line about it.

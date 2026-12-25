@@ -3,7 +3,7 @@
 // real insets), where the sentence is beside the board. CT_G540_GEOS picks them.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. The game's review is recorded; what the live engine is asked is counted (its timed 'go' messages: a line's search
 // is one; the evaluation bar's own 'go depth 12' at each position shown is not), never what it answers.
-// gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js - RV76. TC-RV76a..j. US-R354.
+// gates/regress/540-show-me-plays-in-sight-and-leaves-nothing-behind.js - RV76. TC-RV76a..k. US-R354.
 //
 // WHY [batch 18, jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23; run question q27, item 8, the orchestrator's answer A]: on a move where he missed a brilliant one, Show
 // me played it behind the grade sheet, waited for a search of its own although the review holds the line, and switched the best move's green arrow on, which stood on the board after the line had
@@ -21,6 +21,8 @@
 //   i  Play in the More sheet, then Back: behind the summary the game stands still and makes no sound (finding 8: it played on to its end, every move's sound with it)
 //   j  a Brilliant's own sound comes when the move comes on the board, and not again when he goes from the summary to another tab and back (finding 17). Not read: a deeper pass or the second look that
 //      puts the same review back behind him, which goes the same way (chimeRef)
+//   k  (kunal761) on the review's analysis board he tries 6.a3, plays the computer from there and makes a move in that game: the tab Review has the board with 6.a3 again. It showed the position
+//      the game against the computer had come to: both play on the app's one board
 //   h  (must still) the two switches in More are his: Show best move and Show the engine's line stay on from move to move until he turns them off
 // THE INSTRUMENT: the chip by its spoken name, the board by the pieces on its squares, the arrow by its colour in the board's own drawing; no hook this change added (#432).
 // NOT COVERED: the drill of missed brilliants (gate 185, 413), what Best and Play it out search for (gates 477, 501), the next game (gate 557 TC-RV83f and g), real touch.
@@ -88,6 +90,9 @@ L.run(async()=>{
           await R.startReview(b);const br=await b.page.evaluate(()=>window.__ctReview.analysis.findIndex(a=>a.cls&&a.cls.label==='Brilliant')+1);await R.goPly(b,br-1);await b.settle(300);const j0=await rd();await step('Next',1);await b.settle(700);const j1=await rd();
           await b.tapCt('rev-back',400);await b.tab('Discover');await b.settle(400);await b.tab('Review');await b.settle(900);const j2=await rd();
           L.say(br>1&&+j1.ply===br&&j1.snd>j0.snd&&j2.sum&&j2.snd===j1.snd,P+'TC-RV76j the Brilliant at half move '+br+' is heard as it comes on the board ('+(j1.snd-j0.snd)+' sounds), and '+(j2.snd-j1.snd)+' more come when he goes to another tab from the summary and back',{br,snd:[j0.snd,j1.snd,j2.snd],sum:j2.sum});}
+        if(cn==='kunal761'){await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-fab',500);await b.move('a2','a3',300);const k0=await rd();await b.tapCt('rev-more',400);await b.tapCt('rev-play-from-here',600);await b.tapCt('setup-start',700);await b.move('h6','h5',900);const k1=await rd();
+          await b.home();await b.settle(300);await b.tile('Review');await b.settle(500);const k2=await rd();
+          L.say(k0.occ!==occ(res.positions[10])&&k1.occ!==k0.occ&&k2.occ===k0.occ,P+'TC-RV76k the analysis board with 6.a3 tried, a game against the computer from there and ...h5 in it, then Review again: the board is '+(k2.occ===k0.occ?'the analysis board as he left it':k2.occ===occ(res.positions[10])?'the game he reviews':'ANOTHER POSITION'),{tried:k0.occ!==occ(res.positions[10]),played:k1.occ!==k0.occ,back:k2.occ===k0.occ});}
       }else L.say(!!first&&z.go>m0.go&&z.green===0,P+'TC-RV76e the engine is asked ('+(z.go-m0.go)+' searches), the line plays from 23.Reb1 and no arrow is left',{go:[m0.go,z.go],first:!!first,green:z.green});
     }catch(e){L.say(false,P+'the walk stopped: '+String(e&&e.message||e).slice(0,200));}
     L.say(b.errs.filter(e=>!/RuntimeError: unreachable/.test(e)).length===0,P+'zero app errors',b.errs.slice(0,3));await b.close();}
