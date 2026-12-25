@@ -78,6 +78,15 @@
     "kunal761",
     "320x568"
    ]
+  },
+  {
+   "name": "stop-leads-to-the-review-left-open",
+   "patch": "breaks/533-stop-leads-to-the-review-left-open.diff",
+   "why": "a review left open under a game stays under the waiting screen of the next one, so Stop review shows it and not his games list",
+   "mustFailIn": [
+    "kunal761",
+    "320x568"
+   ]
   }
  ],
  "timeoutSec": 1800

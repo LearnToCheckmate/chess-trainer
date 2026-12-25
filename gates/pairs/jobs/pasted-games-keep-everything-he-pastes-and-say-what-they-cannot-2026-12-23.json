@@ -83,6 +83,30 @@
     "the card on small screens (se, w360, w568h320)",
     "the card on his phone sideways and on a computer (w812h375, w1280h800)"
    ]
+  },
+  {
+   "name": "two-lists-are-read-as-one-game",
+   "patch": "breaks/528-two-lists-are-read-as-one-game.diff",
+   "why": "two plain lists of moves one under the other are read as one game whose move 1 is given twice, and nothing of either is kept",
+   "mustFailIn": [
+    "the app's own functions, in node"
+   ]
+  },
+  {
+   "name": "a-move-is-kept-as-it-was-typed",
+   "patch": "breaks/528-a-move-is-kept-as-it-was-typed.diff",
+   "why": "Nbd2 where Nd2 is enough, a capture without its x and a check without its + stay as typed, so the same game is a second card and a second review",
+   "mustFailIn": [
+    "the app's own functions, in node"
+   ]
+  },
+  {
+   "name": "the-card-comes-back-with-four-dashes",
+   "patch": "breaks/528-the-card-comes-back-with-four-dashes.diff",
+   "why": "when the account that held a pasted game goes off the list, the pasted card comes back without its counts",
+   "mustFailIn": [
+    "a pasted game his account holds (kunal761)"
+   ]
   }
  ],
  "timeoutSec": 1500

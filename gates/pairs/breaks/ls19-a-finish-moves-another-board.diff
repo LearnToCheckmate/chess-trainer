@@ -1,13 +1,13 @@
 diff --git a/chess.jsx b/chess.jsx
-index 2f1416c..9f066df 100644
+index a4ee3bb..14e15f0 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -14561,3 +14561,2 @@ function AppMain(){
+@@ -19865,3 +19865,2 @@ function AppMain(){
        if(finishTokRef.current!==on.tok||i>=list.length)return;
 -      if(!boardStill(on)){finishRestRef.current=null;return;}
        /* batch 18 LS33 (B9): "Watch how it finishes" is watched: a lesson's finish waits while the message of the run just ended is up (the day it banked, over the middle of the board, or LEARNED or
-@@ -15694,3 +15693,3 @@ function AppMain(){
+@@ -21501,3 +21500,3 @@ function AppMain(){
      setDemoPlaying(false);const z={};GRADE_LADDER.forEach(x=>{z[x[0]]=0;});
--    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:finishStop(game),keep:{lpv,bub:lnBubOff,fin:finGone}}};
-+    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engOn,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:null,keep:{lpv,bub:lnBubOff,fin:finGone}}};
+-    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engSw,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:finishStop(game),keep:{lpv,bub:lnBubOff,fin:finGone}}};
++    const d=drillAnaRef.current={path:P,review,reviewView,ply,flip,pending:true,eng:engSw,lesson:{idx:openIdx,phase:learnPhase,game:g,lastMv:lm,flip,home:newHereRef.current,list:libPlaceRef.current,finish:null,keep:{lpv,bub:lnBubOff,fin:finGone}}};
      setRevAuto(false);setReview({positions:[P[P.length-1]],plies:[],headers:{},analysis:[],counts:z,openingName:null,summary:null,skills:null,pgn:_pm.text?(_pm.tags+(_pm.tags?'\n':'')+_pm.text):'',fromDrill:true,fromLesson:true,plyBase:P[0].turn==='b'?1:0});setReviewView('moves');setPly(0);
