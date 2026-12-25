@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 392b237..20e8078 100644
+index 28b87d0..b0f4077 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -26245,3 +26245,3 @@ function AppMain(){
-                 SCOPE IS REVIEW ONLY. The lesson screen's note box sits ABOVE its board, not on it. */}
+@@ -28583,3 +28583,3 @@ function AppMain(){
+             {linkArrow&&<Arrows arrows={linkArrow} SQ={SQ} flip={flip} boardPx={boardPx}/>/* RV86 */}
 -            <Arrows arrows={[...((awayNow&&awayNow.arrows&&mode==='puzzle'&&puzSolved&&curPuz&&curPuz.away)?awayNow.arrows:[])/* DR19 */,...(reviewBest?[...boardArrows,{from:[reviewBest.fr,reviewBest.fc],to:[reviewBest.tr,reviewBest.tc],color:'#5bd16a'}]:boardArrows),...(demoBest?[{from:[demoBest.fr,demoBest.fc],to:[demoBest.tr,demoBest.tc],color:'#5bd16a'}]:[]),...((inReview&&(engOn||(revStream&&!padUp))&&!anaMode&&!bestLineBoard&&revLines&&revLines.rows)?revLines.rows.map((c,k)=>({from:[c.moves[0].fr,c.moves[0].fc],to:[c.moves[0].tr,c.moves[0].tc],color:k===0?'#f0b429':'rgba(200,200,208,.9)',n:k+1})).reverse():[])]} SQ={SQ} flip={flip} boardPx={boardPx}/>
 +            <Arrows arrows={[...((awayNow&&awayNow.arrows&&mode==='puzzle'&&puzSolved&&curPuz&&curPuz.away)?awayNow.arrows:[])/* DR19 */,...(reviewBest?[...boardArrows,{from:[reviewBest.fr,reviewBest.fc],to:[reviewBest.tr,reviewBest.tc],color:'#5bd16a'}]:boardArrows),...(demoBest?[{from:[demoBest.fr,demoBest.fc],to:[demoBest.tr,demoBest.tc],color:'#5bd16a'}]:[]),...((inReview&&(engOn||(revStream&&!padUp))&&!anaMode&&!bestLineBoard&&revLines&&revLines.rows)?revLines.rows.map((c,k)=>({from:[c.moves[0].fr,c.moves[0].fc],to:[c.moves[0].tr,c.moves[0].tc],color:k===0?'#f0b429':'rgba(200,200,208,.9)'})).reverse():[])]} SQ={SQ} flip={flip} boardPx={boardPx}/>
              {lookArrow&&<Arrows arrows={lookArrow} SQ={SQ} flip={flip} boardPx={boardPx}/>/* DR18 */}

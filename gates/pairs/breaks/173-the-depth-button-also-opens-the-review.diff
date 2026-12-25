@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index a6bd899..86f43ef 100644
+index dcf115b..cf74439 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19044,3 +19044,3 @@ function AppMain(){
+@@ -26543,3 +26543,3 @@ function AppMain(){
                      <button data-ct="game-depth" data-level={_lv} aria-haspopup="menu" aria-expanded={depthMenu&&depthMenu.key===_k?'true':'false'} data-kept={_kept?'1':'0'} title={_kept?(REV_DEPTHS[_lv].name+' grades kept: '+REV_DEPTHS[_lvPick].name+' was picked, but the deeper review is held'):undefined} aria-label={'Review depth: '+REV_DEPTHS[_lv].name+(_kept?' ('+REV_DEPTHS[_lvPick].name+' was picked; the deeper grades are kept)':'')}
 -                      onClick={e=>{e.stopPropagation();if(depthMenu&&depthMenu.key===_k){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setDepthMenu({key:_k,g,left:_dm.left,top:_dm.top,w:_dm.w});}}
 +                      onClick={e=>{if(depthMenu&&depthMenu.key===_k){setDepthMenu(null);return;}const f=e.currentTarget.firstElementChild||e.currentTarget;const r=f.getBoundingClientRect();const _dm=depthMenuAt(r,vp);setDepthMenu({key:_k,g,left:_dm.left,top:_dm.top,w:_dm.w});}}
-                       style={{flexShrink:0,padding:'7px 0',margin:'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>
+                       style={{flexShrink:0,padding:_rv&&_sht?'7px 0 11px':'7px 0',margin:_rv&&_sht?'-7px 0 -11px':'-7px 0',background:'none',border:'none',cursor:'pointer',position:'relative',zIndex:1}}>

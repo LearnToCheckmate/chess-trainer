@@ -3592,6 +3592,7 @@ As a player who shares a move or a review, I send a link that opens the game its
 - The share sheet ends in "The link that goes with it opens this game. Nothing is uploaded." With one move the link opens the game at that move, my way round; with the whole review it opens at the start. (TC-RV86g, TC-RV86h)
 - No name is in the link unless I switched Add names on for this picture. (TC-RV86e, TC-RV86g)
 - My friend sees the game on Review's own moves screen: the board as it was on mine, the grade on the move, a white bubble "A friend sent you this move." with one line on what the move did, and "Review the whole game". (TC-RV86i)
+- On that board a gold arrow shows the best answer of the other side, as in Review. It goes when my friend walks on and is there again at the move I sent. (TC-RV86q)
 - If the phone loads the page again while the game is up, as an iPhone does when my friend comes back from the chat, the game is still there. (TC-RV86i)
 - The arrows go through the whole game. The other moves have no grade, because nobody has reviewed the game on that phone, and away from the move that was sent the bubble names it. Nothing jumps. (TC-RV86j)
 - The board is as large as the screen allows, the sentence stands whole in its bubble, no word is cut or under 12 points and every button takes a tap of 44, on his phone, on a small, a short and a tall one, sideways and on an iPad. (TC-RV86k)
@@ -3763,6 +3764,19 @@ As a player whose games are in the app, I see at every move of my openings what 
 - With no games and with three the page says what is so, and with 500 it is there in half a second. (TC-DR22t, TC-DR22j)
 - The page works without a connection and keeps nothing on the phone, so the next player on it finds nothing of mine there. (TC-DR22o, TC-DR22k)
 
+### US-R446 I see how my games with one opponent go, and where they turn
+*Added in batch 18 (#557, builder seat B55), jobs/you-and-one-opponent-2026-12-24 (RV88): his yes, as drawn, to the picture on question 328, 6:29pm ET on 24 Dec 2026, from the games played with them. The trouble spots are US-R381's, the map of openings is US-R442's, Look twice US-R441's.*
+As a player who meets the same person again and again, I see on one page the score, how I do with each color, what they play against me, and where my games with them turn.
+- Anybody I have met three times or more has the page, out of the games the app has: from Chess.com, from Lichess, pasted, and played online in the app. Capital letters in a name make no difference; the same name on two sites is two people; the computer is nobody. (TC-RV88a, TC-RV88c, TC-RV88d)
+- In the list of my games the number of games stands beside the names, "26 games", and a tap opens the page. It has a line of its own only where the two names leave it no room. A finger has 44 points for it and opens nothing else beside it. (TC-RV88m)
+- More in a review has the same door, and so has a friend in the list of friends, and the three dots beside the name of somebody I am playing. Back leads where I came from. (TC-RV88n, TC-RV88q, TC-RV88r)
+- The page says how many games and since when, the score in a bar and in words, and the last ten as small squares, the oldest on the left; then each color; then what they open with and what they answer to the first move I play most, each move from two games up with its results. (TC-RV88b, TC-RV88j, TC-RV88n)
+- Under that stands where it turns: the opening I stand worst in after ten moves against them, or, where I am behind in none, the way I lose most often. Nothing is said that fewer than five games carry, and nothing before every game it needs is read. (TC-RV88e, TC-RV88f, TC-RV88g, TC-RV88h, TC-RV88s)
+- Its button opens the practice of that trouble spot, the map of my openings at that place, Look twice or the wins that got away, and Back leads to the page. (TC-RV88p)
+- While I play somebody the page counts only the games that are over. No engine looks at anything for it, nothing on it is about the position on the board, and where it turns waits until the game is over, also for a game by days that I have not opened on this phone. (TC-RV88i, TC-RV88r)
+- No name and no word is cut, on a small phone, sideways and on an iPad, and what stands on the page does not move while my games are read. (TC-RV88n, TC-RV88o, TC-RV88s)
+- It works without a connection, and the other player's name goes nowhere. (TC-RV88n)
+
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
 As a player who was shown where he loses, I practice exactly those positions, out of my own games.
@@ -3931,6 +3945,24 @@ As a player with a few minutes, I solve as many puzzles as I can in three minute
 - A pawn that has just gone two squares is lit where my answer takes it in passing, so I can know that I may. (TC-PZ25bb)
 - Nothing lies over the board while my clock runs: a review that ends meanwhile is told when the run is over. The same in a game with a clock. (TC-PZ25aa, TC-R557rr9)
 - On the card above the tiles a count is never broken over two lines and no line begins or ends with a dot, on any phone and with any rank. (TC-PZ25m, TC-PZ25y)
+
+### US-R447 Three minutes against a friend
+*Added in batch 18 (#557, helper B59), jobs/three-minutes-against-a-friend-2026-12-24 (PZ27), from question 329 with its picture; his answer in chat at 6:30pm ET on Thu 24 Dec 2026: "Yes, as drawn." A run of 3 minutes was a game against my own best. Now it is one with a friend too, and it shows the app to somebody new, who plays before he makes an account. Everything is in the link: no server, no account, nothing about me.*
+As a player who has just solved 14, I send a friend the same puzzles and my score to beat. As the friend, I play at once and send it back.
+- At the end of a run Send to a friend stands under Again. It hands my phone's share list one line, "I solved 14 in 3 minutes. Same puzzles, your turn.", and a link. (TC-PZ27p, TC-PZ27q)
+- The link holds the puzzles I was shown, in their order, thirty more that get harder, my score and my clock. No name is in it. It is about 200 letters long and never 400. (TC-PZ27a, TC-PZ27b, TC-PZ27q)
+- My friend sees the first puzzle under "14 to beat" and Start. The clock starts with his first move, as always. (TC-PZ27h, TC-PZ27r, TC-PZ27t)
+- Somebody who has never been here plays at once, and nothing lies over the run. What he solves before Home has greeted him counts for nothing on Puzzles, so he is shown the way in afterwards like anybody new. (TC-PZ27t, TC-PZ27v)
+- At the end one line says who won: "You beat your friend's 14.", "A draw. You both solved 14." or "Your friend won with 16." Send it back sends my friend's own score with the same puzzles, and Again starts a run with new ones. (TC-PZ27f, TC-PZ27g, TC-PZ27r, TC-PZ27v, TC-PZ27w)
+- My best is made in runs with new puzzles only, so a friend's run never changes it. What I solve in it counts on Puzzles as any puzzle does, once a day. (TC-PZ27w)
+- A run in which nothing was solved is not sent: there is nothing to beat. (TC-PZ27b, TC-PZ27g)
+- A link that is cut, changed or claims what cannot be opens Puzzles and says "This link is cut or damaged." (TC-PZ27d, TC-PZ27y)
+- A puzzle my app does not have, or has changed since, is left out, and it is not in the link I send back. (TC-PZ27e)
+- A game, a drill or a lesson I had open is still there after the run. While my clock runs the link waits, and one line says so. (TC-PZ27x)
+- If the phone loads the page again before the end, the run is offered again from its start. (TC-PZ27u)
+- Where a browser has no share list the line and the link are copied, and one line says so. (TC-PZ27y)
+- The board stands where it stands on Puzzles, as large, and the pop-up with its three buttons fits on it: on my phone, a small one, sideways and on an iPad. (TC-PZ27p, TC-PZ27s)
+- A link sent today opens in five years: the way it is written is fixed, and links of the first day are opened on every test. (TC-PZ27c)
 
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
 *Added in batch 18 (#557, builder seat B8), jobs/the-coach-picks-by-level-and-the-plan-says-its-real-rule-2026-12-23 (HM22), from the second app audit of 23 Dec 2026 (docs/app-audit-2-lessons, findings B2-10 and B2-11, and docs/app-audit-2-words, B4-09, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. That every line of a lesson counts is his choice in build 141 and stays.*
