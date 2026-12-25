@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -7797,7 +7797,7 @@
+   if(!W.whole)return {...P,state:'so far',say:'After two whole weeks with five games or more in each, this page says what got better.'};
+   if(cut)return {...P,state:'cut'};
+   if(a.n<WEEK_MIN||b.n<WEEK_MIN)return {...P,state:'few',say:'To say what got better this page needs five games in each of the two weeks. This one has '+(a.n||'none')+', the week before '+(b.n||'none')+'.'};
+-  const need=weekUnread(A.concat(B),o.R).length,all=a.n+b.n;if(need||o.wait)return {...P,state:'reading',need,say:need?'Reading your games: '+(all-need)+' of '+all+'.':'Looking through your games\u2026'};
++  const need=weekUnread(A.concat(B),o.R).length,all=a.n+b.n;if(o.wait)return {...P,state:'reading',need,say:need?'Reading your games: '+(all-need)+' of '+all+'.':'Looking through your games\u2026'};
+   const X=weekCount(A,o.R),Y=weekCount(B,o.R),k=weekBetter(X,Y),s=weekStill(X,Y,k);
+   return {...P,state:'on',X,Y,better:k?{k,...weekSaid(k,X,Y,true,a.l)}:null,still:s?{k:s.k,was:s.was,...weekSaid(s.k,X,Y,false,a.l)}:null,say:k?'':s?'Nothing got clearly better this time.':'Nothing that this page counts cost you a game.'};}
+ // the line on Review says that the week is ready until he has opened it, and only where there is something in it. o: {now, had, some: has he a game of that week, days}

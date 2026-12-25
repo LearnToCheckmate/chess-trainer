@@ -92,6 +92,8 @@ const launch=async(k,name,cfg)=>{const o=CELL[k].app?L.geoOpts(Object.assign({},
   await b.ctx.addInitScript(fish,Object.assign({ms:450,ready:false,moves:MOVES,score:SCORE},cfg));await b.ctx.addInitScript(WATCH);await b.open();return b;};
 const paste=async(b,pgn)=>{await V.toList(b);await V.openAdd(b);await b.page.locator('textarea').fill(pgn);await b.settle(150);await b.page.evaluate(()=>{window.__rv=[];});await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:50});};
 const tap=async(b,r)=>{if(r)await b.page.mouse.click(r.x,r.y);await b.settle(600);};
+// each state stands until the gate lets the review go on, so on a busy machine, whose browser paints few frames, it stands until twelve of them are painted
+const stood=async(b,st)=>{const t=Date.now();for(;;){const n=await b.page.evaluate((st)=>window.__rv.filter(f=>f.st===st).reduce((a,f)=>a+f.n,0),st).catch(()=>0);if(n>=12||Date.now()-t>8000)return n;await b.settle(80);}};
 const guard=async(T,what,f)=>{try{await f();}catch(e){L.say(false,T+what+' was walked to its end: '+String(e&&e.message||e).replace(/\s+/g,' ').slice(0,220));}};
 const whole=(T,id,what,x,more)=>L.say(!!x&&x.n>=5&&!x.cut.length&&!x.small.length&&!x.out.length&&(more||(()=>true))(x),T+id+' '+what+': none of its '+(x?x.n:0)+' texts is cut ('+(x&&x.cut.join(', ')||'none')+'), under the tab bar or off the screen ('+(x&&x.out.join(', ')||'none')+') or under 12 points ('+(x&&x.small.join(', ')||'none')+')',x&&{stop:x.stop&&x.stop.h,tryIt:x.try&&x.try.h});
 const frames=async(b,T,k,states)=>{const fr=await b.page.evaluate(()=>window.__rv.slice()),by={};for(const f of fr)by[f.st]=(by[f.st]||0)+f.n;const seen=Object.keys(by).map(s=>s+' '+by[s]).join(', ');
@@ -102,10 +104,10 @@ const frames=async(b,T,k,states)=>{const fr=await b.page.evaluate(()=>window.__r
 // ── run: one review from its first frame to its last
 async function run(k){const T=k+' ',C=CELL[k];const b=await launch(k,'run');
   await guard(T,'run',async()=>{await paste(b,PGN(SHORT,'example_player'));
-    const s0=await till(b,/^Starting the chess engine/,15000);await b.settle(1300);const S=await b.page.evaluate(READ);await shot(b,k+'-1-the-engine-loads');
-    await fishy(b,{call:'open'});const s1=await past(b,30,20000);await fishy(b,{set:{hold:true}});await b.settle(700);const M=await b.page.evaluate(READ);await shot(b,k+'-2-the-moves-are-read');
-    if(M)await tap(b,M.stop);const A=await b.page.evaluate(READ);await shot(b,k+'-3-stop-asks');if(A)await tap(b,A.no);const K=await b.page.evaluate(READ);
-    await fishy(b,{set:{again:true,hold:false}});await fishy(b,{call:'go'});await fishy(b,{set:{again:true}});const s2=await till(b,/^Checking mistakes again|summary/,30000);await b.settle(700);const G=await b.page.evaluate(READ);await shot(b,k+'-4-the-second-look');
+    const s0=await till(b,/^Starting the chess engine/,15000);await b.settle(1300);await stood(b,'start');const S=await b.page.evaluate(READ);await shot(b,k+'-1-the-engine-loads');
+    await fishy(b,{call:'open'});const s1=await past(b,30,20000);await fishy(b,{set:{hold:true}});await b.settle(700);await stood(b,'time');const M=await b.page.evaluate(READ);await shot(b,k+'-2-the-moves-are-read');
+    if(M)await tap(b,M.stop);await stood(b,'time ask');const A=await b.page.evaluate(READ);await shot(b,k+'-3-stop-asks');if(A)await tap(b,A.no);const K=await b.page.evaluate(READ);
+    await fishy(b,{set:{again:true,hold:false}});await fishy(b,{call:'go'});await fishy(b,{set:{again:true}});const s2=await till(b,/^Checking mistakes again|summary/,30000);await b.settle(700);await stood(b,'again');const G=await b.page.evaluate(READ);await shot(b,k+'-4-the-second-look');
     await fishy(b,{call:'go'});const s3=await till(b,/summary/,30000);const F=await frames(b,T,k,['start','time','time ask','again']);
     L.say(F.wide,T+'TC-RV87b the board is '+F.lo+' wide or more in every frame of a screen '+(S?S.vw:'?')+' wide (at least '+F.min+' is asked)',{start:S&&S.board,time:M&&M.board,ask:A&&A.board,again:G&&G.board});
     L.say(F.still&&!!s0&&!!s1&&/^Checking/.test(s2||'')&&!!s3,T+'TC-RV87c from "'+(s0||'the engine never loading')+'" to the summary the board has '+F.say+', and the page has nothing to scroll',{s0,s1,s2,s3});
@@ -118,7 +120,7 @@ async function run(k){const T=k+' ',C=CELL[k];const b=await launch(k,'run');
 async function left(k){const T=k+' ',C=CELL[k];const b=await launch(k,'left',{ready:true,ms:40});
   await guard(T,'left',async()=>{await paste(b,PGN(LONG,'example_player'));const s0=await past(b,32,20000);await fishy(b,{set:{hold:true}});await b.settle(500);
     await P.states['cpu-m0'](b);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-coach-saved');await b.settle(450);await b.page.evaluate(()=>{window.__rv=[];});await b.tapCt('coach-saved-row',0);
-    await till(b,/^Analyzing move /,15000);await b.settle(900);const M=await b.page.evaluate(READ);await shot(b,k+'-5-another-review-waits');if(M)await tap(b,M.stop);const A=await b.page.evaluate(READ);await shot(b,k+'-6-another-review-waits-stop-asks');if(A)await tap(b,A.no);
+    await till(b,/^Analyzing move /,15000);await b.settle(900);await stood(b,'time');const M=await b.page.evaluate(READ);await shot(b,k+'-5-another-review-waits');if(M)await tap(b,M.stop);await stood(b,'time ask');const A=await b.page.evaluate(READ);await shot(b,k+'-6-another-review-waits-stop-asks');if(A)await tap(b,A.no);
     const kept=await b.page.evaluate(()=>{try{const o=JSON.parse(localStorage.getItem('ct_anapart')||'{}');return Object.keys(o).map(x=>Object.keys(o[x].r||{}).filter(i=>o[x].r[i]&&o[x].r[i].ok).length);}catch(e){return null;}}),at=kept&&kept.length===1?Math.ceil(kept[0]/2):null;
     const F=await frames(b,T,k,['time','time ask']);
     L.say(!!s0&&at>0&&!!M&&!!M.keep&&M.keep.s==='Keep the app open. Your other review waits at move '+at+' of 35.'&&M.keep.own,T+'TC-RV87g the box says "'+(M&&M.keep?M.keep.s:'nothing')+'" ('+(M&&M.keep?M.keep.lines:0)+' line(s)), and the phone has kept '+(kept||[]).join(' and ')+' of its 70 half-moves',{keep:M&&M.keep});

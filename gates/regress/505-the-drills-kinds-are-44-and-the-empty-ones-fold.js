@@ -85,6 +85,6 @@ L.run(async()=>{
     const m=await b.page.evaluate(READ);const names=m.kinds.map(k=>k.n.split(':')[0]);const all=(m.kinds.find(k=>/^All: /.test(k.n))||{}).n;
     L.say(all==='All: '+ks.length+' cards'&&m.of===ks.length,'TC-DR9h DENOMINATOR '+n+' filled: the drill deals every one of the '+ks.length+' cards stored ("'+all+'", card 1 of '+m.of+')',{all,of:m.of});
     if(want)L.say(names.join()==='All,Calm move'&&m.none.length===1&&m.none[0].txt===want,'TC-DR9h with one kind filled the row is All, Calm move and "'+(m.none[0]&&m.none[0].txt)+'"',{names,none:m.none});
-    else L.say(names.length===10&&NINE.every(k=>names.some(x=>x.toLowerCase()===k))&&m.none.length===0&&m.kinds.every(k=>k.h>=43.5)&&m.sc.sw>m.sc.cw&&m.sc.l>=-0.5&&m.sc.r<=m.vw+0.5,'TC-DR9h with all nine filled every kind has its button, 44 tall, in a row that scrolls inside the screen, and there is no faded chip ('+names.join(', ')+')',{names,none:m.none});
+    else L.say(names.length===10&&NINE.every(k=>names.some(x=>x.toLowerCase()===({quiet:'calm move'/* HM21's word */}[k]||k)))&&m.none.length===0&&m.kinds.every(k=>k.h>=43.5)&&m.sc.sw>m.sc.cw&&m.sc.l>=-0.5&&m.sc.r<=m.vw+0.5,'TC-DR9h with all nine filled every kind has its button, 44 tall, in a row that scrolls inside the screen, and there is no faded chip ('+names.join(', ')+')',{names,none:m.none});
     L.say(b.errs.length===0,'TC-DR9i '+n+' filled: zero app errors',b.errs.slice(0,3));await b.close();}
 },'505-the-drills-kinds-are-44-and-the-empty-ones-fold');

@@ -1,11 +1,13 @@
 // functions/leftovers.js - WHAT ONLY OUR SERVER KEEPS UNDER A PLAYER'S ID, AND ITS REMOVAL WHEN HE DELETES HIS ACCOUNT.
 // AC23 (#557, batch 18; jobs/what-a-deleted-account-leaves-behind-goes-by-itself-2026-12-24, behind his answer 302 A of 23 Dec 2026: a deleted account leaves nothing behind).
+// HM27 (the same batch; jobs/his-list-of-the-players-notes-2026-12-24): and the notes he sent with Report a problem, with their pictures, which no player may read or remove himself (./notes.js forget).
 //
 // The app's own deletion (index.html, C._deleteAccount) removes every document a player may write himself. These he may not: his daily counts, what the payments wrote about his
 // subscription, and a note that gave him Pro. (And, since B44, what another player's app would not let go of him: takeOut below.) His answer named Firebase's tool "Delete User Data" for them. Google shuts the service such tools are installed and changed with on 31 March
 // 2027 (firebase.google.com/docs/extensions/faq-and-troubleshooting, read 24 Dec 2026), and the paths written down for it missed five of the counts. So index.js has one small function of
 // our own, accountLeftovers, and this file is what it does. No Firebase in here: gates 596 and 617 run it in plain Node.
 "use strict";
+const {forget} = require("./notes.js");
 
 // THE ONE LIST OF COUNTS. A count is the document _limits/{his ID}{ending}. Every counter takes its document's name from countOf, so a count that is not on this list cannot be made, and
 // what is on it goes with the account. Gate 617 is red for a counter that writes its ending by hand. An ending STAYS here when its counter leaves the code: its documents are still there.
@@ -45,7 +47,9 @@ const personOf = (auth) => {
 //   store.removePast(id)      removes one count, unless it is of today
 //   store.gamesOf(uid)        [{id, d}] - every game with his ID in a seat;  store.tournamentsOf(uid)  the same of the tournaments that have him as host or in the list of players
 //   store.change(col, id, f)  in one transaction: f gets the document as it stands and answers what to write into it, or null for nothing
-// FOR HIMSELF ONLY: the ID is the caller's own. Nothing is read from what he sends, so no other account can be named.
+//   store.notes               the store of ./notes.js: his notes and their pictures
+// FOR HIMSELF ONLY: the ID is the caller's own, and no other account can be named. One thing is read from what he sends: `notes`, the numbers of the notes this phone sent while nobody was signed in on
+// it (HM27). Such a note says nothing about whose it is, and its number, 20 letters and digits, is known to the phone that made it up and to nobody else.
 // ONLY ONCE HIS PROGRESS HAS LEFT THE ACCOUNT, which is the last step the app makes before it asks. That alone does not hold a changed app: it deleted his progress, called this, and wrote it again, and
 // all his limits stood at nothing (SS3 of the final read: ten rounds, all of the day's questions). So THE COUNT OF THE DAY ITSELF STAYS; it goes by itself within three days (index.js, nightly), and the pages
 // say so.
@@ -71,7 +75,7 @@ async function takeOut(store, uid) {
       : store.change("tournaments", x.id, (t) => ({players: (Array.isArray(t.players) ? t.players : []).filter((p) => !has(p, uid))})))),
   ]);
 }
-async function clear(store, auth) {
+async function clear(store, auth, data) {
   if (!auth || !auth.uid) throw {code: "unauthenticated", message: "unauthenticated"};
   const uid = auth.uid;
   if (await store.inUse(uid)) throw {code: "failed-precondition", message: "This account is still in use."};
@@ -80,6 +84,7 @@ async function clear(store, auth) {
     store.remove("ownerGrants", uid),
     ...Object.keys(COUNTS).map((kind) => store.removePast(countOf(kind, uid))),
     store.removePast(countOf("ask", personOf(auth))),
+    forget(store.notes, uid, data && typeof data === "object" ? data.notes : null),   // the notes he sent: ./notes.js
   ]);
   let out; try { out = await takeOut(store, uid); } catch (e) { out = [{status: "rejected", reason: e}]; }
   done.push(...out);

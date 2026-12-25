@@ -1,0 +1,9 @@
+diff --git a/functions/alerts.js b/functions/alerts.js
+index e37bb1ec..4f7fc8ae 100644
+--- a/functions/alerts.js
++++ b/functions/alerts.js
+@@ -78,3 +78,3 @@ const SAN = /^(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|(?:[a-h]x)?[a-h][1-8
+ function moveText(moves) {
+-  const n = moves.length, san = n ? moves[n - 1] : ""; if (typeof san !== "string" || !SAN.test(san)) return "";
++  const n = moves.length, san = n ? moves[n - 1] : ""; if (typeof san !== "string") return "";
+   return (Math.floor((n - 1) / 2) + 1) + (n % 2 === 1 ? "." : "...") + san;

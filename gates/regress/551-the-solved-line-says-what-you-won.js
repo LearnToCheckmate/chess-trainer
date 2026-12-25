@@ -13,6 +13,7 @@
 //  TC-PZ23c the gain named is the gain on the board, to the pawn: "wins the rook", "for the knight", "That wins a queen and a pawn for a bishop." (Read on the last square alone, so n is beside it.)
 //  TC-PZ23n and where ANOTHER piece of his hangs on that board, not the one that moved last, the sum counts it: held to the engine's line for the board (the fixture's `next`), and to the gate's own
 //           captures there: between the two, to a pawn; a last board with such a piece and no reading is red. [the second reader, 24 Dec 2026: 29 lines said more than was won, 'wins the rook' where his knight is taken next]
+//           And where a move of theirs that takes nothing wins something back (the final read: 'That wins a rook' over #225, where Kf2 hits that rook and a knight his queen), the line says that.
 //  TC-PZ23d where the last move makes a queen the line says "the pawn becomes a queen", and nowhere else.
 //  TC-PZ23e a line whose end is written by hand (PZ_END) leaves no gain out: by this gate's count no more than a pawn is won there, or the words name the piece.
 //  TC-PZ23f its first half is true: what the first move takes, that it checks, what it forks, what it gives up, the reply, and "is forced" where there is one legal move.
@@ -177,6 +178,10 @@ function examples(){const by=(fen)=>PACK.find(p=>p.fen&&p.fen.split(' ').slice(0
     ['221','r1b1k1r1/pp3pPp/2n1p1p1/1Bp2n2/3qN3/2NPp3/PPP3PP/R1BQ1RK1 b',/^e2 .*queen/]];
   const G=X.map(([n,fen,re])=>{const p=by(fen),t=p?E.pzText({...p}).explain:null;return {n,t,ok:!!t&&re.test(t)};});
   L.say(G.length===8&&G.every(x=>x.ok),'TC-PZ23i the audit\'s examples have these words now: '+G.map(x=>x.n+' "'+x.t+'"').join('; '),G.filter(x=>!x.ok));}
+  // the final read (puzzles-tactics-4): a move of theirs that takes nothing hits a man of his together with another, so a rook just "won" is lost again. Two lines say it; on three more its reader saw two points come back, the engine at depth 18 gives a pawn at most, and the sum stands
+  {let FX={rows:{},next:{}};try{FX=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','551-ends-of-solved-lines.json'),'utf8'));}catch(e){}
+   const X=[['g216',/Then Rxe1 takes the second rook, but their Kf2 wins one back\.$/,'rows'],['g599',/Then Rxb4 takes the queen, but their Bc3 wins a rook back for a bishop\.$/,'rows'],['g357',/That wins a queen and a pawn for a bishop\.$/,'next'],['g417',/That wins a queen for a knight\.$/,'next'],['g579',/That wins a knight and a pawn\.$/,'next']].map(([id,re,part])=>{const k=PACK.findIndex(p=>p.id===id),t=k<0?'':E.pzText({...PACK[k]}).explain;return {n:k+1,t,ok:re.test(t)&&!!FX[part][id]};});
+   L.say(X.every(x=>x.ok),'TC-PZ23n a rook that falls to their next move is not "won": '+X.slice(0,2).map(x=>x.n+' "'+x.t+'"').join('; ')+'; and on '+X.slice(2).map(x=>x.n).join(', ')+', each with its reading, the sum stands',X.filter(x=>!x.ok));}
 
 // ── the labels ──
 const APPROVED={'Fork':'fork','Back-rank mate':'back-rank','Deflection':'deflection','Sacrifice':'sacrifice','Smothered mate':'smothered-mate','Clearance':'clearance','Interference':'interference'};

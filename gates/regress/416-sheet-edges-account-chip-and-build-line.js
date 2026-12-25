@@ -34,7 +34,7 @@ const SHEET=()=>{const xs=[...document.querySelectorAll('button[aria-label="Clos
 (async()=>{
   if(on('1')||on('2')){
     const SHEETS=[['Menu',b=>M.states['menu-discover'](b),{tight:1}],['Look and feel',b=>M.states['menu-look'](b),{tight:1}],['Account',b=>M.states['menu-skin-pro'](b),{acct:1}],
-      ['Send feedback',b=>M.states['feedback-home'](b),{}],['Style',async b=>{await H.states['home-look'](b);await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(x)x.click();});await b.settle(600);},{}]   /* the Style row only (drive/home's home-style goes on to tap Playful, which opens the Account sheet) */,['Lesson intro',b=>D.states.intro(b),{}]];
+      ['Report a problem',b=>M.states['feedback-home'](b),{}] /* RE-KEYED batch 18 HM26: it was Send feedback */,['Style',async b=>{await H.states['home-look'](b);await b.page.evaluate(()=>{const r=document.querySelector('[data-ct="look"]');const x=r&&[...r.querySelectorAll('button')].find(e=>/^Style/.test((e.innerText||'').replace(/\s+/g,' ').trim()));if(x)x.click();});await b.settle(600);},{}]   /* the Style row only (drive/home's home-style goes on to tap Playful, which opens the Account sheet) */,['Lesson intro',b=>D.states.intro(b),{}]];
     for(const geo of GEOS)for(const [nm,go,o] of SHEETS){if(!on('1')&&nm!=='Look and feel')continue;const tag=nm+' '+geo;
       const b=await L.launch({geo,name:'sh416-'+geo,store:{ct_pool:'3'}});await b.open();let ok=true;try{await go(b);await b.settle(900);}catch(e){ok=false;L.note(tag+': not reached: '+String(e.message||e).slice(0,140));}
       const s=ok?await b.page.evaluate(SHEET):null;

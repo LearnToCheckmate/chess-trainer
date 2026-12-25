@@ -131,6 +131,17 @@
    "when": "281 A and 292 A, 23 Dec 2026",
    "so": "Ask why on Claude is built (job SC7) and not open: you make the account and the key at Anthropic, deploy one function and try one question. Until then it is on the developer's own account only, and no question of a player leaves the phone. The photo part is done (job SC5): the phone reads a photo of a board itself, for everybody, and the photo never leaves it.",
    "covers": []
+  },
+  {
+   "id": "notes",
+   "said": "Report a problem, a button in every menu and at the foot of Home. The notes come to your account, with a picture of the screen.",
+   "when": "327 A, 24 Dec 2026",
+   "so": "Built (HM26 and HM27, batch 18). It shows to players once you have deployed the function sendNote (functions/README.md). You read the notes in the app and may hand one to Claude, without the player's address.",
+   "covers": [
+    "note-seen",
+    "note-remove",
+    "k-notes"
+   ]
   }
  ],
  "sections": [
@@ -148,10 +159,11 @@
      "id": "g-collect",
      "q": "Does your app collect or share any of the required user data types?",
      "a": "Yes",
-     "why": "An account keeps data in the cloud. Without an account nothing is collected.",
+     "why": "An account keeps data in the cloud. Without an account nothing is collected but a note the player sends himself with Report a problem.",
      "privacy": [
       "prog-what",
-      "short-free"
+      "short-free",
+      "note-when"
      ]
     },
     {
@@ -263,17 +275,19 @@
      "id": "g-mail",
      "q": "Personal info: Email address",
      "a": "Yes",
-     "why": "Purpose: Account management.",
-     "detail": "From Google at sign-in. No other player sees it.",
+     "why": "Purposes: Account management, App functionality.",
+     "detail": "From Google at sign-in, and the address a player ticks when he wants an answer to a note. No other player sees it.",
      "types": [
       "Email address"
      ],
      "kinds": [
-      "identity"
+      "identity",
+      "notes"
      ],
      "privacy": [
       "id-what",
-      "id-seen"
+      "id-seen",
+      "note-what"
      ]
     },
     {
@@ -281,7 +295,7 @@
      "q": "Personal info: User IDs",
      "a": "Yes",
      "why": "Purposes: App functionality, Account management.",
-     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
+     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames. A note sent signed in has the account's ID.",
      "types": [
       "User IDs"
      ],
@@ -289,14 +303,16 @@
       "identity",
       "friends",
       "progress",
-      "counts"
+      "counts",
+      "notes"
      ],
      "privacy": [
       "id-what",
       "fr-what",
       "sync-handle",
       "sync-names",
-      "cnt-what"
+      "cnt-what",
+      "note-what"
      ]
     },
     {
@@ -502,14 +518,15 @@
      "q": "App activity: Other user-generated content",
      "a": "Yes",
      "why": "Purpose: App functionality.",
-     "detail": "Notes on coach games, games pasted into Review, names of tournaments, and a report about a player. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
+     "detail": "Notes on coach games, games pasted into Review, names of tournaments, a report about a player, and a note sent with Report a problem: the player's words, with a picture of the app's own screen unless he takes its tick out. No Ask why question: Ask why, which Claude answers, is not open to players yet.",
      "types": [
       "Other user-generated content"
      ],
      "kinds": [
       "progress",
       "tournaments",
-      "reports"
+      "reports",
+      "notes"
      ],
      "privacy": [
       "sync-coachgames",
@@ -517,11 +534,14 @@
       "rep-what",
       "short-ai",
       "ask-shut",
-      "sync-pasted"
+      "sync-pasted",
+      "note-what",
+      "note-seen"
      ],
      "said": [
       "ai",
-      "chat"
+      "chat",
+      "notes"
      ]
     },
     {
@@ -564,12 +584,35 @@
      ]
     },
     {
-     "id": "g-perf",
-     "q": "App info and performance: Crash logs, Diagnostics, Other app performance data",
-     "a": "No",
-     "why": "No report leaves the device.",
+     "id": "g-crash",
+     "q": "App info and performance: Crash logs",
+     "a": "Yes",
+     "why": "Purpose: App functionality.",
+     "detail": "Only when the app has stopped with an error and the player taps Report a problem on that page: the note then has the error's text. Nothing is sent by itself.",
      "types": [
-      "Crash logs",
+      "Crash logs"
+     ],
+     "kinds": [
+      "notes"
+     ],
+     "privacy": [
+      "note-what"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const LOG_ENDPOINT = \"\";",
+       "no report goes out by itself"
+      ]
+     ]
+    },
+    {
+     "id": "g-perf",
+     "q": "App info and performance: Diagnostics, Other app performance data",
+     "a": "No",
+     "why": "The app measures nothing of the kind and sends no report by itself.",
+     "types": [
       "Diagnostics",
       "Other app performance data"
      ],
@@ -592,7 +635,7 @@
      "id": "g-ids",
      "q": "Device or other IDs",
      "a": "No",
-     "why": "The app reads no device ID and no advertising ID.",
+     "why": "The app reads no device ID and no advertising ID. To keep a flood of notes out, the server makes a code of the internet address of a sender who is signed out, with a secret of that day, and throws it away by the next morning.",
      "types": [
       "Device or other IDs"
      ],
@@ -615,7 +658,11 @@
        "const SRV_REVIEW_DEFAULT=false;",
        "nor is the notification that a review is ready, which would keep the same address"
       ]
-     ]
+     ],
+     "privacy": [
+      "note-count"
+     ],
+     "kinds": []
     }
    ]
   },
@@ -905,11 +952,14 @@
       "Email Address"
      ],
      "kinds": [
-      "identity"
+      "identity",
+      "notes"
      ],
      "privacy": [
-      "id-what"
-     ]
+      "id-what",
+      "note-what"
+     ],
+     "detail": "From Google at sign-in, and the address a player ticks when he wants an answer to a note."
     },
     {
      "id": "a-cno",
@@ -1121,18 +1171,29 @@
     {
      "id": "a-supp",
      "q": "User Content: Customer Support",
-     "a": "No",
-     "why": "There is no support form in the app. People write an email.",
+     "a": "Yes",
+     "why": "Purpose: App Functionality.",
      "types": [
       "Customer Support"
      ],
      "proof": [
       [
        "code",
-       "chess.jsx",
-       "const FB_CLOUD_SEND = false;",
-       "the feedback box sends nothing"
+       "functions/index.js",
+       "exports.sendNote = onCall({",
+       "where a note arrives"
       ]
+     ],
+     "detail": "A note sent with Report a problem: the player's words, the screen he was on with its picture unless he takes the tick out, and his address if he wants an answer. The error page has the same button.",
+     "kinds": [
+      "notes"
+     ],
+     "privacy": [
+      "note-what",
+      "note-seen"
+     ],
+     "said": [
+      "notes"
      ]
     },
     {
@@ -1185,7 +1246,7 @@
      "q": "Identifiers: User ID",
      "a": "Yes",
      "why": "Purpose: App Functionality.",
-     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames.",
+     "detail": "The account's ID, the username, and the linked Chess.com and Lichess usernames. A note sent signed in has the account's ID.",
      "types": [
       "User ID"
      ],
@@ -1193,21 +1254,23 @@
       "identity",
       "friends",
       "progress",
-      "counts"
+      "counts",
+      "notes"
      ],
      "privacy": [
       "id-what",
       "fr-what",
       "sync-handle",
       "sync-names",
-      "cnt-what"
+      "cnt-what",
+      "note-what"
      ]
     },
     {
      "id": "a-did",
      "q": "Identifiers: Device ID",
      "a": "No",
-     "why": "The app reads no ID of the device.",
+     "why": "The app reads no ID of the device. The one-day code the server makes of the internet address of a sender who is signed out is thrown away by the next morning.",
      "types": [
       "Device ID"
      ],
@@ -1280,12 +1343,35 @@
      ]
     },
     {
-     "id": "a-diag",
-     "q": "Diagnostics: Crash Data, Performance Data, Other Diagnostic Data",
-     "a": "No",
-     "why": "No report leaves the device.",
+     "id": "a-crash",
+     "q": "Diagnostics: Crash Data",
+     "a": "Yes",
+     "why": "Purpose: App Functionality.",
+     "detail": "Only when the app has stopped with an error and the player taps Report a problem on that page: the note then has the error's text. Nothing is sent by itself.",
      "types": [
-      "Crash Data",
+      "Crash Data"
+     ],
+     "kinds": [
+      "notes"
+     ],
+     "privacy": [
+      "note-what"
+     ],
+     "proof": [
+      [
+       "code",
+       "chess.jsx",
+       "const LOG_ENDPOINT = \"\";",
+       "no report goes out by itself"
+      ]
+     ]
+    },
+    {
+     "id": "a-diag",
+     "q": "Diagnostics: Performance Data, Other Diagnostic Data",
+     "a": "No",
+     "why": "The app measures nothing of the kind and sends no report by itself.",
+     "types": [
       "Performance Data",
       "Other Diagnostic Data"
      ],

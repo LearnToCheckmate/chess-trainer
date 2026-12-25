@@ -49,6 +49,7 @@
 // CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=3 scope=env:CT_SRC=break:574-the-cut-knows-two-kinds-again how=the pairs break the-cut-knows-two-kinds-again applied to chess.jsx (an account he said is his ranked with the ones not answered about): TC-AC18b with the iPhone first and TC-AC18d in both orders red
 // CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=4 scope=env:CT_SRC=break:574-a-phone-does-not-keep-the-name-in-its-box how=the pairs break a-phone-does-not-keep-the-name-in-its-box applied (acctsKeepOwn never called): TC-AC18a with the iPhone first, TC-AC18e in both orders and TC-AC18h (40 lost) red
 // CONTROL-RECORD: 60a925d6 2026-12-24 total=15 red=4 scope=env:CT_SRC=break:574-a-brought-back-account-is-ranked-with-the-rest how=the pairs break a-brought-back-account-is-ranked-with-the-rest applied (acctBack left out of the cut's first rank): TC-AC18e in both orders (12 pulls and still not at rest: the two box names put each other out for ever), TC-AC18g (10 of 800 runs not at rest) and TC-AC18h (20 lost) red
+// CONTROL-RECORD: b1730bd4 2026-12-25 total=17 red=3 scope=full how=#557 (batch 18, B44), in node: THE PAIRS BREAK 574-the-count-marks-at-the-follow: the mark of the count lies one after the account was followed - red: TC-AC18j, TC-AC18g, TC-AC18h; the tree itself 17 of 17
 const L=require('../lib');const E=require('../engine-extract.js');
 const K='ct_accts',D=864e5,NOW=1798000000000,ME='cc:kunal';
 const copy=(o)=>JSON.parse(JSON.stringify(o));
