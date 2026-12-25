@@ -37,6 +37,10 @@
 // THE ENGINE BRANCH: every launch passes ct_pool. Only part r asks the app's own analysis engine, over short games.
 // KNOW ITS LIMIT: his own games are read by the orchestrator, with the runner.
 // CONTROLS: gates/pairs/jobs/your-week-on-one-page-2026-12-24.json.
+// CONTROL-RECORD: 970b551a 2026-12-25 total=27 red=16 scope=env:CT_G624_PARTS=node,trial:src-0e4ee7d6f782 how=#557 HM25 (batch 18, B38), break the-week-begins-on-sunday: the week goes from Sunday to Saturday - red: TC-HM25a, b, c, d, f, g, h, k, l, m; the real code (src fb56c4dbaa6b) has none
+// CONTROL-RECORD: 970b551a 2026-12-25 total=27 red=1 scope=env:CT_G624_PARTS=node,trial:src-ad35c91ea89c how=#557 HM25 (batch 18, B38), break two-games-are-enough-for-better: the page says Better of a thing with one or two games behind it - red: TC-HM25f; the real code (src fb56c4dbaa6b) has none
+// CONTROL-RECORD: 970b551a 2026-12-25 total=27 red=2 scope=env:CT_G624_PARTS=node,trial:src-b5c554bda0d4 how=#557 HM25 (batch 18, B38), break still-there-though-it-was-not: the page says Still there of a thing the week before did not have - red: TC-HM25f, g; the real code (src fb56c4dbaa6b) has none
+// CONTROL-RECORD: 970b551a 2026-12-25 total=27 red=1 scope=env:CT_G624_PARTS=node,trial:src-ed8b82370b6e how=#557 HM25 (batch 18, B38), break the-numbers-stand-while-games-are-read: the cards stand while games of the two weeks are still to be read - red: TC-HM25i; the real code (src fb56c4dbaa6b) has none
 process.env.TZ='America/New_York';   // before anything reads a date: this process and the browser it starts
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const L=require('../lib'),E=require('../engine-extract.js'),WK=require('../drive/week-games.js');
