@@ -18,6 +18,8 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long the app may tak
 // so a first visit cut short on a slow line kept nothing at all. It now stores, all or nothing, what the app needs to open: Home, the lessons, the puzzles and the drills. What
 // comes behind it is stored file by file (keepRest), asked for by the page at every open (a message, kind 'keep'; index.html) and by every page this worker hands out. What is
 // there is not asked for again, what did not arrive is asked for at the next open, and a file that fails stops nothing.
+// These four are the name and the icon a phone takes for its Home Screen. They are kept, and since batch 18 (SS4 of the final read; gate 161 TC-WB1r) asked for again behind a new build like the pages of text: a phone
+// that had opened the app once kept the old name and the old icon for good, for this worker changes with neither.
 const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
 // An engine under the same name is not asked for again: a new one needs a new name, or CACHE a new number.
@@ -45,7 +47,7 @@ const AGE = 'cache-control', ASK = 'no-cache';
 const young = (h) => { const c = h.get(AGE) || '', max = /max-age=(\d+)/.exec(c); return !/no-cache|no-store|max-age=0\b/.test(c) && !(max && Date.now() - Date.parse(h.get('date')) > max[1] * 1000); };
 const fresh = (r) => (r && r.status === 200 && r.body && young(r.headers)) ? again(r, [...r.headers].filter((h) => h[0] !== AGE).concat([[AGE, ASK]])) || r : r;
 const keep = (c, u) => fetch(u, { cache: 'no-cache' }).then((r) => (r && r.ok) ? c.put(u, plain(r)) : null).catch(() => {});
-const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES).map((u) => keep(c, u)))).catch(() => {});
+const keepPages = () => caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ASSETS).map((u) => keep(c, u)))).catch(() => {});
 let resting = null;   // one round at a time
 const keepRest = () => resting || (resting = caches.open(CACHE).then((c) => Promise.all(PAGES.concat(GAMES, ENGINE).map((u) => c.match(u).then((hit) => hit ? null : keep(c, u)).catch(() => {}))))
   .catch(() => {}).then(() => { resting = null; }));

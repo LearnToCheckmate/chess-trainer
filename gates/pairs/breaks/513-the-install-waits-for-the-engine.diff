@@ -1,9 +1,8 @@
 diff --git a/sw.js b/sw.js
-index 68cad2cf..de54f0c2 100644
 --- a/sw.js
 +++ b/sw.js
-@@ -20,3 +20,3 @@ const FRESH_WAIT_MS = 3000;   // #550 ERR-09, #557 SP4: how long the app may tak
- // there is not asked for again, what did not arrive is asked for at the next open, and a file that fails stops nothing.
+@@ -22,3 +22,3 @@
+ // that had opened the app once kept the old name and the old icon for good, for this worker changes with neither.
 -const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 +const ASSETS = ['./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./stockfish-18-lite-single.js','./stockfish-18-lite-single.wasm'];
  // #550 ERR-02/ERR-03 (errors-offline check, 12 Nov): the Stockfish engine is kept after the first visit too, or a review with no network is graded without it.
