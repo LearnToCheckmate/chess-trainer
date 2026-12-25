@@ -131,7 +131,7 @@ So under 3 dollars on the worst day, and nothing on a day of a hundred honest no
 10 dollars a month (below, Server reviews, step 7) tells him by email. (Google's prices for Cloud Run functions, Cloud Storage and Firestore in us-central1, read through the search tool on 24 Dec 2026: 0.40
 dollars a million calls, 0.000024 a processor second, 0.0000025 a GB second, 2 cents a GB and month, half a cent for a thousand uploads.)
 
-To deploy (Kunal, in the one console sitting, OP16), about five minutes:
+To deploy, in his one console sitting (OP16), about five minutes:
 
 1. **The place for the pictures.** Firebase console, Storage. If it says Get started, press it and take the location it proposes; the bucket is `chess-trainer-d3664.firebasestorage.app`. If files are listed, or an
    empty list, it is there already.
