@@ -25020,6 +25020,7 @@ function AppMain(){
            small board (lookTry), with one line under it in the place of the row's name; nothing is stored, and every other board keeps what was on. */
         const lkSg=look2?32:_lkS?28:30,lkSet=TH.set&&TH.set===pcEff?TH.set:null,lkTH=lookTry?THEMES.find(t=>t.set===lookTry):TH,lkPic=lookTry?(tryIn?csetFile(lookTry,'board'):null):undefined,lkMen=lookTry?(tryIn?csetMen(lookTry):PIECE_IMG):undefined,lkGl=lookTry?_imgFail:fallback;
         const lkHead={fontSize:'clamp(12.5px,2.1vw,12.5px)',lineHeight:_lkS?'13px':look2?undefined:'14px',color:'rgba(255,255,255,.58)',fontWeight:700,letterSpacing:1,textTransform:'uppercase'} /* the line of 14 and the margins of 5 and 3 (they were 7 and 4), and signs of 26 and 30 (30 and 32), are the room of the new row: the sheet stands on one screen as before */,lkNow=(t)=><> · <span style={{color:'var(--ac2)',textTransform:'none',letterSpacing:0}}>{t}</span></>;
+        const lkHalf={display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 6px':'4px 10px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'},lkWord={fontSize:_lkN?13:14,color:'rgba(255,255,255,.82)',fontWeight:600};
         /* #553 q23 part 2a follow-up (gate 177 TC-R248c at 125% text): the 12px names ran into their chips' borders where the sheet is narrow
            ('Stone Keep' at 390@125, 'Dragonstone' and 'Chessnut' at 430@125 - 312 and 344 CSS px wide). A row of chips takes as many
            columns as keep the WIDEST name whole inside its chip (its width measured, plus the chip's 2+2 padding and borders), never more
@@ -25063,13 +25064,13 @@ function AppMain(){
               {!_lkN&&<span style={lbl(on)}>{plab}</span>}
             </button>);})}
           </div>
-          <div data-ct="look-more" style={{...(look2?{gridColumn:2}:null),display:'flex',gap:_lkN?4:6,marginTop:_lkS?1:look2?6:5}}>{/* HM29: the two last rows are one, each named by its first word or two, so the sheet with the new row still stands whole on one screen (gates 159 and 480) */}
-          <button onClick={()=>setBoardDepth(d=>!d)} title="Raised squares and texture" style={{flex:'1 1 auto',minWidth:0,display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 8px':'4px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'}}>
-            <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Raised squares</span>
-            <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>
+          <div data-ct="look-more" style={{...(look2?{gridColumn:2}:null),display:'flex',flexWrap:_lkN?'nowrap':'wrap',gap:_lkN?4:6,marginTop:_lkS?1:look2?6:5}}>{/* HM29: the two last rows are one, each named by its first word or two, so the sheet with the new row still stands whole on one screen (gates 159 and 480). Where they have no room side by side (a narrow phone with large text) they are two again; in the sheet without names on its chips they are drawn a little smaller, so both stand on one line at 320 and at 568x320 (gate 559) */}
+          <button onClick={()=>setBoardDepth(d=>!d)} title="Raised squares & texture" style={{...lkHalf,flex:'1 1 auto',minWidth:0}}>
+            <span style={{...lkWord,whiteSpace:_lkN?undefined:'nowrap'}}>Raised squares</span>
+            <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:boardDepth?'var(--ac2)':'rgba(255,255,255,.5)',padding:_lkN?'2px 6px':'2px 10px',borderRadius:20,background:boardDepth?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${boardDepth?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{boardDepth?'ON':'OFF'}</span>
           </button>
-          <button onClick={()=>{setLookOpen(false);setSkinOpen(true);}} title="Style: fonts, icons and finish" style={{flex:'1 0 auto' /* at 320 'Raised squares' takes its second line, the name of the style keeps its room */,display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,minHeight:44,padding:_lkN?'4px 8px':'4px 11px',borderRadius:12,background:'transparent',border:'1px solid rgba(255,255,255,.12)',cursor:'pointer',textAlign:'left'}}>
-            <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Style</span>
+          <button onClick={()=>{setLookOpen(false);setSkinOpen(true);}} title="Style: fonts, icons and finish" style={{...lkHalf,flex:'1 0 auto' /* the name of the style keeps its room */}}>
+            <span style={lkWord}>Style</span>
             <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:'var(--ac2)',whiteSpace:'nowrap'}}>{SK.name} ›</span>
           </button>
           </div>
