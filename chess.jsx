@@ -7560,7 +7560,7 @@ const PUZZLES=[
     sol:["Qxh7#"], reply:[],
     hint:"The bishop on d3 is aiming straight at h7. What if the queen joined it there?",
     explain:"Qxh7#: queen and bishop, the deadliest attacking duo. The bishop guards h7, so the queen is immune, and the king is smothered by its own pieces. This is the engine behind the famous 'Greek gift' sacrifice." },
-  { fen:"q3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", goal:"White to move: win the queen", motif:"Knight fork", level:"Medium",
+  { fen:"q3k3/8/8/1N6/8/8/7P/4K3 w - - 0 1" /* the pawn on h2 since the final read of batch 18 (puzzles-tactics-5): without it the queen was won into king and knight against a bare king, a dead draw */, goal:"White to move: win the queen", motif:"Knight fork", level:"Medium",
     sol:["Nc7+"], reply:[],
     hint:"Look for a knight move that attacks the king and something valuable at the same time.",
     explain:"Nc7+: a royal fork. The knight checks the king and attacks the queen on a8 at once; the king must move, and then Nxa8 scoops the queen. Knights are the masters of the fork." },
