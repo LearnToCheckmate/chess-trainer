@@ -115,7 +115,7 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
   // batch 18 RV57: the row a pasted game has in Your games (gate 448)
   'coachClean','pgnMovesFrom','PASTE_LONG','pasteBare','pasteId','pasteNamed','pasteSame','pasteRow','pasteAdd','_pdFmt','pasteDay','_gameMv','gameMv','pasteShown','glWhen',
   // batch 18 AC12 and AC13: what a pull does to one value, whole (the kinds it accepts, the form the app writes, the merge, the cut of the followed accounts), so gate 498 runs the shipped rules over thousands of pairs of phones (no apostrophe here, gate 79 X1)
-  'COACHES' /* HM28: the coaches and coachOf, which stands in the same statement and which syncIsDefault asks */,'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','syncTooBig','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
+  'COACHES' /* HM28: the coaches and coachOf, which stands in the same statement and which syncIsDefault asks */,'NOTES_K' /* HM26: the names of the players notes, and in the same line NOTES_DB, which ctDeviceWipe asks */,'ACCT_K','WELCOME_ELO','lvlGuess','syncList','planSide','dateNo','acctsCut','tacTicks','syncForm','syncOne','syncTooBig','storeFit','STORE_KIND','SK_BAD','skObj','skStr','skNum','skId','skList','skMap','skRec','SK_CARD','SK_GAME','SK_TALLY','ELO_MIN','migLearnProg','migTrain','migSlate','migVarKey','LIB_RENAMED','VAR_RENAMED','LIB','coachTierRead',
   'brilTidy','mistakesTidy','cardRuns','cardRunFollows','_cardRunMemo','brilRunKey','mistakeRunKey',
   // batch 18 PZ25 (gate 612): his best in 3 minutes, of two phones the higher one, which syncForm and syncMerge ask (no apostrophe here, gate 79 X1)
   'runBestTidy','runBestOf','runMissTxt',
@@ -179,12 +179,21 @@ const NAMES=['FLAG_KEYS','flagOf','wrongWhy','replyWhy','lineWinWhy','_matList',
 // so it throws HERE, at require time, naming it - instead of a ReferenceError on first call in whatever caller hits it.
 // Comments and string literals are stripped first so a name merely mentioned does not count. Measured at #545: 0 stale
 // references with the 51 names below; the pre-#545 list of 40 gives classify -> CLS_BANDS (measured), and a list missing only CLS_BANDS throws naming classify and clsByName.
+const strip=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'')
+  .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,'""');
+// REDS (batch 18, B60): AND A NAME THAT STANDS SECOND IN ITS LINE (const COACHES=[..],coachOf=..). It starts no block, so the check could not see that its line was not taken: HM28's coachOf,
+// which syncIsDefault asks, passed here and threw at test 514's first merge of two phones. SECOND says for each such name the first name of its line, which is the one to add.
+const SECOND=new Map();
+for(const [first,b] of blocks) if(/^(const|let|var)\s/.test(b.text)){
+  const t=strip(b.text).replace(/(^|[=(,:[!&|?{};\n]\s*)\/(?![*/])(?:[^\/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/g,'$1""');
+  for(let i=0,d=0;i<t.length;i++){const c=t[i]; if('([{'.includes(c)) d++; else if(')]}'.includes(c)) d--; else if(d===0&&c===';') break;
+    else if(d===0&&c===','){const m=/^,\s*([A-Za-z_$][\w$]*)\s*=(?![=>])/.exec(t.slice(i,i+80)); if(m&&!blocks.has(m[1])) SECOND.set(m[1],first);}}
+}
 function staleRefs(names){
   const top=new Set(blocks.keys()), inN=new Set(names), out=[];
-  const strip=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'')
-    .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g,'""');
   for(const n of names){const b=blocks.get(n); if(!b) continue;
-    for(const id of new Set(strip(b.text).match(/[A-Za-z_$][\w$]*/g)||[])) if(id!==n&&top.has(id)&&!inN.has(id)) out.push(n+' -> '+id);}
+    for(const id of new Set(strip(b.text).match(/[A-Za-z_$][\w$]*/g)||[])) if(id!==n){
+      if(top.has(id)){if(!inN.has(id)) out.push(n+' -> '+id);} else if(SECOND.has(id)&&SECOND.get(id)!==n&&!inN.has(SECOND.get(id))) out.push(n+' -> '+id+' (in the line of '+SECOND.get(id)+')');}}
   return out;
 }
 // A CONTROL SOURCE MAY PREDATE A HELPER, AND THAT IS NOT THE SAME AS A STALE LIST [#546, item (16);
