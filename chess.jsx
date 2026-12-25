@@ -14,12 +14,15 @@ const appNameFs=(f)=>APP_SET.name.length>14?'calc('+f+' * '+(14/APP_SET.name.len
 const LEGAL_DRAFT = true;
 // Telemetry relay URL (a Cloud Function that forwards reports to a GitHub repo Claude can read). Empty = autonomous send off; the in-app copy-to-clipboard still works.
 const LOG_ENDPOINT = "";
-/* #554 item 99, jobs/feedback-relay-to-a-dead-file (the orchestrator's ruling orchestrator-B15-Q18-RULING-2026-12-01): a note sent from the
-   feedback sheet is ALSO written to Firestore feedback/{id} in the app's own project, its picture to Storage under feedback/{uid}/, by
-   window.CTCloud.feedbackSend (index.html) - for a signed-in player only, who may only CREATE (firestore.rules, storage.rules). SWITCHED OFF
-   until Kunal has published those two rules files in the Firebase console himself: then this one constant turns to true in a build. Until
-   then nothing leaves the device and it keeps its last 50 notes, as before. Gate 298 TC-R539a..e. */
-const FB_CLOUD_SEND = false;
+/* HM26 (#557, batch 18, B47; jobs/a-player-reports-a-problem-2026-12-24; question 327 on the Desk, his answer A of 24 Dec 2026, "As drawn: in the menu of every screen and at the foot of
+   Home"; story US-R443, gate 627): REPORT A PROBLEM. ITS SWITCH IS NOT IN THE APP: the function that takes the notes, sendNote, says whether it is on (noteAsk), so his one sitting turns it on without
+   another landing. Until it says so a player sees no button and nothing is sent; his own account sees the buttons, and there the sheet hands the note and its picture to the phone's share sheet, as
+   #554 built it. localStorage ct_fblive '1' or '0' stands for the answer in a gate.
+   HOME_PROBLEM: the button at the foot of Home. Set it false once the app is no longer new; the one in the menu stays. */
+const HOME_PROBLEM=true;
+/* the shape of a note, as functions/note-shape.json has it (the rules and the function are held to the same file; gate 627 holds this line to it). wait: how many wait on the device at most */
+const NOTE={v:2,kinds:['','broken','chess','hard','idea','error'],max:{note:4000,ctx:2000,fen:100,build:60,reply:254},bytes:2097152,perDay:5,wait:10,
+  id:/^[a-z0-9]{20}$/,fen:/^[pnbrqkPNBRQK1-8]+(\/[pnbrqkPNBRQK1-8]+){7} [wb] (-|[KQkq]{1,4}) (-|[a-h][36])( [0-9]{1,3} [0-9]{1,3})?$/,reply:/^[A-Za-z0-9._+'-]{1,64}@[A-Za-z0-9.-]{1,180}[.][A-Za-z]{2,24}$/};
 /* HM12 (batch 18, B1; jobs/a-bad-stored-value-cannot-stop-the-app-2026-12-23; the app audit's finding A7-01): WHAT THIS PHONE HOLDS IS CHECKED BEFORE
    THE APP READS IT. One saved value of the wrong kind - the mistakes list holding null, the badges or the followed accounts holding a number - threw
    while Home was being drawn, and Reload brought the same screen back for good, because the value was still there. storeCheck runs once, here, before
@@ -52,6 +55,7 @@ const STORE_KIND={
   ct_gamestats:skMap(SK_TALLY),ct_gdepth:skMap(skNum),ct_askwhy:skMap(skRec({qa:skList(skObj)})),ct_srvjobs:skList(skRec({id:skId},['id'])),
   ct_achv:skList(skStr),ct_train:skMap(skRec({reps:skNum,last:skNum,due:skNum})),ct_learnprog:skMap(skRec({days:skList(skStr),bseq:skNum})),
   ct_lessonfin:skRec({n:skNum,by:skMap(skNum),at:skNum},['n','by']),ct_tacsolved:skList(skNum),ct_pzshown:skObj,ct_hintprefs:skObj,ct_left:skMap(skStr),ct_blocks:skMap(skRec({n:skStr,at:skNum})),ct_feedback:skMap(skStr),ct_feedback_notes:skList(skObj),
+  ct_notes:skList(skRec({d:skRec({id:skStr,note:skStr,ctx:skStr,ts:skNum},['id','ts'])},['d'])),ct_notesday:skRec({d:skStr,n:skNum}),ct_notes_out:skList(skStr),ct_noteson:skRec({d:skStr,no:skNum}) /* HM26: the notes that wait, how many were sent today, the ids of those sent signed out, and whether sending is on */,
   ct_daily:skRec({date:skStr,count:skNum,streak:skNum}),ct_daily3:skRec({date:skStr,lesson:skNum,puz:skNum,ids:skMap(skNum),cards:skMap(skMap(skNum)) /* HM24 */}),
   ct_rating:skRec({r:skNum,n:skNum},['r']),ct_rated:skList(skId),ct_coachtargets:skList(skStr),ct_coachtier:skRec({cleared:skNum,swapsLeft:skNum,swapAt:skNum}),
   ct_coachgames:skList(skRec({id:skId,pgn:skStr},['id','pgn'])),ct_keptgame:skObj,ct_regrade550:skObj,ct_country:skObj,ct_galaside:skObj,
@@ -1134,7 +1138,7 @@ const NEARBY_MS=14*24*3600*1000;   // SS6: how long somebody stands in Play near
    they went to the next account in the same way, and they come back from his own.
    AC10: the evaluation bar's place, the graph's size and the Coach look stay on the phone (gate 473). AC13: the opponent he chose (ct_bot) does not: it goes with his strength (ct_elo), or New game
    offered the next player Viktor, master strength, at 800. #555 AUD-H21: the welcome is asked once per device, like the demo. */
-const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet','chesstrainer.unlock.v1'];
+const KEEP_PHONE=['ct_evalunder','ct_graphsize','ct_welcome','ct_demodone','ct_left','ct_layoutgrid','ct_safe','ct_pool','ct_vc_timeout_ms','ct_vc_noring','ct_scsteps','ct_schold','ct_scmax','ct_book_table','ct_engdet','ct_notesday','ct_noteson' /* HM26: five notes a day from one phone, whoever sends them; and whether sending is on */,'chesstrainer.unlock.v1'];
 const KEEP_HIS=['ct_theme','ct_skin','ct_sound','ct_pieceSet','ct_hideEval','ct_evalgraph','ct_depth','ct_coachstyle','ct_coachfree'];
 const CT_WIPE_KEEP=new Set([...KEEP_PHONE,...KEEP_HIS]);
 const ctWipeKeep=(k)=>CT_WIPE_KEEP.has(k)||/mig\d|^ct_regrade\d|_reset_v\d|_migrated$/.test(k);
@@ -1150,6 +1154,7 @@ function ctDeviceWipeKeys(){const out=[];try{for(let i=0;i<localStorage.length;i
 // in the moment before the reload (measured: the puzzle mirror did exactly that 400ms after a wipe).
 const storeFreeze=()=>{try{Storage.prototype.setItem=function(k,v){if(this!==window.localStorage&&STORE_OWN_SET)STORE_OWN_SET.call(this,k,v);};}catch(e){}};   // nothing more is stored from here on: the page starts again next
 async function ctDeviceWipe(opts){opts=opts||{};if(opts.freeze)try{window.__ctStartAgain=true;}catch(e){}
+  try{indexedDB.deleteDatabase(NOTES_DB);}catch(e){}   /* HM26: the pictures of the notes that wait; the notes themselves are ct_ names and go below */
   let idb=false;try{const db=await acctIdbOpen();if(db)idb=await new Promise(res=>{try{const tx=db.transaction(ACCT_IDB_OS,'readwrite');tx.objectStore(ACCT_IDB_OS).clear();tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false);}catch(e){res(false);}});}catch(e){}
   const left={};KEEP_HIS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)left[k]=v;}catch(e){}});   /* AC20 */
   const ks=ctDeviceWipeKeys();ks.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});try{localStorage.setItem(LEFT_K,JSON.stringify(left));}catch(e){}try{Object.keys(syncUnkept).forEach(k=>{delete syncUnkept[k];});}catch(e){}   /* AC17: and what the store never took */
@@ -1447,7 +1452,7 @@ const MOVE=(()=>{try{const to=APP_SET.address,from=APP_SET.formerAddress;if(!/^h
 const moveHost=(u)=>String(u||'').replace(/^https?:\/\//,'').replace(/\/$/,'');
 const moveOrigin=(u)=>{try{return new URL(u).origin;}catch(e){return '';}};
 const MOVE_OUT_K='ct_moved',MOVE_IN_K='ct_movedin',MOVE_LATE_MS=15000;   // what each address remembers of it: when it was said and handed over; when it last arrived
-const moveKey=(k)=>(/^(ct_[A-Za-z0-9_]+|chesstrainer\.[a-z0-9.]+)$/.test(k)||STORE_ASIDE.test(k))&&!/^ct_(moved|movedin|errrow|signin_redirect|galaside|acctforget|probe_.*)$/.test(k);
+const moveKey=(k)=>(/^(ct_[A-Za-z0-9_]+|chesstrainer\.[a-z0-9.]+)$/.test(k)||STORE_ASIDE.test(k))&&!/^ct_(moved|movedin|errrow|signin_redirect|galaside|acctforget|notes|probe_.*)$/.test(k);
 const moveKeys=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&moveKey(k))o[k]=localStorage.getItem(k);}return o;};
 async function moveGames(){const db=await acctIdbOpen();if(!db)return null;return new Promise(res=>{try{const out={},tx=db.transaction(ACCT_IDB_OS,'readonly'),rq=tx.objectStore(ACCT_IDB_OS).openCursor();
   rq.onsuccess=()=>{const c=rq.result;if(c){out[String(c.key)]=c.value;c.continue();}};tx.oncomplete=()=>res(out);tx.onerror=()=>res(null);tx.onabort=()=>res(null);}catch(e){res(null);}});}
@@ -10101,38 +10106,186 @@ const ROW_ICON_PATHS={
   share:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></g>,
   lines:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3.5-11 7.5"/></g>,
   tick:<path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>,
+  flag:<path d="M5.5 21V4.2M5.5 4.6c4.4-2.6 8.2 2.2 13 0v9.6c-4.8 2.2-8.6-2.6-13 0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>,
 };
 /* ONE PAINTED SIZE: each icon's drawn ink differs inside the same 24 box (the More dots 16 wide, the eye 22), so RowIcon scales each by its own
    factor to about 19.5 of ink on its larger side - the StepArrow's 19.7, the size gate 157 holds a row to (CLAUDE.md, #395: the ink, not the box). */
-const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98 /* #555 job 78: the straight arrows span the box as the curved ones did (3 to 21, about 19.7 of ink), so the box keeps its 23.5 (gate 26's pins) */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,feedback:1.08};
+const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98 /* #555 job 78: the straight arrows span the box as the curved ones did (3 to 21, about 19.7 of ink), so the box keeps its 23.5 (gate 26's pins) */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,flag:1.03 /* HM26: 18.9 tall in the box, the pole and its two round ends */};
 function RowIcon({name,size:size0=ROW_ICON_PX,k}){
   const size=Math.round(size0*(ROW_ICON_K[name]||1)*10)/10;
   const own=ROW_ICON_PATHS[name];
   if(own)return(<svg data-icon={name} viewBox={vbK(k)} width={size} height={size} aria-hidden="true" style={{display:'block'}}>{own}</svg>);
-  const alias={review:'analyze',rematch:'newgame',feedback:'chat'}[name]||name;
+  const alias={review:'analyze',rematch:'newgame'}[name]||name;
   return <span data-icon={name} style={{display:'inline-flex'}}><_CIcon name={alias} size={size} k={k}/></span>;
 }
 /* RowBtn: `label` is REQUIRED (it is the button's only name). `dis` dims it and makes it inert; `hot` is the toggled-on tint (the
    footer's gold); `primary` the one solid-accent action of a row. Children are ONE icon: RowIcon, StepArrow or NavTri. */
-/* #554, decisions/the-feedback-button-sends-a-picture-of-the-screen-with-the-note-2026-11-27 (jobs/feedback-button-a-picture-of-the-screen-goes-with-the-note-2026-12-01):
-   A PICTURE OF THE SCREEN HE IS ON, taken the moment he opens the feedback sheet and before the sheet draws. No library: the page is copied
-   into an SVG foreignObject (its markup by XMLSerializer, the app's own style rules inlined - the pieces are data URIs already), then drawn
-   onto a canvas for a PNG. A browser that will not hand back a canvas that drew a foreignObject (older Safari marks it tainted) keeps the
-   SVG itself as the picture. Fonts from Google Fonts are not inside the copy, so headings fall back to the system font in the picture.
-   The copy is synchronous (it must happen before React draws the sheet); only the PNG is async. */
-function ctCaptureScreen(){
-  const W=window.innerWidth,H=(window.__ctFullH||window.innerHeight);const root=document.getElementById('root');if(!root)return Promise.resolve(null);
-  let css='';try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
-  const clone=root.cloneNode(true);clone.querySelectorAll('script,iframe,video,canvas').forEach(e=>e.remove());
-  /* opened from the menu, the menu is still drawn when this copy is made: leave it (its sheet and the backdrop that holds it) out, so the picture is the screen under it */
-  clone.querySelectorAll('[data-ct="menu-sheet"]').forEach(e=>{const bd=e.parentElement;(bd&&bd!==clone?bd:e).remove();});
-  const sy=root.scrollTop||0;clone.style.transform='translateY('+(-sy)+'px)';
-  let html='';try{html=new XMLSerializer().serializeToString(clone);}catch(e){return Promise.resolve(null);}
-  const bg=getComputedStyle(document.body).backgroundColor||'#14161b';
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><foreignObject x="0" y="0" width="'+W+'" height="'+H+'"><div xmlns="http://www.w3.org/1999/xhtml" style="width:'+W+'px;height:'+H+'px;overflow:hidden;background:'+bg+'"><style><![CDATA['+css.replace(/\]\]>/g,']] >')+']]></style>'+html+'</div></foreignObject></svg>';
-  const out={w:W,h:H,svg,png:null,at:Date.now()};
-  return new Promise((res)=>{try{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0);c.toBlob(b=>{out.png=b||null;res(out);},'image/png');}catch(e){res(out);}};img.onerror=()=>res(out);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}catch(e){res(out);}});
-}
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   HM26 (#557, batch 18, B47; jobs/a-player-reports-a-problem-2026-12-24; question 327, his answer A): REPORT A PROBLEM, all of it but its two buttons. Story US-R443, gate 627.
+   What goes along is what the last line of the sheet says and nothing more: the picture (unless he takes its tick out), the screen he was on, the position with its moves, the app's version and the
+   size of his screen; his address only where he ticked it. Never a list of games. Nothing of a note is kept on the device once it is sent.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+/* THE PICTURE IS THE SCREEN AS IT WAS BEFORE THE MENU OPENED (#554, decisions/the-feedback-button-sends-a-picture-of-the-screen-with-the-note-2026-11-27). No library and no permission: the page draws
+   itself. In two halves, because the menu must open as fast as ever.
+     screenCopy(), a few milliseconds, right after the menu's first frame: the page's elements as they stand, without the menu, with how far every list is scrolled and what stands in every box.
+     screenPicture(copy), only when he opens the sheet: that copy as an SVG with the app's own style rules, drawn on a canvas, a PNG at twice the screen's points, or at once where that is over what a
+       note may carry (NOTE.bytes). A browser that will not hand back a canvas that drew a page keeps the SVG itself, and where that is too large too the note goes without a picture.
+   A picture from another address (a player's photo) and the fonts of Google Fonts are not in it: a page inside a picture may load nothing. */
+function screenCopy(){
+  const root=document.getElementById('root');if(!root)return null;
+  const W=window.innerWidth,H=(window.__ctFullH||window.innerHeight),bs=getComputedStyle(document.body);
+  const clone=root.cloneNode(true),A=root.getElementsByTagName('*'),B=clone.getElementsByTagName('*'),moved=[];
+  for(let i=0;i<A.length&&i<B.length;i++){const a=A[i];
+    if(a.scrollTop||a.scrollLeft)moved.push([B[i],a.scrollLeft,a.scrollTop]);
+    if(a.tagName==='INPUT'){if(a.type==='checkbox'||a.type==='radio'){if(a.checked)B[i].setAttribute('checked','');else B[i].removeAttribute('checked');}else B[i].setAttribute('value',a.value);}
+    else if(a.tagName==='TEXTAREA')B[i].textContent=a.value;
+    else if(a.tagName==='SELECT')[...B[i].options].forEach((o,k)=>{if(k===a.selectedIndex)o.setAttribute('selected','');else o.removeAttribute('selected');});}
+  for(const [e,x,y] of moved){e.style.overflow='hidden';for(const c of e.children)if(c.style)c.style.transform='translate('+(-x)+'px,'+(-y)+'px) '+(c.style.transform||'');}
+  if(root.scrollTop&&clone.firstElementChild)clone.firstElementChild.style.marginTop=(-root.scrollTop)+'px';   /* the page's own scroller: a margin and no transform, or the bars that stand on the screen would move with it */
+  clone.querySelectorAll('[data-ct="menu-sheet"],[data-ct="problem"]').forEach(e=>{const v=e.parentElement;(v&&v!==clone?v:e).remove();});
+  clone.querySelectorAll('script,iframe,video,canvas').forEach(e=>e.remove());
+  const t=document.createElement('div');t.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.appendChild(t);const ts=getComputedStyle(t),strip={top:ts.paddingTop,right:ts.paddingRight,bottom:ts.paddingBottom,left:ts.paddingLeft};t.remove();
+  return {W,H,clone,strip,bg:bs.backgroundColor||'#14161b',font:bs.fontFamily,ink:bs.color};}
+async function screenPicture(c){
+  if(!c)return null;let css='',svg='';
+  try{for(const sh of [...document.styleSheets]){let rules=null;try{rules=sh.cssRules;}catch(e){rules=null;}if(rules)for(const r of rules){if(r.type===3)continue;/* an @import cannot load inside an image, and its URL's '&' is not XML */css+=r.cssText+'\n';}}}catch(e){}
+  try{const w=document.createElement('div');w.style.cssText='width:'+c.W+'px;height:'+c.H+'px;overflow:hidden';w.style.background=c.bg;w.style.fontFamily=c.font;w.style.color=c.ink;
+    w.appendChild(document.createElement('style')).textContent='ct-rules-here';w.appendChild(c.clone);
+    /* a stray control character or half an emoji in somebody's words would spoil the whole picture */
+    const html=new XMLSerializer().serializeToString(w).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[\ud800-\udbff][\udc00-\udfff]|[\ud800-\udfff]/g,m=>m.length===2?m:'').replace('ct-rules-here',()=>'<![CDATA['+css.replace(/\]\]>/g,']] >')+']]>')
+      .replace(/env\(\s*safe-area-inset-(top|right|bottom|left)\s*(?:,[^()]*)?\)/g,(m,k)=>c.strip[k]);   /* inside a picture there is no notch: the strips he has, in points, or its top row would stand under where his clock is */
+    svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.W+'" height="'+c.H+'" viewBox="0 0 '+c.W+' '+c.H+'"><foreignObject x="0" y="0" width="'+c.W+'" height="'+c.H+'">'+html+'</foreignObject></svg>';}catch(e){return null;}
+  let png=null;
+  try{const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('svg'));setTimeout(()=>no(new Error('late')),8000);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    for(const k of [2,1]){const cv=document.createElement('canvas');cv.width=c.W*k;cv.height=c.H*k;const g=cv.getContext('2d');g.drawImage(img,0,0,cv.width,cv.height);
+      await new Promise(ok=>setTimeout(ok,120));g.drawImage(img,0,0,cv.width,cv.height);   /* Safari draws the pictures inside a page (the pieces) only once it has seen them: the second time they are there */
+      png=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(png&&png.size<=NOTE.bytes)break;png=null;}}catch(e){png=null;}
+  if(png)return new File([png],APP_FILE+'-screen.png',{type:'image/png'});
+  const f=new File([svg],APP_FILE+'-screen.svg',{type:'image/svg+xml'});return f.size<=NOTE.bytes?f:null;}
+/* THE POSITION ON THE BOARD HE SEES: every board of the app carries its own (data-fen), and the one that counts is the one that is not covered at its middle or a quarter in from a corner. */
+const inSight=(e)=>{try{const q=e.getBoundingClientRect();if(!(q.width>1&&q.height>1))return false;
+  return [[.5,.5],[.25,.25],[.75,.25],[.25,.75],[.75,.75]].some(([x,y])=>{const X=q.left+q.width*x,Y=q.top+q.height*y;if(X<0||Y<0||X>=window.innerWidth||Y>=window.innerHeight)return false;const h=document.elementFromPoint(X,Y);return !!h&&(h===e||e.contains(h)||h.contains(e));});}catch(e){return false;}};
+const boardInSight=()=>{for(const e of document.querySelectorAll('[data-fen]'))if(inSight(e))return e.getAttribute('data-fen')||'';return '';};
+/* THE SENTENCE ON THE SCREEN: the white bubble's while one is open, else the words of the card or the note the screen has; without the buttons that stand in it. */
+const SAID_AT=['[data-mvb]','[data-ct="rev-why-txt"]','[data-ct="lesson-note"]','[data-ct="lesson-note-line-txt"]','[data-ct="pz-msg-text"]','[data-ct="pz-card"]','[data-ct="tactics-task"]','[data-ct="tactics-idea"]','[data-ct="fs-txt"]','[data-ct="head-why"]','[data-ct="sum-coach-txt"]'];
+const saidInSight=()=>{try{for(const s of SAID_AT)for(const e of document.querySelectorAll(s)){if(!inSight(e))continue;const c=e.cloneNode(true);c.querySelectorAll('button,[aria-hidden="true"]').forEach(x=>x.remove());const t=(c.textContent||'').replace(/\s+/g,' ').trim();if(t)return noteCut(t,500);}}catch(e){}return '';};
+/* the screens by name, for the line that goes along: p is the app's own name of a screen (navPlace in AppMain), '' is Home */
+const PLACES=[[/^$/,'Home'],[/^coach$/,'Your coach'],[/^new/,'New game'],[/^game$/,'Game'],[/\/lesson\/ana$/,'Lesson, analysis'],[/\/lesson$/,'Lesson'],[/^learn$/,'Discover'],[/^learn\/openings/,'Openings'],[/^learn\/gambits/,'Gambits and traps'],[/^learn\/endgames/,'Endgames'],
+  [/^learn\/tactics\/play/,'Tactics, practice'],[/^learn\/tactics/,'Tactics and strategy'],[/^learn\/first/,'First steps'],[/^learn\/notation/,'Reading notation'],[/^learn\/great/,'Great games'],[/^learn\/train/,'Training'],[/^learn/,'Discover'],
+  [/^puzzle$/,'Puzzles'],[/^puzzle\/head/,'Play in your head'],[/\/drill/,'Mistakes drill'],[/^puzzle/,'Puzzle'],[/^analyze\/run/,'Review, running'],[/^analyze\/sum$/,'Review, summary'],[/\/ana$/,'Review, analysis'],[/\/moves/,'Review'],[/^analyze/,'Review, the games']];
+const placeName=(p)=>{const x=PLACES.find(y=>y[0].test(p||''));return x?x[1]:String(p);};
+/* cut to n letters, and never through the middle of an emoji */
+const noteCut=(t,n)=>{t=String(t==null?'':t);if(t.length<=n)return t;const k=t.charCodeAt(n-1);return t.slice(0,(k>=0xD800&&k<=0xDBFF)?n-1:n);};
+const noteLine=(parts)=>noteCut(parts.filter(x=>x[1]!==''&&x[1]!=null).map(x=>x[0]+'='+String(x[1]).replace(/\s+/g,' ')).join(' \u00b7 '),NOTE.max.ctx);
+const noteOf=(o)=>({id:[...((a)=>{try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<20;i++)a[i]=Math.random()*256;}return a;})(new Uint8Array(20))].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join(''),
+  kind:NOTE.kinds.includes(o.kind)?o.kind:'',note:noteCut(String(o.note||'').trim(),NOTE.max.note),ctx:noteCut(o.ctx,NOTE.max.ctx),fen:(o.fen&&o.fen.length<=NOTE.max.fen&&NOTE.fen.test(o.fen))?o.fen:'',ts:Date.now(),
+  build:noteCut((BUILD_INFO||'dev').split(' ')[0],NOTE.max.build),reply:(o.reply&&o.reply.length<=NOTE.max.reply&&NOTE.reply.test(o.reply))?o.reply:''});
+/* THE NOTES THAT WAIT (ct_notes, NOTE.wait at most) and their pictures (a small database of their own, ct-notes). Every note is put here first and sent from here, so one that finds no connection, or
+   whose page is closed on the way, goes later: at the next start, when the line is back, when the app is looked at again, and every two minutes in between. It goes once: its id is made when he
+   presses Send, and the function takes the same id twice as one note; it stays here until that has said yes.
+   They are the player's who wrote them: a note keeps his account (uid, '' when nobody was signed in) and goes only while that one is signed in; signing out and deleting the account clear them with
+   the rest (ctDeviceWipe), and moving to a new address leaves them here (moveKey). d: the note. tries. not: not before this time (the function takes no more today). pic: the picture's kind. */
+const NOTES_K='ct_notes',NOTES_DAY_K='ct_notesday',NOTES_OUT_K='ct_notes_out',NOTES_ON_K='ct_noteson',NOTES_DB='ct-notes';
+const NOTES={uid:'',open:false,his:false,at:null,busy:null,again:false,asks:null,pics:new Map(),mem:[],ends:new Map()};   // uid ('' signed out), open, his, at: what AppMain knows (who is signed in, is sending on, is it his own account, where he is); pics: this page's own copies of the pictures; mem: a note the full store did not take; ends: who waits for the end of which note
+const noteToday=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();};
+const noteStored=(k)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v&&typeof v==='object'?v:{};}catch(e){return {};}};
+/* IS SENDING ON? The function sendNote answers {on:true} (HM27), and he turns it off by deleting it. Its last yes holds, also without a connection, until three days in a row had a connection and no yes:
+   one bad line does not take the buttons away. noteAsk asks once a day at most (again: his own sheet asks each time), and only where there is a connection. '1' and '0' in ct_fblive stand for the
+   answer in a gate. */
+const notesOpen=()=>{let f=null;try{f=localStorage.getItem('ct_fblive');}catch(e){}return f==='1'?true:f==='0'?false:noteStored(NOTES_ON_K).on===true;};
+NOTES.open=notesOpen();
+function noteAsk(again){let f=null;try{f=localStorage.getItem('ct_fblive');}catch(e){}const C=window.CTCloud,was=noteStored(NOTES_ON_K);
+  if(f==='1'||f==='0'||ctOffline()||!C||typeof C.feedbackOn!=='function'||(!again&&was.d===noteToday()))return Promise.resolve(notesOpen());
+  if(!NOTES.asks)NOTES.asks=Promise.resolve().then(()=>C.feedbackOn()).catch(e=>{if(ctOffline()||(e&&/cloud-not-ready|offline/.test(e.message||'')))throw e;return false;}).then(yes=>{const no=yes?0:was.d===noteToday()?(was.no|0):(was.no|0)+1,on=yes||(was.on===true&&no<3);
+    try{localStorage.setItem(NOTES_ON_K,JSON.stringify({d:noteToday(),on,no}));}catch(e){}return on;}).catch(()=>was.on===true).then(on=>{NOTES.asks=null;return on;});
+  return NOTES.asks;}
+const notesRead=()=>{try{const a=JSON.parse(localStorage.getItem(NOTES_K)||'[]');return (Array.isArray(a)?a:[]).filter(x=>x&&x.d&&typeof x.d.id==='string');}catch(e){return [];}};
+const notesKeep=(a)=>{try{if(a.length)localStorage.setItem(NOTES_K,JSON.stringify(a));else localStorage.removeItem(NOTES_K);return true;}catch(e){return false;}};
+const notesAll=()=>notesRead().concat(NOTES.mem);
+const noteEdit=(id,f)=>{NOTES.mem=NOTES.mem.map(x=>x.d.id===id?f(x):x).filter(Boolean);const a=notesRead();if(a.some(x=>x.d.id===id))notesKeep(a.map(x=>x.d.id===id?f(x):x).filter(Boolean));};
+const notesSent=()=>{const v=noteStored(NOTES_DAY_K);return v.d===noteToday()?(v.n|0):0;};   // how many he pressed Send on today, by the phone's own day
+const notePics=(mode,f)=>new Promise(res=>{let done=false;const fin=(v)=>{if(!done){done=true;res(v);}};try{if(typeof indexedDB==='undefined'||!indexedDB){fin(null);return;}setTimeout(()=>fin(null),4000);
+  const rq=indexedDB.open(NOTES_DB,1);rq.onupgradeneeded=()=>{try{rq.result.createObjectStore('pics');}catch(e){}};rq.onerror=()=>fin(null);rq.onblocked=()=>fin(null);
+  rq.onsuccess=()=>{const db=rq.result,end=(v)=>{try{db.close();}catch(e){}fin(v);};try{const tx=db.transaction('pics',mode),q=f(tx.objectStore('pics'));tx.oncomplete=()=>end(q.result===undefined?true:q.result);tx.onerror=()=>end(null);tx.onabort=()=>end(null);}catch(e){end(null);}};}catch(e){fin(null);}});
+const notePicGet=async(id)=>{const m=NOTES.pics.get(id);if(m)return m;const v=await notePics('readonly',s=>s.get(id));return v&&v.buf?new File([v.buf],'screen',{type:v.type}):null;};
+const noteDrop=(id)=>{noteEdit(id,()=>null);NOTES.pics.delete(id);notePics('readwrite',s=>s.delete(id));};
+/* why another note is not taken now: 'five' for today, 'full' (NOTE.wait are waiting), or '' */
+const notesShut=()=>notesSent()>=NOTE.perDay?'five':notesAll().length>=NOTE.wait?'full':'';
+async function noteAdd(d,uid,file){const no=notesShut();if(no)return no;
+  const x={d,uid:uid||'',pic:file?file.type:'',tries:0};if(file)NOTES.pics.set(d.id,file);
+  if(!notesKeep(notesRead().concat(x)))NOTES.mem.push(x);try{localStorage.setItem(NOTES_DAY_K,JSON.stringify({d:noteToday(),n:notesSent()+1}));}catch(e){}
+  if(file)try{const buf=await file.arrayBuffer();await notePics('readwrite',s=>s.put({type:file.type,buf},d.id));}catch(e){}
+  return '';}
+const NOTE_OLD_MS=60*86400000;   // a note that has not gone in sixty days never will
+/* one try of one note. It answers true where no answer came at all: then the others need not be tried now */
+async function noteTry(id){const x=notesAll().find(y=>y.d.id===id),C=window.CTCloud,end=(how)=>{const f=NOTES.ends.get(id);if(f)f(how);};
+  if(!x)return false;if(Date.now()-x.d.ts>NOTE_OLD_MS){noteDrop(id);return false;}
+  if((x.not||0)>Date.now()||ctOffline()||window.__ctStartAgain||!C||typeof C.feedbackSend!=='function'||(x.uid&&x.uid!==NOTES.uid)){end('wait');return false;}
+  const d=x.d.ts>Date.now()?{...x.d,ts:Date.now()}:x.d,tries=(x.tries|0)+1;noteEdit(id,y=>({...y,d,tries,not:0}));
+  try{const r=await C.feedbackSend(d,x.pic&&tries<=5?await notePicGet(id):null,x.uid);   // a picture that did not get through five times does not hold the words back
+    noteDrop(id);if(r&&r.out)try{const o=JSON.parse(localStorage.getItem(NOTES_OUT_K)||'[]');localStorage.setItem(NOTES_OUT_K,JSON.stringify((Array.isArray(o)?o:[]).concat(id).slice(-50)));}catch(e){}   // the ids of what he sent signed out: Delete account hands them over, or nobody could know they were his (HM27)
+    end('ok');return false;}
+  catch(e){const c=e&&e.code;if(c==='bad'){noteDrop(id);end('bad');return false;}
+    const later=c==='day'||c==='hour';if(later){const t=new Date();t.setUTCHours(c==='hour'?t.getUTCHours()+1:24,2,0,0);noteEdit(id,y=>({...y,not:t.getTime()}));}
+    end('wait');return !later&&c!=='signed-out';}}
+/* the notes that wait, the newest first; one tab at a time (a lock of the browser's, where it has them) */
+function notesGo(){if(!NOTES.open||!notesAll().length)return Promise.resolve();if(NOTES.busy){NOTES.again=true;return NOTES.busy;}
+  const run=async()=>{do{NOTES.again=false;for(const x of notesAll().reverse())if(await noteTry(x.d.id))break;}while(NOTES.again);};let L=null;try{L=navigator.locks;}catch(e){}
+  NOTES.busy=((L&&L.request)?L.request('ct-notes',run):run()).catch(()=>{}).then(()=>{NOTES.busy=null;if(NOTES.again)notesGo();});return NOTES.busy;}
+/* one note, put with the others and sent at once: 'ok' it has arrived, 'wait' it goes later by itself, 'five', 'full', 'bad'. After twelve seconds without an answer it is 'wait'; late hears it if it arrives after all */
+async function noteSend(d,uid,file,late){const no=await noteAdd(d,uid,file);if(no)return no;
+  return new Promise(ok=>{let t=0,said=false;const say=(how)=>{clearTimeout(t);if(!said){said=true;ok(how);}else if(how==='ok'&&late)late();if(how!=='wait')NOTES.ends.delete(d.id);};NOTES.ends.set(d.id,say);t=setTimeout(()=>say('wait'),12000);notesGo();});}
+const NOTE_SAYS={ok:'Thank you, it has arrived.',wait:'There is no answer yet. Your note waits on this device and goes by itself later.',off:'There is no connection. Your note waits on this device and goes by itself later.',
+  five:'That makes five notes today. Thank you for every one. The next one can go tomorrow.',full:'Ten notes are waiting to go already. They go by themselves as soon as there is a connection, and then there is room for the next one.',bad:'This note could not be sent. Please try it once more in other words.'};
+/* what he had written when he closed the sheet without sending it, while this page lives: a tap beside the sheet costs him no words */
+const NOTE_DRAFT={kind:'',text:''};
+const PROBLEM_KINDS=[['broken','Something is broken'],['chess','The chess is wrong'],['hard','Hard to follow'],['idea','An idea']];
+const Tick=({on})=>(<span aria-hidden="true" style={{width:24,height:24,flexShrink:0,boxSizing:'border-box',borderRadius:7,display:'inline-flex',alignItems:'center',justifyContent:'center',border:on?'none':'2px solid rgba(255,255,255,.55)',background:on?'var(--acf)':'transparent',color:'var(--acInk,#0b0d10)'}}>{on&&<svg width="18" height="18" viewBox="0 0 24 24" style={{display:'block'}}><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/></svg>}</span>);
+/* THE SHEET. It holds its own words and ticks, so a letter typed in it draws the sheet and not the whole app. at: {ctx, fen}, where he was; copy: a promise of the screen's copy; mail: his account's
+   address, '' where there is none that can be written to; uid: whose account, '' signed out; share: the switch is off and this is his own account, so the note goes to the phone's share sheet. */
+function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
+  const [kind,setKind]=useState(NOTE_DRAFT.kind),[text,setText]=useState(NOTE_DRAFT.text),[pic,setPic]=useState(undefined),[picOn,setPicOn]=useState(true),[url,setUrl]=useState('');   // pic: undefined while it is made, null where none could be
+  const [rep,setRep]=useState(false),[addr,setAddr]=useState(''),[ask,setAsk]=useState(false),[say,setSay]=useState(()=>share?'':notesShut()),[busy,setBusy]=useState(false);
+  const live=useRef(true),made=useRef(null),box=useRef(null);
+  useEffect(()=>{live.current=true;let u='';made.current=Promise.resolve(copy).then(c=>new Promise(ok=>setTimeout(()=>ok(screenPicture(c)),30))).catch(()=>null).then(f=>{if(live.current){setPic(f||null);if(f){u=URL.createObjectURL(f);setUrl(u);}}return f||null;});
+    return()=>{live.current=false;if(u)URL.revokeObjectURL(u);};},[]);
+  const put=(k,t)=>{NOTE_DRAFT.kind=k;NOTE_DRAFT.text=t;setKind(k);setText(t);};
+  const to=rep?(mail||addr.trim()):'',okTo=!rep||(to.length<=NOTE.max.reply&&NOTE.reply.test(to)),withPic=picOn&&pic!==null;
+  const goes=[withPic&&'this picture','the screen you were on and its words',at.fen&&'the position and its moves','the app\u2019s version','the size of your screen',rep&&'your address'].filter(Boolean);
+  const words=()=>'['+APP_SET.name+' feedback]\n'+at.ctx+(at.fen?'\nposition: '+at.fen:'')+(kind?'\nkind: '+PROBLEM_KINDS.find(k=>k[0]===kind)[1]:'')+(to?'\nanswer to: '+to:'')+'\nnote: '+(text.trim()||'(no words, just the picture)');
+  const canShare=(()=>{try{return !!(pic&&navigator.share&&navigator.canShare&&navigator.canShare({files:[pic]}));}catch(e){return false;}})();
+  /* his own list of the last fifty he shared or copied, on this device, as before */
+  const kept=(p)=>{try{const a=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');a.push({t:text.trim(),ctx:at.ctx,ts:Date.now(),...(p?{picture:p}:null)});localStorage.setItem('ct_feedback_notes',JSON.stringify(a.slice(-50)));}catch(e){}put('','');};
+  const doShare=async()=>{if(!okTo){setAsk(true);return;}try{await navigator.share({title:APP_SET.name+' feedback',text:words(),...(picOn?{files:[pic]}:null)});kept(picOn?pic.type:'');if(live.current)setSay('shared');}catch(e){/* he closed the share sheet: the note stays for another try */}};
+  const doCopy=async()=>{if(!okTo){setAsk(true);return;}const t=words();let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.focus();a.select();ok=document.execCommand('copy');a.remove();}catch(x){}}
+    kept('');if(live.current)setSay(ok?'copied':'nocopy');};
+  const send=async()=>{if(busy)return;if(!okTo){setAsk(true);return;}setBusy(true);const f=picOn?await Promise.race([made.current,new Promise(ok=>setTimeout(()=>ok(null),6000))]):null;
+    const how=await noteSend(noteOf({kind,note:text,ctx:at.ctx,fen:at.fen,reply:to}),uid,f,()=>{if(live.current)setSay('ok');});
+    if(how==='ok'||how==='wait'){NOTE_DRAFT.kind='';NOTE_DRAFT.text='';}if(!live.current)return;setBusy(false);setSay(how==='wait'&&ctOffline()?'off':how);};
+  const two=vw>vh&&vh<=500,low=!two&&vh<640,gap=low?7:10,SAYS={...NOTE_SAYS,shared:'Sent to the share sheet'+(picOn?' with its picture.':'.'),copied:'Copied. Paste it wherever it should go.',nocopy:'It could not be copied. Please try Share, or take a screenshot.'};
+  const row={display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:0,background:'none',border:'none',textAlign:'left',fontFamily:'inherit',fontSize:15,fontWeight:600,lineHeight:1.3,color:'#fff',cursor:'pointer'};
+  const field={width:'100%',boxSizing:'border-box',borderRadius:11,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.05)',color:'#fff',fontSize:16,fontFamily:'inherit'};
+  const main={width:'100%',minHeight:48,padding:'10px 12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',fontWeight:800,fontSize:16,cursor:'pointer'};
+  const wide=vw>vh,th=two?84:low?72:96,pw=Math.round(th*Math.min(1.5,vw/Math.max(1,vh)));
+  const kinds=(<div role="radiogroup" aria-label="What is it about?" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:8}}>{PROBLEM_KINDS.map(([k,t])=>{const on=kind===k;return(
+    <button key={k} type="button" data-ct={'problem-'+k} role="radio" aria-checked={on} onClick={()=>put(on?'':k,text)} style={{minHeight:44,padding:'4px 8px',borderRadius:11,border:'1px solid '+(on?'var(--ac)':'rgba(255,255,255,.18)'),background:on?'rgba(var(--acr),.26)':'rgba(255,255,255,.06)',color:'#fff',fontFamily:'inherit',fontSize:14,fontWeight:700,lineHeight:1.2,cursor:'pointer'}}>{t}</button>);})}</div>);
+  const area=(<textarea data-ct="problem-text" aria-label="Tell us what happened" value={text} maxLength={NOTE.max.note} placeholder="What happened? A few words are enough." onChange={e=>put(kind,e.target.value)} style={{...field,display:'block',flex:two?'1 1 auto':undefined,height:two?undefined:low?66:92,minHeight:two?60:undefined,resize:'none',padding:'9px 10px',lineHeight:1.35}}/>);
+  const pics=pic===null?(<div data-ct="problem-nopic" style={{fontSize:14,lineHeight:1.4,color:'rgba(255,255,255,.7)'}}>This browser could not make a picture of the screen. Your words go without it.</div>):(<button type="button" data-ct="problem-pic" role="checkbox" aria-checked={picOn} onClick={()=>setPicOn(v=>!v)} style={{...row,minHeight:th}}>
+      <span data-ct="problem-shot" style={{width:pw,height:th,flexShrink:0,boxSizing:'border-box',borderRadius:8,border:'1px solid rgba(255,255,255,.3)',background:'rgba(255,255,255,.06)',overflow:'hidden',opacity:picOn?1:.35}}>{url&&<img src={url} alt="The screen you were on" draggable={false} style={{display:'block',width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>}</span>
+      <Tick on={picOn}/><span style={{minWidth:0}}>Send this picture of the screen</span></button>);
+  const email=(<div><button type="button" data-ct="problem-mail" role="checkbox" aria-checked={rep} onClick={()=>{setRep(v=>!v);setAsk(false);}} style={row}><Tick on={rep}/><span style={{minWidth:0}}>You may answer me by email{mail&&<span data-ct="problem-addr-own" style={{display:'block',fontSize:13,fontWeight:500,color:'rgba(255,255,255,.7)',overflowWrap:'anywhere'}}>{mail}</span>}</span></button>
+    {rep&&!mail&&<input data-ct="problem-addr" type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} aria-label="Your email address" aria-invalid={ask&&!okTo?true:undefined} value={addr} maxLength={NOTE.max.reply} placeholder="Your email address" onChange={e=>{setAddr(e.target.value);setAsk(false);}} style={{...field,height:44,padding:'0 10px',marginTop:4}}/>}
+    {ask&&!okTo&&<div data-ct="problem-addr-say" role="alert" style={{fontSize:13,lineHeight:1.4,marginTop:4,color:'#ffb4ab'}}>{mail?'This address cannot be written to. Take the tick out to send your note.':'Please check the address, or take the tick out.'}</div>}</div>);
+  const line=(<div data-ct="problem-goes" style={{fontSize:13,lineHeight:1.4,color:'rgba(255,255,255,.7)'}}>{'Goes along: '+goes.slice(0,-1).join(', ')+' and '+goes[goes.length-1]+'. Nothing else.'}</div>);
+  const foot=share?(<div style={{display:'flex',gap:8}}>{canShare&&<button type="button" data-ct="problem-share" onClick={doShare} style={main}>Share</button>}<button type="button" data-ct="problem-copy" onClick={doCopy} style={canShare?{...main,border:'1px solid rgba(255,255,255,.2)',background:'rgba(255,255,255,.08)',color:'#fff'}:main}>Copy</button></div>)
+    :(<button type="button" data-ct="problem-send" disabled={busy} onClick={send} style={{...main,opacity:busy?.6:1}}>{busy?'Sending\u2026':'Send'}</button>);
+  return(<div data-ct="problem-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:['top','right','bottom','left'].map(k=>'max('+(two&&k!=='left'&&k!=='right'?6:SHEET_EDGE)+'px,env(safe-area-inset-'+k+',0px))').join(' '),boxSizing:'border-box'}}>
+    <div ref={box} data-ct="problem" role="dialog" aria-label="Report a problem" onClick={e=>e.stopPropagation()} className="scroll" style={{width:'100%',maxWidth:two?720:400,maxHeight:'100%',overflowY:'auto',boxSizing:'border-box',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:low||two?6:10}}><span style={SHEET_TITLE}>Report a problem</span><button type="button" data-ct="problem-close" aria-label="Close" className="ct-hit44" onClick={onClose} style={SHEET_X}>{'\u2715'}</button></div>
+      {say?(<div role="status"><div data-ct="problem-say" style={{padding:'14px 4px 18px',textAlign:'center',fontSize:16,lineHeight:1.45,fontWeight:600}}>{SAYS[say]}</div><button type="button" data-ct="problem-done" onClick={onClose} style={main}>Close</button></div>)
+      :two?(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:14}}><div style={{display:'flex',flexDirection:'column',gap:8,minWidth:0}}>{kinds}{area}</div><div style={{display:'flex',flexDirection:'column',gap:4,minWidth:0}}>{pics}{email}{line}<div style={{marginTop:4}}>{foot}</div></div></div>)
+      :(<div style={{display:'flex',flexDirection:'column',gap}}>{kinds}{area}{pics}{email}{line}{foot}</div>)}
+    </div></div>);}
 /* `on` (#555 B2 job 78, his A on question 138): a toggle that is on, drawn WITHOUT the accent - a lighter face, white ink - because card 70's
    set keeps blue for Play alone; aria-pressed says it is on. `hot` keeps the accent tint where no answer has moved it. */
 const RowWord=({icon,tight,children})=>(<span style={{display:'inline-flex',alignItems:'center',gap:tight?5:8}}><RowIcon name={icon}/><span style={{fontSize:tight?13:14,fontWeight:600,letterSpacing:0,whiteSpace:'nowrap'}}>{children}</span></span>);   // an icon with its word beside it, for a RowBtn
@@ -11400,7 +11553,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
       return null;};
     const _bd=(cells,extra)=>(<div style={{position:'relative',width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginTop:6}}>
       {extra&&(<div data-ct="tactics-bubble-at" style={{position:'absolute',left:0,right:0,top:0,height:0,zIndex:6}}>{extra}</div>)}{/* LY26: a zero-height box on the board's top edge; the bubble stands on it, outside the board's own grid */}
-      <div ref={bRef} data-ct="tactics-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div></div>);
+      <div ref={bRef} data-ct="tactics-board" data-fen={toFEN(pos)} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>{cells}</div></div>);
     const _tShort=tFold&&!land;   /* WB6: see tFold. Was false: batch 18 LY24's short-phone part (jobs/one-header-pattern-on-every-screen-take-2-2026-12-20, his Desk 227 answer and Desk 230 A, 11:3xam ET Mon 21 Dec): was innerHeight<700, which put Previous, the count and Next in the top bar on a short phone; they are the count row under the buttons at every height now, and the card box above the board gives the room (fit: _cr) - its idea scrolls inside it, as on lessons */
     const _tNav=(tab==='motifs'?(<><RowBtn ct="tactics-prev" label="Previous motif" dis={mEnd.a} flex="0 0 44px" onClick={prevM}><NavTri dir="left"/></RowBtn>
             <button type="button" data-ct="tactics-count" className="ct-hit44" onClick={()=>setMPick(true)} aria-label={'Motif '+_tn.n+' of '+_tn.m+', '+_tn.name+': choose a motif'} style={{..._ms,cursor:'pointer'}}>{_mid}</button>
@@ -11435,7 +11588,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
           <div data-ct="top-title" style={TOP_TITLE}>{tab==='motifs'?'Tactics':'Strategy'}</div><span aria-hidden="true" style={{flex:'1 1 auto'}}/>
           {onMenu?<TopMenu ct="tactics-menu" onClick={onMenu}/>:<span style={{width:TOP_SZ,flexShrink:0}}/>}
         </div>
-        <div ref={bRef} data-ct="tactics-board" style={{gridColumn:1,gridRow:'1 / -1',width:LB,maxWidth:LB,margin:0,alignSelf:'start',display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
+        <div ref={bRef} data-ct="tactics-board" data-fen={toFEN(tab==='motifs'?pos:(ug||spos))} style={{gridColumn:1,gridRow:'1 / -1',width:LB,maxWidth:LB,margin:0,alignSelf:'start',display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
           {tab==='motifs'?Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c))):Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
         </div>
         <div ref={belowRef} data-ct="tactics-below" style={{..._col,gridRow:2,display:'flex',flexDirection:'column',minHeight:0,gap:6,position:'relative' /* batch 18 LY26: the bubble opens from this box's top, over the card */}}>
@@ -11524,7 +11677,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         {mCount({fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'},(_bar?cur.motif+' \u00b7 ':'')+cur.level+' · '+((mi%TACTICS.length)+1)+'/'+TACTICS.length)}{/* batch 18 LY24 (his A2 'the motif moves into the count box'): with the switch on this line the motif's name joins the count */}
       </div>
       <div style={{..._lr,background:'rgba(var(--acr),.1)',border:'1px solid rgba(var(--acr),.3)',borderRadius:11,padding:'11px 13px',fontSize:'clamp(14.5px,3.1vw,16px)',color:'rgba(255,255,255,.9)',lineHeight:1.5,marginBottom:11}}><div ref={ideaRef} data-ct="tactics-idea" onScroll={ideaCheck} style={{height:'3em',overflowY:'auto',WebkitMaskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined,maskImage:ideaMore?'linear-gradient(#000 60%,transparent)':undefined}}>{cur.idea}</div></div>
-      <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:'0 auto',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
+      <div ref={bRef} data-ct="tactics-board" data-fen={toFEN(pos)} style={{maxWidth:cap,margin:'0 auto',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?cell(7-r,7-c):cell(r,c)))}{/* QA44 (LY20's Flip sideways): the same flip as upright */}
       </div>
       <div ref={belowRef} data-ct={_bar?'tactics-below':undefined} style={land?{gridColumn:2,gridRow:4,alignSelf:'stretch',display:'flex',flexDirection:'column',marginTop:6,minHeight:0}:(_bar?{height:belowH||undefined,display:'flex',flexDirection:'column',marginTop:10,minHeight:0}:undefined)}>
@@ -11551,7 +11704,7 @@ function TacticsTrainer({light,dark,demo,onBack,onMenu,land,safeB,guest,onSheet,
         {_bar?(<div data-ct="tactics-switch" style={{display:'flex',gap:6,flex:'1 1 auto',minWidth:0}}>{tabBtn('motifs','Tactics')}{tabBtn('strategy','Strategy')}</div>):(<span style={{fontSize:'clamp(14px,3.2vw,17px)',fontWeight:800,color:'#fff'}}>{cstr.title}</span>)}
         <span style={{fontSize:'clamp(13.5px,2.3vw,13.5px)',color:'var(--ac2)',fontWeight:700,background:'rgba(var(--acr),.16)',border:'1px solid rgba(var(--acr),.3)',borderRadius:20,padding:'2px 10px',flexShrink:0,whiteSpace:'nowrap'}}>{(si%STRAT.length)+1}/{STRAT.length}</span>
       </div>
-      <div ref={bRef} data-ct="tactics-board" style={{maxWidth:cap,margin:_bar?'0 auto 10px':'0 auto 11px',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
+      <div ref={bRef} data-ct="tactics-board" data-fen={toFEN(ug||spos)} style={{maxWidth:cap,margin:_bar?'0 auto 10px':'0 auto 11px',...((_bar&&!land)?{width:cap,marginLeft:'calc(50% - '+(cap/2)+'px)',marginRight:0}:null),..._lb,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741'}}>
         {Array.from({length:8}).map((_,r)=>Array.from({length:8}).map((__,c)=>tflip?scell(7-r,7-c):scell(r,c)))}
       </div>
       <div ref={belowRef} data-ct={_bar?'tactics-below':undefined} style={land?{gridColumn:2,gridRow:'3 / -1',alignSelf:'stretch',display:'flex',flexDirection:'column',minHeight:0}:(_bar?{height:belowH||undefined,display:'flex',flexDirection:'column',minHeight:0}:undefined)}>
@@ -11774,7 +11927,7 @@ function FirstStepsPage({light,dark,land,safeB,guest,onBack,onMenu,onSheet,onDon
     :(<button type="button" data-ct="fs-line" aria-label="Show the whole text" onClick={()=>setBub(true)} style={{position:'absolute',left:0,right:0,...(side?{top:0}:{bottom:4}),height:44,display:'flex',alignItems:'center',gap:8,padding:'0 6px 0 11px',boxSizing:'border-box',background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,color:'rgba(255,255,255,.88)',fontFamily:'inherit',fontSize:14.5,cursor:'pointer',textAlign:'left'}}>
       <span style={{flex:'1 1 auto',minWidth:0,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><b style={{color:'#f0b429'}}>{head}</b>{count?': '+count:''}</span><span style={{flex:'0 0 auto',fontSize:12,fontWeight:800,color:'var(--ac2)',background:'rgba(20,24,32,.92)',border:'1px solid rgba(255,255,255,.18)',borderRadius:7,padding:'2px 7px'}}>{'more \u25be'}</span></button>);
   const cells=Array.from({length:64},(_,k)=>{const r=k>>3,c=k&7;return tflip?cell(7-r,7-c):cell(r,c);});
-  const board=(x)=>(<div ref={bRef} data-ct="fs-board" style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
+  const board=(x)=>(<div ref={bRef} data-ct="fs-board" data-fen={toFEN(g)} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
   /* the choice of a piece on the last rank: the four of the app's own choice, side by side. Another one than the queen is allowed, and the bubble says what is better */
   const proEl=promo?(<div data-ct="fs-promo" onClick={()=>setPromo(null)} style={{position:'fixed',inset:0,zIndex:9000,background:'rgba(0,0,0,.45)',display:'flex',alignItems:'center',justifyContent:'center'}}><div onClick={e=>e.stopPropagation()} role="dialog" aria-label="Choose a piece" style={{background:'#1c2130',border:'1px solid rgba(255,255,255,.16)',borderRadius:16,padding:'12px 14px',textAlign:'center',color:'#fff',maxWidth:'92vw'}}>
       <div style={{fontSize:15,fontWeight:800,marginBottom:8}}>Your pawn becomes</div><div style={{display:'flex',gap:8,justifyContent:'center'}}>{['q','r','b','n'].map(t=>(<button key={t} type="button" data-ct={'fs-promo-'+t} aria-label={PNAME[t]} onClick={()=>{const m=promo.find(x=>x.promo===t);setPromo(null);if(t!=='q'){bad('That is allowed too. But try the queen: no piece can do more.',rc2sq(m.tr,m.tc));return;}move(m);}} style={{width:52,height:52,padding:0,borderRadius:12,background:dark,border:'1px solid rgba(255,255,255,.3)',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center'}}><Piece t={t} color="w" sz={38}/></button>))}</div></div></div>):null;
@@ -11954,7 +12107,7 @@ function HeadPage({light,dark,land,safeB,guest,solved,onBack,onMenu,onSheet,onSo
       {q&&<SqPiece p={q} pop={!!lm&&lm.tr===r&&lm.tc===c}/>}
       {(fr||li)&&<span aria-hidden="true" style={{position:'absolute',inset:0,zIndex:2,boxShadow:'inset 0 0 0 '+Math.max(4,Math.round(sz*.1))+'px '+(li?'#2f7fe0':'#f0b429'),pointerEvents:'none'}}/>}
     </div>);});
-  const board=(x)=>(<div ref={bRef} data-ct="head-board" data-at={X.at} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
+  const board=(x)=>(<div ref={bRef} data-ct="head-board" data-at={X.at} data-fen={toFEN(g)} style={{width:cap,maxWidth:cap,display:'grid',gridTemplateColumns:'repeat(8,1fr)',borderRadius:4,overflow:'hidden',boxShadow:'0 0 0 2px #4a6741',...x}}>{cells}</div>);
   /* the words. While he follows the moves they stay on the page; the last line is the question or the move he is making, and what was wrong stands over the moves */
   const colW=land?Math.min(520,(lw||vw.w-16)-LB-12):vw.w-8,long=n>4&&!land?(pad?{fontSize:16.5,lineHeight:'22px'}:{fontSize:13,lineHeight:'15.5px'}):null,stay='The board stays'+(colW>420||(n===2&&colW>=350)?' as it is':'')+'. '+HEAD_WORD[n]+(colW<350?' moves:':' moves are played:'),blue={fontWeight:700,color:MVB_INK.info},moving=X.st==='look'||X.st==='run';
   const foot=X.bad?(<div data-ct="head-bad" style={{fontWeight:600,color:MVB_INK.bad}}>{X.bad.txt}</div>):(<div data-ct="head-ask" style={blue}>{X.to?'Your move: from '+X.sel+' to '+X.to:X.sel?'Your move: from '+X.sel+' to \u2026':X.lit?'The move is '+headSay(H.g,H.m).replace(/, check(mate)?$/,'')+'.':headAsk(H)}</div>);
@@ -12065,7 +12218,7 @@ const ERR_ROW_K='ct_errrow';
 const ERR_ROW=(()=>{let n=0;for(const st of ['sessionStorage','localStorage']){try{const s=window[st],v=+s.getItem(ERR_ROW_K)||0;if(v>n)n=v;if(v)s.removeItem(ERR_ROW_K);}catch(e){}}return n;})();   // read as the file loads, and cleared: a page that opens well ends the row
 const errRowNow=()=>{let t=0;try{t=performance.now();}catch(e){}return (ERR_ROW>0&&t<120000)?ERR_ROW+1:1;};
 class CtErrorBoundary extends Component{
-  constructor(p){super(p);this.state={err:null,row:0,ask:0};}
+  constructor(p){super(p);this.state={err:null,row:0,ask:0,sent:''};}
   static getDerivedStateFromError(e){return {err:e||new Error('render error'),row:errRowNow()};}
   componentDidCatch(e,info){try{console.error('[ct] render error',e,info&&info.componentStack);}catch(_e){}
     for(const st of ['sessionStorage','localStorage']){try{window[st].setItem(ERR_ROW_K,String(errRowNow()));}catch(_e){}}}
@@ -12073,7 +12226,15 @@ class CtErrorBoundary extends Component{
     let own=null;try{own=localStorage.getItem('ct_owner');}catch(e){}
     try{sessionStorage.removeItem(ERR_ROW_K);}catch(e){}
     await ctStartOver({set:own?{ct_owner:own}:{}});}
-  render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask;
+  /* HM26: THE SAME BUTTON HERE, and one tap sends: the error's text, where he was by the last drawing that went well (NOTES.at), and a picture of this page. It asks nothing, holds no sheet and leans on
+     nothing of the app that has stopped: whatever part of it fails, the rest goes. Where sending is not on yet his own account copies the text. */
+  async report(){if(this.state.sent)return;this.setState({sent:'busy'});let copy=null,at={ctx:'',fen:''},ctx='';try{copy=screenCopy();}catch(e){}try{if(NOTES.at)at=NOTES.at();}catch(e){}
+    try{const er=this.state.err,txt=String((er&&er.stack)||er).replace(/https?:\/\/[^\s)]*\//g,'');ctx=noteCut(noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen','Something went wrong'],['size',window.innerWidth+'x'+window.innerHeight],
+      ['error',noteCut((er&&er.message&&txt.indexOf(er.message)<0?er.message+' ':'')+txt,900)]])+(at.ctx?' \u00b7 before: '+at.ctx.replace(/^build=\S* \u00b7 /,'').replace(/ \u00b7 size=\S*/,''):''),NOTE.max.ctx);}catch(e){}
+    let how='wait';try{if(!NOTES.open){await navigator.clipboard.writeText('['+APP_SET.name+' feedback]\n'+ctx+(at.fen?'\nposition: '+at.fen:''));how='copied';}
+      else{const f=await Promise.race([screenPicture(copy),new Promise(ok=>setTimeout(()=>ok(null),6000))]).catch(()=>null);how=await noteSend(noteOf({kind:'error',ctx,fen:at.fen}),NOTES.uid,f,()=>this.setState({sent:'ok'}));}}catch(e){}
+    this.setState({sent:how==='wait'&&ctOffline()?'off':how});}
+  render(){if(!this.state.err)return this.props.children;const again=this.state.row>1,ask=this.state.ask,sent=this.state.sent,can=!ask&&(NOTES.open||NOTES.his);
     const B=(bg,ink)=>({minHeight:46,minWidth:160,padding:'0 16px',borderRadius:12,border:bg?'none':'1px solid rgba(255,255,255,.34)',background:bg||'transparent',color:ink,fontSize:16,fontWeight:800,cursor:'pointer',fontFamily:'inherit'});
     return(<div data-ct="app-error" role="alert" style={{position:'fixed',inset:0,display:'flex',overflowY:'auto',padding:24,boxSizing:'border-box',background:'#0d1015',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",textAlign:'center',zIndex:99999}}>
       <div style={{maxWidth:360,margin:'auto'}}>
@@ -12085,7 +12246,10 @@ class CtErrorBoundary extends Component{
           <button onClick={()=>this.reset()} disabled={ask===2} style={{...B('','#ffb4b4'),borderColor:'rgba(255,120,120,.6)'}}>{ask===2?'Resetting\u2026':'Reset'}</button></div>)
         :(<div style={{display:'flex',flexWrap:'wrap',gap:10,justifyContent:'center'}}>
           <button onClick={()=>{try{window.location.reload();}catch(e){}}} style={B('#6ea8fe','#0b0d10')}>Reload</button>
+          {can&&(!sent||sent==='busy')&&<button data-ct="err-problem" disabled={!!sent} onClick={()=>this.report()} style={{...B('','#fff'),opacity:sent?.6:1}}>{sent?'Sending\u2026':'Report a problem'}</button>}
           {again&&<button onClick={()=>this.setState({ask:1})} style={B('','#fff')}>Reset this device’s data</button>}</div>)}
+        {can&&(sent&&sent!=='busy'?<div data-ct="err-say" role="status" style={{marginTop:14,fontSize:15,lineHeight:1.45,fontWeight:600}}>{sent==='copied'?'Copied. Paste it wherever it should go.':NOTE_SAYS[sent]}</div>
+          :<div data-ct="err-goes" style={{marginTop:14,fontSize:13,lineHeight:1.4,color:'rgba(255,255,255,.7)'}}>Report a problem sends the error, the screen you were on, the position and its moves, the app’s version, the size of your screen and a picture of this page. Nothing else.</div>)}
         <div style={{marginTop:14,fontSize:12,color:'rgba(255,255,255,.55)'}}>{'Build '+(BUILD_INFO||'dev build')}</div>
       </div></div>);}
 }
@@ -12261,7 +12425,7 @@ function MoveOut({onClose,signed}){
    Three rules it is held to (gate 468): the instruction bar is on the screen for as long as the copy is in use; nothing that writes goes to the network;
    and where the copy cannot be put in place - it is tried before anything else - the recording does not start and says so. It is a developer's tool: only
    the gallery's own buttons call galStart. */
-const GAL={on:false,run:null,cap:null,mem:null,cloud:null,api:null,setCap:null,remount:null,ready:null,news:false,live:false,x:1};
+const GAL={on:false,problem:false /* HM26: true while its own card is played */,run:null,cap:null,mem:null,cloud:null,api:null,setCap:null,remount:null,ready:null,news:false,live:false,x:1};
 const GAL_LOOK=['ct_theme','ct_skin','ct_pieceSet','ct_depth','ct_fullh','ct_safe','ct_pool','ct_engdet','ct_galx','ct_galstay'];   /* what of his is carried into the copy: how the app looks, and the harness's own switches */
 const galLog=(o)=>{try{(window.__ctGalLog=window.__ctGalLog||[]).push(Object.assign({t:Date.now()},o));}catch(e){}};
 /* the imported games: the copy's own, never his IndexedDB; read again whenever the copy is filled with another example world */
@@ -12830,6 +12994,7 @@ function AppMain(){
   /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+  const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive||(GAL.on&&GAL.problem);   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees, but for its own card */
   const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
   const [skin,setSkin]=useState(()=>{try{const v=localStorage.getItem('ct_skin');const i=v!==null?parseInt(v):CLASSIC_IDX;return (i>=0&&i<SKINS.length)?i:CLASSIC_IDX;}catch{return CLASSIC_IDX;}});
@@ -12856,7 +13021,7 @@ function AppMain(){
   const [skinOpen,setSkinOpen]=useState(false);
   const lkRef=useRef(null);const [lkBox,setLkBox]=useState(null);   /* LY32: the room inside the sideways Look and feel sheet, measured */
   const [lookOpen,setLookOpen]=useState(false); /* #367 y12c: the Look and feel picker - a drawn board that changes as you tap, so you pick by looking */
-  const [menuOpen,setMenuOpen]=useState(false);
+  const [menuOpen,setMenuOpen0]=useState(false);const setMenuOpen=(v)=>{if(v===true&&!menuOpen&&fbOn)fbTake();setMenuOpen0(v);};   /* HM26: every way into the menu comes through here */
   const [menuMore,setMenuMore]=useState(false);   // #550 jobs/build-menu-one-screen: the rows behind the menu's foot line, closed each time the menu opens
   const [coachLookOpen,setCoachLookOpen]=useState(false);  // #550: the Coach look row's five portraits, opened in place
   useEffect(()=>{if(!menuOpen){setMenuMore(false);setCoachLookOpen(false);}},[menuOpen]);
@@ -13845,10 +14010,14 @@ function AppMain(){
   const [nearbyBusy,setNearbyBusy]=useState(false);
   const [nearbyZip,setNearbyZip]=useState('');
   const [nearbyChk,setNearbyChk]=useState('');const nearbyRef=useRef({n:0,busy:false});   // SS6: the question whether others can see him: '' nothing to say, 'late' nobody answered, 'again' asked once more. nearbyRef: n counts his taps and the questions, so an answer that comes after the next one is not used; busy while he is being put on the list or taken off it
-  const [fbOpen,setFbOpen]=useState(false); const [fbText,setFbText]=useState(''); const [fbSent,setFbSent]=useState(false); const [fbCopied,setFbCopied]=useState(false);
-  /* #554: the picture taken as the sheet opens (ctCaptureScreen); fbShot is {w,h,svg,png} or null while it is made */
-  const fbShotRef=useRef(null);const [fbShot,setFbShot]=useState(null);const [fbShared,setFbShared]=useState(false);
-  const openFeedback=()=>{fbShotRef.current=null;setFbShot(null);setFbShared(false);const p=ctCaptureScreen();setFbOpen(true);p.then(r=>{fbShotRef.current=r;setFbShot(r);if(typeof window!=='undefined')window.__ctFbShot=r;}).catch(()=>{});};
+  /* HM26: Report a problem. WHAT GOES WITH A NOTE IS TAKEN AT THE TAP THAT OPENS THE MENU (setMenuOpen) or Home's own button: where he is, at once (fbAt), and the copy of the screen right after the
+     menu's first frame (screenCopy), so the menu opens as fast as it did. It is thrown away when the menu closes without a report, and with the sheet. */
+  const [fbOpen,setFbOpen]=useState(false);const fbTakeRef=useRef(null);
+  const fbTake=()=>{const t={at:{ctx:'',fen:''},copy:null};fbTakeRef.current=t;try{t.at=fbAt();}catch(e){}
+    t.copy=new Promise(ok=>{let n=0;const go=()=>{if(n++)return;let c=null;if(fbTakeRef.current===t)try{c=screenCopy();}catch(e){}ok(c);};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,300);});return t;};
+  const openProblem=()=>{const t=(menuOpen&&fbTakeRef.current)||fbTake();fbTakeRef.current=t;setMenuOpen(false);setFbOpen(true);if(!fbLive)noteAsk(true).then(setFbLive);};
+  useEffect(()=>{if(!menuOpen&&!fbOpen)fbTakeRef.current=null;},[menuOpen,fbOpen]);
+  useEffect(()=>{if(typeof window!=='undefined')window.__ctNote=()=>fbTakeRef.current;},[]);   // what a gate reads: nothing is there once it is thrown away
   const [learnPlans,setLearnPlans]=useState('');
   const [learnIdea,setLearnIdea]=useState('');
   const [learnArrows,setLearnArrows]=useState(null);
@@ -20293,7 +20462,8 @@ function AppMain(){
     setHomePh(f=>({...f,gaps,done:true}));
   });
   const SUB_SHORT={learn:'Openings & endgames',puzzle:'890 puzzles',analyze:'Review your games',play:'Computer or a friend'};const SUB_FIT={learn:true,puzzle:true,analyze:true,play:true /* one length: only for the room it may take where it is longer than its box (FitLine's out) */};   /* batch 18 HM21 (rows 4 and 5 of the word table): Puzzles and Review say '890 puzzles, easy to hard' and 'Learn from your own games' wherever that fits the tile's one line (FitLine), and these shorter words where it does not (a 320 phone, the sideways row) - 'tactical' is a chess word, and 'Free game reviews' did not say what a review is for */   /* batch 13 TXT-32: the captions whose long form is tried first on a phone (Review's long caption stays short by his a18 pick) */   // #550 AUD-H01: Home's tile captions on ONE line on a phone (the long Discover and Review captions wrapped to two)
-  const _devBtns=(_dz)=>(_dz===34?<><button data-ct="home-preview" onClick={()=>setPreview(true)} title="Preview gallery (dev)" aria-label="Preview gallery" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(255,255,255,.2)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>🎬</button><button data-ct="home-feedback" onClick={()=>{setFbText('');setFbSent(false);setFbCopied(false);openFeedback();}} title="Send feedback to Claude" aria-label="Send feedback" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(110,168,254,.45)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>{'\uD83D\uDCAC'}</button></>:<span data-ct="home-devrow" style={{display:'flex',gap:8,flexShrink:0}}><button data-ct="home-preview" onClick={()=>setPreview(true)} title="Preview gallery (dev)" aria-label="Preview gallery" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(255,255,255,.2)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>🎬</button><button data-ct="home-feedback" onClick={()=>{setFbText('');setFbSent(false);setFbCopied(false);openFeedback();}} title="Send feedback to Claude" aria-label="Send feedback" style={{width:_dz,height:_dz,borderRadius:10,border:'1px solid rgba(110,168,254,.45)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>{'\uD83D\uDCAC'}</button></span>);   // the 🎬 and 💬 buttons: their own row (34pt) on a tablet, inside the footer row (44pt) on a phone              // tablet PORTRAIT Home: scale up (landscape stays compact to fit the short height)
+  const _galBtn=(z)=>(<button data-ct="home-preview" onClick={()=>setPreview(true)} title="Preview gallery (dev)" aria-label="Preview gallery" style={{width:z,height:z,borderRadius:10,border:'1px solid rgba(255,255,255,.2)',background:'rgba(20,24,32,.7)',color:'rgba(255,255,255,.85)',fontSize:15,cursor:'pointer',padding:0}}>🎬</button>);
+  const _devBtns=(_dz)=>(_dz===34?_galBtn(_dz):<span data-ct="home-devrow" style={{display:'flex',gap:8,flexShrink:0}}>{_galBtn(_dz)}</span>);   // the 🎬 button (HM26: his feedback button beside it is everybody's Report a problem now): its own row (34pt) on a tablet, inside the footer row (44pt) on a phone              // tablet PORTRAIT Home: scale up (landscape stays compact to fit the short height)
   /* #550 desktop check DSK-03/04 (Kunal accepted the rule: board pages wider than tall keep the sideways layout, centred in the window as one group; no pixel cap on the board): the row is centred, so a wide window splits its spare width evenly instead of leaving it all on the right, and SQ no longer caps the board at 1000 px. */
   const _grpEv=((inReview||(mode==='play'&&opponent==='computer'))&&!hideEval&&!evalTop)?EVAL_BAR_W(inReview):0;   /* #550 desktop check, corner slot: the eval bar beside the board is part of the centred row too - without it the pad was half the bar too wide and the anchored Home and menu sat 11px over the end of the top player bar (1280x600 against the computer: bar to 1116, Home from 1105) */
   /* WB6: how wide the column of a sideways phone is drawn (sideW less the eval bar beside the board), and what gives way by it. Under 240 (568 by 320) a game's button row holds five of 44: the one
@@ -20646,21 +20816,23 @@ function AppMain(){
   },[pzLow,pzView,wide,vp.w,vp.h,pzStackH,pzFold,SQ,puzSolved,curPuz,boardTrim]);
   useEffect(()=>{try{localStorage.setItem('ct_feedback',JSON.stringify(fbMap));}catch{}},[fbMap]);
   const sendLessonFb=(name,v)=>setFbMap(m=>({...m,[name]:v}));
-  const fbCtx=()=>{const d=diagRef.current||{};const op=(d.openIdx!=null&&LIB[d.openIdx])?LIB[d.openIdx].name:null;let parts=['build='+((BUILD_INFO||'?').split(' ')[0]),'screen='+(d.screen||d.mode||'?')];const _inLesson=d.mode==='learn'&&d.screen==='learn';/* #554 (the feedback decision of 27 Nov): on Home over a lesson left open the note read 'phase=demo · step=0'; the lesson, its phase and its step go only where he is IN the lesson */if(op&&_inLesson)parts.push('lesson='+op);if(_inLesson){if(d.phase)parts.push('phase='+d.phase);parts.push('step='+openStepRef.current);}try{const h=(boardGame&&boardGame.history)||[];if(h.length)parts.push('moves='+h.map(x=>x.san).join(' '));}catch(e){}return parts.join(' · ');};
-   /* #554: Share sends the note and the picture together through the phone's share sheet (Messages, Mail, Files, the Claude app), so they
-      reach the orchestrator as one message. Kept beside Copy, which still copies the text alone. A device that cannot share a file does not
-      show the button. */
-   const fbFile=(sh)=>{if(!sh)return null;try{if(sh.png)return new File([sh.png],APP_FILE+'-screen.png',{type:'image/png'});return new File([sh.svg],APP_FILE+'-screen.svg',{type:'image/svg+xml'});}catch(e){return null;}};
-   const fbCanShare=(()=>{try{const f=fbFile(fbShot);return !!(f&&navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}));}catch(e){return false;}})();
-   const shareFbNote=async()=>{const t=String(fbText||'').trim();const ctx=fbCtx();const block='['+APP_SET.name+' feedback]\n'+ctx+'\nnote: '+(t||'(no words, just the picture)');const f=fbFile(fbShotRef.current);if(!f)return;
-     try{await navigator.share({title:APP_SET.name+' feedback',text:block,files:[f]});fbCloud(t||'(no words, just the picture)',ctx,Date.now(),f);try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:Date.now(),picture:f.type});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}setFbShared(true);setFbSent(true);setFbText('');}catch(e){/* he closed the share sheet: the note stays for another try */}};
-   /* #554 item 99: the cloud copy of a note (see FB_CLOUD_SEND). Fire and forget: the note is already kept on the device and copied or shared,
-      so a failed or signed-out send changes nothing he sees. The document the client hands over is {note, ctx, ts, build, status}; the bridge
-      adds the uid and the picture's path (CTCloud.fbDoc) and the rules check every field. */
-   const fbCloud=(t,ctx,ts,file)=>{if(!FB_CLOUD_SEND)return;try{const C=window.CTCloud;if(!C||typeof C.feedbackSend!=='function')return;
-     const d={note:String(t||'').slice(0,4000),ctx:String(ctx||'').slice(0,1000),ts,build:String((BUILD_INFO||'?').split(' ')[0]).slice(0,60),status:'open'};
-     const p=C.feedbackSend(d,file||null);if(p&&p.catch)p.catch(()=>{});}catch(e){}};
-   const sendFbNote=()=>{const t=String(fbText||'').trim();if(!t){setFbOpen(false);return;}const ctx=fbCtx();const block='['+APP_SET.name+' feedback]\n'+ctx+'\nnote: '+t;let ok=false;const _viaTa=()=>{try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);return !!r;}catch(_){return false;}};try{const _pr=navigator.clipboard.writeText(block);ok=true;if(_pr&&_pr.catch)_pr.catch(()=>{/* #554 item 99 (gate 298 TC-R539e): a refused clipboard rejected unhandled - a page error on every send where the browser denies it; it falls back to the textarea copy and says so if that fails too */if(!_viaTa())setFbCopied(false);});}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=block;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);ok=true;}catch(_){}}const _ts=Date.now();try{const arr=JSON.parse(localStorage.getItem('ct_feedback_notes')||'[]');arr.push({t,ctx,ts:_ts});localStorage.setItem('ct_feedback_notes',JSON.stringify(arr.slice(-50)));}catch(e){}try{postReport('feedback',{ctx,note:t,ts:_ts});}catch(_){}fbCloud(t,ctx,_ts,fbFile(fbShotRef.current));setFbCopied(ok);setFbSent(true);setFbText('');};
+  /* HM26: WHERE HE IS, as the line that goes with a note and the position on the board he sees: the version, the screen, its size; in a lesson its name, its part and step; the number of a puzzle or a
+     drill; the last move, in a review its grade; the sentence on the screen; and last, because it may be cut, the moves of the game on the board. No names and no other game. gone: asked by the error
+     page, when nothing of the app is drawn any more: it reads the state the last good drawing had and leaves out what only the screen can tell. */
+  const fbAt=(gone)=>{const at=navPlace||'',op=(mode==='learn'&&openIdx!==null&&at.indexOf('/lesson')>0)?LIB[openIdx]:null;
+    const up=!coachOpen&&!homeScreen&&showBoard&&(gone?!(inReview&&reviewView==='summary'):!!boardRef.current&&inSight(boardRef.current));
+    const h=(up&&boardGame&&boardGame.history)||[],n=h.length,own=mode==='play'||(op&&!op.fen);let fen='',mv='',gr='',num='';
+    try{fen=gone?(up?toFEN(boardGame):''):boardInSight();}catch(e){}
+    try{if(up&&inReview&&!anaMode&&ply>0){mv=revNoTxt(review,ply-1)+' '+review.plies[ply-1].san;gr=(curCls&&curCls.label)||'';}else if(n)mv=(own?Math.ceil(n/2)+(n%2?'. ':'\u2026 '):'')+h[n-1].san;}catch(e){}
+    if(!gone)try{const e=[...document.querySelectorAll(['pz','drill','tactics','lesson','fs','head'].map(k=>'[data-ct="'+k+'-count-txt"]').join(','))].find(inSight);if(e)num=(e.getAttribute('data-full')||e.textContent||'').replace('\u25be','').trim();}catch(e){}
+    if(mode==='puzzle'&&!mistakeMode&&up&&curPuz&&curPuz.id!=null)num=curPuz.id+(num?' ('+num+')':'');
+    return {fen,ctx:noteLine([['build',(BUILD_INFO||'?').split(' ')[0]],['screen',placeName(at)+(at==='game'?(opponent==='computer'?', against the computer':opponent==='online'?', against a friend':', two players on one device'):'')],['size',window.innerWidth+'x'+window.innerHeight],
+      ['lesson',op&&op.name],['phase',op&&learnPhase],['step',op?(learnPhase==='practice'?openStep:demoPly):''],['number',num],['move',mv],['grade',gr],['said',gone?'':saidInSight()],['moves',h.map(x=>x.san).join(' ')]])};};
+  useEffect(()=>{NOTES.at=()=>fbAt(true);NOTES.his=fbHis;});   // the error page's (CtErrorBoundary): the last drawing that went well
+  /* is sending on (once a day), and the notes that wait: when the app starts, when he is signed in, when the line is back, when the app is looked at again, and every two minutes in between */
+  NOTES.open=fbLive;
+  useEffect(()=>{NOTES.uid=cloudUser?cloudUser.uid:'';const go=()=>{if(document.hidden)return;noteAsk().then(on=>{NOTES.open=on;setFbLive(on);notesGo();});};const t=setTimeout(go,4000),iv=setInterval(go,120000);window.addEventListener('online',go);document.addEventListener('visibilitychange',go);
+    return()=>{clearTimeout(t);clearInterval(iv);window.removeEventListener('online',go);document.removeEventListener('visibilitychange',go);};},[cloudUser&&cloudUser.uid]);
   const _lessonNm=(mode==='learn'&&openIdx!==null&&LIB[openIdx])?LIB[openIdx].name:null;
   const _coachRec=useMemo(()=>coachPickOf(LIB,myElo,o=>lessonStats(o).coverage),[myElo,libReady,learnProg]);   /* HM22 */
   /* Run in the coach's Mastery plan: practice of the lesson's main line, or, that learned, of its first line not learned yet. LS27 (batch 18, B11;
@@ -22786,6 +22958,8 @@ function AppMain(){
               {_noCoach&&<button data-ct="home-coach-door" data-nokey="1" className="ct-hit44" onClick={openCoach} title="Your coach: today's plan" aria-label={"Your coach: today's plan"+((noPro&&coachUsed>=COACH_FREE_LOOKS)?' (Pro)':'')} style={{display:'flex',alignItems:'center',gap:6,padding:'6px 11px',minHeight:_hcF?44:undefined,flexShrink:0,borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:_hw(13),fontWeight:600,whiteSpace:'nowrap',boxShadow:SHADOW_BTN}}><span aria-hidden="true" style={{fontSize:16,lineHeight:1,flexShrink:0}}>{'\uD83C\uDF93'}</span>{(devOn&&_hcF&&vp.w<375)?null:'Coach' /* the developer's two buttons share this row on a phone: under 375 wide the three do not fit beside the word (measured at 320: 300 of 296), so there the cap stands alone; a player's row always has the word */}{noPro&&coachUsed>=COACH_FREE_LOOKS&&<span style={{...COACH_PILL,padding:'1px 7px',fontSize:_hw(12)}}>PRO</span>}</button>}
               {/* #367 y12c: this used to cycle to the next palette blind; it opens the drawn picker now */}
               <button data-ct="home-look" className="ct-hit44" /* batch 18 LY31: 30 tall on an iPad and a computer, tapped 44 */ onClick={()=>setLookOpen(true)} title="Board colors, pieces and style, with a preview" aria-label={'Look and feel: '+TH.name+', '+SK.name} style={{display:'flex',alignItems:'center',gap:6,padding:'6px 11px',minHeight:_hcF?44:undefined,minWidth:0,borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:_hw(13),fontWeight:600,boxShadow:SHADOW_BTN}}><span style={{width:16,height:16,borderRadius:4,overflow:'hidden',display:'grid',gridTemplateColumns:'1fr 1fr',gridTemplateRows:'1fr 1fr',flexShrink:0}}><span style={{background:TH.light}}/><span style={{background:TH.dark}}/><span style={{background:TH.dark}}/><span style={{background:TH.light}}/></span>Look and feel</button>
+              {/* HM26: the same button as the menu's, beside Look and feel while the app is new (HOME_PROBLEM) */}
+              {fbOn&&HOME_PROBLEM&&!recCap&&<button data-ct="home-problem" className="ct-hit44" onClick={openProblem} style={{display:'flex',alignItems:'center',gap:6,padding:'6px 11px',minHeight:_hcF?44:undefined,minWidth:0,flexShrink:0,borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.16)',color:'rgba(255,255,255,.82)',cursor:'pointer',fontSize:_hw(13),fontWeight:600,whiteSpace:'nowrap',boxShadow:SHADOW_BTN}}><RowIcon name="flag" size={16}/>Report a problem</button>}
               {/* #555 B2, AUD-H06 (his answer 'one' on B10-STYLE-BUTTON): the Style chip that cycled the skin blind (or, without Pro, opened
                  the account sheet) is gone. Home has ONE Look and feel button; the style is chosen inside it (Look and feel -> Style), where
                  each skin previews and a locked one opens the same upgrade message. */}
@@ -23513,17 +23687,7 @@ function AppMain(){
         </div>
       </div>)}
       {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
-      {fbOpen&&(<div onClick={()=>setFbOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
-        <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:400,background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><span style={SHEET_TITLE}>Send feedback</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setFbOpen(false)} style={SHEET_X}>✕</button></div>
-          {fbSent?(<div style={{padding:'20px 6px',textAlign:'center',color:'var(--ac2)',fontWeight:700,fontSize:'clamp(14px,3.2vw,16px)'}}>{fbShared?'Sent to the share sheet with its picture.':(fbCopied?'Copied! Now paste it to me in the chat to send it.':'Saved. Could not copy automatically, so please screenshot this to share.')}</div>):(<>
-            <div style={{fontSize:'clamp(14px,2.7vw,14px)',color:'rgba(255,255,255,.7)',lineHeight:1.5,marginBottom:10}}>Tell us what you love, what's confusing, or what you'd like to see next.</div><div data-ct="fb-attach" style={{fontSize:'clamp(13px,2.6vw,13.5px)',color:'rgba(255,255,255,.62)',lineHeight:1.45,marginTop:-4,marginBottom:10}}>{fbCanShare?(fbShot&&fbShot.png?'Share sends your note with a picture of this screen and the line below. Copy copies the note and the line below, with no picture.':'Share sends your note with a picture of this screen (an SVG file) and the line below. Copy copies the note and the line below, with no picture.'):(fbShot===null?'Taking a picture of this screen\u2026 Copy copies your note and the line below.':'Copy copies your note and the line below. This device cannot share a picture from here, so take a screenshot if the screen matters.')}</div><div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'var(--ac2)',fontFamily:'ui-monospace,Menlo,Consolas,monospace',background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:9,padding:'7px 9px',marginBottom:10,wordBreak:'break-word',lineHeight:1.4}}>{fbCtx()}</div>
-            <textarea value={fbText} onChange={e=>setFbText(e.target.value)} placeholder="Your feedback..." style={{width:'100%',minHeight:96,padding:'10px 11px',borderRadius:10,background:'rgba(255,255,255,.06)',border:'1px solid rgba(255,255,255,.18)',color:'#fff',fontSize:14,resize:'vertical',fontFamily:'inherit'}}/>
-            {fbCanShare&&(<button data-ct="fb-share" onClick={shareFbNote} style={{marginTop:11,width:'100%',minHeight:44,padding:'12px',borderRadius:12,border:'none',background:'var(--acf)',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Share with a picture</button>)}
-            <button onClick={sendFbNote} style={{marginTop:fbCanShare?8:11,width:'100%',minHeight:44 /* #554 AUD-H18: the 44 floor (it was 305x40) */,padding:'12px',borderRadius:12,border:fbCanShare?'1px solid rgba(255,255,255,.2)':'none',background:fbCanShare?'rgba(255,255,255,.08)':'var(--acf)',color:fbCanShare?'#fff':'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,3.2vw,16px)',cursor:'pointer'}}>Copy for Claude</button>
-          </>)}
-        </div>
-      </div>)}
+      {fbOpen&&fbTakeRef.current&&<ProblemSheet at={fbTakeRef.current.at} copy={fbTakeRef.current.copy} mail={cloudUser&&cloudUser.email&&!hiddenEmail(cloudUser.email)?cloudUser.email:''} uid={cloudUser?cloudUser.uid:''} share={!fbLive} vw={vp.w} vh={vp.h} onClose={()=>setFbOpen(false)}/>}{/* HM26 */}
       {themeOpen&&(<div onClick={()=>setThemeOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,maxHeight:'82vh',overflowY:'auto',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}><span style={SHEET_TITLE}>🎨 Board colors</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setThemeOpen(false)} style={SHEET_X}>✕</button></div>
@@ -23830,7 +23994,7 @@ function AppMain(){
               <span style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.82)',fontWeight:600}}>Sound</span>
               <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:soundOn?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:soundOn?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${soundOn?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{soundOn?'ON':'OFF'}</span>
             </button>
-          <div data-ct="menu-share-row" style={{display:'flex',gap:8,marginTop:6,...(vp.w<360?{flexWrap:'wrap'}:null) /* the red of gate 178, 24 Dec 2026: at 288 wide and less (a small phone at 125 percent text) the two words need more than the row, and each ran out of its button: there they stand one over the other */} /* #550 one screen: Share and (for a developer) Feedback share one row. batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: RowBtn icons, the names in aria-label. Batch 18 B8 (the orchestrator, 24 Dec 2026): Share stood as a bar as wide as the sheet with an icon alone, where every other row of the menu has words; it says Share the app beside its icon, and the developer's Feedback, the button beside it, says Feedback beside its own: two boxes of one width, and on a narrow phone each as wide as its words */}><RowBtn ct="menu-share" label="Share the app" flex={vp.w<360?'1 1 auto':undefined} onClick={()=>{const url=APP_SET.address;const flash=(m)=>{setShareMsg(m);setTimeout(()=>setShareMsg(''),2600);};const data={title:APP_SET.name,text:'Learn chess move by move: openings, puzzles, game review, and play the computer or a friend.',url};if(navigator.share){navigator.share(data).catch(()=>{});}else{try{navigator.clipboard.writeText(url).then(()=>flash('✓ Link copied. Send it to a friend.')).catch(()=>flash('Copy the link from your address bar.'));}catch(e){flash('Copy the link from your address bar.');}}}}><RowWord icon="share" tight={vp.w<360}>Share the app</RowWord></RowBtn>{/* #550 TXT-05/07: feedback goes to Claude in his chat (it copies a block for him to paste; LOG_ENDPOINT is empty, so nothing is sent), so it is a dev tool (devOn) until there is a support address */}{devOn&&<RowBtn ct="menu-feedback" label="Send feedback" flex={vp.w<360?'1 1 auto':undefined} onClick={()=>{setFbText('');setFbSent(false);setFbCopied(false);openFeedback();setMenuOpen(false);}}><RowWord icon="feedback" tight={vp.w<360}>Feedback</RowWord></RowBtn>}</div>
+          <div data-ct="menu-share-row" style={{display:'flex',gap:8,marginTop:6,...(vp.w<360?{flexWrap:'wrap'}:null) /* the red of gate 178, 24 Dec 2026: at 288 wide and less (a small phone at 125 percent text) the two words need more than the row, and each ran out of its button: there they stand one over the other */} /* #550 one screen: Share and (for a developer) Feedback share one row. batch 13, jobs/every-button-row-is-icons-only-in-one-style-with-two-kinds-of-arrows-2026-11-18: RowBtn icons, the names in aria-label. Batch 18 B8 (the orchestrator, 24 Dec 2026): Share stood as a bar as wide as the sheet with an icon alone, where every other row of the menu has words; it says Share the app beside its icon, and the developer's Feedback, the button beside it, says Feedback beside its own: two boxes of one width, and on a narrow phone each as wide as its words */}><RowBtn ct="menu-share" label="Share the app" flex={vp.w<360?'1 1 auto':undefined} onClick={()=>{const url=APP_SET.address;const flash=(m)=>{setShareMsg(m);setTimeout(()=>setShareMsg(''),2600);};const data={title:APP_SET.name,text:'Learn chess move by move: openings, puzzles, game review, and play the computer or a friend.',url};if(navigator.share){navigator.share(data).catch(()=>{});}else{try{navigator.clipboard.writeText(url).then(()=>flash('✓ Link copied. Send it to a friend.')).catch(()=>flash('Copy the link from your address bar.'));}catch(e){flash('Copy the link from your address bar.');}}}}><RowWord icon="share" tight={vp.w<360}>Share the app</RowWord></RowBtn>{/* HM26: the second button of the row, for everybody once the switch is on */}{fbOn&&<RowBtn ct="menu-problem" label="Report a problem" flex={vp.w<360?'1 1 auto':undefined} onClick={openProblem}><RowWord icon="flag" tight={vp.w<360}>Report a problem</RowWord></RowBtn>}</div>
           {LEGAL_DRAFT&&<div data-ct="menu-legal-draft" style={{textAlign:'center',fontSize:'clamp(12px,2.1vw,12px)',color:'rgba(255,255,255,.62)',marginTop:vp.w<360?2:6 /* #550 legal links: on a narrow phone the links take two rows, and the 4px their 44 tap areas need between the rows comes from here, so the sheet's height does not change */}}>Legal pages: drafts, some details to come</div>}
           <div style={{display:'flex',flexWrap:'wrap',gap:(vp.w<360?'4px':'0')+' 8px',justifyContent:'center',marginTop:LEGAL_DRAFT?0:(vp.w<360?2:6)}}>{[['Privacy','./privacy.html'],['Terms','./terms.html'],['Refunds','./refund.html'],['Delete account','./delete-account.html']].map(([lab,href])=>(<a key={href} href={href} target="_blank" rel="noopener noreferrer" data-ct="menu-legal" onClick={(cloudUser&&lab==='Delete account')?(e)=>{e.preventDefault();setMenuOpen(false);askDelete();openAcct('');}:undefined /* AC14: signed in it opens the question itself, as Sign out above does; the page is for whoever is signed out */} className="ct-hit44" /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: the box stays 40 tall (the menu keeps one screen); ct-hit44 gives the TAP 44, 2px over and under, which is exactly the gap to the foot button below */ style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.52)',textDecoration:'none',display:'inline-flex',alignItems:'center',minHeight:40,padding:'8px 4px' /* #373 (audit A-11): a bare 16px line box; 40px tap box now */}}>{lab}</a>))}</div>
           {/* #550, jobs/build-menu-one-screen: THE FOOT LINE IS A BUTTON. A player sees the version, a developer the stamp; one tap opens the rows the
