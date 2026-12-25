@@ -24090,8 +24090,8 @@ function AppMain(){
               <div style={{fontSize:'clamp(14px,2.4vw,14px)',color:'var(--ac2)',fontWeight:800,letterSpacing:.5,textTransform:'uppercase',marginBottom:9}}>Today's plan</div>
               <div style={{display:'flex',flexDirection:'column',gap:9}}>
                 {plan.map((p,pi)=>(<div key={pi} style={{display:'flex',alignItems:'center',gap:10}}>
-                  <span style={{flexShrink:0,fontSize:17,lineHeight:1,width:30,textAlign:'center'}}><Carved k={p.cv} px={30} room={30}>{p.ic}</Carved></span>
-                  <span style={{flex:1,minWidth:0,fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.4}}>{p.text}</span>
+                  <span style={{flexShrink:0,fontSize:17,lineHeight:1,width:30,marginLeft:-4,textAlign:'center'}}><Carved k={p.cv} px={30} room={30}>{p.ic}</Carved></span>{/* HM28: 8 points wider than the sign before it. Half of them stand in the card's margin, in line with the pictures of the rows under it, half in the gap before the button, so the words have the width they had and no line grows */}
+                  <span style={{flex:1,minWidth:0,marginRight:-4,fontSize:'clamp(13.5px,2.8vw,14.5px)',color:'rgba(255,255,255,.9)',lineHeight:1.4}}>{p.text}</span>
                   {p.go&&<button onClick={p.go} style={{flexShrink:0,minHeight:ACT_H /* batch 18 LY24: 44 tall, as every action button (Review, Solve and Learn were 28) */,padding:'0 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontWeight:800,fontSize:'clamp(14px,2.5vw,14px)',cursor:'pointer',boxShadow:'0 2px 0 rgba(0,0,0,.25)'}}>{p.goLabel}</button>}
                 </div>))}
               </div>

@@ -2,7 +2,7 @@
 # Written by host/build.js: the sizes on every real build ("list"), a new name only when somebody has looked at it ("accept"). Without our remarks, so a size can be under the tree's own.
 # 369 files, 14223 KB. The columns: the file, its bytes, how long a browser may keep it (page, ask, year: host/build.js says what each means), what it is for.
 index.html	85296	page	the app's page
-app.js	2523561	ask	the app
+app.js	2523590	ask	the app
 sw.js	13400	ask	the worker: no connection, and a new build whole or not at all
 manifest.webmanifest	980	ask	the name and icon on a Home Screen
 icon-192.png	26160	ask	the icon
