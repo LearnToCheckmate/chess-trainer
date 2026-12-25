@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 52071a34..23b5df06 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -14062,5 +14062,5 @@ function AppMain(){
+   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
+   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+-  const [supportOpen,setSupportOpen]=useState(false);const supportUp=SUPPORT_ON&&!STORE_APP&&!ageWord;   /* AC25: an age group comes from a store's app alone, so any word of one says that this is one; and so nobody whom the app knows to be under 18 is ever asked for money */
++  const [supportOpen,setSupportOpen]=useState(false);const supportUp=SUPPORT_ON&&!ageWord;   /* AC25: an age group comes from a store's app alone, so any word of one says that this is one; and so nobody whom the app knows to be under 18 is ever asked for money */
+   const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive;   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees (a card about it puts ct_fblive '1' into its example copy) */
+   const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */

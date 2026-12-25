@@ -11,7 +11,9 @@
 // phone's app nothing is fetched, so it is inside from the start. [SC5, batch 18, B18]
 // And the flags (chess.jsx FLAG_KEYS, flags/<key>.png), for the same reason: the web app fetches one when a player with that country stands on the board.
 // They were left out until WB15 (batch 18, B29) found it: the iPhone app's player bars had none.
-// app.js, lessons.js, the engine, the pages of text and the icons are copied as they are, byte for byte. index.html is the website's with six changes,
+// app.js, lessons.js, the engine, the pages of text and the icons are copied as they are, byte for byte - but for one thing, once it is there: SUPPORT THE APP [AC25, batch 18, B61].
+// Apple wants every payment inside an app to go its own way (guideline 3.1.1), so the copies are made without the four links to Stripe's pages that app-settings.json may hold. Without them
+// the app's own switch is off: no row in the menu, no sheet, and no word about it on the privacy and refunds pages. index.html is the website's with six changes,
 // and each of them must find its place or this stops:
 //   1. ios/shell/shell.js is the first script: links, pages and sign in take the phone's own ways from there on.
 //   2. Google's sign in and database files are inside the app (Apple's rule 2.5.2: an app is complete in itself). Their addresses at gstatic.com, the
@@ -54,6 +56,12 @@ function kept(swFile){const l=lists(swFile),root=path.dirname(swFile),has=(f)=>f
 const BUILD=/#\d{3,4} - \d{4}-\d\d-\d\d \d\d:\d\d ET[^"'\\]{0,24}/;
 const GSTATIC=/https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-([a-z-]+)\.js/g;
 
+// AC25: the copies without a way to pay. app.js: each link becomes the empty text it is while the switch is off. The pages of text: written once more from app-settings.json, its links left out
+const PAY='buy.stripe.com';
+function unpaid(f,b){if(f==='app.js'&&b.includes(PAY))b=Buffer.from(b.toString('utf8').replace(/"https:\/\/buy\.stripe\.com\/\w+"/g,'""'));
+  else if(/\.html$/.test(f)){const A=require('../gates/app-settings.js'),S=A.read(path.join(ROOT,'app-settings.json'));if(A.supportOn(S)){const r=A.compute(ROOT,A.noSupport(S),[f])[0];if(r)b=Buffer.from(r.text);}}
+  if(/\.(js|html)$/.test(f)&&b.includes(PAY))stop(f+' still leads to a page where one pays');return b;}
+
 const LIST=/const FILES = \[([^\]\n]*)\]\.map\(function\(n\)\{ return 'https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/firebase-' \+ n \+ '\.js'; \}\);/g;
 function page(html){let t=html;const once=(from,to,what)=>{const n=t.split(from).length-1;if(n!==1)stop('index.html: '+what+' stands there '+n+' times, not once');t=t.replace(from,()=>to);};
   once('<meta name="viewport"','<script src="./shell/shell.js"></script>\n  <meta name="viewport"','the viewport line');
@@ -75,7 +83,7 @@ function firebaseFile(text,name){const t=text.replace(/(["'])https:\/\/www\.gsta
 
 function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};fs.rmSync(out,{recursive:true,force:true});
   const put=(f,b)=>{const p=path.join(out,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b);files[f]=md5(b);};
-  const k=kept(path.join(ROOT,'sw.js'));for(const f of k)if(f!=='index.html')put(f,fs.readFileSync(f==='app.js'?app:path.join(ROOT,f)));
+  const k=kept(path.join(ROOT,'sw.js'));for(const f of k)if(f!=='index.html')put(f,unpaid(f,fs.readFileSync(f==='app.js'?app:path.join(ROOT,f))));
   const p=page(fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));put('index.html',Buffer.from(p.html));
   const sw=Object.assign(JSON.parse(fs.readFileSync(path.join(__dirname,'switches.json'),'utf8')),{appleSignIn:p.apple,site:JSON.parse(fs.readFileSync(path.join(ROOT,'app-settings.json'),'utf8')).address},o.switches||{});
   put('shell/shell.js','window.CTShellSwitch='+JSON.stringify(sw)+';\n'+fs.readFileSync(path.join(__dirname,'shell/shell.js'),'utf8'));put('shell/auth.js',fs.readFileSync(path.join(__dirname,'shell/auth.js')));
@@ -84,7 +92,7 @@ function build(o){const out=o.out,app=o.app||path.join(ROOT,'app.js'),files={};f
   const bundle=fs.readFileSync(app,'utf8'),b=BUILD.exec(bundle);if(!b)stop('app.js carries no build number');
   const info={build:b[0],number:+/#(\d+)/.exec(b[0])[1],firebase:o.firebase?p.version:null,absent:k.absent,files};fs.writeFileSync(path.join(out,'version.json'),JSON.stringify(info,null,1)+'\n');return Object.assign(info,{wants:p.version,parts:p.parts});}
 
-module.exports={build,kept,lists,flags,page,firebaseFile,ROOT,BUILD};
+module.exports={build,kept,lists,flags,page,firebaseFile,unpaid,ROOT,BUILD};
 if(require.main===module&&opt('--lists')){askWorker(opt('--lists')).then(l=>{console.log(JSON.stringify(l));process.exit(0);},()=>process.exit(1));}
 else if(require.main===module){try{
   const own=!opt('--out'),out=path.resolve(opt('--out')||path.join(__dirname,'www')),fb=path.join(__dirname,'node_modules','firebase');

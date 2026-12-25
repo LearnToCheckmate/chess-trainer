@@ -101,7 +101,7 @@ ul,ol{margin:0;padding-left:1.2em}li{margin:7px 0}
 <p>Only for a photo or a call you start or accept. The iPhone asks first, and shows a dot while they are on. Calls are not recorded.</p></section>
 <section class="rule"><h3><b>3.1.1</b> Selling</h3>
 <p class="small">Apple asks: Inside the app only Apple's own way of paying.</p>
-<p>Nothing is for sale today. If Pro is to be sold in the iPhone app, Apple's way of paying has to be built in. Stripe, which the website uses, is not that.</p></section>
+<p>Nothing is for sale today. If Pro is to be sold in the iPhone app, Apple's way of paying has to be built in. Stripe, which the website uses, is not that. Support the app, once the website has it, is not in the iPhone app: the app is made without its links.</p></section>
 <section class="rule"><h3><b>4.2</b> More than a website in a frame</h3>
 <p>Lessons, puzzles, reviews and games against the computer work with no network. There is no address bar and nothing that belongs to a browser. A person at Apple judges this one.</p></section>
 <section class="rule"><h3><b>4.2.3</b> Ready at the first start</h3>

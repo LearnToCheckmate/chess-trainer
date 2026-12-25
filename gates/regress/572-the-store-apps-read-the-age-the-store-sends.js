@@ -20,7 +20,7 @@
 //              13, 16 and 18, and an iPhone that is too old, no network and an unknown answer say nothing.
 //  quiet (plain Node, and the browser part 'signed'):
 //    TC-WB13d  THE AGE GROUP IS IN NO STORAGE, NO REQUEST AND NO LOG: none of the four pieces of code that hold it stores, sends or prints anything, and the word is read in chess.jsx at the places that close the
-//              account, that close Ask why and that say so, and at no other.
+//              account, that close Ask why and that say so, at the one that keeps Support the app out of a store's app (AC25, B61: any word at all, not which one), and at no other.
 //  paper (plain Node):
 //    TC-WB13e  both parts are switched off until the apps are made for the stores; what the Android app needs for the browser's channel is there; the notes name each rule with its source and its date, the
 //              privacy page says what is done with the age group, and the forms of both stores name the answer that changes on the day.
@@ -119,9 +119,9 @@ function quiet(){
     W=bad(bare(block()||''),/localStorage|sessionStorage|indexedDB|caches|cookie|fetch|XMLHttp|sendBeacon|CTCloud|console|location\.(?:href|hash|search)|history/g),H=bad(bare(js),/localStorage|sessionStorage|fetch|XMLHttp|console|cookie/g);
   L.say(!A&&!I&&!W&&!H&&a.length>1500&&s.length>400&&js.length>300,'node TC-WB13d none of the four pieces that hold it stores, sends or prints: Age.java, ShellPlugin.swift\'s part, shell.js\'s part and the app\'s reader',[A,I,W,H]);
   // every place of the app that reads the word, by what stands around it
-  const t=bare(src),odd=[];let n=0;const OK=[/useState\(AGE\.now\)/,/AGE\.on\(setAgeWord\);setAgeWord\(AGE\.now\(\)\);return\(\)=>AGE\.on\(null\)/,/AGE_SHUT\.includes\(ageWord\)/,/ageNoAsk=!!ageWord&&ageWord!=='adult'/,/\[ageWord,setAgeWord\]/,/AGE_SAYS\[ageWord\]\[0\]/,/<AgeSays w=\{ageWord\}/];
+  const t=bare(src),odd=[];let n=0;const OK=[/useState\(AGE\.now\)/,/AGE\.on\(setAgeWord\);setAgeWord\(AGE\.now\(\)\);return\(\)=>AGE\.on\(null\)/,/AGE_SHUT\.includes\(ageWord\)/,/ageNoAsk=!!ageWord&&ageWord!=='adult'/,/\[ageWord,setAgeWord\]/,/AGE_SAYS\[ageWord\]\[0\]/,/<AgeSays w=\{ageWord\}/,/supportUp=SUPPORT_ON&&!STORE_APP&&!ageWord;/ /* AC25 (batch 18, B61; support-the-app-one-quiet-line-2026-12-24): a word of any age comes from a store's app alone, and there Support the app is not shown */];
   for(const m of t.matchAll(/\bageWord\b|\bsetAgeWord\b|\bAGE\.(?:now|on)\b/g)){n++;const near=t.slice(Math.max(0,m.index-90),m.index+90);const hit=OK.some(re=>{const g=new RegExp(re.source,'g');let x;while((x=g.exec(near)))if(Math.max(0,m.index-90)+x.index<=m.index&&m.index<Math.max(0,m.index-90)+x.index+x[0].length)return true;return false;});if(!hit)odd.push(near.slice(60,130).replace(/\s+/g,' '));}
-  L.say(n>=12&&!odd.length,'node TC-WB13d the word is read at '+n+' places of the app, and each closes the account, closes Ask why or says so',odd.slice(0,5));
+  L.say(n>=12&&!odd.length,'node TC-WB13d the word is read at '+n+' places of the app, and each closes the account, closes Ask why, says so, or keeps Support the app out of a store\'s app (AC25)',odd.slice(0,5));
   const uses=[...t.matchAll(/\bageShut\b/g)].length,ask=[...t.matchAll(/\bageNoAsk\b/g)].length;L.say(uses>=8&&ask===2&&/const cloudUser=ageShut\?null:cloudSeen;/.test(t)&&/askOn=\(\(devOn&&!GAL\.on\)\|\|ASK_LIVE\)&&!ageNoAsk;/.test(t)&&/\{askAge&&askOn&&cloudUser&&<AskAgeWin/.test(t),
     'node TC-WB13d closed, nobody is signed in for any screen; and under 18 the one line that shows Ask why is off, the window before the first question with it',{uses,ask});}
 

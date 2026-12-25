@@ -60,6 +60,7 @@ const OTHER={'once done':'ct_acctask_swept ct_acctgames_migrated ct_bril_reset_v
   'the last sentence of a finished deletion, for the start of the app that follows it, which reads it and takes it away (AC23)':'ct_deldone',
   'when the coach\'s voice reads on this phone (LS47, batch 18, B49)':'ct_voice',
   'a friend\'s game that is open from its link: the link, for this tab alone, so that a reload shows it again; gone when he leaves the game or closes the tab (RV86)':'ct_linktab',
+  'that this window is the one of the store\'s app on an Android phone, where Support the app does not show: for this window alone, gone when it closes, and written only while the payment links are there (AC25, batch 18, B61)':'ct_storeapp',
   'switches for tests and the preview':'ct_alertson ct_asklive ct_voicelive ct_fblive ct_scanphone ct_pool ct_engdet ct_book_table ct_bril_lib ct_bril_rule ct_celebrate_ms ct_errrow ct_fullh ct_galaside ct_galstay ct_galtap ct_galx ct_grades2 ct_live_review ct_missed_bril ct_pro ct_protest ct_probe_ ct_review_two ct_schold ct_scmax ct_scsteps ct_srvreview ct_vc_noring ct_vc_timeout_ms ct_walkfrom ct_walkn'};
 // LS39 (batch 18, B9): ct_notation says that Read chess notation has been opened once here, so a lesson's first card stops saying where its codes are explained. It is never sent.
 // ON6 (batch 18, B19): ct_alertson is the gates' switch for the Alerts page (chess.jsx ALERTS), named with the other switches above.

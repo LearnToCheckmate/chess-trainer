@@ -1,0 +1,103 @@
+{
+ "job": "support-the-app-one-quiet-line-2026-12-24--in-the-app",
+ "about": "AC25 (#557, batch 18 B61), the second file of jobs/support-the-app-one-quiet-line-2026-12-24: the app in a browser, without the four links and with four made-up ones (the gate builds that second app itself). At 375x761, 320x568, 667x375, 820x1180 and 1440x900 the menu with and without the row, the sheet, the four ways to close it, the website's line; at 375x761 the four amounts to a stand-in for Stripe's page, what the browser's store holds, no connection, the way back with its line of thanks, and the Android app's window by every way the app knows it. NOT COVERED: Stripe, Safari, a real store app; that the sheet looks like the picture, which is read by eye.",
+ "gate": "gates/regress/638-support-the-app-one-quiet-line.js",
+ "env": {},
+ "checks": [
+  "TC-AC25"
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "kunal761",
+   "match": "^kunal761 TC-AC25[ghk] ",
+   "env": {
+    "CT_G638_ONLY": "menu",
+    "CT_G638_GEOS": "kunal761"
+   }
+  },
+  {
+   "name": "se",
+   "match": "^se TC-AC25[ghk] ",
+   "env": {
+    "CT_G638_ONLY": "menu",
+    "CT_G638_GEOS": "se"
+   }
+  },
+  {
+   "name": "w667h375",
+   "match": "^w667h375 TC-AC25[ghk] ",
+   "env": {
+    "CT_G638_ONLY": "menu",
+    "CT_G638_GEOS": "w667h375"
+   }
+  },
+  {
+   "name": "w820h1180",
+   "match": "^w820h1180 TC-AC25[ghk] ",
+   "env": {
+    "CT_G638_ONLY": "menu",
+    "CT_G638_GEOS": "w820h1180"
+   }
+  },
+  {
+   "name": "w1440h900",
+   "match": "^w1440h900 TC-AC25[ghk] ",
+   "env": {
+    "CT_G638_ONLY": "menu",
+    "CT_G638_GEOS": "w1440h900"
+   }
+  },
+  {
+   "name": "to Stripe and back",
+   "match": "^kunal761 TC-AC25[ijm] ",
+   "env": {
+    "CT_G638_ONLY": "pay"
+   }
+  },
+  {
+   "name": "the store's app",
+   "match": "^kunal761 TC-AC25l ",
+   "env": {
+    "CT_G638_ONLY": "stores"
+   }
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-row-stands-without-the-links",
+   "patch": "breaks/638-the-row-stands-without-the-links.diff",
+   "why": "chess.jsx: the row stands in the menu though there is no link, so a tap leads to a sheet whose buttons lead nowhere",
+   "mustFailIn": [
+    "kunal761",
+    "se"
+   ]
+  },
+  {
+   "name": "ten-dollars-open-the-page-of-twenty-five",
+   "patch": "breaks/638-ten-dollars-open-the-page-of-twenty-five.diff",
+   "why": "chess.jsx: the button that says 10 dollars opens the page that takes 25",
+   "mustFailIn": [
+    "kunal761",
+    "to Stripe and back"
+   ]
+  },
+  {
+   "name": "the-thanks-are-kept",
+   "patch": "breaks/638-the-thanks-are-kept.diff",
+   "why": "chess.jsx: the phone keeps that he paid, though the privacy page says that the app keeps nothing about it",
+   "mustFailIn": [
+    "to Stripe and back"
+   ]
+  },
+  {
+   "name": "the-android-app-shows-the-row",
+   "patch": "breaks/638-the-android-app-shows-the-row.diff",
+   "why": "chess.jsx: the row stands in the Android app, whose store takes no payment but its own",
+   "mustFailIn": [
+    "the store's app"
+   ]
+  }
+ ],
+ "timeoutSec": 900
+}
