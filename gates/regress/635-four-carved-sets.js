@@ -133,11 +133,12 @@ async function onBoard(b,T,geo,name,rt){let err=null;const t0=Date.now();try{awa
   const ok=!err&&out.length===KEYS.length&&out.every(x=>x.up&&x.ok&&x.corner!==false);
   if(process.env.CT_G635_TIME)L.note(T+name+' '+r1((Date.now()-t0)/1000)+' s');
   L.say(ok,T+TC+'g '+name+' ('+(rt.at?rt.at+', ':'')+wide+' points wide): '+KEYS.map(k=>SETS[k].name).join(', ')+' - each square its part of the picture, '+(rt.men?some([...new Set(pieces)].map(String))+' men':'no men asked for')+(rt.loose?', '+some([...new Set(out.map(x=>x.loose))].map(String))+' beside the board':'')+(rt.picker?', '+some([...new Set(out.map(x=>x.loose))].map(String))+' in the choice of a promotion':'')+', the corner light'+(ok?'':' - NOT SO: '+(err||J(out.filter(x=>!x.up||!x.ok||x.corner===false)).slice(0,500))),{err,out});}
-async function boards(){const names=pick('CT_G635_ROUTES',Object.keys(ROUTES));
-  for(const geo of GEOS){const T=geo+': ',shared=names.filter(n=>ROUTES[n]&&!ROUTES[n].store),alone=names.filter(n=>ROUTES[n]&&ROUTES[n].store);
-    const fine={dpr:process.env.CT_G635_SHOTS?2:1};   /* the corner's color is all these read from a picture */
-    if(shared.length){const b=await launch(geo,'boards-'+geo,{pro:true,...fine,store:store(null,own)});await b.open();for(const n of shared)await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T);await b.close();}
-    for(const n of alone){const b=await launch(geo,n+'-'+geo,{pro:true,...fine,store:store(null,ROUTES[n].store)});await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T+n+': ');await b.close();}}}
+// two walks at a time (gates/drive/stage.js; CT_STAGE_SERIAL=1 takes one after the other): five sizes of fourteen boards one by one are nine of the fifteen minutes that the suite gives a gate
+async function boards(){const names=pick('CT_G635_ROUTES',Object.keys(ROUTES)),ST=require('../drive/stage')(L,{width:2}),fine={dpr:process.env.CT_G635_SHOTS?2:1};   /* the corner's color is all these read from a picture */
+  await L.serve();for(const geo of GEOS){const T=geo+': ',shared=names.filter(n=>ROUTES[n]&&!ROUTES[n].store),alone=names.filter(n=>ROUTES[n]&&ROUTES[n].store),first=['play','puzzle','lesson','review'];
+    for(const part of [shared.filter(n=>first.includes(n)),shared.filter(n=>!first.includes(n))])if(part.length)ST.play(geo+' '+part.join(', '),async()=>{const b=await launch(geo,part[0]+'-'+geo,{pro:true,...fine,store:store(null,own)});await b.open();for(const n of part)await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T+part.join(', ')+': ');await b.close();});
+    for(const n of alone)ST.play(geo+' '+n,async()=>{const b=await launch(geo,n+'-'+geo,{pro:true,...fine,store:store(null,ROUTES[n].store)});await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T+n+': ');await b.close();});}
+  await ST.all();}
 
 // ── NOTHING PICKED ──
 const SIX={home:async(b)=>{await b.open();await b.settle(900);},play:async(b)=>{await P.states['pp-m0'](b);await b.move('e2','e4');await b.settle(700);},puzzles:async(b)=>{await b.open();await b.tile('Puzzles');await b.settle(1000);},puzzle:async(b)=>{await b.open();await Z.states['train-first'](b);await b.settle(700);},
