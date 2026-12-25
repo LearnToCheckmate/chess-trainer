@@ -42,7 +42,7 @@ const read=(b)=>b.page.evaluate(()=>{
   const today=byText(/Today [0-3] of 3/),newhere=byText(/New here\? Start here/i);
   const gameEl=[...sc.querySelectorAll('button')].filter(vis).find(bt=>/^\S*\s*Game in progress, /.test((bt.innerText||'').replace(/\s+/g,' ').trim()));const game=gameEl?box(gameEl):null;
   const ck=gameEl?[...gameEl.querySelectorAll('span')].filter(vis).find(e=>/^\d+:\d\d$/.test((e.innerText||'').trim())):null;const clock=ck?Object.assign(box(ck),{t:(ck.innerText||'').trim()}):null;
-  const btns=[...document.querySelectorAll('button[aria-label="Menu and settings"],button[title="Account"],button[title="Sign in"]')].filter(vis).map(box);
+  const btns=[...document.querySelectorAll('button[aria-label="Menu and settings"],button[title="Account"],button[title="Sign in"]')].filter(vis).filter(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));})/* Home's own: the page under Home has a menu button at nearly the same place */.map(box);
   const col=sc.querySelector('[data-ct="home-col"]');
   let minFont=99,minTxt='',far=0,farTxt='';
   for(const e of sc.querySelectorAll('*')){const tn=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!tn||!vis(e))continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;

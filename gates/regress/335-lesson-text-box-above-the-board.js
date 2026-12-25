@@ -49,7 +49,7 @@
 const L=require('../lib');const LS=require('../drive/lesson');
 const GEOS=(process.env.CT_G997_GEOS||'kunal761,390,kunal,se').split(',');
 const STATES=['demo-m0','demo-end','practice-m0','practice-complete'];
-const WANT_L={kunal761:6,'390':6,kunal:4,se:4};   /* RE-KEYED batch 18 LY21 (his Desk 230 A, 'the text box gives the room', and Desk 244 B, C2 from about 600 tall): at 375x679 the lesson is C2 now - the moves line above the board and the Lesson row under the icon row - so the bubble holds four lines (4.16 on trial 49aa72c0c5fe), not six; the board stays 375 wide */   /* the text box's lines per geometry on the shipped layout (see RE-KEYED above): six where the room allows, four at 320x568 */
+const WANT_L={kunal761:6,'390':6,kunal:5/* RE-KEYED batch 18, the last round of #557: LS34 lets the bubble grow up to 4 under the top row, one line more here (5.03) */,se:4};   /* RE-KEYED batch 18 LY21 (his Desk 230 A, 'the text box gives the room', and Desk 244 B, C2 from about 600 tall): at 375x679 the lesson is C2 now - the moves line above the board and the Lesson row under the icon row - so the bubble holds four lines (4.16 on trial 49aa72c0c5fe), not six; the board stays 375 wide */   /* the text box's lines per geometry on the shipped layout (see RE-KEYED above): six where the room allows, four at 320x568 */
 const READ=()=>{const r=s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return {top:q.top,bottom:q.bottom,h:q.height,w:q.width};};
   const top=document.querySelector('[data-ct="lesson-top"]'),cr=document.querySelector('[data-ct="lesson-count-row"]');
   /* RE-KEYED [batch 18 B4, the LS13 follow-up; jobs/the-upright-lesson-note-opens-in-the-review-bubble-2026-12-20]: since LS13 the note the user

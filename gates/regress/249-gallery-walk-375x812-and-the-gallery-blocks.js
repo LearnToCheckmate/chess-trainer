@@ -195,16 +195,18 @@ const TOL=0.6, HOLD=250, WIN=900, STEP=50, TICK=60;
        it must accept and reject; it is not an assertion about the live card set, and it carries gate 15's real
        invariant - that every card actually played, in order, with a coherent n/N token. Nothing here weakens it. */
 /* RE-PINNED batch 18 QA47 (jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20): every
-   #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: the upright cards 1-13, then the sideways cards
-   14-24. They play on an example copy of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it
-   names is on the screen. Gate 468 reads each named thing and his store; this pin owns the order, and the walk the board and the page. */
-const PINNED_IDS='1 FST|2 LES|3 WAI|4 LSL|5 KEP|6 TAC|7 PUZ|8 RDY|9 MIS|10 MOV|11 WHY|12 GIP|13 LIS|14 SWP|15 ACC|16 WEL|17 SRE|18 SWH|19 SLE|20 STA|21 SPU|22 SPL|23 SOU|24 BRX|25 PAS|26 HED';
-const EXPECTED_N=24;
-/* THE WALK: every upright card, once, at real speed (about 4 minutes; the #556 set needed 11 for seven cards). ct_galstay keeps the page after
-   the end, which the app otherwise loads again on his own store - the frame recorder and the log would go with it. */
-const UP_N=13;
-const WALK_SEG={ct_galstay:'1'};
-const WALK_N=(n)=>Math.min(n,UP_N);
+   #556 card is flushed (the table is claude/agents/qa47-cards-557.md) and the new set stands: 57 cards, of them 42 upright. They play on an example copy
+   of the store (chess.jsx GAL), each step one screen, and a step on its way says 'Next: ...' until what it names is on the screen. Gate 468 reads each
+   named thing and his store; this pin owns the order, and the walk the board and the page. */
+const PINNED_IDS='1 FST|2 LES|3 NEW|4 WAI|5 LSL|6 WRD|7 KEP|8 TAC|9 PUZ|10 RDY|11 MIS|12 MOV|13 SHR|14 WHY|15 GIP|16 LIS|17 SWP|18 ACC|19 REP|20 TOU|21 ONL|22 LNK|23 ICO|24 STY|25 TRB|26 WEL|27 SRE|28 SWH|29 SLE|30 STA|31 SPU|32 SPL|33 SOU|34 BRX|35 PAS|36 HED|37 LET|38 WIN|39 FAS|40 END|41 LKT|42 TMN|43 VSF|44 MND|45 GRT|46 VRV|47 VLS|48 VHN|49 VAL|50 VST|51 MAP|52 WEK|53 ONE|54 SEV|55 SNW|56 PAD|57 WID';
+const EXPECTED_N=57;
+/* THE WALK, CUT IN TWO [batch 18 QA47, B66]: the upright recording has grown to 42 cards and 186 steps, about 17 minutes of holds, and one gate has 15. Gate 15 walks
+   its first 18 cards (FST to ACC, 86 steps) at 375x679, gate 249 the same at 375x812, gate 641 the other 24 (REP to ONE, 100 steps) at both sizes. This gate walks the first part.
+   The holds run at twice the pace (ct_galx 2): a step still stands 1.6 to 3 seconds, longer than the 900ms the baseline needs and one sample more; every frame
+   is read for overflow whatever the pace. ct_galstay keeps the page after the end, which the app otherwise loads again on his own store. */
+const PART=[0,18];
+const WALK_SEG={ct_galstay:'1',ct_galx:'2',ct_walkfrom:String(PART[0]),ct_walkn:String(PART[1])};
+const WALK_N=(n)=>Math.min(n-PART[0],PART[1]);
 /* a caption that says the step is on its way: the app is changing screens under it, so no board or page is read against it */
 const ONWAY=(cap)=>/ \d+x\d+ Next: /.test(String(cap||''));
 /* #451: WHICH PINNED CARDS SHOW A BOARD, AS AN EXPLICIT TWO-SIDED PIN - and this is the assertion that would
@@ -269,23 +271,27 @@ const STATE_CARDS=[{id:'k10',hold:13000},{id:'k8',hold:8000},{id:3,hold:7000},{i
   {id:'A-06',hold:7000}];
 /* RE-PINNED batch 18 QA47, MEASURED on the walk at 375x761 (see claude/agents/qa47-cards-557.md): the captions under which a board is laid out - the
    step's own, or the one still mounted under a list or a sheet (this app keeps several screens mounted). */
-const EXPECT_BOARD=['FST-1','FST-2','FST-3','FST-4','LES-1','LES-2','LES-3','WAI-1','LSL-2','LSL-3','LSL-4','LSL-5','LSL-6','LSL-11','WRD-1','WRD-2','WRD-3','WRD-4','KEP-2','KEP-3','KEP-4','KEP-5','KEP-6','TAC-1','TAC-2','TAC-3','TAC-4','TAC-5','TAC-6','TAC-7','TAC-8','TAC-9','TAC-10','PUZ-1','PUZ-2','PUZ-3','PUZ-4','PUZ-5','PUZ-6','PUZ-7','PUZ-8','RDY-1','RDY-2','RDY-3','MIS-2','MIS-3','MIS-4','MIS-5','MOV-1','MOV-2','MOV-3','MOV-4','SHR-1','SHR-2','SHR-3','WHY-1','WHY-2','WHY-3','WHY-4','WHY-5','WHY-6','GIP-1','GIP-2','SWP-1','SWP-2','TRB-5','TRB-6','TRB-7','TRB-8','TRB-10','WIN-3','WIN-4','WIN-5','WIN-6','FAS-1','FAS-2','FAS-4','END-2','END-3','END-4','LKT-2','LKT-3','LKT-4','LKT-5','LKT-6','LKT-7','TMN-2','TMN-3','TMN-4','TMN-5','MND-2','MND-3','MND-4','MND-5','GRT-3','GRT-4','GRT-5','GRT-7','VRV-1','VLS-1','VHN-1','VAL-2','VAL-3','VAL-4','VST-1'];
+const EXPECT_BOARD=['FST-1','FST-2','FST-3','FST-4','LES-1','LES-2','LES-3','NEW-1','NEW-2','WAI-1','LSL-2','LSL-3','LSL-4','LSL-5','LSL-6','LSL-11','WRD-1','WRD-2','WRD-3','WRD-4','KEP-2','KEP-3','KEP-4','KEP-5','KEP-6','TAC-1','TAC-2','TAC-3','TAC-4','TAC-5','TAC-6','TAC-7','TAC-8','TAC-9','TAC-10','PUZ-1','PUZ-2','PUZ-3','PUZ-4','PUZ-5','PUZ-6','PUZ-7','PUZ-8','RDY-1','RDY-2','RDY-3','MIS-2','MIS-3','MIS-4','MIS-5','MOV-1','MOV-2','MOV-3','MOV-4','SHR-1','SHR-2','SHR-3','WHY-1','WHY-2','WHY-3','WHY-4','WHY-5','WHY-6','GIP-1','GIP-2','SWP-1','SWP-2','ACC-1','ACC-2','REP-1','REP-2','REP-3','REP-4','REP-5','REP-6','TOU-1','TOU-2','TOU-3','TOU-4','ONL-1','ONL-2','ONL-3','LNK-1','LNK-2','LNK-3','ICO-4','ICO-5','ICO-6','STY-1','STY-2','STY-3','TRB-5','TRB-6','TRB-7','TRB-8','TRB-10','LET-3','LET-4','WIN-3','WIN-4','WIN-5','WIN-6','FAS-1','FAS-2','FAS-4','END-2','END-3','END-4','LKT-2','LKT-3','LKT-4','LKT-5','LKT-6','LKT-7','TMN-2','TMN-3','TMN-4','TMN-5','VSF-1','VSF-2','VSF-3','MND-2','MND-3','MND-4','MND-5','GRT-3','GRT-4','GRT-5','GRT-7','VRV-1','VLS-1','VHN-1','VAL-1','VAL-2','VAL-3','VAL-4','VST-1','MAP-1','MAP-2','MAP-3','WEK-4','WEK-5'];
 /* THE WALK EXCUSALS, EARNED BY MEASUREMENT AND PINNED PER CARD ID (#553): a card gets one only if this gate run with it OFF
    (CT_G15_NO_EXCUSE=<ids>, a measurement switch, printed loudly) reds exactly that check for that card, on a screen where the page legitimately
    scrolls or the board legitimately changes size; the run is named in the reason. The lookup is by the card id read out of the caption. */
 const WALK_EXCUSE={
-  NEW:{scroll:'Review before the first game scrolls, as the list of games does (NEW-3 4 over at 375x761 on the card walk of 24 Dec 2026)'},
-  LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 527, LSL-8 571, LSL-9 507 over at 375x761 on the card walk of 24 Dec 2026)'},
-  MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1078, MIS-6 1078 over at 375x761 on the card walk of 24 Dec 2026)'},
-  LIS:{scroll:'the list of your games is longer than a phone and scrolls (LIS-1 1078, LIS-2 818, LIS-3 1669, LIS-4 500, LIS-6 821 over at 375x761 on the card walk of 24 Dec 2026)'},
-  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-2 13316, TRB-3 13316, TRB-4 13316, TRB-9 243 over at 375x761 on the card walk of 24 Dec 2026)'},
-  WIN:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (WIN-1 13316, WIN-2 13316 over at 375x761 on the card walk of 24 Dec 2026)'},
-  FAS:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (FAS-3 13316 over at 375x761 on the card walk of 24 Dec 2026)'},
-  END:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (END-1 13316 over at 375x761 on the card walk of 24 Dec 2026)'},
-  LKT:{scroll:'Puzzles with its journey is longer than a phone and scrolls (LKT-1 1142 over at 375x761 on the card walk of 24 Dec 2026)'},
-  TMN:{scroll:'Puzzles with its journey is longer than a phone and scrolls (TMN-1 1251 over at 375x761 on the card walk of 24 Dec 2026)'},
-  MND:{scroll:'Puzzles with its journey is longer than a phone and scrolls (MND-1 1142 over at 375x761 on the card walk of 24 Dec 2026)'},
-  GRT:{scroll:'the list of twelve games is longer than a phone and scrolls (GRT-2 230, GRT-6 230 over at 375x761 on the card walk of 24 Dec 2026, with the two titles it had then)'}
+  LSL:{scroll:'the list of lessons is longer than a phone and scrolls (LSL-1 527, LSL-8 632, LSL-9 507 over at 375x761 on the card walk of 25 Dec 2026)'},
+  MIS:{scroll:'the list of your games is longer than a phone and scrolls (MIS-1 1078, MIS-6 1078 over at 375x761 on the card walk of 25 Dec 2026)'},
+  LIS:{scroll:'the list of your games is longer than a phone and scrolls (LIS-1 1078, LIS-2 818, LIS-3 1669, LIS-4 500, LIS-6 821 over at 375x761 on the card walk of 25 Dec 2026)'},
+  ICO:{scroll:'Puzzles with its journey is longer than a phone and scrolls (ICO-3 1080 over at 375x761 on the card walk of 25 Dec 2026)'},
+  TRB:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (TRB-2 15304, TRB-3 15304, TRB-4 15304, TRB-9 243 over at 375x761 on the card walk of 25 Dec 2026)'},
+  LET:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (LET-1 15304, LET-2 15304 over at 375x761 on the card walk of 25 Dec 2026)'},
+  WIN:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (WIN-1 15304, WIN-2 15304 over at 375x761 on the card walk of 25 Dec 2026)'},
+  FAS:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (FAS-3 15304 over at 375x761 on the card walk of 25 Dec 2026)'},
+  END:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (END-1 15304 over at 375x761 on the card walk of 25 Dec 2026)'},
+  LKT:{scroll:'Puzzles with its journey is longer than a phone and scrolls (LKT-1 1142 over at 375x761 on the card walk of 25 Dec 2026)'},
+  TMN:{scroll:'Puzzles with its journey is longer than a phone and scrolls (TMN-1 1142 over at 375x761 on the card walk of 25 Dec 2026)'},
+  MND:{scroll:'Puzzles with its journey is longer than a phone and scrolls (MND-1 1142 over at 375x761 on the card walk of 25 Dec 2026)'},
+  GRT:{scroll:'the list of twelve games is longer than a phone and scrolls (GRT-2 172, GRT-6 172 over at 375x761 on the card walk of 25 Dec 2026)'},
+  MAP:{scroll:'the page lies over the list of openings, which is longer than a phone and scrolls (MAP-1 769, MAP-2 769, MAP-3 769, MAP-4 253 over at 375x761 on the card walk of 25 Dec 2026)'},
+  WEK:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (WEK-1 15304, WEK-2 15304, WEK-3 15304 over at 375x761 on the card walk of 25 Dec 2026)'},
+  ONE:{scroll:'the page lies over the list of the games, which is longer than a phone and scrolls (ONE-1 15205, ONE-2 13359, ONE-3 13359 over at 375x761 on the card walk of 25 Dec 2026)'}
 };
 const NO_EXCUSE=(process.env.CT_G15_NO_EXCUSE||'').split(',').map(x=>x.trim()).filter(Boolean);
 const capId=(cap)=>{const m=/\s\d+\/\d+\s\u00b7\s([A-Z][A-Z0-9]*)(?:-\d+)?\s/.exec(String(cap||''));return m?m[1]:null;};   // the caption is '🎬 #553 · 3/5 · AUD · 375x679 ...'
@@ -518,7 +524,7 @@ async function blockHM(){
     L.say(found>0,'HM '+glab+': TC-GL-012 PRECONDITION the hands-on line '+HELD+' is on the gallery to tap, a review open behind it',{found});
     if(!found){await b.close();continue;}
     await card.click();await b.settle(600);
-    await b.tab('Review');await b.settle(1500);
+    await b.tile('Review');await b.settle(1500);   /* the instruction leads to Home, which has no tab bar */
     const st=await b.page.evaluate(()=>{const R=e=>{const q=e.getBoundingClientRect();return {l:+q.left.toFixed(1),t:+q.top.toFixed(1),r:+q.right.toFixed(1),b:+q.bottom.toFixed(1)};};
       const bar=document.querySelector('[data-ct="rec-cap"]'),d=document.querySelector('[data-ct="rec-cap-done"]'),bk=document.querySelector('[data-ct="rec-cap-back"]'),m=document.querySelector('[data-ct="top-menu"]')||[...document.querySelectorAll('button')].filter(x=>(x.innerText||'').trim()==='☰'&&!(bar&&bar.contains(x))).map(x=>({x,q:x.getBoundingClientRect()})).filter(o=>o.q.width>1&&o.q.top<innerHeight/3).sort((u,v)=>v.q.right-u.q.right).map(o=>o.x)[0]||null;   // 730x375 draws the Review ☰ in the side rail, with no data-ct: the top-most-right painted ☰
       const mine=(h)=>!!h&&((d&&d.contains(h))||(bk&&bk.contains(h)));
@@ -893,7 +899,7 @@ L.run(async()=>{
        build adds cannot see the defect that build removes, and would have reported PASS against the old bundle by
        reading null. This way it goes red on any bundle whose readout lacks the line, including #450's. */
     await (await b.galleryClose()).click().catch(()=>{});
-    await b.settle(300);await b.home();
+    await b.settle(600);await b.home();   /* HM14: the menu's button stands where the gallery's cross was, and a second tap at one spot within 350 ms is a double tap: it opens nothing */
     await b.page.locator('button[data-ct="home-menu"]').click();await b.settle(500);
     await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="menu-sheet"] [data-ct="menu-foot"]');if(e&&e.getAttribute('aria-expanded')==='false')e.click();});await b.settle(350);   // #550 jobs/build-menu-one-screen: the Layout readout row sits behind the menu's foot line
     const tog=b.page.locator('button',{hasText:/^Layout readout/}).first();

@@ -93,7 +93,7 @@ L.run(async()=>{
     await b.ctx.setOffline(true);await b.settle(300);
     const t3=await fetchAs('Chess.com username','gatecc2');
     const m3=(t3.match(/[^\n]*You are offline\. Your saved[^\n]*/)||[''])[0];   // #550 ERR-08: the offline notice also starts 'You are offline', so the Review line is matched by its own words
-    L.say(/You are offline\. Your saved games are below/.test(m3),'TC-R222e offline says so, and that saved games stay ("'+m3.slice(0,150)+'")',m3||(t3.match(/[^\n]*(offline|connection)[^\n]*/gi)||[t3.slice(-200)]).slice(0,4));
+    L.say(/(You are offline|Still no connection)\. Your saved games are below/.test(m3||t3)/* the second try in a row says Still (WB12) */,'TC-R222e offline says so, and that saved games stay ("'+(m3||(/[^\n]*Your saved games are below[^\n]*/.exec(t3)||[''])[0]).slice(0,150)+'")',m3||(t3.match(/[^\n]*(offline|connection)[^\n]*/gi)||[t3.slice(-200)]).slice(0,4));
     L.say(b.errs.length===0,'TC-R222 zero app errors (network)',b.errs.slice(0,3));await b.close();
   }
   if(!OFF_ONLY){ // (e) sign-in offline, from the Account sheet on Home

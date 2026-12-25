@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 447e19e..b80d7bc 100644
+index 423a888..06a1140 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25603,3 +25603,3 @@ function AppMain(){
+@@ -27777,3 +27777,3 @@ function AppMain(){
          const _thin=!!(revStream&&revFit.thin);   const _whyRow=_whyPend&&!_whyCorner;   /* #554 item 106: the graph button's place - the bottom row at 364 and up, the box's corner under it */   /* #553 card 74: the toolbar's small-phone form, 32 tall (icons only; the analysis row keeps its words at 32, so the board does not move between the two) */
 -        const _atStart=ply<=0,_atEnd=!review||ply>=review.plies.length;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
 +        const _atStart=false,_atEnd=false;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
-         const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */
+         const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):(landRev&&sideSlim)?'1 1 auto' /* WB6: in the 206 wide column of 568 by 320 three equal buttons cut the word of the last by 3 points; each takes what its words need there (gate 489) */:'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */

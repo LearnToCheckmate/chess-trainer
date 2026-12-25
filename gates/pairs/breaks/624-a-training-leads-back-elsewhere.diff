@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 423a888..4f574ec 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -21026,7 +21026,7 @@
-       R:{w:K.w,t:K.t,l:K.l,may:(r)=>clkMay(games.get(r.k)),spots:((spotS&&spotS.spots)||[]).map(s=>({id:s.id,name:s.name,keys:new Set(s.rows.map(r=>r.k))}))}});};
-   const openWeek=()=>{const D=daysNow(),W=weekOf(Date.now(),weekHad());if(!D.from)D.from=dstr(new Date());if(W.whole)D.seen=weekKey(new Date(W.mon));daysKeep(D);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(false);setWeekOpen(true);};
+@@ -22989,3 +22989,3 @@ function AppMain(){
    const weekIs=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had);return weekReady({now,had,days:daysNow(),some:W.whole&&weekAll().some(g=>!!g&&g.date>=W.mon&&g.date<W.end&&!!myRow(g))});};   // is the last whole week ready, and not opened yet
 -  const weekWay=weekOpen&&!spotsOpen;
 +  const weekWay=false;
    useEffect(()=>{if(harnessDev)window.__ctWeek=openWeek;});   // the page without its door, for the gates
-   const weekDoor=(k)=>{const A=awayPlayRef.current;if(k==='wins'||k==='ends'){const L=k==='wins'?winsAway():levelEndings(),id=k==='wins'?'wins':'endings';return A&&L.length?{t:k==='wins'?'Win them now':'Play them again',say:A.door(L,id),go:()=>A.open(L,id)}:null;}
-     if(k==='fast'){const Q=fastQ();return Q.cards.length?{t:'Practice them slowly',say:fastDoor(Q),go:openFast}:null;}

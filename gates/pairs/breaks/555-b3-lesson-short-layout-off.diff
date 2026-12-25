@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 423a888..83d64b6 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -12259,7 +12259,7 @@
-      lesson keeps the layout it had (the count row is the More sheet's first row there, his rule of 9 Dec): moving the moves line above the board
-      there costs the board 32 of height it does not have, and the finish card (fixed at the foot, 90 tall) would cover its bottom rank - see the
+@@ -22086,3 +22086,3 @@ function AppMain(){
       job's report for the numbers. */
 -  const lessonShort=!wide&&lessonFocus;   /* #550 run-answers a42 (Kunal's board rule) folded the row under the board into the foot row on short upright phones only. #554 item 116 (Q28, his 'This is good', 11:41pm EST Tue 17 Nov 2026): EVERY upright phone now has the Game-review layout - Close top left beside the name, the moves on one line, the explanation, the icon row at the foot and Lesson N of M under it - so the fold is the rule at every height, his 375x761 included. */
 +  const lessonShort=false&&!wide&&lessonFocus;   /* #550 run-answers a42 (Kunal's board rule) folded the row under the board into the foot row on short upright phones only. #554 item 116 (Q28, his 'This is good', 11:41pm EST Tue 17 Nov 2026): EVERY upright phone now has the Game-review layout - Close top left beside the name, the moves on one line, the explanation, the icon row at the foot and Lesson N of M under it - so the fold is the rule at every height, his 375x761 included. */
    const lessonUp=lessonShort&&!lessonCountFold;
-   /* #554 item 116: the demo's foot row is seven icons (Now I'll try it, back, play, forward, flip, analyze, more). Seven 44px buttons, six 6px gaps and
-      8px at each side need 7x44+6x6+16 = 360px; at 320 (and anything under 360) Flip and Analyze go into the More sheet (Flip is already a row there,

@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 423a888..f763e61 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -25604,7 +25604,7 @@ function AppMain(){
-         const _atStart=ply<=0,_atEnd=!review||ply>=review.plies.length;   /* batch 18 RV61 (the audit's A3-05): First and Previous at the start, Next and Last at the last move, and the star in a game with no key moment, are switched off */
-         const cb=(lab,on,w,hot,title,off)=>(<FootBtn onClick={on} dis={off} label={title} hot={hot} wide={wide} thin={_thin} h={landRev?44:undefined} flex={w?('0 0 '+w+'px'):'1 1 0'} minW={0} text={String(lab).length>2}>{lab}</FootBtn>);   /* #549 item (80): the shared footer component, same styles as before */
+@@ -27780,3 +27780,3 @@ function AppMain(){
          const _cntLow=landRev&&sideW<282&&review.plies.length>99;   /* RV86: '16/103' beside four buttons in the column of 250 (667x375) left them 42 wide */
 -        const _count=(<span data-ct="rev-count" style={{flex:'0 0 auto',alignSelf:'center',width:(2*String(review.plies.length).length+1)*(_cntLow?0.95:1)+'ch',letterSpacing:_cntLow?'-.03em':undefined,textAlign:'right',whiteSpace:'nowrap',fontSize:_cntLow?12:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>);   /* sideways only: the move counter at the row's end */
 +        const _count=(<span data-ct="rev-count" style={{flex:'0 0 auto',alignSelf:'center',letterSpacing:_cntLow?'-.03em':undefined,textAlign:'right',whiteSpace:'nowrap',fontSize:_cntLow?12:'clamp(12.5px,2.4vw,13.5px)',color:'rgba(255,255,255,.55)',fontFamily:'monospace',fontWeight:700}}>{ply}/{review.plies.length}</span>);   /* sideways only: the move counter at the row's end */
          const _row1=(
-           <div data-ct="rev-row1" style={{display:'flex',gap:6,alignItems:'stretch'}}>
-             {anaMode?(<>
