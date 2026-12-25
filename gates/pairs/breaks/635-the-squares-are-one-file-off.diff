@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a906bebd..7b2b59d6 100644
+index c8ecfabf..eafb96d9 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -28391,3 +28391,3 @@ function AppMain(){
+@@ -28566,3 +28566,3 @@ function AppMain(){
                const lblBg=_ACTIVE_BOARD&&!(isSel||isLast||isChk||isHint||isBest||isPre||isBox)?'transparent':isLight?TH.light:TH.dark;   // HM29: on a carved board the chip under a letter would show as a patch, so it is there only where something is laid over the square
 -              return(<div key={sq} style={{width:SQ,height:SQ,background:sqFill(isLight?TH.light:TH.dark,rI,cI),position:'relative',display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden',boxShadow:boardDepth?'inset 0 0 0 0.5px rgba(0,0,0,.13), inset 0 2px 3px rgba(255,255,255,.13), inset 0 -3px 6px rgba(0,0,0,.2)':'none',touchAction:'none'}}>
 +              return(<div key={sq} style={{width:SQ,height:SQ,background:sqFill(isLight?TH.light:TH.dark,rI,(cI+1)%8),position:'relative',display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden',boxShadow:boardDepth?'inset 0 0 0 0.5px rgba(0,0,0,.13), inset 0 2px 3px rgba(255,255,255,.13), inset 0 -3px 6px rgba(0,0,0,.2)':'none',touchAction:'none'}}>

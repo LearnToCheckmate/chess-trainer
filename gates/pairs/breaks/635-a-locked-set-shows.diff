@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index a906bebd..e2a91c43 100644
+index c8ecfabf..c6ab2cea 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13808,3 +13808,3 @@ function AppMain(){
+@@ -13925,3 +13925,3 @@ function AppMain(){
    /* HM29: THE LOCK OF A CARVED SET is the one of the styles above (skEff): from his Pro of this moment. A board or men that he has no Pro for are drawn as the look a new player sees, whoever put them into the store. */
 -  const csetFree=(k)=>{const c=csetOf(k);return !!c&&(!c.pro||isPro);};
 +  const csetFree=(k)=>{const c=csetOf(k);return !!c;};
