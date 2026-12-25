@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index bcedcc18..537eedea 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -24703,3 +24703,3 @@ function AppMain(){
+           <div data-ct="look-sets" data-compact={_lkN?'1':undefined} style={{...(look2?{gridColumn:2}:null),display:'grid',gridTemplateColumns:'repeat('+(_lkN||_lkCols(Object.values(CSETS).map(c=>c.name),4,6)===4?4:2)+',1fr)',gap:_lkN?4:6}}>
+-            {Object.keys(CSETS).map((k,i)=>{const c=CSETS[k],lock=!csetFree(k),on=lkSet===k,tried=lookTry===k;return(<button key={k} data-ct={'look-set-'+k} onClick={()=>{if(lock){setLookTry(k);return;}setLookTry(null);setTheme(THEMES.findIndex(t=>t.set===k));setPieceSet(k);}} title={c.name} aria-label={c.name+(lock?', comes with Pro':'')} aria-pressed={on} className={_lkS?'ct-hit44':undefined} style={{...chip(on),position:'relative',...(tried?{border:'1.5px solid #f0d48a'}:null)}}>
++            {Object.keys(CSETS).map((k,i)=>{const c=CSETS[k],lock=!csetFree(k),on=lkSet===k,tried=lookTry===k;return(<button key={k} data-ct={'look-set-'+k} onClick={()=>{if(lock)setLookTry(k);else setLookTry(null);setTheme(THEMES.findIndex(t=>t.set===k));setPieceSet(k);}} title={c.name} aria-label={c.name+(lock?', comes with Pro':'')} aria-pressed={on} className={_lkS?'ct-hit44':undefined} style={{...chip(on),position:'relative',...(tried?{border:'1.5px solid #f0d48a'}:null)}}>
+               <span style={{width:lkSg,height:lkSg,borderRadius:8,overflow:'hidden',boxShadow:'inset 0 0 0 1px rgba(0,0,0,.35)',background:'url("'+CSET_CHIPS+'") '+(i*100/3)+'% 0 / 400% 100% no-repeat '+THEMES.find(t=>t.set===k).light}}/>

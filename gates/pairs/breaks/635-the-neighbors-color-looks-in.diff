@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index bcedcc18..88a96689 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -141,3 +141,3 @@ function useCsetFiles(need){const key=need.join(' '),all=()=>need.every(f=>_csIn
+ let _ACTIVE_BOARD=null;   // the file of the carved board that is on, or null
+-const SQ_PIC=(()=>{const e=1/80,z=8/(1-2*e),pc=(x)=>(x*100).toFixed(4)+'%';return {z:pc(z),at:[0,1,2,3,4,5,6,7].map(k=>pc((k+e)/8*z/(z-1)))};})();
++const SQ_PIC=(()=>{const e=-1/80,z=8/(1-2*e),pc=(x)=>(x*100).toFixed(4)+'%';return {z:pc(z),at:[0,1,2,3,4,5,6,7].map(k=>pc((k+e)/8*z/(z-1)))};})();
+ const sqFill=(col,r,c,pic)=>{const u=pic===undefined?_ACTIVE_BOARD:pic;return u?'url("'+u+'") '+SQ_PIC.at[c]+' '+SQ_PIC.at[r]+' / '+SQ_PIC.z+' '+SQ_PIC.z+' no-repeat '+col:col;};
