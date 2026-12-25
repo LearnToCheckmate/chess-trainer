@@ -89,6 +89,9 @@ const PLACES=[
   {k:'a lesson',short:1,go:async b=>{await D.states['demo-m4'](b);await b.settle(700);},screen:/screen=Lesson(?!,)/,has:[/lesson=[A-Z]/,/phase=demo/,/step=4/,/said=\S/,/number=\d|number=Lesson \d/],board:true},
   {k:'a puzzle',go:async b=>{await Z.states['train'](b);await b.settle(700);},screen:/screen=Puzzle(?!s)/,has:[/number=g0 \(/,/said=\S/],board:true},
   {k:'a game against the computer',short:1,go:async b=>{await P.states['cpu-reply'](b);await b.settle(900);},screen:/screen=Game, against the computer/,has:[/move=1\u2026 \S+/,/moves=e4 \S+$/],board:true},
+  /* a drill is named as its page is titled (batch 18 B60, the red of gate 559): Brilliant moves, a trouble spot and Look twice all stood in a note as the mistakes drill */
+  {k:'Brilliant moves',short:1,store:()=>({ct_mybrilliancies:[{fen:'6k1/5ppp/8/3q3R/8/8/5PPP/3R2K1 w - - 0 1',uci:'d1d5',label:'Brilliant',ts:1791000000000,last:null,why:'The rook takes the queen.',no:21}],ct_bril_reset_v1:'1',ct_bril_lib:'0'}),
+    go:async b=>{await b.tile('Review');await b.settle(900);await b.tapText(/can you spot them again\?/,{wait:900});await b.settle(700);},screen:/screen=Brilliant moves(?!,)/,has:[/said=\S/],board:true},
   /* DR22's page over the list has a board of its own; its door is the harness's, so it is opened as his account */
   {k:'your openings',short:1,dev:true,store:()=>M.STORE(),go:async b=>{await until(b,()=>!!window.__ctSpots&&!!window.__ctGmap,8000);await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots"]').waitFor({state:'visible',timeout:9000});await b.settle(700);
     await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6','Nf3','g6']));await b.page.locator('[data-ct="gmap-move"]').first().waitFor({state:'visible',timeout:9000});await b.settle(1500);},screen:/screen=Your openings/,has:[/move=2\u2026 g6/,/moves=d4 Nf6 Nf3 g6$/],board:true},

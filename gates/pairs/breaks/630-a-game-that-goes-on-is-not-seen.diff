@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..a30e4e9 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -22206,3 +22206,3 @@ function AppMain(){
+   const rivalPlays=(id)=>{const on=(g,me)=>!!g&&!g.result&&g.status==='active'&&!!g.w&&!!g.b&&rivalId('here',(me==='w'?g.b:g.w).name)===id;
+-    return !!id&&(on(onlineGame,myColor)||(!!cloudUser&&(myGames||[]).some(g=>on(g,g&&g.w&&g.w.uid===cloudUser.uid?'w':'b')))||(liveGames||[]).some(g=>rivalLive(g)===id));};
++    return false&&(on(onlineGame,myColor)||(!!cloudUser&&(myGames||[]).some(g=>on(g,g&&g.w&&g.w.uid===cloudUser.uid?'w':'b')))||(liveGames||[]).some(g=>rivalLive(g)===id));};
+   const rivalAsks=(id)=>!!cloudUser&&/^here:/.test(id||'')&&myGames===null&&!myGamesBad&&netOn&&!rivalPlays(id);   // a game by days may be going on that this phone has not opened: until his account has said so, or that there is none, the last card is not there

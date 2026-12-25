@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -15881,7 +15881,7 @@
+@@ -16269,7 +16269,7 @@
    /* #554 batch 15 item 2 (jobs/short-upright-boards-sized-to-height-2026-11-12, reopened; decisions/the-board-is-as-big-as-the-screen-allows-on-every-
-      screen-2026-11-11): PASS & PLAY TAKES THE SAME ORDER, and (batch 17 ON1) an online game, but for the last of the four (its move list has no Moves button to open a sheet from). They measured
+      screen-2026-11-11): PASS & PLAY TAKES THE SAME ORDER, and (batch 17 ON1) an online game, which puts its list behind the button last of all (_onBare). They measured
       their way through the steps, one a pass, and what was shaved off the board on the way stayed: 256 of 360 at 360x512 (WB6). Now every step is counted, as the computer's. */
 -  const playUpPP=mode==='play'&&(opponent==='human'||_onUp)&&!wide&&!_psLay&&(vp.w<600||padSmall);
 +  const playUpPP=mode==='play'&&(_onUp)&&!wide&&!_psLay&&(vp.w<600||padSmall);

@@ -1,0 +1,68 @@
+{
+ "job": "you-and-one-opponent-2026-12-24",
+ "about": "RV88 (#557, batch 18 B55; his yes to the picture on question 328, 24 Dec 2026). The page You and one opponent says how his games with somebody he has met three times or more go: the score, each color, what they play against him and where those games turn. Gate 630 reads the app's own functions in Node over 40 made-up games with five people, whose figures are written by hand (gates/drive/rival-games.js), and on the screen at 375x761 with his insets, 320x568, 667x375 and 820x1180 it walks the four doors (the list, More in a review, a friend, the three dots in a game), the page, its button and the way back, a game with them that is going on, and the reading by the phone's engine. NOT covered: his own games, which are not in the repository (node gates/trouble-spots.js <his games>.pgn --rival prints the page and no name), and a game he plays at Chess.com or Lichess, of which the app knows nothing while it goes on. These pairs run the node half and the parts the breaks are about at his size alone (env); the suite runs the gate whole.",
+ "gate": "gates/regress/630-you-and-one-opponent.js",
+ "checks": ["^TC-RV88[a-z] "],
+ "build": "auto",
+ "env": {"CT_G630_PARTS": "node,m,p,r", "CT_G630_GEOS": "kunal761"},
+ "situations": [
+  {"name": "whom he met", "match": "^TC-RV88c "},
+  {"name": "the page by hand", "match": "^TC-RV88b "},
+  {"name": "few games say little", "match": "^TC-RV88e "},
+  {"name": "nothing before it is read", "match": "^TC-RV88h "},
+  {"name": "no reading in a game", "match": "^TC-RV88i "},
+  {"name": "the door in the list", "match": "^TC-RV88m kunal761 "},
+  {"name": "the button and back", "match": "^TC-RV88p kunal761 "},
+  {"name": "in a game with them", "match": "^TC-RV88r kunal761 "}
+ ],
+ "breaks": [
+  {
+   "name": "capital-letters-make-two",
+   "patch": "breaks/630-capital-letters-make-two.diff",
+   "why": "a name written with capitals is another player, so his 26 games with one person are two pages of 20 and 6",
+   "mustFailIn": ["whom he met", "the page by hand"]
+  },
+  {
+   "name": "three-games-are-enough",
+   "patch": "breaks/630-three-games-are-enough.diff",
+   "why": "where it turns is said from three games on, so one bad evening names an opening",
+   "mustFailIn": ["few games say little"]
+  },
+  {
+   "name": "said-before-it-is-read",
+   "patch": "breaks/630-said-before-it-is-read.diff",
+   "why": "the last card speaks after the first game that was read and changes its mind under his eyes",
+   "mustFailIn": ["nothing before it is read"]
+  },
+  {
+   "name": "the-engine-speaks-in-a-game",
+   "patch": "breaks/630-the-engine-speaks-in-a-game.diff",
+   "why": "with readings at hand the page says where those games turn also while he plays them",
+   "mustFailIn": ["no reading in a game"]
+  },
+  {
+   "name": "a-game-that-goes-on-is-not-seen",
+   "patch": "breaks/630-a-game-that-goes-on-is-not-seen.diff",
+   "why": "the app does not know that he is playing them: the page has its last card with the button, and the engine reads for it in the middle of the game",
+   "mustFailIn": ["in a game with them"]
+  },
+  {
+   "name": "the-door-has-its-own-line",
+   "patch": "breaks/630-the-door-has-its-own-line.diff",
+   "why": "the number of games always stands in a line of its own, so the list grows a line for every such game",
+   "mustFailIn": ["the door in the list"]
+  },
+  {
+   "name": "the-door-is-as-small-as-it-looks",
+   "patch": "breaks/630-the-door-is-as-small-as-it-looks.diff",
+   "why": "a finger has the 24 points that are drawn and not 44, and beside them it opens the review",
+   "mustFailIn": ["the door in the list"]
+  },
+  {
+   "name": "the-practice-leads-to-the-list",
+   "patch": "breaks/630-the-practice-leads-to-the-list.diff",
+   "why": "the page is forgotten when its button opens the practice, so Back leads to the list and not to the page",
+   "mustFailIn": ["the button and back"]
+  }
+ ]
+}

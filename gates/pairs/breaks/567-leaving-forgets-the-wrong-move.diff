@@ -1,12 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index dcf115b..c6a20c4 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -20631,7 +20631,7 @@
-   const spotSet=(id)=>{const K=spotKept(),P=K.p[id],of=(a)=>a.map(f=>K.c[f]).filter(Boolean);return P?{made:P.made,cards:of(P.cards),back:of(P.back)}:null;};
-   const spotsDue=(id)=>{const P=spotSet(id),Q=P&&spotQueue(P,spotWork().s[id],Date.now());return Q&&Q.k==='due'?Q.cards.length:0;};   // DR14: how many positions of the spot are back today
-   const startSpot=(id)=>{const s=((spotS&&spotS.spots)||[]).find(x=>x.id===id),P=spotSet(id);if(!s||!P)return;const Q=spotQueue(P,spotWork().s[id],Date.now()),q=Q.cards.map((c,i)=>({c,done:Q.done[i]})).filter(x=>spotWalk(x.c));if(!q.length)return;
+@@ -22080,3 +22080,3 @@ function AppMain(){
+   const startSpot=(id,was)=>{const s=was/* RV88 has found it itself */||((spotS&&spotS.spots)||[]).find(x=>x.id===id),P=spotSet(id);if(!s||!P)return;const Q=spotQueue(P,spotWork().s[id],Date.now()),q=Q.cards.map((c,i)=>({c,done:Q.done[i]})).filter(x=>spotWalk(x.c));if(!q.length)return;
 -    spotRunRef.current={id,k:Q.k};if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};drillPlayRef.current=q.map((_,i)=>i);
 +    spotRunRef.current={id,k:Q.k};spotMissRef.current=new Set();if(Q.k==='again')spotAgain();drillKindRef.current='spot';drillSolvedRef.current={};drillPlayRef.current=q.map((_,i)=>i);
      mistakeQueueRef.current=q.map(({c})=>({...c,fen:spotFen(c.fen),pos4:c.fen,no:Math.floor(c.at[0][1]/2)+1,spot:{id,name:s.name}}));q.forEach((x,i)=>{if(x.done)drillSolvedRef.current[i]={uci:x.c.uci,msg:null};});
-     setDrillTypeN(null);setDrillType(null);setMistakeMode(true);setHomeScreen(false);setMode('puzzle');pzKeyOn('');drillGo(Math.max(0,q.findIndex(x=>!x.done)));};
-   const spotAgain=()=>{const R=spotRunRef.current,P=R&&spotKept().p[R.id];if(P)P.cards.forEach(f=>spotMissRef.current.delete(f));if(P&&R.k!=='due'){P.made=Date.now();spotSave(spotKept());}};   // all of them once more; the ones whose day has come are no set of their own
