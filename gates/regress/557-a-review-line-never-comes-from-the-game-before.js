@@ -82,7 +82,7 @@ const ifMoves=(s)=>{const out=[];const re=new RegExp('\\bIf '+NUM+'([KQRBN]?[a-h
 // B's sentence read four times over nine seconds: no line of A in it, no 'If' move that cannot be played there, and it is B's (its move line says ply 16 of 16)
 async function readB(b,T,how){const reads=[];for(const wait of [300,1200,2500,5000]){await b.settle(wait);const r=await say(b);reads.push({at:r.t,why:r.why,more:r.more,ply:r.ply,plies:r.plies,move:r.move});}
   const z=reads[reads.length-1],span=reads.length?reads[reads.length-1].at-reads[0].at:0;const all=(r)=>String(r.why||'')+' '+String(r.more||'');
-  L.say(reads.every(r=>r.ply===AT&&r.plies===RB.plies.length&&!!r.why)&&/\b(Great|Brilliant)\b/.test(z.move||'')&&span>=8000,T+'DENOMINATOR '+how+', B\'s move '+AT+' is on the board ('+(z.move||'').slice(0,40)+'), it has a sentence, and it is read four times over '+Math.round(span/100)/10+' s',reads.map(r=>[r.ply,r.plies,(r.why||'').slice(0,50)]));
+  L.say(reads.every(r=>r.ply===AT&&r.plies===RB.plies.length&&!!r.why)&&/(Great|Brilliant)(?![a-z])/.test(z.move||'')/* the count stands right behind the word: Great16/16 */&&span>=8000,T+'DENOMINATOR '+how+', B\'s move '+AT+' is on the board ('+(z.move||'').slice(0,40)+'), it has a sentence, and it is read four times over '+Math.round(span/100)/10+' s',reads.map(r=>[r.ply,r.plies,(r.why||'').slice(0,50)]));
   const stale=reads.filter(r=>hasLineOfA(all(r))),wrong=reads.map(r=>ifMoves(all(r)).filter(x=>!B_LEGAL.has(x))).filter(x=>x.length);
   L.say(reads.length===4&&!stale.length&&!wrong.length,T+how+', B\'s sentence carries no line of A (\'If '+A_TAKER+'\') and names no move after \'If\' that cannot be played there, at once and nine seconds on: "'+(z.why||'')+'"',{stale:stale.map(r=>r.why),wrong});
   return reads;}

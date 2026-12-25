@@ -41,6 +41,7 @@ const store=(lines)=>{const pvU=Array.from({length:sans.length+1},()=>null);if(l
     ct_evalcache:{[key(sans)]:{...G.cache,...(lines?{pvU}:{}),at:Date.now()}},ct_mybrilliancies:[],ct_bril_rule:'2',ct_missed_bril:'1'};};
 const occ=(g)=>g.board.flat().map(p=>p?'x':'.').join('');
 const states=(()=>{let g=res.positions[AT-1];const o=[occ(g)];for(const u of PRE.slice(0,5)){g=E.makeMove(g,E.uciToMove(g,u));o.push(occ(g));}return o;})();
+const SUMM=()=>({snd:window.__snd,sum:[...document.querySelectorAll('[data-ct="rev-summary"]')].some(e=>e.getBoundingClientRect().width>1)});   // on the summary there is no board to read
 const COUNT=()=>{window.__snd=0;for(const k of ['OscillatorNode','AudioBufferSourceNode'])try{const p=window[k].prototype,o=p.start;p.start=function(){window.__snd++;return o.apply(this,arguments);};}catch(e){}window.__go=0;window.__any=0;const pm=Worker.prototype.postMessage;Worker.prototype.postMessage=function(m,...a){if(typeof m==='string'&&/^go\b/.test(m)){window.__any++;if(/^go (?:nodes|movetime) /.test(m))window.__go++;}return pm.call(this,m,...a);};};
 // one reading of the screen: the board's men (his way up), what stands over it, the best move's arrow
 const READ=()=>{const g=[...document.querySelectorAll('div')].filter(d=>/repeat\(8,/.test(d.style.gridTemplateColumns||'')&&getComputedStyle(d).visibility!=='hidden').sort((a,c)=>c.getBoundingClientRect().width-a.getBoundingClientRect().width)[0];if(!g)return null;
@@ -61,8 +62,9 @@ L.run(async()=>{
       const m0=await rd(),chip=b.page.locator('button[aria-label^="A brilliant move was here: "]').first();const there=await chip.isVisible().catch(()=>false);
       L.say(there&&m0.occ===occ(res.positions[AT])&&m0.green===0&&still>=1500,P+'TC-RV76 DENOMINATOR 23.bxc6 is on the board, Show me is offered, no arrow of the best move is there and the engine is still',{there,green:m0.green,still});
       if(!there){await b.close();continue;}
-      await chip.click();const t0=m0.t,seen=[];let end=null;
+      const tap1=chip.click(),t0=m0.t,seen=[];let end=null;   // the board is read from before the tap on: on a loaded machine the tap's call can return when the line's first position has gone
       for(let k=0;k<700;k++){const m=await rd();if(!seen.length||seen[seen.length-1].occ!==m.occ||m.over.length||m.green)seen.push(m);const played=seen.filter(x=>x.occ===states[5]).length>=2||seen.length>9;if(played&&m.occ===m0.occ){if(end===null)end=m.t;if(m.t-end>1200)break;}else end=null;await b.page.waitForTimeout(40);}
+      await tap1;
       const z=await rd();if(process.env.CT_G540_SHOT&&!old)await b.shot(process.env.CT_G540_SHOT+'-'+cn+'-after-the-line');
       const first=seen.find(x=>x.occ===states[1]);const order=[];for(const x of seen)if(states.includes(x.occ)&&order[order.length-1]!==x.occ)order.push(x.occ);const want=states.filter((s,i)=>i===0||s!==states[i-1]),twice=want.concat(want);
       if(!old){
@@ -83,10 +85,10 @@ L.run(async()=>{
           L.say(g0.green===0&&g1.occ===g0.occ&&g1.green>0&&g1.eng==='1'&&+g2.ply===at[1]&&g2.green===0&&g2.eng==='0'&&+g3.ply===at[0]&&g3.green===0&&g3.eng==='0'&&!g3.row,P+'TC-RV76g Best at half move '+at[0]+': its arrow and the engine\'s line stand on that move ('+g1.green+', '+g1.eng+'); at '+at[1]+', which has a better move too, there is neither ('+g2.green+', '+g2.eng+'), nor back at '+at[0]+' ('+g3.green+', '+g3.eng+')',{at,g1:[g1.green,g1.eng],g2:[g2.green,g2.eng],g3:[g3.green,g3.eng,g3.row]});
           // Auto-play, then Back; and a Brilliant's sound
           await R.goPly(b,10);await b.settle(200);await b.tapCt('rev-more',400);await b.tapText(/^Play$/,{wait:0});let i0=await rd();for(let t=0;t<6000&&!(+i0.ply>=11);t+=150){await b.page.waitForTimeout(150);i0=await rd();}
-          await b.tapCt('rev-back',250);const i1=await rd();await b.page.waitForTimeout(3300);const i2=await rd();
-          L.say(+i0.ply>=11&&i1.sum&&i2.sum&&i2.ply===i1.ply&&i2.snd===i1.snd,P+'TC-RV76i Auto-play had come to half move '+i0.ply+' when he went Back: 3.3 s later, behind the summary, it is at '+i2.ply+' (it was at '+i1.ply+') and '+(i2.snd-i1.snd)+' sounds were made',{ply:[i0.ply,i1.ply,i2.ply],snd:[i1.snd,i2.snd]});
+          await b.tapCt('rev-back',250);const i1=await b.page.evaluate(SUMM);await b.page.waitForTimeout(3300);const i2=await b.page.evaluate(SUMM);await R.startReview(b);const i3=await rd();
+          L.say(+i0.ply>=11&&i1.sum&&i2.sum&&+i3.ply<=+i0.ply+1&&i2.snd===i1.snd,P+'TC-RV76i Auto-play had come to half move '+i0.ply+' when he went Back: 3.5 s on the summary, '+(i2.snd-i1.snd)+' sounds were made, and Start review opens at '+i3.ply,{ply:[i0.ply,i3.ply],snd:[i1.snd,i2.snd]});
           await R.startReview(b);const br=await b.page.evaluate(()=>window.__ctReview.analysis.findIndex(a=>a.cls&&a.cls.label==='Brilliant')+1);await R.goPly(b,br-1);await b.settle(300);const j0=await rd();await step('Next',1);await b.settle(700);const j1=await rd();
-          await b.tapCt('rev-back',400);const how=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('[data-ct="sum-chip"]')].find(x=>x.getBoundingClientRect().width>1&&/Sharpen/.test(x.textContent||''));if(c)c.click();return c?(c.innerText||'').replace(/\s+/g,' ').trim():'';});await b.settle(600);await b.tab('Review');await b.settle(900);const j2=await rd();
+          await b.tapCt('rev-back',400);const how=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('[data-ct="sum-chip"]')].find(x=>x.getBoundingClientRect().width>1&&/Sharpen/.test(x.textContent||''));if(c)c.click();return c?(c.innerText||'').replace(/\s+/g,' ').trim():'';});await b.settle(600);await b.tab('Review');await b.settle(900);const j2=await b.page.evaluate(SUMM);
           L.say(br>1&&+j1.ply===br&&j1.snd>j0.snd&&!!how&&j2.sum&&j2.snd===j1.snd,P+'TC-RV76j the Brilliant at half move '+br+' is heard as it comes on the board ('+(j1.snd-j0.snd)+' sounds), and '+(j2.snd-j1.snd)+' more come when he goes to Puzzles by the summary\'s "'+how+'" and back to Review',{br,snd:[j0.snd,j1.snd,j2.snd],sum:j2.sum});
           if(cn==='kunal761'){await R.startReview(b);await R.goPly(b,10);await b.tapCt('rev-fab',500);await b.move('a2','a3',300);const k0=await rd();await b.tapCt('rev-more',400);await b.tapCt('rev-play-from-here',600);await b.tapCt('setup-start',700);await b.move('h6','h5',900);const k1=await rd();
             await b.home();await b.settle(300);await b.tile('Review');await b.settle(500);const k2=await rd();
