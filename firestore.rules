@@ -233,7 +233,7 @@ service cloud.firestore {
         && pairedInQueue(request.resource.data)
         && (!('invite' in request.resource.data)
             || (request.resource.data.invite is string && request.resource.data.invite.size() > 0 && (isTour(request.resource.data) || !apart(me(), request.resource.data.invite))));
-      allow update: if (isJoin() || joinsTour() || isPlayerUpdate()) && kindsOk(changed());
+      allow update: if (isPlayerUpdate() || isJoin() || joinsTour()) && kindsOk(changed());   // the players' own writes first: they are the many, and the service counts what it has to work out
       // delete: a player may delete a game nobody has moved in (an unanswered invite; a Quick match pairing that lost its race)
       // PL19: a tournament's game only while it waits: once both are in it, it ends with a result
       allow delete: if isPlayerOf(resource.data)

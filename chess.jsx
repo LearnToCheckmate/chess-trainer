@@ -1699,7 +1699,8 @@ function useTour(user,netOn,ARef){
   const keepIn=(id)=>{const o=id?{id,uid}:null;try{if(o)localStorage.setItem(TOUR_IN_K,JSON.stringify(o));else localStorage.removeItem(TOUR_IN_K);}catch(e){}setTourIn(o);};
   // is the server's half there? Asked each time the page opens, until it was there once
   useEffect(()=>{const c=C();if(!tourOpen||!uid||!netOn||tourHas===true||!c||!c.tourHas)return;let on=true;setTourHas(null);netWait(c.tourHas()).then(y=>{if(on)setTourHas(!!y);},()=>{if(on)setTourHas('No answer yet. Check your connection, then open this page again.');});return ()=>{on=false;};},[tourOpen,uid,netOn]);
-  useEffect(()=>{const c=C();if(!tourOpen||tourHas!==true||!uid||!c||!c.tourList||tourView!=='list')return;return c.tourList(l=>setTours(l&&Array.isArray(l.mine)&&Array.isArray(l.open)?l:{mine:[],open:[]}));},[tourOpen,tourHas,uid,tourView]);
+  useEffect(()=>{const c=C();if(!tourOpen||tourHas!==true||!uid||!c||!c.tourList||tourView!=='list')return;const un=c.tourList(l=>setTours(l&&Array.isArray(l.mine)&&Array.isArray(l.open)?l:{mine:[],open:[]}));return ()=>{try{un&&un();}catch(e){}};},[tourOpen,tourHas,uid,tourView]);
+  useEffect(()=>{if(!uid)setTourOpen(false);},[uid]);   // signed out with the page up: only signed-in players see it
   // the hands: one for the tournament he is in, one for the one he looks at
   useEffect(()=>{const c=C(),h=hands.current,want=uid&&c&&c.tourWatch?[inId,tourHas===true?look:null].filter(Boolean):[];Object.keys(h).forEach(id=>{if(want.indexOf(id)<0||h[id].uid!==uid){h[id].stop();delete h[id];}});
     want.forEach(id=>{if(!h[id]){h[id]=tourHand(c,id,uid,{on:()=>draw(n=>n+1)});h[id].uid=uid;}});},[uid,inId,look,tourHas]);
@@ -1723,13 +1724,13 @@ function useTour(user,netOn,ARef){
     setTourBusy(false);};
   useEffect(()=>{const d=drafts.current;if(!d||(tourOpen&&tourView==='create'))return;drafts.current=null;const c=C();if(d.late&&c&&c.tourLeave)try{c.tourLeave(d.id).catch(()=>{});}catch(e){}},[tourOpen,tourView]);
   const join=()=>{const t=rec,b=ARef.current.blocks||{};if(!t)return;if(inId&&inId!==t.id){setTourMsg('You are in another tournament. Leave it first.');return;}const x=t.players.find(p=>b[p.uid]);if(x){setTourMsg('You blocked '+(x.name||'a player')+', who is in it. You can unblock them under Friends.');return;}
-    return doing(c=>c.tourJoin(t.id),e=>e&&e.message==='full'?'This tournament is full.':e&&e.message==='started'?'It has started already.':'You cannot join this tournament.');};
+    return doing(c=>c.tourJoin(t.id),e=>({full:'This tournament is full.',started:'It has started already.',gone:'This tournament is not there any more.'})[e&&e.message]||'You cannot join this tournament.');};
   const start=()=>rec&&doing(c=>c.tourStart(rec.id),'Could not start it. Try again.');
   const leave=async()=>{const t=rec,c=C();setTourAsk(null);if(!t||!c)return;const m=t.status==='live'?tourMe(t,uid,H.g):null;
     await doing(async()=>{if(!m)return c.tourLeave(t.id);let v=null;if(m.is==='on')v=await ARef.current.resign(t.id+'-'+tourKey(m.p),m.white);else if(m.is==='done')v=H.g&&H.g.result;else if(m.is==='wait')await c.tourLeft(t.id+'-'+tourKey(m.p));
       return c.tourWrite(t.id,x=>tourStep(x,v?{key:tourKey(m.p),v,out:m.at}:{out:m.at}));},'Could not leave it. Try again.');if(t.status!=='live')go('list');};
   const play=()=>{const t=rec;if(!t)return;const m=tourMe(t,uid,H.g),k=t.id+'-'+(m.p?tourKey(m.p):'');if(m.is==='on'){ARef.current.enter(k,m.white?'w':'b',true);return;}if(!m.p)return;
-    return doing(c=>c.tourPlay(t,m.p,m.white,ARef.current.rating()),e=>e&&e.message==='full'?'Your game is running on another device.':'Could not open the game. Try again.');};
+    return doing(c=>c.tourPlay(t,m.p,m.white,ARef.current.rating()),e=>{const c=(e&&(e.code||e.message))||'';return c==='permission-denied'?'This game cannot be started any more.':c==='ct/full'?'Your game is running on another device.':'Could not open the game. Try again.';});};
   const hide=(id)=>{const a=tourHide.filter(x=>x!==id).concat(id).slice(-200);setTourHide(a);try{localStorage.setItem(TOUR_HIDE_K,JSON.stringify(a));}catch(e){}go('list');};
   // a round has opened and he is somewhere else in the app
   const call=mineNow&&(mineNow.is==='play'||mineNow.is==='called')&&!(tourOpen&&tourSel===inId)&&tourLater!==inId+':'+B.t.round&&B.now()<B.t.roundAt+TOUR_COME_MS?{t:B.t,m:mineNow,left:B.t.roundAt+TOUR_COME_MS-B.now(),later:()=>setTourLater(inId+':'+B.t.round)}:null;
