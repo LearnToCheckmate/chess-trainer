@@ -4,7 +4,7 @@
 // tablet both ways). Block G has five of them and four of Safari's and the store's (A.START). Blocks B and O run on one (360x672).
 // THE ENGINE BRANCH, STATED RATHER THAN DEFAULTED: every launch passes ct_pool 2, so the app runs its POOLED Stockfish path; the single-worker and built-in fallbacks are not run here.
 // The lines read boxes and which screen is in front, not what the engine says.
-// gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js - EVERY SCREEN FITS THE COMMON ANDROID PHONES, AND BACK WORKS. Story US-R328, cases TC-WB6a to TC-WB6p.
+// gates/regress/515-every-screen-fits-common-android-phones-and-back-works.js - EVERY SCREEN FITS THE COMMON ANDROID PHONES, AND BACK WORKS. Story US-R328, cases TC-WB6a to TC-WB6t.
 //
 // WHY [batch 18 WB6; jobs/every-screen-fits-common-android-phones-and-back-works-2026-12-23]. His order of 19 Dec 2026 (question 217): the website, then Google Play. On an Android phone the
 // app's page is what Chrome leaves: 512 of 640, and 280 when a small phone is held sideways. Found first, on the tree before: held sideways a game's button row was cut to 24 of its 44, Puzzles'
@@ -30,7 +30,7 @@
 //  reload is Home and Back does not open it again   TC-WB6m zero app errors
 // KNOW ITS LIMIT: Chromium at the page sizes, not a phone; Android's own Back is the browser's history step here (gate 471 says what is owed on a real one).
 // THE BLOCKS RUN BESIDE EACH OTHER, three browsers at a time (CT_G515_LANES): one after the other they took over fifteen minutes. Every line names its screen, so the order of the lines means nothing.
-// A picture is kept of a page with something wrong on it; CT_G515_SHOTS=1 keeps one of every page.
+// A picture is kept of a page with something wrong on it; CT_G515_SHOTS=1 keeps one of every page. What STAY, LIMIT and MEANT let pass is said at the end of a run, and an entry that nothing needed is said too.
 // CT_G515_BLOCKS=<W,B,F,O,G>, CT_G515_ONLY=<regular expression on a screen or sheet> and CT_G515_PAGES=<regular expression on a page> narrow the run (a scoped run is never the whole gate).
 const L=require('../lib');const A=require('../drive/android'),BK=require('../drive/back');
 const BLOCKS=(process.env.CT_G515_BLOCKS||'W,B,F,O,G').split(','),re=(v)=>process.env[v]?new RegExp(process.env[v]):null,ONLY=re('CT_G515_ONLY'),RPAGE=re('CT_G515_PAGES');
@@ -105,4 +105,4 @@ async function address(){
 // the longest first, then the screens of the walk until none is left
 const JOBS=[];if(BLOCKS.includes('B'))for(const set of BK.SETS)JOBS.push(()=>back(set));if(BLOCKS.includes('O'))JOBS.push(address);if(BLOCKS.includes('F'))JOBS.push(fold);
 async function lane(id){const safe=async(f)=>{try{await f();}catch(e){L.say(false,'lane '+id+' threw: '+(e&&e.stack?e.stack.split('\n').slice(0,3).join(' | '):e));}};for(let f;(f=JOBS.shift());)await safe(f);await safe(()=>started(id));await safe(()=>walk(id));}
-L.run(async()=>{await Promise.all(Array.from({length:LANES},(_,i)=>lane(i+1)));},'515-every-screen-fits-common-android-phones-and-back-works');
+L.run(async()=>{await Promise.all(Array.from({length:LANES},(_,i)=>lane(i+1)));if(BLOCKS.includes('W')||BLOCKS.includes('G'))for(const u of A.uses())L.note('named: '+u);},'515-every-screen-fits-common-android-phones-and-back-works');

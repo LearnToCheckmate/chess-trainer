@@ -75,10 +75,13 @@ const READ=()=>{
   const scr=[];for(const e of document.querySelectorAll('#root,.ctside')){const dy=e.scrollHeight-e.clientHeight,o=getComputedStyle(e).overflowY;if(dy>1&&/auto|scroll/.test(o)&&vis(e))scr.push((e.id==='root'?'the page':'the column beside the board')+' '+dy);}
   return {vw:innerWidth,vh:innerHeight,n:c.n,small:c.small,under:[...new Set(under)],behind:[...new Set(behind)],board:bd?{x:r1(bd.left),y:r1(bd.top),w:r1(bd.width),h:r1(bd.height)}:null,scr};};
 async function read(b){const m=await b.page.evaluate(READ);m.found=(await b.page.evaluate(LAY.MEASURE)).findings.filter(f=>f.kind!=='board'&&f.kind!=='card').map(f=>f.kind+' | '+f.desc+' | '+JSON.stringify(f.detail));return m;}
-const limit=(s,p)=>{const v=(LIMIT[p.n]||[]).find(q=>q.on.test(s.k));return v?v.w:p.upright?p.w:p.h;};
-const named=(list,s,p,x)=>list.some(q=>q.re.test(x)&&(!q.on||q.on.test(s.k))&&(!q.at||q.at.test(p.n)));
+const USED=new Map(),use=(q,s,p)=>{if(!USED.has(q))USED.set(q,new Set());USED.get(q).add(s.k+' at '+p.n);};   // which entry let what pass
+const all=p=>p.upright?p.w:p.h,limit=(s,p)=>{const v=(LIMIT[p.n]||[]).find(q=>q.on.test(s.k));return v?v.w:all(p);};
+const named=(list,s,p,x)=>{const q=list.find(q=>q.re.test(x)&&(!q.on||q.on.test(s.k))&&(!q.at||q.at.test(p.n)));if(q)use(q,s,p);return !!q;};
+/* for the end of a run: each entry that let something pass, with how often and its reason, and each that nothing needed */
+const uses=()=>[...STAY.map(q=>['STAY '+q.re,q]),...MEANT.map(q=>['MEANT '+q.re,q]),...Object.entries(LIMIT).flatMap(([n,l])=>l.map(q=>['LIMIT '+n+' '+q.on+' '+q.w,q]))].map(([k,q])=>{const u=[...(USED.get(q)||[])];return k+': '+(u.length?u.length+' ('+u.slice(0,3).join('; ')+(u.length>3?'; ...':'')+') - '+q.why:'NOT NEEDED in this run');});
 function judge(s,p,m){const f={cut:m.found.concat(m.behind).filter(x=>!named(MEANT,s,p,x)),under:m.under.slice(),small:m.small.filter(x=>!named(STAY,s,p,(x.ct?'['+x.ct+'] ':'')+x.n)).map(x=>'['+x.ct+'] '+x.n+' '+x.r),board:[]};
-  if(s.board){f.cut.push(...m.scr.filter(x=>!named(MEANT,s,p,x)));const lim=limit(s,p);if(!m.board)f.board.push('no board');else if(m.board.w<lim-1)f.board.push(m.board.w+' of '+lim);
+  if(s.board){f.cut.push(...m.scr.filter(x=>!named(MEANT,s,p,x)));const lim=limit(s,p);if(!m.board)f.board.push('no board');else{if(m.board.w<lim-1)f.board.push(m.board.w+' of '+lim);else if(m.board.w<all(p)-1)use(LIMIT[p.n].find(q=>q.on.test(s.k)),s,p);}
     if(m.board&&(m.board.x<-0.6||m.board.y<-0.6||m.board.x+m.board.w>p.w+0.6||m.board.y+m.board.h>p.h+0.6))f.board.push('it runs off the page');}
   return f;}
 /* A GAME STARTED ON ITS PAGE (block G). The walk reaches a screen on one page and then gives the page its size; a phone has its size from the start, and there the final read of 24 Dec 2026 saw what a
@@ -104,4 +107,4 @@ const HERE=(words)=>{const r1=v=>Math.round(v*10)/10;const g=[...document.queryS
   const W={};for(const k in words){const [sel,at]=words[k].replace(/^@/,'').split('|');const e=[...document.querySelectorAll(sel)].find(x=>at||(x.textContent||'').trim());W[k]=!e?null:at?e.getAttribute(at):(e.textContent||'').replace(/\d+:\d\d/g,'').replace(/(^|\s|[a-z])([+\-\u2212]?\d{1,2}\.\d|[+\-\u2212]?[M#]\d+)(?=\s|$|[A-Z])/g,'$1').replace(/\s+/g,' ').trim();}
   return {pieces:sq.map(x=>{const i=x.querySelector('img');return i?h(i.src):'-';}).join(' '),n:sq.filter(x=>x.querySelector('img')).length,round:sq.slice(56).map(x=>(x.innerText||'').trim().slice(-1)).join(''),words:W,board:{x:r1(q.left),y:r1(q.top),w:r1(q.width),h:r1(q.height)},vw:innerWidth,vh:innerHeight};};
 const here=(b,f)=>b.page.evaluate(HERE,f.words);
-module.exports={PAGES,CLOSED,OPEN,SMALLTAB,pagesOf,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,reach,page,read,judge,limit,store,START,REC,start};
+module.exports={PAGES,CLOSED,OPEN,SMALLTAB,pagesOf,FOLDS,here,SCREENS,STAY,LIMIT,MEANT,uses,reach,page,read,judge,limit,store,START,REC,start};
