@@ -15343,7 +15343,9 @@ function AppMain(){
        - has linked an account of his. One is on the list only when it has games (a fetch that finds none lists nothing), and the list is there before the games are read, so the card does not change
          under his eyes. One he said is somebody else's does not count; one he has not been asked about, or has not answered about, does. */
   const fsNew=()=>!(pzXP>0||Object.values(trainMastery||{}).some(m=>m&&m.learned)||demoDone||Object.keys(learnProg||{}).length>0||(myMistakes||[]).length>0||(myBrilliant||[]).length>0);
-  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome');return fsNew()&&w!=='club'&&w!=='strong'&&fsOn(fsPlaceRead())&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.some(id=>(acctMine||{})[id]!==false))
+  /* AND A COURSE HE HAS BEGUN IS HIS NEXT LESSON UNTIL IT IS DONE (B42, the last read's lessons-4). After its first lesson the Today card's own Next leads to two puzzles; with those he was no new player any more, and
+     Next took him to the Italian Game, at lesson 2 of 'how the pieces move'. The New here card is still a new player's only (_first on Home). */
+  const fsWanted=()=>{try{const w=localStorage.getItem('ct_welcome'),p=fsPlaceRead();return (fsNew()||p.d.length>0||p.l>0||p.s>0)&&w!=='club'&&w!=='strong'&&fsOn(p)&&!(rating.n>0||pasteRef.current.some(pasteKind)||ccAccts.some(id=>(acctMine||{})[id]!==false))
     &&(!_libReady||FSTEPS.length>0);}catch(e){return false;}};   /* a lessons file without the course (an older copy): the card and Next do what they did before */
   const fsBack=()=>{const h=fsHomeRef.current;fsHomeRef.current=false;setLearnGroup(null);if(h)setHomeScreen(true);};
   useEffect(()=>{if(libReady&&learnGroup==='first'&&!FSTEPS.length)fsBack();},[libReady,learnGroup]);   // the lessons file came without the course: the page has nothing to show, so it goes back where it was opened from
@@ -21511,7 +21513,7 @@ function AppMain(){
     const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;
     const gReviewed=gsRealKeys().length,gAny=Object.keys(gameStatsRef.current||{}).length;
     const _d3=today3();
-    const goLesson=()=>{setCoachOpen(false);if(!lastLessonName&&!lessonStarted()){openFirstLesson();return;}setHomeScreen(false);setMode('learn');if(lastLessonName)selectOpening(lastLesson);else{setOpenIdx(null);setLearnGroup(null);}};   /* the lesson Home's Next goes to */
+    const goLesson=()=>{setCoachOpen(false);if(!lastLessonName&&fsWanted()){openFirstSteps();return;}if(!lastLessonName&&!lessonStarted()){openFirstLesson();return;}setHomeScreen(false);setMode('learn');if(lastLessonName)selectOpening(lastLesson);else{setOpenIdx(null);setLearnGroup(null);}};   /* the lesson Home's Next goes to */
     const learnedN=Object.values(trainMastery).filter(m=>m&&m.learned).length;
     const dueN=Object.values(trainMastery).filter(m=>m&&m.learned&&Date.now()>(m.due||0)).length;
     const mineN=mistakesDue(myMistakesRef.current,dayNo(Date.now())).filter(mistakePlayable).length;   /* #550 item (13): only the positions the drill can serve are offered */
@@ -23691,7 +23693,7 @@ function AppMain(){
                  third line keeps answer a31 (Kunal, 11 Nov 2026: 'any one lesson or puzzle keeps the streak ... so all three read as a bonus'). */
               const _today=(()=>{const {L,P1,P2,done:allDone,streak:_ds,say:_say3}=today3();   /* PZ16: the one count Puzzles, the coach and Review's wait screen read as well */
               const _cont=(!L&&!!lastLessonName) /* batch 17 SP1: the name, drawn before the library loads */;
-              const goNext=()=>{if(!L&&!_cont&&_fsOn){openFirstSteps();return;}   /* LS31: for a brand new player the day's lesson is the one the course is on */
+              const goNext=()=>{if(!L&&!_cont&&fsWanted()){openFirstSteps();return;}   /* LS31: for a brand new player the day's lesson is the one the course is on, and so it is for whoever has begun it */
                 if(!L&&!_cont&&(_first||!lessonStarted())){openFirstLesson();return;}   /* HM11, HM19: with no lesson started the day's lesson is his first one, not Discover */
                 setHomeScreen(false);if(!L&&_cont){setMode('learn');selectOpening(lastLesson);}else if(!L){setMode('learn');setOpenIdx(null);}else{setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}};
               /* His pictures, 24 Dec 2026: with a lesson to go on with ('Continue: Queen's Gambit') Next fell on a line of its own, with a longer name a Puzzle too, so the card grew and all of
