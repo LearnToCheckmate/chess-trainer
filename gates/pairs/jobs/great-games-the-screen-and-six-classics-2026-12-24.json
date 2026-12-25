@@ -6,7 +6,7 @@
   "CT_G610_ONLY": "node"
  },
  "checks": [
-  "^TC-LS45[a-f] "
+  "^TC-LS45[a-g] "
  ],
  "build": "auto",
  "situations": [
@@ -25,6 +25,10 @@
   {
    "name": "no connection",
    "match": "^TC-LS45f the worker"
+  },
+  {
+   "name": "one list by year",
+   "match": "^TC-LS45g "
   }
  ],
  "breaks": [
@@ -58,6 +62,14 @@
    "why": "with no connection the page Great games is empty for everybody who has not opened it before",
    "mustFailIn": [
     "no connection"
+   ]
+  },
+  {
+   "name": "the-list-stands-as-the-file-does",
+   "patch": "breaks/610-the-list-stands-as-the-file-does.diff",
+   "why": "the page lists the games as the file has them and not by year, so a game added at its end stands under one that was played after it",
+   "mustFailIn": [
+    "one list by year"
    ]
   }
  ],

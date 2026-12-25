@@ -16,7 +16,7 @@
 // Every picture is entered in <out>/list.json with its size, its line, the name it was made for, the build and THE WORDS THAT STOOD ON THE SCREEN, because a test cannot
 // read a picture; gate 523 reads the list against store/sizes.json and refuses a real person's name. A screen that cannot be reached is named at the end, the others are
 // still made, and the command ends with 1. A picture that has not come after a minute stops the command with its name (gates/drive/in-time.js).
-// THE ICONS are store/icon.js's, the one drawing the two store apps have too (it refuses to draw when icon-512.png has become another icon); his own picture (job WB14) comes in there.
+// THE ICONS are store/icon.js's, the ones the two store apps have too: his own picture (WB14), store/icon-source.png, made to the size each store asks for.
 // The letters are the machine's own (Inter), the nearest here to a phone's. It draws in the harness's browser: a run of it goes through the run line like a gate.
 'use strict';
 const {end}=require('../gates/drive/drawing');   // before the harness: the machine's own letters, and an end of its own
@@ -57,7 +57,7 @@ function frame(s,line,png){
   for(const id of sets){
     const s=Z.sets.find(x=>x.id===id);
     if(id==='icons'){   // no browser: store/icon.js draws them
-      try{const same=I.sameIcon();if(!same.ok)throw new Error('the app\'s icon has changed and store/icon.js has not: '+same.why);
+      try{const same=I.isHis();if(!same.ok)throw new Error(I.SOURCE+' is not the picture store/icon.js names: '+same.why);
         for(const i of Z.icons){const px=i.px[0],png=I.png(I.icon(px),i.alpha===false);   // Apple's has no see-through in it; Google asks for the kind with four numbers a point (32-bit)
           if(i.mostBytes&&png.length>i.mostBytes)throw new Error('the icon weighs '+png.length+' bytes, over '+i.mostBytes);keep('icon-'+px+'.png',png,[px,px],{store:i.store});}
       }catch(e){failed.push('icons');console.log('NOT DRAWN icons: '+String(e&&e.message||e).split('\n')[0].slice(0,300)+'  at '+at());}

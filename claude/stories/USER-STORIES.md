@@ -2091,6 +2091,7 @@ As a player who plays the same few openings, I learn what to do against the repl
 - A lesson I had opened before shows me the card once with my games, over the place where I left; after that the More sheet has them. It never covers a practice I come back to. (TC-LS40n, TC-LS40p)
 - With no games nothing is different. (TC-LS40q)
 - No review counts one Book move more or less because of the new lines. (TC-LS40d)
+- A mark I have earned stays when a lesson gets more lines or becomes a line of another lesson: it is still Learned or Mastered, and its row and first card say how many lines are new. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS40t, TC-LS40u, TC-LS40v, TC-LS40w)
 ### US-R403 Six everyday replies have a lesson
 *Added in batch 18 (#557, builder seats B22 and B11), jobs/six-lessons-that-are-missing-2026-12-23 (LS41). His answer A on question 286, 23 Dec 2026, with its picture; the second app audit's finding B2-12 and its recheck.*
 As a player who has learned one opening, I find a simple, sound lesson for the replies I meet most.
@@ -3406,6 +3407,7 @@ As a player who likes to play a puzzle again, I can do it as often as I want, an
 - The first time I finish a puzzle on a day it counts, for my streak, my day and my points. (TC-PZ17a)
 - Played again that day, by Reset or by opening it once more, it goes to its end, says it is a practice run and adds nothing; a wrong move in it takes nothing away. (TC-PZ17b, TC-PZ17c, TC-PZ17e)
 - Every different puzzle counts, in training, in Free play and online. (TC-PZ17d, TC-PZ17h)
+- An online puzzle I finish after Show move counts for nothing, and its line says so: "You saw the answer, so this one does not count." (TC-PZ17l)
 - After my own midnight the same puzzle counts again. (TC-PZ17f)
 - A puzzle I finished with the answer shown earns no rank and keeps its points and streak, as before. If I solve it by myself later that day it joins my solved puzzles, says so, and gives no second points or streak. (TC-PZ17g)
 - My phones share the day: what one has counted the other knows, and knows whether I solved it or only saw the answer. A puzzle I solved on one phone is practice on the other; one I only finished with the answer shown still counts as solved when I solve it by myself on the other. (TC-PZ17i)
@@ -3464,6 +3466,7 @@ As a player who has just read one of these ideas, I play it on the board against
 - Each can be won in more than one way, and every good way is taken; a move that lets it slip is told in one sentence what the other side does now. (TC-TS13b, TC-TS13c, TC-TS13d, TC-TS13e)
 - The engine holds the moves the app takes as the best, by a pawn or more over the next, and the other side's answers as good as it has. (TC-TS13g)
 - On the screen the turn is the one the first five ideas have: the board and the buttons stand still, the reply comes within a second, a finished idea is ticked and counts once for the day, and leaving in the middle keeps my place. (TC-TS13h, TC-TS13i, TC-TS13j, TC-TS13k, TC-TS13l, TC-TS13m, TC-TS13n, TC-TS13o, TC-TS13p, TC-TS13t)
+- Where the goal is to castle, I may tap my king and then my own rook, as on every other board. (TC-TS13x, TC-TS13y)
 ### US-R402 The last six ideas of Strategy end with my turn
 *Added in batch 18 (#557, builder seat B10), jobs/strategy-your-turn-the-last-six-ideas-2026-12-23 (TS14), on the turn US-R400 made: Kunal's answer A on question 278 at 3:49pm ET, Wed 23 Dec 2026: yes, all 18 ideas end with your turn. The six: the center, the bishop pair, doubled pawns, a knight on the rim, good and bad bishops, and space. In a real game they win slowly, so each goal is the first thing the idea wins; doubled pawns (which piece takes back), good and bad bishops (which square for the queen) and space (which pawn move) are one good decision each.*
 As a player who has just read one of these ideas, I play it once on the board, in a position where the idea wins something I can see, so that I know what it is good for.
@@ -3574,7 +3577,7 @@ As a player looking at a review, I can send the move I am on, or the whole revie
 - It reads whole whatever the move: a mate, Black's move, a promotion, the longest line the review can say, the longest move there can be. Nothing in a picture is smaller than 12 points when the picture is as wide as my phone. (TC-RV80a, TC-RV80k, TC-RV80p)
 - The whole review's picture has the result in figures and words, the opening, both accuracies, the graph from White's side whoever I was, and each grade's count for both sides. (TC-RV80l)
 - Add names is off every time the sheet opens. Off, no player's name is in the picture, in the file's name or in the words that go with it; on, both names are in the picture, whole. (TC-RV80d, TC-RV80j)
-- At the foot is the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
+- At the foot are the app's icon, the app's name as the app's settings have it when the picture is made, written as text, and "Review your own games, free". (TC-RV80g, TC-RV80n)
 - Where a browser cannot share a file the picture is saved instead, and one line says so. If the share list does not open, one line says so and my next tap saves the picture; if I close the list myself, nothing happens. (TC-RV80m)
 - With the symbol pieces the picture's board is drawn in those signs, and the picture is the same one at every screen size, upright or sideways. (TC-RV80o, TC-RV80q)
 ### US-R435 A friend who taps my shared picture's link sees the game at once
@@ -3848,6 +3851,7 @@ As a player working through puzzles and my own mistakes, I can believe every sma
 As a player who tries a wrong move in a puzzle, I am told the real reason it fails, the first time.
 - An even trade says so: "Qxg3 only trades queens." It says it only where I stand about level after it; where the trade loses, it says that: "allows the rook on d8 to take back, trading rooks: you are losing". A piece given up for less names what I get for it: "gives up the queen for a rook". A move that has won something is not told it lost it. (TC-PZ22b, TC-PZ22c, TC-PZ22j)
 - When the line names a capture, it is one they would make. Where taking my piece lets me mate, or leaves my answer standing, no piece is said to hang. (TC-PZ22d, TC-PZ22j)
+- No piece is said to hang that I win back at once, on whatever square: after "Nxc3" they take my queen and I take theirs, so the line says that the lead is gone and how I stand. What is really lost still says so. A pawn that has just become a queen and is taken is a pawn: "f8=Q+ loses the pawn (Rxf8)". (TC-PZ22o, TC-PZ22p)
 - When the engine names the reply, a piece taken back is a trade or "taking back", never "winning the queen"; a pawn that becomes a queen is called a new queen; a check that also hits a piece names the piece: "allows Qc7+, a check that also hits your rook on d8". (TC-PZ22e)
 - A move that lets the win go says that, with their best reply and how I stand after it: "Bh6 lets the mate go: after O-O you are clearly worse." (TC-PZ22f, TC-PZ22m)
 - The first wrong move already gets a reason. Only a move that is as good as the answer to within half a pawn still reads "isn't it". (TC-PZ22g)
@@ -3865,6 +3869,7 @@ As a player who asks for a hint, in Puzzles, in my mistakes, on a famous game or
 - In my mistakes, a quiet answer is a pawn move, a king move or a better place for my worst piece, and the hint says which. Cards I saved long ago get the new words too. (TC-PZ21j, TC-PZ21l)
 - On a famous game or a followed player's card nobody has found anything yet: "There is something better than saving it." (TC-PZ21k)
 - No check or capture is promised where the answer is none. (TC-PZ21b)
+- The point comes first: "Their queen on f6 can be taken. Take it with the queen.", and not what that check also hits; "Your pawn can attack the knight on c6 and the bishop on e6 at once.", and not another pawn to look after. (TC-PZ21q)
 ### US-R366 The solved line says what I won, and each label says what it means
 *Added in batch 18 (#557, builder seat B1), jobs/the-solved-line-says-what-you-won-and-labels-explain-themselves-2026-12-23 (PZ23), from the second app audit of 23 Dec 2026 (docs/app-audit-2-puzzles, findings B3-05 and B3-15, each checked by a second agent) and Kunal's "Go" on that audit, 23 Dec 2026. 166 of the 876 sentences after a solve ended in "... follows", 17 of them on a new queen, and in others the gain in the middle was left out: a queen won, and the line spoke of a bishop. 41 labels stood over the puzzles, and nothing said what one means.*
 As a player who has just solved a puzzle, I read why it worked, and what the idea on its label is called and means.
@@ -3886,6 +3891,7 @@ As a player new to puzzles, I start with the basic pictures every other puzzle b
 - Whatever I had solved is still solved, and the rank I had is still mine. (TC-PZ24g, TC-PZ24k, TC-PZ24l)
 - For a new player each puzzle counts in the rank it stands in, and in no other. (TC-PZ24f, TC-PZ24h)
 - The tenth solve opens the next rank, as before. (TC-PZ24j)
+- When a puzzle says I win the queen, what I have left is enough to win the game. (TC-PZ24n)
 ### US-R430 In your head: I follow moves I do not see and play the next one
 *Added in batch 18 (#557, builder seat B28), jobs/see-the-board-in-your-head-2026-12-24 (PZ26), from question 313 with its picture and Kunal's answer of 12:07pm ET, 24 Dec 2026: "yes, as drawn". Seeing two moves ahead is what most games turn on, and nothing in the app trained it.*
 As a player who can solve puzzles on a board, I learn to see the board when the pieces have moved in my head only.
@@ -3911,6 +3917,8 @@ As a player with a few minutes, I solve as many puzzles as I can in three minute
 - A puzzle I solve in a run counts once a day, for the day's goal and my solves in a row, as any other. (TC-PZ25w)
 - When I leave the app my clock stops, and I can go on once. (TC-PZ25h, TC-PZ25u)
 - My best and its day follow my account; of two phones the higher one stands. (TC-PZ25i)
+- A pawn that has just gone two squares is lit where my answer takes it in passing, so I can know that I may. (TC-PZ25bb)
+- Nothing lies over the board while my clock runs: a review that ends meanwhile is told when the run is over. The same in a game with a clock. (TC-PZ25aa, TC-R557rr9)
 - On the card above the tiles a count is never broken over two lines and no line begins or ends with a dot, on any phone and with any rank. (TC-PZ25m, TC-PZ25y)
 
 ### US-R394 My coach picks a lesson for my level, and my Mastery plan says what still counts
@@ -4010,11 +4018,13 @@ As a player using the keyboard or a screen reader, I meet only what is on the sc
 - What shows over a layer stays usable: the tab bar over the lessons notice, a lesson's foot over its sheet. (TC-HM17)
 - A screen never stays dead: once a sheet is closed, or hidden in any way, everything under it answers a tap again. (TC-HM17)
 ### US-R329 One file holds the app's name, its address and who sells it
-*Added in batch 18 (#557, builder seat B3), jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23 (WB1): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and question 219, the name, which he has not picked. The name stood in ten places of the app and on six pages, the address in three files.*
+*Added in batch 18 (#557, builder seat B3), jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23 (WB1): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and question 219, the name; he picked it on 24 Dec 2026 (question 321), with a short one for the place under the icon. The name itself stands in app-settings.json and in what is written from it. The name stood in ten places of the app and on six pages, the address in three files.*
 As the owner, I change the name, the address, the seller, the support email or the package name in one small file, build, and every place says the new one.
-- app-settings.json holds the six values. Building writes them into the app, its pages, the manifest and the functions, and a check names any file that is out of date. (TC-WB1a, TC-WB1b, TC-WB1c, TC-WB1e, TC-WB1h)
+- app-settings.json holds the values. Building writes them into the app, its pages, the manifest and the functions, and a check names any file that is out of date. (TC-WB1a, TC-WB1b, TC-WB1c, TC-WB1e, TC-WB1h)
 - A name or an address typed by hand anywhere in the app is found. (TC-WB1f, TC-WB1i)
 - What I have not given yet is a marked gap on the pages, and nobody makes one up. (TC-WB1g)
+- Until the company exists the pages name the maker, by my word of 23 Dec 2026; the day it exists one value changes and every place says the company. No sentence says that the app is made by itself. (TC-WB1g, TC-WB1q)
+- A link the app hands out today opens today: Share the app, the invite, a shared move or review and an alert all lead to the address the app has now. The address I bought on 24 Dec 2026 stands only in what is prepared for the stores and for the day of the move, and the two cannot be mixed up. (TC-WB1r, TC-WB1s)
 - With another name, Home's title, the menu's Share, the invite link, the Account sheet, the four legal pages, the browser's tab, the Home Screen icon and a shared link all say it, and a longer name still fits. (TC-WB1j to TC-WB1n)
 - The picture a shared link shows carries the app's own name, and no address: a message app writes the right one under it by itself. (TC-WB1d, TC-WB1o; the address went with WB17, US-R452)
 - With today's values nothing on a screen is different from before.
@@ -4032,6 +4042,7 @@ As somebody who gets the address, I see what the app does, in a few words and in
 - Nothing in the app links to it, and it asks not to be listed. (TC-WB2a)
 ### US-R336 One command makes every picture the stores ask for, and a shared link shows the same look
 *Added in batch 18 (#557, builder seat B3), jobs/store-pictures-made-by-script-2026-12-23 (WB10): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and his answer 298 A: the share picture and the store pictures take the front page's dark look and its headline. The banner and the share picture are cut from his own picture since WB17 (question 335, US-R452). The name is not final, so no picture is drawn by hand: each takes the name from app-settings.json when it is made.*
+*Added in batch 18 (#557, builder seat B3), jobs/store-pictures-made-by-script-2026-12-23 (WB10): his question 217 of 19 Dec 2026 (the website, then Google Play, then the App Store) and his answer 298 A: the share picture and the store pictures take the front page's dark look and its headline. The name can change, so no picture is drawn by hand: each takes the name from app-settings.json when it is made.*
 As the owner, I run one command after a change to a screen, a new name or a new icon, and every picture both stores ask for is made again from the app itself.
 - The sizes are the ones the two stores ask for, read on their own pages, with the pages and the day written beside them. (TC-WB10a)
 - Each picture is a real screen of the app with an example game, under one short line of words from the store texts. (TC-WB10b, TC-WB10e, TC-WB10f)
@@ -4128,6 +4139,7 @@ As a brand new player, I am led from Home to First steps and, when I have finish
 - After lesson 10 the Italian Game is next, from the lesson's last screen and from Home. (TC-LS31)
 - When my own Chess.com or Lichess account is linked and has games, or I have finished a game here, the app takes it that I know how the pieces move: Home's blue card and Next offer my first opening, also before my first lesson or puzzle. An account that I said is somebody else's says nothing of me. (TC-LS31)
 - With any progress saved, Home is what it was: no New here card, and the same box by box whatever my place in the course. With one puzzle solved and no lesson started, Next still opens my first lesson (US-R345). (TC-LS31)
+- A course I have begun is my next lesson until it is done, by Next on Home and by Learn in the coach's plan, whatever else I have done meanwhile. *(batch 18, B42: the last read of 24 Dec 2026.)* (TC-LS31)
 - The course can be opened from Discover, where First steps stands beside Read chess notation; sideways the tiles are one row, seven since Great games stands there too (US-R427). (TC-LS30, gates 108, 158, 440)
 ### US-R419 My place in First steps is the same on every phone
 *Added in batch 18 (#557, builder seat B9), jobs/the-ticks-of-first-steps-follow-the-account-2026-12-24 (LS44): the build's note of 9:20am ET and the orchestrator's yes of 9:58am ET, Thu 24 Dec 2026. The course kept its place and its ticks on one device (US-R358), and Sign out ended them, while the ticks in Tactics follow the account.*
@@ -4922,7 +4934,7 @@ As the owner, I can put the app on Google Play when I am ready, without anyone b
 - The name, the address and the package name come from the one settings file; with other values the project is right for them at once. (TC-WB5a, TC-WB5b)
 - One tap on GitHub builds a test app on their free machine. It starts only when I start it, has no key and sends nothing to a store. (TC-WB5a)
 - A page I can read on my phone says every step, what it costs, how long it takes and what is not finished. (TC-WB5d, TC-WB5e, TC-WB5f)
-- The page is written for what I answered on 23 Dec 2026: a company's account, the United States first, the whole name under the icon. The test with 12 people for 14 days is no step of mine; it is named once, as what a personal account would need. (TC-WB5e)
+- The page is written for what I answered on 23 Dec 2026: a company's account, the United States first; and for the word under the icon that I picked on 24 Dec. The test with 12 people for 14 days is no step of mine; it is named once, as what a personal account would need. (TC-WB5e)
 - The app I use does not change and does not get larger. (TC-WB5c)
 
 ### US-R432 Nobody I played against is named in the repository
@@ -4979,9 +4991,9 @@ As somebody who has used the app for a while, I open it after an update and find
 - The new version comes whole or not at all: never its page beside the old app, not when I open the app again in the same tab right after the update, and not when one of its files does not come. (TC-QA53j, TC-QA53k, TC-QA53l, TC-QA53m)
 
 ### US-R427 I find the moves of a famous game
-*Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games, six of India's first and six classics. The games themselves are US-R428.*
+*Added in batch 18 (#557, builder seat B25), jobs/great-games-the-screen-and-six-classics-2026-12-24 (LS45): his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026, with its picture ("Play the great games yourself, with a shelf of India's"): twelve games. The games themselves are US-R428. One list since his word of 7:14pm ET the same day (batch 18, B42): the app is international, no text names a country for its look or its order.*
 As a player who likes famous games, I take the winner's side in one and find the moves myself.
-- Great games has a door in Discover beside Read chess notation. The page has two shelves, From India first, then Classics of the world; each row says the game's name, the players and the year, and how many moves there are to find. (TC-LS45p)
+- Great games has a door in Discover beside Read chess notation. The page is one list of twelve games by year, the oldest first, with no title over a part of it; held sideways it stands in two columns, by year down the left one and then the right. Each row says the game's name, the players and the year, and how many moves there are to find. (TC-LS45g, TC-LS45p)
 - A game opens where it gets sharp, never in the opening. The white bubble tells me who I am and what is going on, and asks: What did he play? The box under the board counts the moves and how many I found. (TC-LS45a, TC-LS45q)
 - The move that was played is right, and so is one the engine finds as good; if mine is stronger, it says so. The game goes on with the move that was played, and the moves between play by themselves, one at a time. (TC-LS45b, TC-LS45d, TC-LS45q, TC-LS45r)
 - A wrong move goes back with its true reason, and I try again. Hint says what is going on first; Show me names the move, and then it does not count as found; Next goes on without me. (TC-LS45r, TC-LS45s)
@@ -4991,9 +5003,9 @@ As a player who likes famous games, I take the winner's side in one and find the
 - The board keeps its place and its full size from the first question to the end, on my phone, on small ones, sideways and on an iPad. (TC-LS45q)
 
 ### US-R428 The great games are the ones that were played, and what is said of them is so
-*Added in batch 18 (#557, builder seat B26), jobs/great-games-six-of-indias-2026-12-24 (LS46), with the six classics of LS45: his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026: twelve games, six of India's first and six classics. The page and the screen are US-R427.*
+*Added in batch 18 (#557, builder seat B26), jobs/great-games-six-of-indias-2026-12-24 (LS46), with the six classics of LS45: his yes to question 311 at 12:03pm ET, Thu 24 Dec 2026: twelve games. The page and the screen are US-R427.*
 As a player who learns from famous games, I can trust the game on the board and every sentence beside it.
-- From India has six games: Aronian against Anand (2013), Sultan Khan against Capablanca (1930), the last game of Ding against Gukesh (2024), Praggnanandhaa against Carlsen (2024), Humpy against Gunina (2020) and Divya against Abdinova (2024). Classics of the world has six: the Opera Game (1858), the Immortal Game (1851), the Evergreen Game (1852), Rotlewi against Rubinstein (1907), Byrne against Fischer (1956) and Kasparov against Topalov (1999). (TC-LS46a)
+- The twelve games, by year: the Immortal Game (1851), the Evergreen Game (1852), the Opera Game (1858), Rotlewi against Rubinstein (1907), Sultan Khan against Capablanca (1930), Byrne against Fischer (1956), Kasparov against Topalov (1999), Aronian against Anand (2013), Humpy against Gunina (2020), Praggnanandhaa against Carlsen, Divya against Abdinova and the last game of Ding against Gukesh (all 2024). (TC-LS46a)
 - Every score is the same, move for move, in two sources, and each game's entry names both. (TC-LS46b)
 - I find 6 to 12 of the winner's moves in each, from the point where the game gets sharp; the moves between play by themselves, never a long stretch of them. (TC-LS46c)
 - Before each move one sentence says what is going on, after it one says why the move works, in plain words, and every square and every man they name is as they say on the board I see. (TC-LS46d, TC-LS46r)
@@ -5001,6 +5013,33 @@ As a player who learns from famous games, I can trust the game on the board and 
 - The winners are named as they write their own names, and British India stands beside Sultan Khan. There are no photographs and no flags, and nothing says that a player has to do with the app. (TC-LS46f)
 - The bubble speaks to me as the winner, and the sentence before a move never writes the move down. (TC-LS46g)
 - The line at the end says why the game is famous; it is true, and its source is on the record. (TC-LS46h)
+### US-R443 I can report a problem from where I am, and the screen goes along
+*Added in batch 18 (#557, builder seat B47), jobs/a-player-reports-a-problem-2026-12-24 (HM26), question 327 on the Desk with its picture, his answer A at 6:23pm ET on 24 Dec 2026: "As drawn: in the menu of every screen and at the foot of Home". The other half, his list of the notes and the function that takes them, is HM27's. It takes the place of the developer's Send feedback (#554).*
+As a player who finds something wrong while the app is new, I say so in one place, in my own words, without explaining where I was.
+- Report a problem stands in the menu beside Share the app on every screen, and at the foot of Home beside Look and feel. (TC-HM26f)
+- The sheet asks for nothing: four kinds (Something is broken, The chess is wrong, Hard to follow, An idea), words, a small picture of the screen I was on before the menu, and whether I want an answer. I can send it with none of them touched. (TC-HM26a, TC-HM26c)
+- What goes along is what the last line says and nothing more: the picture, the screen and its words, the position with its moves, the app's version, the size of my screen. No names, no list of my games, and my address only if I tick it. With the picture's tick out no picture leaves. (TC-HM26b, TC-HM26c)
+- The position that arrives is the one on my board: in a review with the move and its grade, in a lesson with its step, in a puzzle with its number. (TC-HM26b)
+- Without a connection my note waits on the device, also over a restart, and goes once when the line is back. The sheet says so. (TC-HM26d)
+- Five notes a day; the sixth is refused before I write it, with a kind line. (TC-HM26e)
+- When the app shows Something went wrong I can report it there with one tap; the error's text goes along. (TC-HM26h)
+- The menu opens as fast as before, and a picture I do not send is thrown away. (TC-HM26i)
+- Until the server's part is there I see no button and nothing is sent; only his own account sees it, and there the sheet shares the note. (TC-HM26g)
+- When I sign out, or delete my account, a note that still waits goes from the device; I am told before. (TC-HM26j)
+### US-R444 The notes players send come to a list in my app, for my account alone
+*Added in batch 18 (#557, builder seat B48), jobs/his-list-of-the-players-notes-2026-12-24 (HM27), question 327 on the Desk with its picture, his answer A at 6:23pm ET on 24 Dec 2026. It is the other half of US-R443: where the notes arrive, who reads them, and when they go.*
+As the one who makes the app, I read what players send on my own phone, a few minutes after they sent it, and do with it what is right: fix it, answer it, or set it to done.
+- Feedback stands in my menu, with the number of new notes on it. No other account sees it, and the server gives the notes to no other account, whatever it asks. (TC-HM27k, TC-HM27r, TC-HM27z)
+- The list is one line of kind, the words, the screen and the time, and a small picture; New first, and All with the ones that are done. Forty of them scroll without a stutter, and a picture is fetched when its row comes on the screen. (TC-HM27r, TC-HM27s, TC-HM27w)
+- When there is nothing, or no answer, the page says so in one line. (TC-HM27x)
+- A note I open shows its whole words, what went along and the large picture. A position opens on the analysis board, and from there I go back to the note. (TC-HM27u, TC-HM27z)
+- Share hands the note over with its picture, Copy for Claude hands over the words; what the player wrote stands between two lines that say it is a player's, and his address is not in it. Answer opens my mail app, only where he asked for an answer. (TC-HM27u, TC-HM27v)
+- What a player writes is words to the app: no markup, no link and no order in it does anything. (TC-HM27t, TC-HM27v)
+- Every note comes in by one door on the server, which holds it to the one shape and to 2 MB for the picture, takes five a day from one player and two hundred an hour from everybody, and writes the same note once however often it comes. (TC-HM27b to TC-HM27j)
+- A new note can ring my phone, once an hour at the most, and says only its kind. (TC-HM27o)
+- As a player, my notes and their pictures go when I delete my account, also the ones this phone sent with nobody signed in; and every note goes after twelve months. (TC-HM27m, TC-HM27n, TC-HM27p)
+- When I sign out, a note that still waits is sent first; where that cannot be done I am told that it goes with the rest. Deleting my account takes it from the device too. (TC-HM26j)
+
 ### US-R439 My drills and the new trainings count for the day and the streak
 *Added in batch 18 (#557, builder seat B38), jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24 (HM24), the picture on question 323, his answer at 5:09pm ET on 24 Dec 2026: yes, they all count. The day's goal is US-R309's, one puzzle once a day US-R310's, the evening alert US-R398's.*
 As a player who spends an evening on my own mistakes, I have done something for the day, and my streak goes on.
@@ -5039,6 +5078,17 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
 
+### US-R449 My own picture is the app's icon, everywhere
+*Added in batch 18 (#557, builder seat B54), jobs/the-new-icon-2026-12-23 (WB14), question 305 and his own picture of 23 Dec 2026: the head of an ivory elephant in front of a golden fort that is a rook, on red. He made it himself and sent the file on 24 Dec. It takes the place of a white pawn on blue.*
+As the one whose app it is, I see my picture wherever the app shows its icon, and nothing of the old one.
+- The Home Screen of an iPhone, an iPad and an Android phone, the tab of a browser, an alert, the foot of a picture shared from a review, and the two store projects all show it. (TC-WB14b, TC-WB14d, TC-WB14e, TC-WB14f, TC-WB14m, TC-RV80g)
+- The elephant is never drawn again or changed: every size is my picture made smaller, by one script from my one file. (TC-WB14a, TC-WB14g)
+- An Android phone cuts its own shape out of an icon, round on many. There the piece stands a little smaller on the same red, so no ear, no battlement and no step of the foot is cut. (TC-WB14h, TC-WB14i)
+- Where a phone draws its icons in one colour, and in the small sign of an alert, it is the outline of the piece. (TC-WB14d, TC-WB14j)
+- My picture is large and the app stays quick: the file itself is never loaded by a player, and the first visit waits for one small size of it. (TC-WB14a, TC-WB14k)
+- An icon already on a Home Screen stays the old one until it is taken off and added again. That is how phones do it. After that the new one comes at once, because each picture has an address of its own. (TC-WB14c)
+- Nothing the old icon was is left. (TC-WB14l)
+- NOT HERE: the top of the website, the picture of a shared link and Google Play's banner have a picture of their own (WB17).
 ### US-R440 My week on one page says whether it gets better
 *Added in batch 18 (#557, builder seat B38), jobs/your-week-on-one-page-2026-12-24 (HM25), the picture on question 326, his yes at 5:11pm ET on 24 Dec 2026: as drawn. What it counts are US-R423's wins that got away, US-R426's level endings, US-R433's moves made too fast, US-R441's moves that let something through and US-R381's trouble spots.*
 As a player who practices to get better, I want one page a week that tells me how the week went, what improved and what still costs me games, in words my own games bear out.

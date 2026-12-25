@@ -1,0 +1,46 @@
+{
+ "job": "his-list-of-the-players-notes-2026-12-24",
+ "about": "The other half of his-list-of-the-players-notes-2026-12-24.json: the list in the app, on a stand-in for the cloud with forty new notes and forty-five done ones, at his phone 375x761. The sizes, the lines for nothing and no answer, and the way to the board and back run in the gate itself (CT_G628_ONLY=states,sizes,board; CT_G628_GEO=se for 320x568).",
+ "gate": "gates/regress/628-his-list-of-the-players-notes.js",
+ "env": {
+  "CT_G628_ONLY": "list",
+  "CT_G628_GEO": "kunal761"
+ },
+ "checks": [
+  "TC-HM27[r-z] "
+ ],
+ "build": "always",
+ "situations": [
+  {
+   "name": "the list and its pictures",
+   "match": "^list TC-HM27[rsw] "
+  },
+  {
+   "name": "a note that is opened",
+   "match": "^list TC-HM27[tu] "
+  },
+  {
+   "name": "Share and Copy for Claude",
+   "match": "^list TC-HM27v "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-players-words-stand-unmarked",
+   "patch": "breaks/628-a-players-words-stand-unmarked.diff",
+   "why": "what a player wrote is handed to Claude as it is, so a line of his can pass for the app's own, or end the part that is his",
+   "mustFailIn": [
+    "Share and Copy for Claude"
+   ]
+  },
+  {
+   "name": "every-picture-at-once",
+   "patch": "breaks/628-every-picture-at-once.diff",
+   "why": "all forty pictures are asked for when the page opens, and not those whose rows are on the screen",
+   "mustFailIn": [
+    "the list and its pictures"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}

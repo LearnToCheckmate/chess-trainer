@@ -39,6 +39,7 @@
 //      first lesson or puzzle]: with nothing learned and no puzzle solved, his own account linked (its games already in the app's own store, so they are read after Home is drawn), one game finished here, or a
 //      rated online game: the card says "Learn your first opening", whole, the same from its first frame on, and it and Next open that lesson. MUST NOT: a linked account that he said is somebody else's, and a
 //      name typed for which no games came, say nothing of him: the card is the course's.
+//  (s) and (v), re-keyed by the last read's lessons-4 (24 Dec 2026, B42): whoever has begun the course finds it by Next, and by Learn in the coach's plan, until it is done, a solved puzzle or not; it was the Italian Game from the second puzzle on.
 // CT_G545_CELLS=<a,b> runs some sizes; CT_G545_ONLY=node|walk|wayin|known runs a part (a subset is never the whole gate). CT_G545_SHOT=<path prefix> takes pictures.
 // CONTROLS: gates/pairs/jobs/first-steps-lessons-six-to-ten-and-the-way-in-2026-12-23.json.
 // KNOW ITS LIMIT: see gates/drive/first-steps.js. "Home is the same as before this job" is read here as: the same whatever the course's place is; the tree before is the pairs' side.
@@ -46,6 +47,7 @@
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-linked-account-says-nothing-of-him: red, the line of the linked account alone (the card is the course's, and it and Next open it); every other line of (y) green
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=2 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-a-game-finished-here-says-nothing-of-him: red, the lines of the finished game and of the rated online game, no other
 // CONTROL-RECORD: e3f09d2f 2026-12-24 total=7 red=1 scope=env:CT_G545_ONLY=known,CT_G545_CELLS=se how=the break 545-somebody-elses-account-counts-as-his: red, the must-not line of the account that is somebody else's, no other. The tree itself: 13 of 13 at kunal761 and se
+// CONTROL-RECORD: 77aa1732 2026-12-25 total=11 red=4 scope=trial:baaa43a0c2b3 how=#557 LS31 (batch 18, B33), the break 545-the-way-out-lies-under-the-fold, CT_G545_CELLS=se CT_G545_ONLY=wayin: the small line at 126 to 144 with 0 to a finger, as the check round of 24 Dec 2026 read it, and the three lines after it. The tree itself: 11 of 11
 const L=require('../lib');
 const F=require('../drive/first-steps');
 const H=require('../drive/home');
@@ -79,7 +81,7 @@ L.run(async()=>{
       const b=await L.launch(Object.assign({},base,{name:'g545-'+cell.tag,store:{ct_pool:'3',ct_firststeps:JSON.stringify({l:5,s:0,d:[0,1,2,3,4]})}}));await b.open();await b.settle(500);
       const pic=SHOT?(n)=>b.page.screenshot({path:SHOT+'-'+cell.tag+'-'+n+'.png'}):null;
       const tac=await F.tacticsBoard(b);await F.openCourse(b);let r=await F.READ(b);
-      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(r.navTxt||''),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
+      L.say(!!tac&&r.title==='First steps'&&r.head===F.E.FSTEPS[5].steps[0].head&&F.countSays(r,6),TC+'f '+T+'PRECONDITION with five lessons finished the course opens on lesson 6 ("'+r.head+'", "'+r.navTxt+'")',{head:r.head,nav:r.navTxt});
       if(r.board){const W=await F.walk(b,{from:FROM,to:TO,all:!!cell.all,roomy:!!cell.roomy,type:cell.type,ins,D:N.D,pic,play:F.play});
         F.sayWalk(W,{tc:TC,T,tac,steps:STEPS,lessons:TO-FROM+1,span:'lessons 6 to 10',roomy:!!cell.roomy,type:cell.type});
         L.say(W.playN>=(cell.all?12:8)&&W.play.length===0,TC+'p '+T+'lesson 10 is won against the app\'s own king: a queen put where the king takes it'+(cell.all?' and a move that leaves it no move are':' is')+' refused and taken back, a slower winning move is kept, every answer of the king is legal and holds out as long as any could, and the count is the table\'s ('+W.playN+' readings)'+(W.play.length?' - '+W.play.length+' wrong':''),W.play.slice(0,8));
@@ -134,9 +136,15 @@ L.run(async()=>{
         for(const [nm,st] of SAVED){const got=[];for(const [pn,pl] of PLACES){await reset(Object.assign({ct_welcome:'new'},st,pl?{ct_firststeps:pl}:{}));const h=await LOOK(b);if(h.nh)diff.push(nm+', the course '+pn+': the New here card is up');if(!h.today)diff.push(nm+', the course '+pn+': Home is not up');got.push(JSON.stringify(await BOXES(b)));seen++;}
           if(got[1]!==got[0])diff.push(nm+': Home with the course half done is not Home with the course never opened');if(got[2]!==got[0])diff.push(nm+': Home with the course skipped is not Home with the course never opened');if(got[0].length<200)diff.push(nm+': Home was not read');}
         L.say(seen===SAVED.length*PLACES.length&&diff.length===0,TC+'v '+T+'with progress saved ('+SAVED.map(x=>x[0]).join(', ')+') Home has no New here card and is the same box by box whether the course was never opened, is half done or was skipped ('+seen+' Homes read)',diff.slice(0,6));
+      {await reset({ct_welcome:'new',ct_firststeps:{l:1,s:0,d:[0]},'chesstrainer.progress.v1':{solved:{g0:1,g1:1},streak:2,best:2,xp:120,online:0,onlineIds:{}}});const h0=await LOOK(b);let a0=null,r0=null;if(h0.today){await tap(h0.today);a0=await LOOK(b);r0=a0.course?await F.READ(b):null;}
+        L.say(!!h0.today&&!!a0&&a0.course&&!!r0&&/^Lesson 2 of 10/.test(r0.navTxt||''),TC+'s '+T+'the day after his first lesson and its two puzzles Next opens '+(a0?where(a0):'nothing')+(r0?', "'+r0.navTxt+'"':''),{a:a0&&where(a0)});}
         // HM19 holds: one solved puzzle, no lesson started
         await reset(Object.assign({ct_welcome:'new',ct_firststeps:{l:3,s:1,d:[0,1,2]}},SAVED[0][1]));{const h=await LOOK(b);let a=null;if(h.today){await tap(h.today);a=await LOOK(b);}
-          L.say(!h.nh&&!!a&&a.name==='Italian Game'&&!a.course&&!a.discover,TC+'v '+T+'HM19 holds: with one solved puzzle, no lesson started and the course half done, Next opens '+(a?where(a):'nothing')+' (the first lesson, not the course and not Discover)',{a:a&&where(a)});}}
+          const r=a&&a.course?await F.READ(b):null;L.say(!h.nh&&!!a&&a.course&&!!r&&/^Lesson 4 of 10/.test(r.navTxt||''),TC+'v '+T+'with a solved puzzle and the course half done Home has no New here card, and Next opens '+(a?where(a):'nothing')+(r?', "'+r.navTxt+'"':'')+': the course he has begun is his next lesson until it is done',{a:a&&where(a),nav:r&&r.navTxt});}
+        // and the coach's plan sends him to the same lesson: its row of the day, with the two puzzles done and the lesson to go
+        {await reset(Object.assign({ct_welcome:'new',ct_firststeps:{l:3,s:1,d:[0,1,2]},ct_daily3:{date:day,lesson:0,puz:2},ct_daily:{date:day,count:2,streak:1}},SAVED[0][1]));await F.tapWords(b,'^\\u{1F393} .* open$',1200);const row=await F.tapWords(b,'^Learn$',1200,'Today 2 of 3: a lesson to go');const a=await LOOK(b),r=a&&a.course?await F.READ(b):null;L.say(row&&!!a&&a.course&&!!r&&/^Lesson 4 of 10/.test(r.navTxt||''),TC+'v '+T+'and Learn in the coach\'s plan, on the day\'s row, opens the same lesson, '+(a?where(a):'nothing')+(r?', "'+r.navTxt+'"':''),{a:a&&where(a)});}
+        await reset(Object.assign({ct_welcome:'new'},SAVED[0][1]));{const h=await LOOK(b);let a=null;if(h.today){await tap(h.today);a=await LOOK(b);}
+          L.say(!h.nh&&!!a&&a.name==='Italian Game'&&!a.course&&!a.discover,TC+'v '+T+'HM19 holds: with one solved puzzle, no lesson started and the course never opened, Next opens '+(a?where(a):'nothing')+' (the first lesson, not the course and not Discover)',{a:a&&where(a)});}}
       L.say(b.errs.length===0,TC+'w '+T+'zero app errors on the way in',b.errs.slice(0,3));await b.close();
       // x: the card tapped before the lessons file is here. The file is held on this launch's own context; no service worker, so the one request held is the app's own (gate 434's way)
       if(cell.way==='all'){const b2=await L.launch(Object.assign({},base,{name:'g545x-'+cell.tag,store:{ct_pool:'3',ct_welcome:'new'}}));const net={hold:true,held:[],n:0};

@@ -42,6 +42,8 @@
 // SDK's do, with null where the server's time will stand; when the store has the write they hear it once more only if that changed something (the time did), and a write that is refused is taken back in
 // front of them. CALIBRATED on the real SDK (10.12.2 on a closed port, 24 Dec 2026): the write was heard 10 ms after the call with the time null, its promise stayed open, and a transaction was refused
 // 'unavailable' after 7.5 s. Without echo a phone hears its own write when the store has it, as before. P.sdk: the four modules' firestore calls, for a page of an older version that a gate writes out.
+// A MODULE OF THE GATE'S OWN [HM26, gate 627]: phone(S, user, {mods:{functions:{getFunctions, httpsCallable}}, box:{FileReader}}) puts the gate's stand-in in the place of one of the SDK's modules (our functions
+// answer null here without it), and into the page's own world whatever else it asks a browser for.
 // TIMERS: phone(S, user, {timers:{setTimeout, clearTimeout, setInterval, clearInterval}}) gives the page the gate's own, so a gate whose clock is made up (P.at) can let half a minute go by at once.
 // A LIST DIRECTLY INSIDE A LIST IS REFUSED in the call itself ('invalid-argument', "Nested arrays are not supported"), as the SDK refuses it before anything is sent (calibrated on 10.12.2, 24 Dec 2026).
 // A TRANSACTION IS RUN AGAIN WHEN WHAT IT READ HAS CHANGED [batch 18 B44, the final read's AO-5]: before it is stored every document it read is looked at once more; when another write came in between, the
@@ -73,7 +75,7 @@ function store(seed,opt){const lists=(opt&&opt.lists)||null;const docs=new Map(O
       else if(v&&v.__op==='remove')base[k]=(Array.isArray(base[k])?base[k]:[]).filter(e=>!v.items.some(it=>JSON.stringify(it)===JSON.stringify(e)));
       else if(v!==undefined)base[k]=clone(v);}return base;};
   const match=(q,from)=>{const out=[];for(const [p,v] of (from||docs)){if(p.indexOf(q.path+'/')!==0||p.slice(q.path.length+1).indexOf('/')>=0)continue;
-      if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}return out.sort();};
+      if((q.wh||[]).every(w=>w.op==='=='?v[w.f]===w.v:w.op==='in'?(Array.isArray(w.v)&&w.v.indexOf(v[w.f])>=0):w.op==='array-contains'?(Array.isArray(v[w.f])&&v[w.f].indexOf(w.v)>=0):false))out.push(p);}out.sort();if(q.by){const D=from||docs,k=(p)=>D.get(p)[q.by],s=q.dir==='desc'?-1:1;const o=out.filter(p=>k(p)!==undefined).sort((a,b)=>k(a)===k(b)?(a<b?-s:s):(k(a)<k(b)?-s:s)),n=q.after?o.indexOf(q.after)+1:0;return o.slice(n,q.max?n+q.max:undefined);}return q.max?out.slice(0,q.max):out;};
   // one commit: every write is prepared first and nothing is applied unless all can be, as a transaction (or a lone write) is
   const commit=(who,ops,tx)=>{const plan=[];for(const o of ops){const cur=docs.has(o.path)?docs.get(o.path):null;
       if(o.k==='delete'){allow('delete',o.path,cur,null,who);if(cur)plan.push({op:'delete',path:o.path});}
@@ -110,7 +112,8 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const how=(o)=>o&&o.mergeFields?'update':!!(o&&o.merge);   // a set with mergeFields replaces what each of those names holds, as an update does
   const storeMod={getFirestore:()=>({standin:true}),
     doc:(a,...p)=>{const pth=((a&&a.coll)?[a.path]:[]).concat(p).join('/');return {path:pth,id:idOf(pth)};},collection:(a,...p)=>({path:p.join('/'),coll:true,wh:[]}),
-    where:(f,op,v)=>({f,op,v}),query:(c,...w)=>({path:c.path,coll:true,wh:(c.wh||[]).concat(w)}),
+    where:(f,op,v)=>({f,op,v}),orderBy:(by,dir)=>({by,dir}),limit:(max)=>({max}),startAfter:(sn)=>({after:sn.ref.path}),query:(c,...w)=>Object.assign({path:c.path,coll:true},...w.filter(x=>!x.op),{wh:(c.wh||[]).concat(w.filter(x=>x.op))}),   // HM27: an order, a limit and a place to go on from
+   
     arrayUnion:(...items)=>({__op:'union',items}),arrayRemove:(...items)=>({__op:'remove',items}),serverTimestamp:()=>({__op:'now'}),
     getDoc:async(r)=>{asked.push('getDoc '+r.path+(line==='up'?'':' (refused: offline)'));await tick();if(line!=='up')throw fail('unavailable','Failed to get document because the client is offline.');S.allow('get',r.path,S.docs.has(r.path)?S.docs.get(r.path):null,null,who);return snap(r.path,S.docs,false);},
     getDocs:async(q)=>{asked.push('getDocs '+q.path+(line==='up'?'':' (from memory)'));await tick();if(line!=='up'){const m=memory();return qsnap(S.match(q,m),m,true);}if(!S.mayList(q,who))throw fail('permission-denied','Missing or insufficient permissions.');return qsnap(S.match(q),S.docs,false);},
@@ -142,6 +145,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
   const mods={app:{initializeApp:(o)=>({options:o})},auth:authMod,firestore:storeMod,functions:{getFunctions:()=>({}),httpsCallable:()=>async()=>({data:null})}};
   const push=opt.push||null,msg={tok:push?push.tok:null,calls:[],deleted:0};let zone=null,at=null;
   if(push)mods.messaging={getMessaging:()=>({}),isSupported:async()=>true,getToken:async(m,o)=>{msg.calls.push({key:(o&&o.vapidKey)||'',worker:!!(o&&o.serviceWorkerRegistration)});return msg.tok;},deleteToken:async()=>{msg.deleted++;msg.tok=push.tok+'-again'+msg.deleted;return true;}};
+  if(opt.mods)Object.assign(mods,opt.mods);   // HM26 (gate 627): a gate's own stand-in for a module, our functions among them
   const file=opt.index||path.join(__dirname,'..','..','index.html');let html=fs.readFileSync(file,'utf8');
   if(opt.key){const h=html;html=h.replace("const CT_VAPID_KEY='';",()=>"const CT_VAPID_KEY="+JSON.stringify(opt.key)+";");if(html===h)throw new Error('bridge.js: index.html no longer has its empty Web Push key in "const CT_VAPID_KEY=\'\';"');}
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
@@ -155,6 +159,7 @@ async function phone(S,user,opt){opt=opt||{};const who=user?user.uid:'(signed ou
     fetch:async()=>({ok:true,status:200,arrayBuffer:async()=>new ArrayBuffer(0)}),
     __imp:async(u)=>{const m=/firebase-([a-z]+)\.js/.exec(String(u));return (m&&mods[m[1]])||{};}};
   if(opt.timers)Object.assign(box,opt.timers);
+  if(opt.box)Object.assign(box,opt.box);   // HM26: what else of a browser the page asks for (FileReader)
   if(push){const kept=new Map();box.Notification={permission:push.perm||'granted'};box.Response=Response;win.navigator.serviceWorker={ready:Promise.resolve({standin:true})};
     box.caches={open:async(n)=>({put:async(k,v)=>{kept.set(n+' '+k,await v.text());},match:async(k)=>kept.has(n+' '+k)?new Response(kept.get(n+' '+k)):undefined})};msg.kept=kept;}
   win.localStorage=box.localStorage;vm.createContext(box);
