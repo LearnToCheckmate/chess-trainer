@@ -35,8 +35,8 @@ L.run(async()=>{
     L.say(n>=2,'TC-R214b his games are pulled at once, while he is already on Review ('+n+' requests for kunal2023)',hits.slice(0,4));
     await b.settle(3500);
     const saved=await b.page.evaluate(()=>window.__saved||[]);const empt=saved.filter(d=>d&&d.ctProgress&&d.ctProgress.ct_ccuser==='');
-    const last=saved.length?saved[saved.length-1].ctProgress:null;
-    L.say(saved.length>0&&empt.length===0&&!!last&&last.ct_ccuser==='kunal2023','TC-R214c what this device saves back carries the name and never an empty one ('+saved.length+' saves, last ct_ccuser "'+(last&&last.ct_ccuser)+'")',{saves:saved.length,empty:empt.length});
+    /* RE-KEYED batch 18 (AC15, rule 10 of chess.jsx's account rules): only what the account lacks goes up, so a save need not carry the name it has. What must hold is the account after every save: his name, never an empty one */const after=saved.reduce((a,d)=>Object.assign(a,(d&&d.ctProgress)||{}),{ct_ccuser:'kunal2023'}),named=saved.filter(d=>d&&d.ctProgress&&'ct_ccuser' in d.ctProgress).length;
+    L.say(saved.length>0&&empt.length===0&&after.ct_ccuser==='kunal2023','TC-R214c after all this device saves back the account has the name still, and no save carried an empty one ('+saved.length+' saves, '+named+' with a name; the account reads "'+after.ct_ccuser+'")',{saves:saved.length,empty:empt.length});
     L.say(b.errs.length===0,'TC-R214 zero app errors (fresh device)',b.errs.slice(0,3));await b.close();
   }
   { // (d) a name typed on this device is kept; the account's does not replace it

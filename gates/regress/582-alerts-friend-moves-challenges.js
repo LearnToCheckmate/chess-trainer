@@ -390,12 +390,14 @@ const inGame=async(b,code,name)=>until(b,async()=>{const f=await FRONT(b),st=awa
 const signedIn=(b)=>until(b,()=>b.page.evaluate(()=>!!(window.CTCloud&&window.CTCloud.user&&window.CTCloud.user.uid)),12000);
 const tell=(b,d)=>b.page.evaluate((d)=>{navigator.serviceWorker.dispatchEvent(new MessageEvent('message',{data:d}));},d);
 const here=(st,code)=>st.docs['games/'+code+'/call/here_'+ME]||null;
+/* RE-KEYED batch 18 (WB6): on his turn the box under the board of a game over days says '3-day game' and, on both turns, how long the one to move has; on the friend's turn, upright, 'You can close the app' stands in the place of the first, so that the box is as tall on both */
+const OVERDAYS=/3-day game|You can close the app/;
 const CHALLENGE=(b)=>b.page.evaluate(()=>{const norm=(s)=>(s||'').replace(/\s+/g,' ').trim();const e=[...document.querySelectorAll('button')].find(x=>norm(x.innerText)==='Challenge'&&x.getBoundingClientRect().width>1);if(!e)return null;e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2};});
 const NEWGAME=(st)=>{const k=Object.keys(st.docs).find(p=>/^games\/[A-Z0-9]{5}$/.test(p)&&p!=='games/DAYS3'&&p!=='games/LIVE5');return k?st.docs[k]:null;};
 async function tapPart(){const T='kunal761 ';
   // 23 + 25: from closed, the game; the open screen's word
   {const b=await launch('kunal761','g582-closed-game',{seed:SEED_T,path:'index.html?g=DAYS3'});const g=await inGame(b,'DAYS3','Sam');
-    L.say(!!g&&/3-day game/.test(g.f.words)&&!/[?&]g=/.test(g.f.url),T+'TC-ON6-23 a tap from closed (?g=DAYS3) opens that game: its board in front, Sam\'s name and the 3-day line on screen, the address clean ('+(g?g.f.url:'the game did not open')+')');
+    L.say(!!g&&OVERDAYS.test(g.f.words)&&!/[?&]g=/.test(g.f.url),T+'TC-ON6-23 a tap from closed (?g=DAYS3) opens that game: its board in front, Sam\'s name and the 3-day line on screen, the address clean ('+(g?g.f.url:'the game did not open')+')');
     const h0=await until(b,async()=>here(await AC.store(b),'DAYS3'),6000);
     L.say(!!h0&&h0.n===1,T+'TC-ON6-25 the game over days in front says how many moves its screen shows ('+J(h0)+')');
     await b.page.evaluate((g)=>window.__fs.put('games/DAYS3',g),GAME({moves:['e4','e5']}));const h1=await until(b,async()=>{const h=here(await AC.store(b),'DAYS3');return h&&h.n===2?h:null;},6000);
@@ -411,7 +413,7 @@ async function tapPart(){const T='kunal761 ';
   // 24: with the app open, from Home, then a request
   {const b=await launch('kunal761','g582-open-home',{seed:SEED_T});const si=await signedIn(b);await b.settle(400);const f0=await FRONT(b);
     await tell(b,{kind:'alert',open:'move',code:'DAYS3'});const g=await inGame(b,'DAYS3','Sam');
-    L.say(!!si&&!f0.board&&!!g&&/3-day game/.test(g.f.words),T+'TC-ON6-24 with the app open on Home, a tap on the alert opens that game on the board ('+(g?'open':'the game did not open')+')');
+    L.say(!!si&&!f0.board&&!!g&&OVERDAYS.test(g.f.words),T+'TC-ON6-24 with the app open on Home, a tap on the alert opens that game on the board ('+(g?'open':'the game did not open')+')');
     await tell(b,{kind:'alert',open:'request',code:''});const fr=await until(b,async()=>{const s=await LAYER(b,'Friends');return s.open&&says(s,'Alex Kim')?s:null;},8000);
     L.say(!!fr&&fr.front,T+'TC-ON6-24 and a tap on a request\'s alert opens Friends over it');await b.close();}
   // 24: from a game in hand (Pass and Play, two moves in), which is kept

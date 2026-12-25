@@ -33,7 +33,7 @@ const rd=(b)=>b.page.evaluate(()=>{const gs=[...document.querySelectorAll('div')
     cnt:(()=>{const e=document.querySelector('[data-ct="pz-count-txt"]');if(!e)return null;const q=e.getBoundingClientRect();return q.height>0?{top:Math.round(q.top*10)/10,bottom:Math.round(q.bottom*10)/10}:null;})(),
     /* batch 18 B2 (#557): whether the motif and level chips are drawn in the column above the board (the tall layout draws them; the short-phone layout, which the fold's first step takes, puts them behind the Hint) */
     chips:(()=>{const e=document.querySelector('[data-ct="pz-chips"]');if(!e)return false;const q=e.getBoundingClientRect();return q.width>1&&q.height>1&&getComputedStyle(e).visibility!=='hidden';})(),
-    goalH:(()=>{let h=0;const t=document.querySelector('[data-ct="pz-top"]');if(!t)return 0;for(const el of t.querySelectorAll('*')){if(el.closest('[data-ct]')!==t)continue;let own=false;for(const c of el.childNodes)if(c.nodeType===3&&c.nodeValue.trim()){own=true;break;}if(own)h=Math.max(h,el.getBoundingClientRect().height);}return Math.round(h*10)/10;})()};});
+    goalH:(()=>{let h=0;const t=document.querySelector('[data-ct="pz-top"]');if(!t)return 0;for(const el of t.querySelectorAll('*')){if(!/\bto move\b/.test(el.textContent||''))continue;/* RE-KEYED batch 18: the task stands in the card (pz-card) under the top row now, so it is found by its words and no longer by standing in no part of its own */let own=false;for(const c of el.childNodes)if(c.nodeType===3&&c.nodeValue.trim()){own=true;break;}if(own)h=Math.max(h,el.getBoundingClientRect().height);}return Math.round(h*10)/10;})()};});
 L.run(async()=>{
   for(const g of GEOS){
     const base={};

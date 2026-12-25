@@ -270,7 +270,7 @@ L.run(async()=>{
     // game 2: the Opera Game
     {const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3'},name:'g169-o-'+geo}));await b.open();let ok=true;try{await RV.importPgn(b,RV.PGN_OPERA,240000);}catch(e){ok=false;}
      const co=ok?await coachTxt(b):null;
-     L.say(!!co&&/^15\.\.\.Nxd7 allowed mate in two: 16\.Qb8\. /.test(co.t)/* RE-KEYED RV85 (batch 18): the take opens with the move and what it cost; it read 'The toughest moment was 15...Nxd7. It allows mate in two: ...' */&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
+     L.say(!!co&&/^15\.\.\.Nxd7 allowed mate in two: 16\.Qb8\.(?: |$)/.test(co.t)/* the first part alone where the others wait behind more (RV85) *//* RE-KEYED RV85 (batch 18): the take opens with the move and what it cost; it read 'The toughest moment was 15...Nxd7. It allows mate in two: ...' */&&!/[+#]/.test(co.t)&&co.l>=0&&co.r<=co.vw&&co.sw<=co.cw+1,G+'TC-R234n the summary\'s Coach\'s take names 15...Nxd7 with its number and the mate it allowed, inside the screen ('+(co?co.l+'..'+co.r+' of '+co.vw:'none')+') - "'+(co&&co.t)+'"',co);
      if(ok&&L.geoIs(geo,375,761)&&process.env.CT_G169_SHOT)await b.shot(process.env.CT_G169_SHOT+'-coach');
      try{await RV.startReview(b);}catch(e){ok=false;}
      L.say(ok,G+'TC-R234n PRECONDITION the Opera Game is reviewed and its move screen is open');

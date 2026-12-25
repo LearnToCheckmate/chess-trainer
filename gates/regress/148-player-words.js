@@ -151,6 +151,8 @@ L.run(async()=>{
      /* and the one map whose KEYS are the old spellings on purpose: VAR_RENAMED, the progress migration from the British variation names (its
         values are the new names, so a reader still sees only US words) */
      .replace(/\{"Two Knights Defence":[^}]*\}/,'{}')
+     /* RE-KEYED batch 18 (LS47): and a whole pattern that LOOKS for a dash: the coach's voice reads one as a comma or as 'to'. A pattern is code and no word of the app */
+     .replace(/(?<=[(,=:!&|?;])\/(?![*\/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^\/\\\n\[])+\/[dgimsuy]*(?=[,).;])/g,(m)=>/\u2014|\u2013|\\u2014|\\u2013/.test(m)?'/./':m)
      /* #555 B2x exempted the mistake TYPE KEY 'defence' here (three code forms) until a store migration could rename it. DR1 (batch 17, B4;
         jobs/the-mistake-type-key-defence-is-renamed-with-a-store-migration-2026-12-11) renamed it to 'defense' with MISTAKE_TYPES_V 2, so the
         exemption is gone and any 'defence' in the code's strings is read again. */

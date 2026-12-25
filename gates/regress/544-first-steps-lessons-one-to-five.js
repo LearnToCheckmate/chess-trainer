@@ -83,15 +83,15 @@ L.run(async()=>{
     // a row opens its lesson: lesson 2 again, two steps of it, then away and back
     const row=await b.page.evaluate(()=>{const e=[...document.querySelectorAll('[data-ct="fs-pick"] button')].find(x=>/^2 /.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width/2,y:Math.min(innerHeight-4,q.top+q.height/2)};});
     if(row){await b.page.mouse.click(row.x,row.y);await b.settle(500);}r=await F.READ(b);const s2=F.E.FSTEPS[1].steps;
-    L.say(!!row&&!r.pick&&r.head===s2[0].head&&/^Lesson 2 of 10/.test(r.navTxt||''),TC+'m '+T+'a tap on the second row opens lesson 2 at its first step ("'+r.head+'", "'+r.navTxt+'") and puts the list away',{head:r.head});
+    L.say(!!row&&!r.pick&&r.head===s2[0].head&&F.countSays(r,2),TC+'m '+T+'a tap on the second row opens lesson 2 at its first step ("'+r.head+'", "'+r.navTxt+'") and puts the list away',{head:r.head});
     // 2.1 done by the ends of its four lines, then 2.2 is up; one move of it; Back; the tile; a fresh load
     for(const s of ['d8','d1','a4','h4'])await F.tapSq(b,s,120);await b.settle(1400);const at22=await F.READ(b);await F.tapSq(b,'a2',120);await F.tapSq(b,'a7',250);const moved=await F.READ(b);
     await F.tapCt(b,'fs-back',600);const out=await F.TILE(b);if(out.first){await b.page.mouse.click(out.first.x,out.first.y);await b.settle(800);}const back=await F.READ(b);
     await b.open();await b.settle(500);await F.openCourse(b);const again=await F.READ(b);
-    L.say(at22.head===s2[1].head&&moved.count==='1 move so far'&&!!out.first&&back.head===s2[1].head&&/^Lesson 2 of 10/.test(back.navTxt||'')&&again.head===s2[1].head&&/^Lesson 2 of 10/.test(again.navTxt||''),TC+'l '+T+'the place is kept: left on "'+at22.head+'" of lesson 2, Back and the tile again open "'+back.head+'", and so does a fresh load of the page ("'+again.head+'", "'+again.navTxt+'")',{at22:at22.head,moved:moved.count,back:back.head,again:again.head,place:again.place});
+    L.say(at22.head===s2[1].head&&moved.count==='1 move so far'&&!!out.first&&back.head===s2[1].head&&F.countSays(back,2)&&again.head===s2[1].head&&F.countSays(again,2),TC+'l '+T+'the place is kept: left on "'+at22.head+'" of lesson 2, Back and the tile again open "'+back.head+'", and so does a fresh load of the page ("'+again.head+'", "'+again.navTxt+'")',{at22:at22.head,moved:moved.count,back:back.head,again:again.head,place:again.place});
     // a lesson left finished opens the next one that is not
     await b.page.evaluate((n)=>localStorage.setItem('ct_firststeps',JSON.stringify({l:0,s:n,d:[0,1,2,3,4]})),F.E.FSTEPS[0].steps.length);await b.open();await b.settle(500);await F.openCourse(b);const nx=await F.READ(b);
-    L.say(nx.head===F.E.FSTEPS[5].steps[0].head&&/^Lesson 6 of 10/.test(nx.navTxt||''),TC+'l '+T+'left at the end of a finished lesson with five done, it opens the next one that is not: "'+nx.head+'", "'+nx.navTxt+'"',{head:nx.head,nav:nx.navTxt});
+    L.say(nx.head===F.E.FSTEPS[5].steps[0].head&&F.countSays(nx,6),TC+'l '+T+'left at the end of a finished lesson with five done, it opens the next one that is not: "'+nx.head+'", "'+nx.navTxt+'"',{head:nx.head,nav:nx.navTxt});
     L.say(b.errs.length===0,TC+'o '+T+'zero app errors',b.errs.slice(0,3));await b.close();});}
   await ST.all();
 },'544-first-steps-lessons-one-to-five');

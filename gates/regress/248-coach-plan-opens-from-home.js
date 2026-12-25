@@ -33,7 +33,8 @@ L.run(async()=>{
     const tag='TC-R451 '+geo;const b=await L.launch(L.geoOpts({geo,name:'g248-'+geo,store:{ct_coachtargets:SLATE,ct_lessonplace:OPENED}}));
     let ok=true;try{await b.open();await b.settle(1000);await H.fresh(b);}catch(e){ok=false;L.note(tag+' did not reach Home: '+String(e.message||e).slice(0,140));}
     // (1) the line, scrolled into Home's scroller, hit-tested at its centre
-    const hit=ok?await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1);
+    const hit=ok?await b.page.evaluate((src)=>{const re=new RegExp(src,'u');const el=[...document.querySelectorAll('button')].find(x=>re.test((x.innerText||'').replace(/\s+/g,' ').trim())&&x.getBoundingClientRect().width>1)
+        /* RE-KEYED batch 18 (LS27): where Home has no room for the line (320x568) his picture in the foot row is the button, and it opens the same plan */||[...document.querySelectorAll('[data-ct="home-coach-door"]')].find(x=>x.getBoundingClientRect().width>1);
       if(!el)return {found:false};el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const at=document.elementFromPoint(x,y);
       return {found:true,x,y,h:Math.round(r.height*10)/10,top:Math.round(r.top*10)/10,onTop:!!at&&(el===at||el.contains(at)),inView:y>0&&y<innerHeight};},LINE.source):{found:false};
     L.say(hit.found&&hit.onTop&&hit.inView,tag+' PRECONDITION the coach line is on Home and the tap point is the line (top '+hit.top+', height '+hit.h+')',hit);

@@ -474,7 +474,7 @@ const M={
   // RE-PINNED [batch 18, 24 Dec 2026, seat B9; measured on b18-int ef879290, bundle src 8aa51fda3071, both sizes]: WB6's last step (812bd6a6) lets the four tiles keep their pictures' size - 69.3 at se and 78 at
   // kunal730 where it was 54 and 75.8 - and takes the room from the pawns and the gaps; at se the New here card is a line taller, for it offers First steps (LS31), and the coach line has given it its place
   // (LS27: the Coach is a button in the look row there). No fold moved: both screens still hold all of Home (travel 0), and the look row and the stamp stand where they stood.
-  se      :{colW:296,sh:568,travel:0, intro:{y:12,h:33.5},today:{y:45.5,h:71.5},newhere:{y:121.4,h:101.8},
+  se      :{colW:296,sh:568,travel:0, intro:{y:1.4,h:44.1}/* WB6 (batch 18): the account button in that line is 44 tall now, as every button; it was 33.5 from 12 on, and what stands under it has not moved */,today:{y:45.5,h:71.5},newhere:{y:121.4,h:101.8},
             tiles:{y:227.6,h:253.1},coach:{h:44} /* the line: once the New here card is gone */,look:{y:487.3,h:44},devrow:{y:487.3},build:{y:533.3}},
   kunal730:{colW:351,sh:730,travel:0, intro:{y:12,h:82.4},today:{y:94.4,h:81.6},newhere:{y:183.3,h:97.3} /* HM23 (seat B8): 8 of the 16 under the card stand above it */,
             tiles:{y:287.9,h:306.3},coach:{y:594.2,h:44},look:{y:649.2,h:44},devrow:{y:649.2},build:{y:695.2}},

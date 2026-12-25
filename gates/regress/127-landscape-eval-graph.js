@@ -105,7 +105,7 @@ L.run(async()=>{
      const t1=await tapGraph(b,0.01);const r1=await read(b);
      L.say(t1&&!!r1&&!!r1.live&&r1.live.dis===false&&r1.plies===1,'TC-R203b '+tag+' a tap at the graph\'s first point previews that move, as Back does (the moves line holds '+(r1&&r1.plies)+' move, LIVE "'+(r1&&r1.live&&r1.live.t2)+'" enabled '+(r1&&r1.live&&!r1.live.dis)+')',r1&&r1.live);   /* RE-KEYED #557 PL9: the 'Move 1/4' readout went with the step row */
      const t2=await tapGraph(b,0.985);/* inside the drawing: its last pixel column is the svg's edge */const r2=await read(b);
-     L.say(t2&&!!r2&&!!r2.live&&/LIVE/.test(r2.live.t2)&&r2.live.dis===true&&r2.plies===3,'TC-R203b '+tag+' a tap at its last point is the live position again ("'+(r2&&r2.live&&r2.live.t2)+'")',r2&&r2.live);
+     L.say(t2&&!!r2&&!!r2.live&&/LIVE/.test(r2.live.t2)&&r2.live.dis===true&&(r2.plies===3||w<700&&r2.plies===2/* WB6 (batch 18): in the narrow column of a 667 wide phone the line holds as many of the last moves as stand whole, three or two, by how long the computer's moves are written */),'TC-R203b '+tag+' a tap at its last point is the live position again ("'+(r2&&r2.live&&r2.live.t2)+'")',r2&&r2.live);
      L.say(b.errs.length===0,'TC-R203 '+tag+' zero app errors',b.errs.slice(0,3));await b.close();}}
   // ── B2. THE VALUES, NOT JUST THE COUNT (#550 antagonist A, F1: the first build filled the position after each of the player's moves,
   // which the bar never reads, with the static material count, so every other point was a different instrument - a 1.6-pawn sawtooth on

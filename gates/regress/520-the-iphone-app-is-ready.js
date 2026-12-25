@@ -129,7 +129,7 @@ L.run(async()=>{
 
   // ── A FIRST OPEN, AND THE LINE FOR THE PICTURES ──
   if(on('l')){const PIC=require('../../ios/pictures.js');const {b,s}=await shell({name:'first'},{welcome:true});const first=await text(b),w=WORDS.exec(first);L.say(/strong player/i.test(first)&&!w,'TC-WB7g a first open shows the welcome, and no such word there either ('+(w?w[0]:'none')+')',first.slice(0,160));
-    const html=fs.readFileSync(path.join(s.dir,'index.html'),'utf8'),SIGN={Home:/Discover\n[\s\S]*Play\n[\s\S]*Puzzles\n/,Discover:/Openings[\s\S]*Endgames/,Play:/Start game/,Puzzles:/Puzzles/,Review:/Chess\.com/},got=[];
+    const html=fs.readFileSync(path.join(s.dir,'index.html'),'utf8'),SIGN={Home:/Discover\b[\s\S]*\bPlay\b[\s\S]*\bPuzzles\b[\s\S]*\bReview\b/,Discover:/Openings[\s\S]*Endgames/,Play:/Start game/,Puzzles:/Puzzles/,Review:/Chess\.com/},got=[];
     for(const t of PIC.SCREENS){fs.writeFileSync(path.join(s.dir,'at-'+t+'.html'),PIC.start(html,t));await b.page.evaluate(()=>{localStorage.removeItem('ct_welcome');});await s.open('at-'+t+'.html');await b.settle(900);const x=await text(b),onHome=await b.onHome();got.push([t,!/strong player/i.test(x)&&SIGN[t].test(x)&&(t==='Home')===onHome]);}
     const no=got.filter(g=>!g[1]).map(g=>g[0]);L.say(!no.length&&got.length===5,'TC-WB7l the line for the simulator\'s pictures passes the welcome and opens '+PIC.SCREENS.join(', ')+' (does not: '+(no.join(', ')||'none')+')',got);
     L.say(!b.errs.length,'TC-WB7l zero app errors',b.errs.slice(0,3));await b.close();await s.close();}
@@ -143,14 +143,14 @@ L.run(async()=>{
     L.say(!b.errs.length,'TC-WB7j zero app errors',b.errs.slice(0,3));await b.close();await s.close();}
 
   // ── SIGNING IN SWITCHED ON ──
-  if(on('k')){const cloud=C.server();const {b,s}=await shell({name:'sign-in',switches:{googleClientId:CLIENT,appleSignIn:false},cloud,phone:{google:{code:'cancelled'}}});const line=async()=>((await text(b)).match(/You are offline[^\n]*|Sign-?in did not[^\n]*|[^\n]*blocked[^\n]*/)||[''])[0];
+  if(on('k')){const cloud=C.server();const {b,s}=await shell({name:'sign-in',switches:{googleClientId:CLIENT,appleSignIn:false},cloud,phone:{google:{code:'cancelled'}}});const line=async()=>((await text(b)).match(/You are offline[^\n]*|Sign-?in (did|could) not[^\n]*|[^\n]*blocked[^\n]*/)||[''])[0];
     await openAccount(b);await tapGoogle(b);const shut=await line(),a1=await s.asked();L.say(!shut&&a1.length===1&&a1[0][0]==='google'&&a1[0][1].clientId===CLIENT,'TC-WB7k the phone\'s own sheet is asked for, with the app\'s number; closed before the end nothing is said ("'+shut+'")',{a1,shut});
-    await s.answer('google',{code:'offline'});await tapGoogle(b);const none=await line();L.say(/You are offline\. Signing in needs a connection/.test(none),'TC-WB7k no connection is said in the app\'s own words ("'+none.slice(0,80)+'")',none);
+    await s.answer('google',{code:'offline'});await tapGoogle(b);const none=await line();L.say(/You are offline\. Signing in needs a connection|Sign-in could not reach Google\. Check your connection and try again/.test(none)/* WB12 (batch 18): it says he is offline only while the phone itself does; a sheet that could not reach Google says that */,'TC-WB7k no connection is said in the app\'s own words ("'+none.slice(0,80)+'")',none);
     await s.answer('google',{idToken:C.token(KAI),accessToken:'from-the-phone'});await tapGoogle(b);await b.settle(500);const inn=await b.page.evaluate(()=>({t:document.body.innerText.includes('Kai Test'),windows:window.__fbWindows||[],made:window.__fbMade||[],mark:localStorage.getItem('ct_signin_redirect')}));
     L.say(inn.t&&cloud.count(/^signIn/)===1&&!inn.windows.length&&inn.made.length===1&&inn.made[0]==='initializeAuth'&&inn.mark===null,'TC-WB7k Google\'s answer signs in: the name is there, no web window was asked for, Google\'s helper for web windows was never loaded, and no mark is left that the next start would trip over',inn);
     await s.open();await openAccount(b);const kept=(await text(b)).includes('Kai Test');L.say(kept,'TC-WB7k after a restart he is still signed in');
     // the account deleted: Google wants a fresh sign in first, and that is the phone's sheet again
-    cloud.oldLogin=true;await b.tapCt('acct-delete',500);await b.page.locator('[data-ct="acct-delete-go"]:visible').first().click();await b.settle(1500);const a2=await s.asked(),left=Object.keys(cloud.users).length,win=await b.page.evaluate(()=>(window.__fbWindows||[]).length).catch(()=>0);
+    cloud.oldLogin=true;await s.answer('google',{idToken:C.token(KAI),accessToken:'from-the-phone'});/* he confirms in the sheet; after the restart above the stand-in for the phone would answer that he closed it */await b.tapCt('acct-delete',500);await b.page.locator('[data-ct="acct-delete-go"]:visible').first().click();await b.settle(1500);const a2=await s.asked(),left=Object.keys(cloud.users).length,win=await b.page.evaluate(()=>(window.__fbWindows||[]).length).catch(()=>0);
     L.say(left===0&&a2.filter(x=>x[0]==='google').length===1&&!win,'TC-WB7k deleting the account asks for a fresh sign in through the phone\'s sheet and then deletes it (accounts left: '+left+')',{a2,left,win,msg:(await text(b)).match(/[^\n]*delet[^\n]*/i)});
     L.say(!b.errs.length,'TC-WB7k zero app errors',b.errs.slice(0,3));await b.close();await s.close();}
 

@@ -503,22 +503,27 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
     const game=(k,at)=>async()=>{const c=await L.launch({geo:L.geoKey(YG),name:'b70-y'});await c.open();let r={k,ok:false};
       try{await P.states['cpu-4ply'](c);const p0=await P.plies(c);await openMenu(c);
         const t1=await tryTap(()=>tapPill(c,k));const a=await pills(c);const am=Object.keys(a).filter(x=>amber(a[x].bg));const p1=await P.plies(c);const w=await warnRow(c);
-        const t2=await tryTap(()=>tapPill(c,k));await c.settle(700);const p2=await P.plies(c);
-        r={k,ok:t1&&t2,p0,p1,armed:am,text:w?(w.t||'').trim():null,p2};}catch(e){r.err=String(e).slice(0,100);}
+        if(/Online/.test(k)){   /* PL10 and PL16 (batch 18): a game online does not take the kept game's place, so this pill has nothing to ask: one tap opens Online, and the game waits */
+          await c.settle(700);const held=await c.page.evaluate(()=>{try{return JSON.parse(localStorage.getItem('ct_keptgame')||'null').mv.length;}catch(e){return null;}});
+          r={k,free:true,ok:t1,p0,held,armed:am,text:w?(w.t||'').trim():null,page:await c.page.evaluate(()=>/Quick match/.test(document.body.innerText))};}
+        else{const t2=await tryTap(()=>tapPill(c,k));await c.settle(700);const p2=await P.plies(c);
+        r={k,ok:t1&&t2,p0,p1,armed:am,text:w?(w.t||'').trim():null,p2};}}catch(e){r.err=String(e).slice(0,100);}
       ylist[at]=r;await c.close();};
     // [QA50] each pill's own game goes on the stage and this block leaves it until all of them are played; with CT_STAGE_SERIAL=1 no block leaves, and they are played here one by one
     if(ST.stepOff())await Promise.all(ks.map((k,at)=>ST.play('Y '+k,game(k,at))));else for(let at=0;at<ks.length;at++)await game(ks[at],at)();
+    const free=ylist.filter(r=>r.free);ylist.splice(0,ylist.length,...ylist.filter(r=>!r.free));
+    L.say(free.length===1&&free[0].ok&&free[0].page&&free[0].p0>0&&free[0].held===free[0].p0&&!free[0].armed.length,'TC-R45a Y the one pill that asks for nothing is Online: one tap opens it, and the game he left is kept with its '+(free[0]&&free[0].held)+' moves (PL10)',free);
     ylist.forEach(r=>CONFIRMS.push({g:YG,control:'Game-setup pill '+r.k,text:r.text||null}));   // in the sheet's order, whichever game ended first
    }
    const n=ylist.length;
    const kept=ylist.filter(r=>r.ok&&r.p0>0&&r.p1===r.p0);
-   L.say(n>=14&&kept.length===n,'TC-R45a Y one tap on each of the '+n+' pills keeps the game ('+kept.length+' of '+n+' kept their plies)',ylist.filter(r=>!kept.includes(r)));
+   L.say(n>=13&&kept.length===n,'TC-R45a Y one tap on each of the '+n+' pills keeps the game ('+kept.length+' of '+n+' kept their plies)',ylist.filter(r=>!kept.includes(r)));
    const same=ylist.filter(r=>r.armed&&r.armed.length===1&&r.armed[0]===r.k);
-   L.say(n>=14&&same.length===n,'TC-R45c Y the pill the first tap ARMS is the pill tapped, and only it, for all '+n+' ('+same.length+' of '+n+'; armed elsewhere: '+ylist.filter(r=>!same.includes(r)).map(r=>r.k+' -> '+JSON.stringify(r.armed)).join(', ')+')',ylist.filter(r=>!same.includes(r)));
+   L.say(n>=13&&same.length===n,'TC-R45c Y the pill the first tap ARMS is the pill tapped, and only it, for all '+n+' ('+same.length+' of '+n+'; armed elsewhere: '+ylist.filter(r=>!same.includes(r)).map(r=>r.k+' -> '+JSON.stringify(r.armed)).join(', ')+')',ylist.filter(r=>!same.includes(r)));
    const words=ylist.filter(r=>r.text===WY);
-   L.say(n>=14&&words.length===n,'TC-R45b Y every one of the '+n+' pills, armed, shows the shared words "'+WY+'" ('+words.length+' of '+n+')',ylist.filter(r=>!words.includes(r)).map(r=>({k:r.k,text:r.text})));
+   L.say(n>=13&&words.length===n,'TC-R45b Y every one of the '+n+' pills, armed, shows the shared words "'+WY+'" ('+words.length+' of '+n+')',ylist.filter(r=>!words.includes(r)).map(r=>({k:r.k,text:r.text})));
    const repl=ylist.filter(r=>r.ok&&r.p2!==r.p0);
-   L.say(n>=14&&repl.length===n,'TC-R45c Y and a second tap on the SAME pill replaces the game, for all '+n+' ('+repl.length+' of '+n+')',ylist.filter(r=>!repl.includes(r)));
+   L.say(n>=13&&repl.length===n,'TC-R45c Y and a second tap on the SAME pill replaces the game, for all '+n+' ('+repl.length+' of '+n+')',ylist.filter(r=>!repl.includes(r)));
   });
   await ST.all();
   /* X [#550 item (75); US-R16 clauses 5b and 5c, Kunal's B9C-CONFIRM-WORDS 'same-words']: OVER THE SET of game-replacing controls this gate
@@ -530,7 +535,7 @@ for(const g of (process.env.CT_B70_ONLY_Y==='1'?[]:(ONLY?GEOS.filter(x=>x.k===ON
    const RANK=(c)=>['kunal','320x568','390x844','kunal761'].indexOf(c.g)*10+Math.max(0,['More sheet New game','Game-setup pill (the warning row; the armed pill is amber)','lesson Play this position','setup Start'].indexOf(c.control));
    CONFIRMS.sort((x,y)=>RANK(x)-RANK(y));
    const kinds=[...new Set(CONFIRMS.map(c=>c.control))];
-   const KMIN=process.env.CT_B70_ONLY_Y==='1'?14:15;   /* #553: the set now holds block Y's 14 pills beside the four blocks above (the 15 Nov checker asked for at least the 11 the case names) */
+   const KMIN=process.env.CT_B70_ONLY_Y==='1'?13:15;   /* #553: the set now holds block Y's 14 pills beside the four blocks above (the 15 Nov checker asked for at least the 11 the case names) */
    L.say(kinds.length>=KMIN&&CONFIRMS.every(c=>c.text),'TC-R45b X DENOMINATOR the confirm text was read on '+CONFIRMS.length+' arming(s) over '+kinds.length+' controls ('+kinds.join('; ')+')',CONFIRMS);
    const texts=[...new Set(CONFIRMS.map(c=>c.text))];
    L.say(kinds.length>=KMIN&&texts.length===1&&texts[0]===W,'TC-R45b X every game-replacing control asks with the SAME words, "'+W+'" ('+texts.length+' distinct: '+texts.map(t=>JSON.stringify(t)).join(', ')+')',CONFIRMS);}

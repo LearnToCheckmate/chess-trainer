@@ -136,6 +136,7 @@ const READ=(MS)=>{const vw=innerWidth,vh=innerHeight;const M={};for(const k in M
       accent:(()=>{const c=getComputedStyle(e).color;const ac=(()=>{const t=document.createElement('span');t.style.color='var(--ac2)';(e.parentElement||document.body).appendChild(t);   /* in the button's own place: the skin's --ac2 is set on the app's root, not on body */const v=getComputedStyle(t).color;t.remove();return v;})();
         return c===ac||sh.some(x=>x.fill===ac||x.stroke===ac);})(),
       pressed:e.getAttribute('aria-pressed')==='true',
+      here:e.getAttribute('data-ct')==='side-move'&&e.getAttribute('data-cur')==='1',   /* the move that is on the board, in the list of moves beside it (a wide screen): its mark is the list's own, as in Review */
     };
     let mean=Object.keys(M).filter(k=>M[k].test(n));
     // 'Back' alone is also a screen's corner back (Tactics, Review); it is the MOVE 'Back' only beside its partner 'Forward' in one row
@@ -175,7 +176,7 @@ L.run(async()=>{
       /* #555 B2 job 78 (his A on question 138, card 70's set on Play's row): TC-R380c on Play no button but Play paints the accent (the blue
          his screenshot showed on Moves), and the Moves toggle is read ON in play-moves-on (the denominator); TC-R380d no Flip paints a curve,
          so the curled arrow is Reset's alone */
-      if(/^play/.test(key)){const acc=bs.filter(x=>x.sym.accent&&!x.mean.includes('play'));const mv=bs.find(x=>x.n==='Moves');
+      if(/^play/.test(key)){const acc=bs.filter(x=>x.sym.accent&&!x.mean.includes('play')&&!x.sym.here);const mv=bs.find(x=>x.n==='Moves');
         L.say(ok&&!!mv&&acc.length===0&&(key!=='play-moves-on'||mv.sym.pressed),'TC-R380c '+tag+' no button on Play but Play paints the accent'+(key==='play-moves-on'?', with the Moves toggle ON ('+(mv&&mv.sym.pressed)+')':'')+' ('+(acc.length?acc.map(x=>x.n).join(', '):'0 of '+bs.length)+')',acc.map(x=>({n:x.n,shapes:x.shapes})));}
       {const fl=bs.filter(x=>/^Flip/.test(x.n));if(fl.length||/^play/.test(key)&&key!=='play-over'){const bad=fl.filter(x=>x.sym.arc);
         L.say(fl.length>0&&bad.length===0,'TC-R380d '+tag+' the Flip button paints straight arrows, no curve (the curled arrow is Reset\'s): '+(fl.length?fl.map(x=>x.n+(x.sym.arc?' CURVED':' straight')).join(', '):'NO Flip button'),bad.map(x=>x.shapes));}}

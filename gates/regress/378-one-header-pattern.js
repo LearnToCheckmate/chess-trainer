@@ -186,7 +186,7 @@ L.run(async()=>{
       const houses=[...document.querySelectorAll('button')].filter(e=>vis(e)&&top(e)&&/\u{1F3E0}/u.test(e.innerText||'')).map(e=>({n:e.getAttribute('aria-label')||'',...R(e)}));
       const op=[...document.querySelectorAll('[data-ct="play-opening"]')].filter(e=>vis(e)&&(e.innerText||'').replace(/\u00a0/g,' ').trim()).map(e=>{const cs=getComputedStyle(e),rg=document.createRange();rg.selectNodeContents(e);return {txt:(e.innerText||'').trim(),fs:parseFloat(cs.fontSize),cut:cs.overflow!=='visible'&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1),ink:R(rg)};});
       return {row:row?R(row):null,btns,texts,op,board:g?R(g):null,
-        tier:find(/^\S*\s?Novice \d+\/10$/),cnt:find(/1 of 3/),chip:find(/^Motif 1 of 13 \u25be\s+Fork$/) /* RE-KEYED [#557 B6, TS3 - his picture F]: the motif's name left LY24's count chip ('Fork · Easy · 1/13') for the motif row under the icon row, under 'Motif 1 of 13' (gate 401 TC-TS3e) */,sw,hint,close,houses};});
+        tier:find(/^\S*\s*Novice \d+\/10$/)/* HM28: the sign of the rank is his carved picture, with its own room beside the word */,cnt:find(/1 of 3/),chip:find(/^Motif 1 of 13 \u25be\s+Fork$/) /* RE-KEYED [#557 B6, TS3 - his picture F]: the motif's name left LY24's count chip ('Fork · Easy · 1/13') for the motif row under the icon row, under 'Motif 1 of 13' (gate 401 TC-TS3e) */,sw,hint,close,houses};});
     L.say(ok&&(sc.k==='home'||!!m.board),'TC-LY24h '+tag+' PRECONDITION the screen is reached sideways'+(sc.k==='home'?'':' with its board'),{btns:m.btns.map(x=>x.n),row:m.row});
     if(sc.k==='home'||sc.k==='lesson')L.say(m.houses.length===0,'TC-LY24i '+tag+' no colourful Home on the page (q3: the page-level house beside the menu is gone on Home and on a lesson) ('+m.houses.map(x=>x.n+'@'+x.l+','+x.t).join(' | ')+')',m.houses);
     if(sc.k==='play'||sc.k==='play-on'){const [lf,mn]=[m.btns[0],m.btns[m.btns.length-1]];const t=m.texts.length===1?m.texts[0]:null;const mid=lf&&mn?(lf.l+mn.r)/2:null;
@@ -241,7 +241,7 @@ L.run(async()=>{
     {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',store:{ct_coachtargets:['Italian Game'],ct_lessonplace:{'Italian Game':{}}} /* one lesson on the Mastery plan, so its row draws Run and the swap; HM22: opened before, so its button reads Practice, the longer of its two words */,
      go:async b=>{await H.states['home-coachline'](b);},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
-       const y=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1);if(y)y.scrollIntoView({block:'center'});
+       const y=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1)||[...document.querySelectorAll('[data-ct="home-coach-door"]')].find(e=>e.getBoundingClientRect().width>1);/* RE-KEYED batch 18 (LS27): at 320x568 the coach's door is his picture in the foot row */if(y)y.scrollIntoView({block:'center'});
        return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home is on top (a finger meets its coach line)'},
     {k:'achievements',left:'back',title:/^Achievements$/,anchor:'^\\d+ of \\d+ unlocked$',titleLoose:'Achievements$',
      /* the Review list's progress row reads 'Your progress' and, at 320 wide, 'Progress' */
@@ -295,7 +295,8 @@ L.run(async()=>{
       out.grid=g?{n:g.children.length,cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,w:R(g).w,l:R(g).l,card:(q=>[q.w,q.h])(R(g.children[0]))}:null;}
     return out;},{k:o.k,anchor:o.anchor,titleLoose:o.titleLoose});
   /* the badge grid as it was on the tree before (40e4fd13's chess.jsx, trial 6bd02ce3c9cc, measured 23 Dec): [cards, grid width, first card width, first card height] */
-  const GRID_WANT={kunal761:[10,339,164.5,121.1],se:[10,284,137,121.1],app:[10,339,164.5,121.1],'w761h375-bare':[10,460,225,106.5],'w761h375-insets':[10,460,225,106.5],'w812h375-bare':[10,460,225,106.5],'w812h375-insets':[10,460,225,106.5]};
+  /* RE-KEYED batch 18 (HM28): each badge has his own carved picture now, 80 points where the sign was 36, so every card is 44 taller; the grid and its widths are as they were */
+  const GRID_WANT={kunal761:[10,339,164.5,165.1],se:[10,284,137,165.1],app:[10,339,164.5,165.1],'w761h375-bare':[10,460,225,150.5],'w761h375-insets':[10,460,225,150.5],'w812h375-bare':[10,460,225,150.5],'w812h375-insets':[10,460,225,150.5]};
   const OVONLY=(process.env.CT_G378_OVCELLS||'').split(',').filter(Boolean);
   const ovOpen=async(cell,name,store,extra)=>{const b=cell.app?await L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name:name+'-app',store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},store||{})},extra||{})))
       :await L.launch(Object.assign({geo:cell.geo,name:name+'-'+cell.tag,store:Object.assign({ct_pool:'3'},store||{})},cell.ins?{realInsets:cell.ins}:{},extra||{}));await b.open();return b;};

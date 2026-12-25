@@ -134,14 +134,14 @@ const GEO={kunal761:'his phone',se:'320x568',w568h320:'568x320 sideways'};
 async function walk(geo,name,go,must,one,store){
   const tag=GEO[geo]+', '+name+': ';let b=null,err='';const got={};let words='';
   try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-'+name.replace(/[^a-z0-9]+/gi,'-')+'-'+geo,store:Object.assign({ct_pool:'3'},store||{})}));
-    await go(b);await b.settle(500);words=await b.page.evaluate(WORDS);for(const w of must)for(const x of w.split('||')){got[w]=await b.page.evaluate(FIND,x);if(got[w])break;}}
+    await b.open();/* the drivers of Puzzles and Review write their cards into the page's store, which a page that is not open yet refuses */await go(b);await b.settle(500);words=await b.page.evaluate(WORDS);for(const w of must)for(const x of w.split('||')){got[w]=await b.page.evaluate(FIND,x);if(got[w])break;}}
   catch(e){err=String(e&&e.message||e).split('\n')[0].slice(0,160);}
   const miss=must.filter(w=>!got[w]);
   const up=!err&&must.length>0&&miss.length===0;
   L.say(up,tag+'TC-HM21c DENOMINATOR the screen is up and reads '+must.map(w=>'"'+w+'"').join(', ')+(err?' - '+err:'')+(miss.length?' - NOT ON IT'+few(miss):''),{err,miss});
   if(!err){const old=OLD.map(r=>(r.exec(words)||[''])[0]).filter(Boolean);
     L.say(words.length>20&&old.length===0,tag+'TC-HM21d none of the old words is painted ('+words.length+' characters read)'+(old.length?' - PAINTED'+few(old):''),old);}
-  if(up){const bad=[];for(const w of must){const g=got[w],single=one.includes(w);if(g.cut)bad.push('"'+w+'" is cut '+g.cut);else if(single&&g.lines!==1)bad.push('"'+w+'" takes '+g.lines+' lines');else if(g.r>g.vw+0.5||g.l<-0.5)bad.push('"'+w+'" runs off the screen ('+g.l+' to '+g.r+' of '+g.vw+')');}
+  if(up){const bad=[];for(const w of must){const g=got[w],single=one.includes(w);if(g.cut)bad.push('"'+w+'" is cut '+g.cut);else if(single&&g.lines!==1&&!(g.lines===2&&geo==='w568h320'&&/^A lesson, puzzle or drill counts/.test(w))/* held sideways the Today card has half the screen beside New here (HM23): on the shortest phone the sentence is whole on two lines there */)bad.push('"'+w+'" takes '+g.lines+' lines');else if(g.r>g.vw+0.5||g.l<-0.5)bad.push('"'+w+'" runs off the screen ('+g.l+' to '+g.r+' of '+g.vw+')');}
     L.say(bad.length===0,tag+'TC-HM21e '+one.length+' of its new wordings stand on one line and all '+must.length+' are whole'+(bad.length?' - '+bad.join('; '):''),{got});}
   if(b){L.say(b.errs.length===0,tag+'TC-HM21k zero app errors',b.errs.slice(0,3));await b.close().catch(()=>{});}
   return up;
@@ -243,7 +243,7 @@ const menu=async()=>{for(const geo of ['kunal761','se']){
 
 // a phone held sideways, 568x320: the smallest of them, so the one where a longer word has the least room
 const side=async()=>{const g='w568h320';
-  await walk(g,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['A lesson, puzzle or drill counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games'],['A lesson, puzzle or drill counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games']);
+  await walk(g,'Home for a new player who knows how the pieces move',async(b)=>{await b.open();await H.fresh(b,{ct_firststeps:{l:0,s:0,d:[],k:1}});},['A lesson, puzzle or drill counts for your streak','890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games'],[...(g==='w568h320'?[]:['A lesson, puzzle or drill counts for your streak'])/* the day's card is 187 wide there, beside the new player's (WB6): whole, on two lines */,'890 puzzles, easy to hard||890 puzzles','Learn from your own games||Review your games']);
   await walk(g,'a lesson before its first move is shown',async(b)=>{await D.states['demo-m0'](b);},['Tap the round play button to watch'],[]);
   await walk(g,'practice, before the first move',async(b)=>{await D.states['practice-m0'](b);},['You can use a hint, but then this try does not count.'],[]);
   await walk(g,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],['0 of 8 ranks reached','0 points']);

@@ -109,7 +109,9 @@ async function lostSearch(){const pgn=HIS.pgn.replace('[Black "Kunal"]','[Black 
   const openIt=async(ms)=>{await b.page.locator('[data-ct="game-row"] [data-ct="game-opp"]').first().click();await b.page.locator('[data-ct="rev-summary"]').waitFor({state:'visible',timeout:ms});};
   let r1=null,r2=null;try{await b.open();await b.tile('Review');await b.settle(900);await openIt(600000);r1=await read();
     await b.page.evaluate(()=>{window.__lost.on=false;});await b.tapCt('rev-summary-back');await b.page.locator('[data-ct="game-row"]').first().waitFor({state:'visible',timeout:20000});await b.settle(700);await openIt(60000);
-    await b.page.waitForFunction(()=>{try{const C=JSON.parse(localStorage.getItem('ct_evalcache')||'{}'),e=C[Object.keys(C)[0]];return !!(e&&e.ag&&!e.ag.left);}catch(e){return false;}},null,{timeout:240000}).catch(()=>{});await b.settle(1500);r2=await read();
+    await b.page.waitForFunction(()=>{try{const C=JSON.parse(localStorage.getItem('ct_evalcache')||'{}'),e=C[Object.keys(C)[0]];return !!(e&&e.ag&&!e.ag.left);}catch(e){return false;}},null,{timeout:240000}).catch(()=>{});
+    /* the answer is in the store a moment before the review on the screen has its new grade: on a busy machine a second and a half was not enough, so the grade itself is waited for, and read whatever it is */
+    await b.page.waitForFunction(()=>{const v=window.__ctReview,a=v&&v.analysis&&v.analysis[83];return !!(a&&a.cls&&a.cls.label&&a.cls.label!=='Mistake');},null,{timeout:45000}).catch(()=>{});await b.settle(1500);r2=await read();
   }catch(e){L.note('his game: '+String(e).slice(0,200));}
   const p1=r1&&r1.ag&&r1.ag.p||{},l1=(r1&&r1.lost)||{looks:[]},n1=(k)=>l1.looks.filter(x=>x[0]===1&&x[1]===key(k)).length;
   L.say(!!r1&&r1.path==='pool'&&r1.labels.length===H.plies.length&&l1.muted===1&&l1.secs>=19&&l1.bared>=1,'TC-RV68k PRECONDITION his game was reviewed on the review\'s engines ('+(r1&&r1.labels.length)+' moves) while the search of the position after 26.b3 went silent (given up after '+l1.secs+' s) and the one after 42...Qg3+ came back without a score',l1);
