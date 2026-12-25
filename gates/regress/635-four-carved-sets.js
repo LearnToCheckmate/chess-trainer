@@ -73,12 +73,12 @@ const mean=(im,x0,y0,x1,y1)=>{const s=[0,0,0];let n=0;for(let y=Math.round(y0);y
 const over=(c,m,a)=>c.map((v,i)=>m[i]*a+v*(1-a)),r1=(v)=>Math.round(v*10)/10;
 
 // ── IN THE PAGE ── the board that is on top: its 64 squares, their pictures and their men
-const BOARD=(ct)=>{const seen=(e)=>{const r=e.getBoundingClientRect();if(!(r.width>60&&r.height>60))return false;for(let x=e;x&&x!==document;x=x.parentElement){const s=getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden')return false;}return true;};
+const BOARD=(ct)=>{const seen=(e,small)=>{const r=e.getBoundingClientRect();if(!small&&!(r.width>60&&r.height>60))return false;for(let x=e;x&&x!==document;x=x.parentElement){const s=getComputedStyle(x);if(s.display==='none'||s.visibility==='hidden')return false;}return true;};
   const all=[...document.querySelectorAll('div')].filter(e=>/^repeat\(8/.test(e.style.gridTemplateColumns||'')&&e.children.length>=64&&seen(e)).filter(e=>ct?e.getAttribute('data-ct')===ct:true);
   const top=all.filter(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width*.51)),Math.min(innerHeight-1,Math.max(0,r.top+r.height*.51)));return h&&e.contains(h);})[0]||all[0];if(!top)return null;
   const R=(e)=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height};};
   return {ct:top.getAttribute('data-ct')||'main',box:R(top),sq:[...top.children].slice(0,64).map(e=>{const s=getComputedStyle(e),im=e.querySelector('img');return {bi:s.backgroundImage,bp:s.backgroundPosition,bs:s.backgroundSize,bc:s.backgroundColor,box:R(e),im:im?{src:im.getAttribute('src'),ok:im.complete&&im.naturalWidth>0,f:getComputedStyle(im).filter,box:R(im)}:null};}),
-    loose:[...document.querySelectorAll('img')].filter(e=>/^(\.\/sets\/|data:image\/svg)/.test(e.getAttribute('src')||'')&&!top.contains(e)&&e.getBoundingClientRect().width>8&&seen(e.parentElement)).map(e=>e.getAttribute('src').slice(0,40))};};
+    loose:[...document.querySelectorAll('img')].filter(e=>/^(\.\/sets\/|data:image\/svg)/.test(e.getAttribute('src')||'')&&!top.contains(e)&&e.getBoundingClientRect().width>8&&seen(e.parentElement,true)).map(e=>e.getAttribute('src').slice(0,40))};};
 const AT=[0,1,2,3,4,5,6,7].map(k=>{const e=1/80,z=8/(1-2*e);return (k+e)/8*z/(z-1)*100;});   // the part of the picture that square k shows, in percent
 const near=(a,b)=>Math.abs(a-b)<0.02;
 // is the board in this set? every square its own part of the picture (a square the app marks in one color has none), every man out of the set's files and there
@@ -116,26 +116,28 @@ const ROUTES={
   strategy:{at:'tactics-board',men:5,go:async(b)=>{if(!await b.page.locator('[data-ct="tactics-board"]').last().isVisible().catch(()=>false))await disc(b,'tactics');await b.tapText(/^Strategy$/);await b.settle(700);}},
   notation:{at:'notation-board',men:0,go:async(b)=>{await disc(b,'notation');}},
   first:{at:'fs-board',men:0,go:async(b)=>{await disc(b,'first');}},
-  head:{at:'head-board',men:3,go:async(b)=>{await b.open();await b.tile('Puzzles');await b.settle(700);const e=b.page.locator('[data-ct="pz-head"]').last();await e.scrollIntoViewIfNeeded();await e.click();await b.settle(900);}},
-  map:{at:'gmap-board',men:24,store:MG.STORE({ct_pool:'3'}),go:async(b)=>{await b.open();await b.settle(500);await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6']));await b.settle(900);}},
+  head:{at:'head-board',men:3,store:{'chesstrainer.progress.v1':{solved:Object.fromEntries(Array.from({length:20},(_,i)=>['g'+i,1])),streak:4,streakAt:1791000000000,best:6,xp:900,online:0,onlineIds:{}}},go:async(b)=>{await b.open();await b.tile('Puzzles');await b.settle(700);const e=b.page.locator('[data-ct="pz-head"]').last();await e.scrollIntoViewIfNeeded({timeout:6000});await e.click({timeout:6000});await b.settle(900);}},   // the page's row is there from twenty solved puzzles on
+  map:{at:'gmap-board',men:24,store:MG.STORE({ct_pool:'3'}),go:async(b)=>{await b.open();await b.page.waitForFunction(()=>!!window.__ctSpots&&!!window.__ctGmap,null,{timeout:8000});await b.page.evaluate(()=>window.__ctSpots());await b.page.locator('[data-ct="spots"]').waitFor({state:'visible',timeout:8000});await b.settle(400);await b.page.evaluate(()=>window.__ctGmap('spots','w',['d4','Nf6']));await b.page.locator('[data-ct="gmap-board"]').first().waitFor({state:'visible',timeout:8000});await b.settle(700);}},
   scan:{at:'scan-check-board',men:20,store:{},go:async(b)=>{await b.open();await SC.scan(b,{fen:EACH});await b.settle(700);}},
   promo:{at:'',men:2,picker:4,store:{},go:async(b)=>{await b.open();await SC.through(b,{fen:'8/P6k/8/8/8/8/8/K7 w - - 0 1',turn:'w',side:'w',kind:'Play'});await b.settle(500);await b.tapSq('a7');await b.tapSq('a8');await b.settle(600);}},
   waiting:{at:'ana-board',men:8,store:{ct_pool:'1'},live:true,go:async(b)=>{await b.open();await b.tile('Review');await b.settle(500);await b.page.locator('textarea').first().fill(R.PGN_OPERA);await b.tapText(/^⚡ Analyze [Gg]ame$/,{wait:300});await b.page.locator('[data-ct="ana-board"]').waitFor({state:'visible',timeout:15000});await b.settle(500);}},
 };
 const own=R.ownStore({ct_mymistakes:mist});
 // the four sets on one board, one after the other
-async function onBoard(b,T,geo,name,rt){let err=null;try{await rt.go(b);}catch(e){err=short(e);}
+async function onBoard(b,T,geo,name,rt){let err=null;const t0=Date.now();try{await rt.go(b);}catch(e){err=short(e);}
   const out=[],pieces=[];let wide=0;for(const k of KEYS){if(err)break;let m=null,up=false;try{await wear(b,k);up=await inNow(b,k);await b.settle(120);m=await b.page.evaluate(BOARD,rt.at||null);}catch(e){err=short(e);break;}
     const w=worn(m,k),loose=m?m.loose:[],lbad=loose.filter(s=>!s.startsWith('./sets/'+k+'-')),need=rt.live?1:rt.men;wide=m?r1(m.box.w):0;out.push({k,up,ok:w.ok&&w.men>=need&&loose.length>=(rt.loose||rt.picker||0)&&!lbad.length,bad:w.bad.slice(0,3),men:w.men,pics:w.pics,marked:w.marked,loose:loose.length,lbad:lbad.slice(0,2)});pieces.push(w.men);
     if(process.env.CT_G635_SHOTS&&(k===KEYS[0]||process.env.CT_G635_SHOTS_ALL))await b.page.screenshot({path:path.join(process.env.CT_G635_SHOTS,'board-'+geo+'-'+name+'-'+k+'.png')});
     // the corner at the right hand is light, read from the picture
     if(m&&w.ok&&!rt.picker /* the choice of a promotion lies over the board and dims it */){const s=m.sq[63],im=await shotAt(b,{l:s.box.l+s.box.w*.04,t:s.box.t+s.box.h*.04,w:s.box.w*.24,h:s.box.h*.24},'corner-'+geo+'-'+name+'-'+k),c=mean(im,0,0,im.w,im.h);out[out.length-1].corner=dE(c,rgb(SETS[k].light))<dE(c,rgb(SETS[k].dark));}}
   const ok=!err&&out.length===KEYS.length&&out.every(x=>x.up&&x.ok&&x.corner!==false);
+  if(process.env.CT_G635_TIME)L.note(T+name+' '+r1((Date.now()-t0)/1000)+' s');
   L.say(ok,T+TC+'g '+name+' ('+(rt.at?rt.at+', ':'')+wide+' points wide): '+KEYS.map(k=>SETS[k].name).join(', ')+' - each square its part of the picture, '+(rt.men?some([...new Set(pieces)].map(String))+' men':'no men asked for')+(rt.loose?', '+some([...new Set(out.map(x=>x.loose))].map(String))+' beside the board':'')+(rt.picker?', '+some([...new Set(out.map(x=>x.loose))].map(String))+' in the choice of a promotion':'')+', the corner light'+(ok?'':' - NOT SO: '+(err||J(out.filter(x=>!x.up||!x.ok||x.corner===false)).slice(0,500))),{err,out});}
 async function boards(){const names=pick('CT_G635_ROUTES',Object.keys(ROUTES));
   for(const geo of GEOS){const T=geo+': ',shared=names.filter(n=>ROUTES[n]&&!ROUTES[n].store),alone=names.filter(n=>ROUTES[n]&&ROUTES[n].store);
-    if(shared.length){const b=await launch(geo,'boards-'+geo,{pro:true,store:store(null,own)});await b.open();for(const n of shared)await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T);await b.close();}
-    for(const n of alone){const b=await launch(geo,n+'-'+geo,{pro:true,store:store(null,ROUTES[n].store)});await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T+n+': ');await b.close();}}}
+    const fine={dpr:process.env.CT_G635_SHOTS?2:1};   /* the corner's color is all these read from a picture */
+    if(shared.length){const b=await launch(geo,'boards-'+geo,{pro:true,...fine,store:store(null,own)});await b.open();for(const n of shared)await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T);await b.close();}
+    for(const n of alone){const b=await launch(geo,n+'-'+geo,{pro:true,...fine,store:store(null,ROUTES[n].store)});await onBoard(b,T,geo,n,ROUTES[n]);errs(b,T+n+': ');await b.close();}}}
 
 // ── NOTHING PICKED ──
 const SIX={home:async(b)=>{await b.open();await b.settle(900);},play:async(b)=>{await P.states['pp-m0'](b);await b.move('e2','e4');await b.settle(700);},puzzles:async(b)=>{await b.open();await b.tile('Puzzles');await b.settle(1000);},puzzle:async(b)=>{await b.open();await Z.states['train-first'](b);await b.settle(700);},
