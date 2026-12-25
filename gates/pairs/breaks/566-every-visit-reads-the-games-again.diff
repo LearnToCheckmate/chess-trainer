@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index 9602e77..dce37a3 100644
+index 4d6abf3..e334224 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -18888,3 +18888,3 @@ function AppMain(){
+@@ -20720,3 +20720,3 @@ function AppMain(){
    const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
 -  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
 +  const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current={g:{},c:{},p:{},f:[],n:''});
-   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
+   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn&&!gmapList/* DR22: his games of one position are shown in the list under it */;

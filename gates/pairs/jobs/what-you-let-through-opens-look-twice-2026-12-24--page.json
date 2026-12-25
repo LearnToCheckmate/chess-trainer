@@ -1,0 +1,54 @@
+{
+ "job": "what-you-let-through-opens-look-twice-2026-12-24",
+ "about": "DR21 (#557, batch 18 B39), THE CARD What you let through on the page Trouble spots, in a browser, over the made-up player of gates/drive/let-games.js, whose games the page reads itself out of their stored reviews: its place, its height while the numbers come, and the round its button opens. The rules, the count and the words are in the file without --page.",
+ "gate": "gates/regress/625-what-you-let-through-opens-look-twice.js",
+ "env": {
+  "CT_G625_ONLY": "page",
+  "CT_G625_PARTS": "p,q,t",
+  "CT_G625_GEOS": "kunal761"
+ },
+ "checks": [
+  "^TC-DR21[pqt] "
+ ],
+ "build": "auto",
+ "situations": [
+  {
+   "name": "the card",
+   "match": "^TC-DR21p "
+  },
+  {
+   "name": "while the numbers come",
+   "match": "^TC-DR21q "
+  },
+  {
+   "name": "the round",
+   "match": "^TC-DR21t "
+  }
+ ],
+ "breaks": [
+  {
+   "name": "the-wins-stand-over-it",
+   "patch": "breaks/625-page-the-wins-stand-over-it.diff",
+   "why": "Wins that got away stands first and the new card under it",
+   "mustFailIn": [
+    "the card"
+   ]
+  },
+  {
+   "name": "the-card-grows-as-it-comes",
+   "patch": "breaks/625-page-the-card-grows-as-it-comes.diff",
+   "why": "until three such games are read it is the small card, so everything under it moves down when its numbers come",
+   "mustFailIn": [
+    "while the numbers come"
+   ]
+  },
+  {
+   "name": "the-round-has-none-of-his-own",
+   "patch": "breaks/625-page-the-round-has-none-of-his-own.diff",
+   "why": "the round is dealt without the moves that let something through",
+   "mustFailIn": [
+    "the round"
+   ]
+  }
+ ]
+}
