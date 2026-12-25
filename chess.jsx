@@ -11521,7 +11521,7 @@ function bubbleWords(box){let s='';const end=()=>{if(s&&!/\n$/.test(s))s+='\n';}
 const voiceWords=(t)=>spoken(t).replace(/^((?:(?:king|queen|rook|bishop|knight|pawn) [^.:]+?|castles(?: queenside)?))(?:, check(?:mate)?)?[.:] (?=\1(?![\w'-]))/,'');
 /* WHERE THE SPEAKER STANDS. In no line of the bubble and over no word: it is laid over the bubble once that has its size, so nothing moves for it and the bubble is as tall as it was. Its drawing (20) stands on free
    ground: in the head beside the close, left of whatever stands there; where the head has no room, at the foot, at the end of the last line, beside more; else at the end of another line. Its 44 for a finger lies
-   round the drawing, inside the bubble (and over the tail's gap under it), and meets no other button's. Where every line is full the text is written a little smaller, as long as the bubble keeps its height; where
+   round the drawing, inside the bubble (and over the tail's gap under it), and meets no other button's; the disc it is lit on lies over no word either. Where every line is full the text is written a little smaller, as long as the bubble keeps its height; where
    the text scrolls it keeps clear of the speaker's column, for the bubble is as tall as it can be there anyway; and at 320 wide, where the head of Review's why bubble is full too, the count of the move gives
    its place. null: there is none, so no speaker. long: the text scrolls, so its lines and buttons can come to stand anywhere in their box. */
 const SAY_BOX=44,SAY_IC=20,SAY_X=/^(?:Close|Hide|Fold|Back to)/;
@@ -11534,9 +11534,9 @@ function sayPlace(box,self,long){const B=box.getBoundingClientRect(),w=B.width,h
     if(p.closest('.ct-hasmore,.ct-hasless')&&!n.nextSibling&&R.length){const m=R[R.length-1];put({left:m.right,right:m.right+54,top:m.top,bottom:m.bottom},inS,true);}}   /* the word more and its arrow, which no text holds */
   for(const e of box.querySelectorAll('[data-san-piece],[data-aloud],.ct-lnmore,.ct-lnless'))if(not(e)&&seen(e))put(e.getBoundingClientRect(),!!sc&&sc.contains(e),e.hasAttribute('data-san-piece'));
   if(!line)return null;const I=SAY_IC/2,T=SAY_BOX,V8=SAY_IC*0.4/* of the 20 the drawing fills 16 in height */,low=box.getAttribute('data-mvb')==='up'||box.querySelector('[data-ct="lesson-bubble-tail"]:not([data-side])')?7:0;
-  const over=(q,x,y,m)=>q[0]<x+I+m&&q[2]>x-I-m&&q[1]<y+V8&&q[3]>y-V8,free=(x,y,m)=>x-I>=2&&x+I<=w-3&&y-V8>=1&&y+V8<=h-1&&!W.some(q=>over(q,x,y,m))&&!stops.some(q=>(!close||q!==close.q)&&over(q,x,y,m));
+  const over=(q,x,y,m)=>{const v=m>5?V8+3:V8;return q[0]<x+I+m&&q[2]>x-I-m&&q[1]<y+v&&q[3]>y-v;},free=(x,y,m)=>x-I>=2&&x+I<=w-3&&y-V8>=1&&y+V8<=h-1&&!W.some(q=>over(q,x,y,m))&&!stops.some(q=>(!close||q!==close.q)&&over(q,x,y,m));
   const hold=(x,y)=>{let best=null,d0=1e9;for(let l=Math.ceil(x+I+1-T);l<=x-I-1;l++)for(let t=Math.ceil(y+I-T);t<=y-I;t++){if(l<0||l+T>w||t<0||t+T>h+low||stops.some(q=>q[0]<l+T-0.25&&q[2]>l+0.25&&q[1]<t+T-0.25&&q[3]>t+0.25))continue;const d=Math.abs(l+T/2-x)+Math.abs(t+T/2-y);if(d<d0){d0=d;best=[l,t];}}return best;};
-  const row=(y,x1,x0,at,m)=>{for(let x=x1;x>=x0;x-=2){if(!free(x,y,m))continue;const c=hold(x,y);if(c)return {l:c[0],t:c[1],x:x-c[0],y:y-c[1],at};}return null;};
+  const row=(y,x1,x0,at,m)=>{for(let x=x1;x>=x0;x-=2){if(!free(x,y,m))continue;const c=hold(x,y);if(c)return {l:c[0],t:c[1],x:x-c[0],y:y-c[1],r:Math.max(9,Math.min(m>5?13:11,h-y,y))/* the disc it is lit on */,at};}return null;};
   const top=close?close.y:Math.min(...W.map(q=>(q[1]+q[3])/2)),x1=close?close.q[0]-13:w-18,R=w-18,half=w*0.45,mid=(line[1]+line[3])/2,rest=[...new Set(ys.map(y=>Math.round(y)))].sort((a,b)=>b-a);
   for(const m of [6,4]){const p=row(top,x1,w*0.3,'head',m)||(h-line[3]>=SAY_IC?row(h-I-3,R,half,'foot',m):null)||row(Math.min(h-I-1,mid),R,half,'foot',m)||row(h-I+1,R,half,'foot',m);if(p)return p;}
   for(const y of rest){const p=row(y,R,half,'line',5);if(p)return p;}return null;}
@@ -11556,7 +11556,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
     else if(!p&&S){const f0=parseFloat(getComputedStyle(S).fontSize)||14;for(let f=f0-0.25;f>=Math.max(12,f0-1.75);f-=0.25)ask('tight','--say-font',f);}
     if(b.querySelector('[data-ct="rev-grade-count"]'))ask('row');
     if(!p)b.removeAttribute('data-say-fit');const z=b.getBoundingClientRect();m.sig=[bubbleWords(b),Math.round(z.width*2),Math.round(z.height*2),S?S.clientWidth:0,b.getAttribute('data-say-fit')||'',window.innerWidth].join('|');
-    if(!p!==!at||(p&&['l','t','x','y'].some(k=>Math.abs(p[k]-at[k])>=0.5)))setAt(p);});
+    if(!p!==!at||(p&&['l','t','x','y','r'].some(k=>Math.abs(p[k]-at[k])>=0.5)))setAt(p);});
   /* a new message: what was read of the old one stops. Always reads it once it stands and the board is quiet; when a sentence only goes on (its reason came later, he opened more) the rest of it is read */
   const read=(all)=>{const t=m.txt||'',rest=!all&&m.read&&t.startsWith(m.read)?t.slice(m.read.length):t;if(!/[A-Za-z0-9]/.test(rest))return false;m.read=t;return voxSay(m,voiceWords(rest));};
   const soon=(ms)=>{clearTimeout(m.t);VOX.soon=m;m.t=setTimeout(()=>{const b=boxOf(),t=Date.now();if(!b||!voxShown()||(voiceMode()!=='always'&&!m.on)||m.read===m.txt||document.hidden||VOX.call){m.on=false;if(VOX.soon===m)VOX.soon=null;return;}
@@ -11572,7 +11572,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
     clearTimeout(m.t);m.on=false;if(VOX.soon===m)VOX.soon=null;if(VOX.by===m){voxStop();return;}VOX.open=true;m.txt=bubbleWords(b);read(true);};
   return(<span ref={ref} data-ct="say-at" data-at={at?at.at:undefined} style={{position:'absolute',left:at?at.l:0,top:at?at.t:0,width:SAY_BOX,height:SAY_BOX,zIndex:3,display:show&&at?'block':'none'}}>
     {show&&at&&<button type="button" data-ct="say" aria-label={lit?'Stop reading':'Read this aloud'} aria-pressed={lit} onClick={tap} style={{position:'absolute',inset:0,width:SAY_BOX,height:SAY_BOX,margin:0,padding:0,border:0,background:'transparent',color:lit?'#fff':'#55565e',cursor:'pointer'}}>
-      {lit&&<span aria-hidden="true" data-ct="say-lit" style={{position:'absolute',left:at.x-13,top:at.y-13,width:26,height:26,borderRadius:'50%',background:MVB_INK.info}}/>}
+      {lit&&<span aria-hidden="true" data-ct="say-lit" style={{position:'absolute',left:at.x-at.r,top:at.y-at.r,width:2*at.r,height:2*at.r,borderRadius:'50%',background:MVB_INK.info}}/>}
       <span aria-hidden="true" style={{position:'absolute',left:at.x-SAY_IC/2,top:at.y-SAY_IC/2,width:SAY_IC,height:SAY_IC,transform:lit?'scale(.8)':undefined}}><SayIcon/></span></button>}</span>);}
 /* Coach's voice in the menu, under Sound, drawn as Evaluation bar is */
 function VoiceRow({w}){const [,draw]=useState(0);useEffect(()=>{voxMind();const f=()=>draw(n=>n+1);VOX.subs.add(f);return()=>{VOX.subs.delete(f);};},[]);const on=voiceMode();if(!voxVoice()||VOX.reader)return null;

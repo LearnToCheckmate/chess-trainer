@@ -8,5 +8,5 @@ diff --git a/chess.jsx b/chess.jsx
 -  return(<span ref={ref} data-ct="say-at" data-at={at?at.at:undefined} style={{position:'absolute',left:at?at.l:0,top:at?at.t:0,width:SAY_BOX,height:SAY_BOX,zIndex:3,display:show&&at?'block':'none'}}>
 +  return(<span ref={ref} data-ct="say-at" data-at={at?at.at:undefined} style={{position:'relative',alignSelf:'flex-end',flex:'0 0 auto',width:SAY_BOX,height:SAY_BOX,zIndex:3,display:show&&at?'block':'none'}}>
      {show&&at&&<button type="button" data-ct="say" aria-label={lit?'Stop reading':'Read this aloud'} aria-pressed={lit} onClick={tap} style={{position:'absolute',inset:0,width:SAY_BOX,height:SAY_BOX,margin:0,padding:0,border:0,background:'transparent',color:lit?'#fff':'#55565e',cursor:'pointer'}}>
-       {lit&&<span aria-hidden="true" data-ct="say-lit" style={{position:'absolute',left:at.x-13,top:at.y-13,width:26,height:26,borderRadius:'50%',background:MVB_INK.info}}/>}
+       {lit&&<span aria-hidden="true" data-ct="say-lit" style={{position:'absolute',left:at.x-at.r,top:at.y-at.r,width:2*at.r,height:2*at.r,borderRadius:'50%',background:MVB_INK.info}}/>}
        <span aria-hidden="true" style={{position:'absolute',left:at.x-SAY_IC/2,top:at.y-SAY_IC/2,width:SAY_IC,height:SAY_IC,transform:lit?'scale(.8)':undefined}}><SayIcon/></span></button>}</span>);}
