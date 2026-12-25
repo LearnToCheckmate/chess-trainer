@@ -5038,10 +5038,13 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
 
 ### US-R448 My carved icons are the signs of the app
-*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. They come sheet by sheet: a place whose sheet is not made yet draws the sign it had.*
+*Added in batch 18 (#557, builder seat B53), jobs/his-carved-icons-in-the-app-2026-12-24 (HM28), question 333 with its picture, his answer at 6:51pm ET on 24 Dec 2026: "so much better", yes, and the other sheets in the same style. The pictures are his own. The eight sheets are in: Home, Discover (two), the trainings, the ranks, the badges, the opponents and New game.*
 As a player I see the carved pictures wherever the app drew a sign for the same thing, and nothing else of the screen has moved for them.
-- Home's four tiles, the coach's row and page, the streak card and the days in a row, and the cards of Discover show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
-- Every tile, row and word stands where it stood. A picture fills its tile; in a row it stands over the middle of the sign that was there. (TC-HM28e)
+- Home's four tiles, the coach's row and page, the streak card and the days in a row, the cards of Discover, the trainings on Review and Puzzles, the ranks, the badges, the opponents and the six ways of New game show their picture, whole and sharp, on a phone upright and sideways, an iPad and a computer. (TC-HM28d)
+- Where I choose my opponent the portraits are large, 88 points on my phone, three and two, each with name and strength, and Start game is still in sight on the smallest phone, whoever I choose. (TC-HM28n)
+- On the road of Puzzles a rank I have reached is its medal, one I have not reached is the same medal in grey, and the one I am in has its ring. (TC-HM28o)
+- On Achievements each badge is large, and one I have not earned is the same badge in grey instead of a lock. (TC-HM28p)
+- Every tile, row and word stands where it stood. A picture fills its tile; in a row it stands over the middle of the sign that was there. The coach's row and the streak card are as on the picture I said yes to: their picture is larger, and their words begin a little further right. (TC-HM28e)
 - No picture has a second frame, and nowhere does the old sign stand beside the new one for the same thing. (TC-HM28f, TC-HM28g)
 - A screen reader reads the names it read. (TC-HM28h)
 - The app opens as fast as before: Home is drawn before the pictures are there, each tile in the color of its picture, and no old sign flashes up. (TC-HM28j)

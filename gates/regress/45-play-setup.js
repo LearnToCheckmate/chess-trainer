@@ -369,10 +369,14 @@ if(blk('C'))for(const geo of ['se','kunal730','kunal761','430'])ST.play('C '+geo
   // least one painted rect, and the ink is at least 0.5px shorter than the box - a helper that returned the box would read 26 = 26 and
   // go red here (its control is the CONTROL-RECORD for TC-INV-02f). The icons' own spread is REPORTED by the TC-INV-02e line beside
   // it and never fails, by the orchestrator's ruling of 4 Nov: promotion waits on the app defects the ink measure finds.
-  const modeInk=await b.page.evaluate((src)=>{const INK=new Function('return ('+src+')')();const sh=document.querySelector('[data-ct="setup-sheet"]');if(!sh)return [];
+  // RE-KEYED batch 18 HM28 (his answer to question 333): his carved pictures fill the three tiles, so the drawings are read where they still stand, in a page whose pictures do not come; the pictures are three of one size.
+  const pics=await b.page.evaluate(()=>{const sh=document.querySelector('[data-ct="setup-sheet"]');return [...(sh?sh.querySelectorAll('button'):[])].filter(x=>/^(Online|Computer|Pass & Play)$/.test((x.innerText||'').trim())).map(x=>{const i=x.querySelector('img[data-cv]'),q=i&&i.getBoundingClientRect();return {t:x.innerText.trim(),w:q?q.width:0,h:q?q.height:0,on:!!i&&i.complete&&i.naturalWidth>0};});});
+  L.say(pics.length===3&&pics.every(x=>x.on&&x.w===x.h&&x.h===pics[0].h&&x.h>=26),geo+': TC-INV-02e the three opponent tiles show his pictures, all of one size ('+pics.map(x=>x.t+' '+x.h).join(', ')+')',pics);
+  const c=await L.launch(L.geoOpts({geo,name:'ps-c-drawn-'+geo}));await c.ctx.route(/\/icons\//,(r)=>r.abort());await c.open();await openSetup(c);
+  const modeInk=await c.page.evaluate((src)=>{const INK=new Function('return ('+src+')')();const sh=document.querySelector('[data-ct="setup-sheet"]');if(!sh)return [];
     return [...sh.querySelectorAll('button,span')].filter(x=>/^(Online|Computer|Pass & Play)$/.test((x.innerText||'').trim().split('\n')[0])&&getComputedStyle(x).borderTopWidth!=='0px').map(x=>{
       const s=x.querySelector('svg'),q=s&&s.getBoundingClientRect(),k=s&&INK(s);
-      return {t:(x.innerText||'').trim().split('\n')[0],box:q?Math.round(q.height*100)/100:null,ink:k?Math.round(k.h*100)/100:null,n:k?k.n:0};});},L.INK_RECT);
+      return {t:(x.innerText||'').trim().split('\n')[0],box:q?Math.round(q.height*100)/100:null,ink:k?Math.round(k.h*100)/100:null,n:k?k.n:0};});},L.INK_RECT);await c.close();
   L.say(modeInk.length===3,geo+': TC-INV-02f PRECONDITION the three opponent tiles were found for the ink read ('+modeInk.length+')',modeInk);
   L.say(modeInk.length===3&&modeInk.every(x=>x.box>0&&x.n>0&&typeof x.ink==='number'&&x.ink<=x.box-0.5),
     geo+': TC-INV-02f gates/lib.js INK_RECT reads the GLYPH, not its box: on each opponent tile icon it unions at least one painted rect and reads an ink height at least 0.5px under the svg box ('+modeInk.map(x=>x.t+' box '+x.box+' ink '+x.ink+' n'+x.n).join(' | ')+')',modeInk);
