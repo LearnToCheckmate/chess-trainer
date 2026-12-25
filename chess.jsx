@@ -10251,6 +10251,7 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
   const live=useRef(true),made=useRef(null);
   useEffect(()=>{live.current=true;let u='';made.current=Promise.resolve(copy).then(c=>new Promise(ok=>setTimeout(()=>ok(screenPicture(c)),30))).catch(()=>null).then(f=>{if(live.current){setPic(f||null);if(f){u=URL.createObjectURL(f);setUrl(u);}}return f||null;});
     return()=>{live.current=false;if(u)URL.revokeObjectURL(u);};},[]);
+  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);});
   const put=(k,t)=>{NOTE_DRAFT.kind=k;NOTE_DRAFT.text=t;setKind(k);setText(t);};
   const to=rep?(mail||addr.trim()):'',okTo=!rep||(to.length<=NOTE.max.reply&&NOTE.reply.test(to)),withPic=picOn&&pic!==null;
   const goes=[withPic&&'this picture','the screen you were on and its words',at.fen&&'the position and its moves','the app\u2019s version','the size of your screen',rep&&'your address'].filter(Boolean);
