@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index d794aba..d70d50c 100644
+index 5469d02..742beaa 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -74,3 +74,3 @@ const SM_OWN={'*hint':smDraw('<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.
+@@ -75,3 +75,3 @@ const SM_OWN={'*hint':smDraw('<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2v.
  const smUrl=(n)=>SM_OWN[n]||'url("'+carvedUrl('sm-'+n)+'")';
--function Sm({n,c}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;if(!on)return c||null;
-+function Sm({n,c}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;
-   return <sm-sg data-sm={n} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':smUrl(n)}}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
+-function Sm({n,c}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;if(!on&&c)return c;   // the character stands in; without one (the mountain) the room stays, so nothing moves when the picture comes after all
++function Sm({n,c}){const own=!!SM_OWN[n],on=useCarved(own?'':'sm-'+n)||own;   // the character stands in; without one (the mountain) the room stays, so nothing moves when the picture comes after all
+   return <sm-sg data-sm={n} data-own={own?'':undefined} data-room={c?undefined:''} style={{'--sm':on?smUrl(n):'none'}}>{c?<sm-ch style={{opacity:0}}><Letters>{c}</Letters></sm-ch>:null}</sm-sg>;}
