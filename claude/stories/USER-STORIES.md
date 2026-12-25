@@ -3764,6 +3764,19 @@ As a player whose games are in the app, I see at every move of my openings what 
 - With no games and with three the page says what is so, and with 500 it is there in half a second. (TC-DR22t, TC-DR22j)
 - The page works without a connection and keeps nothing on the phone, so the next player on it finds nothing of mine there. (TC-DR22o, TC-DR22k)
 
+### US-R446 I see how my games with one opponent go, and where they turn
+*Added in batch 18 (#557, builder seat B55), jobs/you-and-one-opponent-2026-12-24 (RV88): his yes, as drawn, to the picture on question 328, 6:29pm ET on 24 Dec 2026, from the games played with them. The trouble spots are US-R381's, the map of openings is US-R442's, Look twice US-R441's.*
+As a player who meets the same person again and again, I see on one page the score, how I do with each color, what they play against me, and where my games with them turn.
+- Anybody I have met three times or more has the page, out of the games the app has: from Chess.com, from Lichess, pasted, and played online in the app. Capital letters in a name make no difference; the same name on two sites is two people; the computer is nobody. (TC-RV88a, TC-RV88c, TC-RV88d)
+- In the list of my games the number of games stands beside the names, "26 games", and a tap opens the page. It has a line of its own only where the two names leave it no room. A finger has 44 points for it and opens nothing else beside it. (TC-RV88m)
+- More in a review has the same door, and so has a friend in the list of friends, and the three dots beside the name of somebody I am playing. Back leads where I came from. (TC-RV88n, TC-RV88q, TC-RV88r)
+- The page says how many games and since when, the score in a bar and in words, and the last ten as small squares, the oldest on the left; then each color; then what they open with and what they answer to the first move I play most, each move from two games up with its results. (TC-RV88b, TC-RV88j, TC-RV88n)
+- Under that stands where it turns: the opening I stand worst in after ten moves against them, or, where I am behind in none, the way I lose most often. Nothing is said that fewer than five games carry, and nothing before every game it needs is read. (TC-RV88e, TC-RV88f, TC-RV88g, TC-RV88h, TC-RV88s)
+- Its button opens the practice of that trouble spot, the map of my openings at that place, Look twice or the wins that got away, and Back leads to the page. (TC-RV88p)
+- While I play somebody the page counts only the games that are over. No engine looks at anything for it, nothing on it is about the position on the board, and where it turns waits until the game is over, also for a game by days that I have not opened on this phone. (TC-RV88i, TC-RV88r)
+- No name and no word is cut, on a small phone, sideways and on an iPad, and what stands on the page does not move while my games are read. (TC-RV88n, TC-RV88o, TC-RV88s)
+- It works without a connection, and the other player's name goes nowhere. (TC-RV88n)
+
 ### US-R382 I practice a trouble spot from my own positions
 *Added in batch 18 (#557, builder seat B13), jobs/a-trouble-spot-is-practiced-from-your-own-positions-2026-12-23 (DR13), the second screen of the picture on question 293, answered A at 4:42pm ET on 23 Dec 2026: "find the spots, practice them, bring them back, show if it helped". The spots are US-R381; what came of the practice is US-R383.*
 As a player who was shown where he loses, I practice exactly those positions, out of my own games.

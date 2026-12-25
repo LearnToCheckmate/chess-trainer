@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index 0f4bb4b..9d49ab1 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8328,4 +8328,4 @@ function rivalTurn(o){const R=o.rows;if(R.length<RIVAL_SAY)return null;if(o.play
+   const G=[...rivalBy(R.filter(r=>r.side==='b'),0).map(g=>({...g,side:'b',way:[g.san]})),...rivalBy(R.filter(r=>r.side==='w'),0).flatMap(f=>rivalBy(f.rows,1).map(g=>({...g,side:'w',way:[f.san,g.san]})))].filter(g=>g.n>=RIVAL_SAY);
+-  const A=[...new Set(G.flatMap(g=>g.rows.slice(0,SPOT_READ)))],due=A.filter(r=>typeof o.a(r.k)!=='number');if(due.length)return {k:'reading',step:1,need:due.map(r=>r.k),of:A.length,say:'Reading your games: '+(A.length-due.length)+' of '+A.length+'.'};
+-  const worst=G.map(g=>({...g,mid:spotMid(g.rows.slice(0,SPOT_READ).map(r=>o.a(r.k)))})).sort((x,y)=>(x.mid-y.mid)||(y.n-x.n))[0];if(worst&&worst.mid<=-SPOT_LEVEL)return {k:'open',side:worst.side,n:worst.n,mid:worst.mid,keys:worst.rows.map(r=>r.k),...rivalOpen(worst)};
++  const A=[...new Set(G.flatMap(g=>g.rows.slice(0,SPOT_READ)))],due=A.filter(r=>typeof o.a(r.k)!=='number');if(due.length&&due.length===A.length)return {k:'reading',step:1,need:due.map(r=>r.k),of:A.length,say:'Reading your games: '+(A.length-due.length)+' of '+A.length+'.'};
++  const worst=G.map(g=>({...g,mid:spotMid(g.rows.slice(0,SPOT_READ).map(r=>o.a(r.k)))||0})).sort((x,y)=>(x.mid-y.mid)||(y.n-x.n))[0];if(worst&&worst.mid<=-SPOT_LEVEL)return {k:'open',side:worst.side,n:worst.n,mid:worst.mid,keys:worst.rows.map(r=>r.k),...rivalOpen(worst)};
+   const N=R.slice(0,SPOT_READ),cut=R.length>N.length,late=N.filter(r=>!o.w[r.k]||letWaits(r,o.l));if(late.length)return {k:'reading',step:2,need:late.map(r=>r.k),of:N.length,say:'Reading them to the end: '+(N.length-late.length)+' of '+N.length+'.'};

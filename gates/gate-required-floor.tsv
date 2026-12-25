@@ -436,3 +436,4 @@
 543	542	raise	2026-12-25	557	build__1797783639411	WB17 (batch 18): the website's front page opens with his own picture of the fort and the elephant, in the colors of the app icon	-	a787737a7511
 544	543	raise	2026-12-25	557	build__1797783639411	PL19 (batch 18): a tournament that works - everybody plays everybody, the rounds and the table follow by themselves, a player who does not come loses his game	-	828ac91f07f4
 545	544	raise	2026-12-25	557	build__1797783639411	3 minutes against a friend: a link with the same puzzles and the score to beat (batch 18, PZ27)	-	e54d4830fedb
+546	545	raise	2026-12-25	557	build__1797783639411	You and one opponent: the games with one player on a page of its own, and what they play against you (batch 18, RV88)	-	30459a51af0a
