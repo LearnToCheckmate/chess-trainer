@@ -9,7 +9,8 @@ one here and in `package.json`, and run the tests that run our functions under i
 parts without a browser, and gate 357. The function kit stays at version 5 (`firebase-functions`); only the runtime changed.
 
 Tried on 24 Dec 2026 under Node 24.22.3 and, beside it, Node 22.23.5, on the build machine, no live service: those tests give the same lines under both, and the first step of a deploy, the
-function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day.) What nobody has tried is
+function kit reading `index.js` with the real packages (firebase-functions 5.1.1, firebase-admin 12.7.0), gives the same list of our ten functions, byte for byte. (Once more that evening under Node 24, with `nightly`: eleven, `nightly` with its time of day. And with the notes, under both: fourteen,
+the same byte for byte.) What nobody has tried is
 the deploy itself: that is his.
 
 ## Before any deploy
