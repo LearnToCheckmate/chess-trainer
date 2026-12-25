@@ -1,0 +1,9 @@
+diff --git a/index.html b/index.html
+index 86c1cd1..4d7e6ef 100644
+--- a/index.html
++++ b/index.html
+@@ -37,3 +37,3 @@
+   <link rel="icon" href="./icon-192.png?v=af796a18" type="image/png" sizes="192x192" />
+-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=cbf409af" sizes="180x180" />
++  <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" />
+   <link rel="apple-touch-icon" href="./apple-touch-icon-167.png?v=7dd76a40" sizes="167x167" />

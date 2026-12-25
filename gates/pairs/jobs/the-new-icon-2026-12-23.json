@@ -1,0 +1,64 @@
+{
+ "job": "the-new-icon-2026-12-23",
+ "about": "WB14 (batch 18, B54): the app's icon is his own picture, an ivory elephant's head in front of a golden fort that is a rook, on red (question 305, 23 Dec 2026), in every place that shows an icon. Gate 633: in node every place is read point by point with the gate's own reader and held against his picture (the tab, the Home Screen, the manifest, the pages of text, an alert and its small sign, the Google Play project in five sizes, the iPhone project), the script makes every file again from the one picture, no cut of a phone touches the piece, nothing of it is lost where it was lifted off its red, the weights, and nothing the old icon was is left; on the app's page at 375x761 the browser loads and reads each picture the page and the manifest name. NOT COVERED, said rather than implied: an iPhone's Home Screen and an Android phone themselves; an icon already on a Home Screen, which stays the old one until it is added again; the look, which is his to say; the front page, the picture of a shared link and the banner (WB17). The mark at the foot of a picture shared from a review is gate 584's line g (US-R399).",
+ "gate": "gates/regress/633-every-place-shows-the-new-icon.js",
+ "env": {},
+ "checks": [
+  "TC-WB14"
+ ],
+ "build": "never",
+ "situations": [
+  {
+   "name": "the pictures, read as files",
+   "match": "^node TC-WB14"
+  },
+  {
+   "name": "the app's page, 375x761",
+   "match": "^TC-WB14m"
+  }
+ ],
+ "breaks": [
+  {
+   "name": "a-round-phone-cuts-the-foot",
+   "patch": "breaks/633-a-round-phone-cuts-the-foot.diff",
+   "why": "the manifest gives a phone that cuts its own shape the whole picture, as it did with the old icon: a round cut takes both ends of the foot",
+   "mustFailIn": [
+    "the pictures, read as files"
+   ]
+  },
+  {
+   "name": "an-alert-has-a-square-for-a-sign",
+   "patch": "breaks/633-an-alert-has-a-square-for-a-sign.diff",
+   "why": "the small sign of an alert is the icon itself: Android takes only its outline, so a filled square stands at the top of the screen",
+   "mustFailIn": [
+    "the pictures, read as files"
+   ]
+  },
+  {
+   "name": "a-phone-keeps-the-old-picture",
+   "patch": "breaks/633-a-phone-keeps-the-old-picture.diff",
+   "why": "the Home Screen's picture is asked for under its bare name, the old icon's own address, which a phone that has the app answers out of its store: he adds the app again and gets the pawn",
+   "mustFailIn": [
+    "the pictures, read as files"
+   ]
+  },
+  {
+   "name": "the-old-blue-is-behind-the-piece",
+   "patch": "breaks/633-the-old-blue-is-behind-the-piece.diff",
+   "why": "on Android the layer behind the piece is the old icon's blue again",
+   "mustFailIn": [
+    "the pictures, read as files"
+   ]
+  },
+  {
+   "name": "the-tab-asks-for-a-file-that-is-not-there",
+   "patch": "breaks/633-the-tab-asks-for-a-file-that-is-not-there.diff",
+   "why": "the page names a size of the icon that nobody made, so the tab of the browser shows no icon",
+   "mustFailIn": [
+    "the pictures, read as files",
+    "the app's page, 375x761"
+   ]
+  }
+ ],
+ "timeoutSec": 600
+}
