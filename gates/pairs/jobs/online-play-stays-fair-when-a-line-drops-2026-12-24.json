@@ -1,6 +1,6 @@
 {
  "job": "online-play-stays-fair-when-a-line-drops-2026-12-24",
- "about": "PL18 (#557, batch 18 B34; the final read's second part, AO-1 on): an online game stays fair when a line drops or a phone sleeps, and what goes with it. THIS FILE GRADES BLOCK node of gate 622 (CT_G622_ONLY=node): two phones on index.html's own bridge (gates/drive/bridge.js, a line that can go, own writes heard at once), firestore.rules itself (gates/drive/rules.js) and the app's own functions taken out of chess.jsx, on one made-up clock. No bundle is built: the gate reads the three files. The words and the clocks on the screen are the second file's (--the-screen). NOT COVERED: the real service, two real phones.",
+ "about": "PL18 (#557, batch 18 B34; the final read's second part, AO-1 on): an online game stays fair when a line drops or a phone sleeps, and what goes with it. THIS FILE GRADES BLOCK node of gate 622 (CT_G622_ONLY=node): two phones on index.html's own bridge (gates/drive/bridge.js, a line that can go, own writes heard at once), firestore.rules itself (gates/drive/rules.js) and the app's own functions taken out of chess.jsx, on one made-up clock. No bundle is built: the gate reads the three files. The words and the clocks on the screen are the second file's (--the-screen). NOT COVERED: the real service, two real phones. (The break the-pairings-are-lists-in-lists went with TC-PL18v: PL19, 24 Dec 2026, builds tournaments anew and writes no pairings; gate 634.)",
  "gate": "gates/regress/622-online-play-stays-fair-when-a-line-drops.js",
  "env": {
   "CT_G622_ONLY": "node"
@@ -76,14 +76,6 @@
    "name": "an-offer-taken-back-is-taken-up",
    "patch": "breaks/622-an-offer-taken-back-is-taken-up.diff",
    "why": "index.html: Accept is written blind: a rematch that is not offered any more begins, and one taken up with no line begins when the line is back",
-   "mustFailIn": [
-    "node"
-   ]
-  },
-  {
-   "name": "the-pairings-are-lists-in-lists",
-   "patch": "breaks/622-the-pairings-are-lists-in-lists.diff",
-   "why": "index.html: the pairings are written as lists of lists, as they were: the SDK refuses the write and no tournament ever starts",
    "mustFailIn": [
     "node"
    ]

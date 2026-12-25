@@ -21,6 +21,7 @@
 //          personal account would need (it was step 9 of eleven before; the page has ten steps now). (must not) no phone number stands on the page.
 //  TC-WB5f each source is a whole https address on a page of Google's or GitHub's, tall enough to tap, with the days they were read and which of them could not be opened here.
 // CONTROL-RECORD: c870f8df 2026-12-24 total=40 red=3 scope=env:CT_G519_NODE_ONLY=1 how=THE PAIRS BREAK 519-a-long-press-opens-the-wrong-screen applied to the tree (the entry named Puzzles opens New game): TC-WB5a's line about the entries of a long press, TC-WB5a's last line and TC-WB5b went red. The same count and the same two last lines with 519-the-workflow-starts-by-itself. The browser lines (TC-WB5d to f) were not part of this control: no core was free.
+// CONTROL-RECORD: 79504708 2026-12-24 total=40 red=3 scope=env:CT_G519_NODE_ONLY=1 how=the same control again on the tree with the final name and the three addresses (batch 18 B3, #557): THE PAIRS BREAK 519-a-long-press-opens-the-wrong-screen, TC-WB5a's line about the entries of a long press, its last line and TC-WB5b red; the same count and the same two last lines with 519-the-workflow-starts-by-itself. The tree itself 40 of 40. The browser lines (TC-WB5d to f) were not part of it.
 const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
 const L=require('../lib');const P=require('../drive/plain-page');
 const ROOT=path.join(__dirname,'..','..');const read=(f)=>fs.readFileSync(path.join(ROOT,f),'utf8');

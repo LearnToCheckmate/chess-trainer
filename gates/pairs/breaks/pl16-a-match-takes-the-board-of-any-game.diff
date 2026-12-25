@@ -1,11 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index b9a1e39..9de1710 100644
+index d2ed71a..798e692 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19167,5 +19167,5 @@ function AppMain(){
-       /* PL16: another game may be on Play's board by now - against the computer, or in Pass and Play. It stays as it is, board, moves and clock, and stays kept; the card tells him of the match, and
+@@ -20441,3 +20441,3 @@ function AppMain(){
           Go to the game puts it up. Its board jumped to the start position, and his next move there was written over the kept game. */
 -      if(opponentRef.current==='online')fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
 +      fullReset(undefined,{keep:1,away:modeRef.current!=='play'});setOnNew(m.id);},Object.keys(blocksRef.current)/* ON8: never with a player he has blocked */));}catch(e){const _na=e&&(e.message==='no answer'||e.code==='unavailable');if(_na)try{C.mmCancel();}catch(_e){}setMmSearching(false);setOnlineErr(_na?'No answer yet. Check your connection and try again.':'Quick match is not available right now. You can still play a friend with an invite code.');}};
-   const onlineCancelMatch=()=>{const C=window.CTCloud;if(C)C.mmCancel();setMmSearching(false);setOnlineInfo('');};
-   const [myGamesBad,setMyGamesBad]=useState(false);   // AO-10: the list could not be read. That is not 'no games': the panel says so and asks again at a tap
+   /* Go to the game: the online game's board, from wherever he is (the card of PZ18, and a tournament) */

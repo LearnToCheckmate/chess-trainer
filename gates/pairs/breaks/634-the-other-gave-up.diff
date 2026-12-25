@@ -1,0 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 52906cb7..76cf74b0 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -108,5 +108,5 @@ service cloud.firestore {
+         let m = n.get('moves', []);
+         let white = o.get('moves', []).size() % 2 == 0;   // whose move it is, before this write
+-        return n.endBy == 'resign' ? v == (w ? '0-1' : '1-0')
++        return n.endBy == 'resign' ? v in ['0-1', '1-0']
+           : n.endBy == 'draw' ? v == '1/2-1/2' && o.get('drawBy', null) == (w ? 'b' : 'w')
+           : n.endBy == 'time' ? v == '1/2-1/2' || w == white || request.time.toMillis() + 5000 > o.srv.at.toMillis() + o.clk[white ? 'w' : 'b']
