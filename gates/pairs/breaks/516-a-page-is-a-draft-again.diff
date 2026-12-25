@@ -1,0 +1,14 @@
+diff --git a/refund.html b/refund.html
+index e577984e..777dc6cb 100644
+--- a/refund.html
++++ b/refund.html
+@@ -38,3 +38,3 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ 
+-<div class="note">Contact for billing help: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span></div>
++<div class="note">This page is a draft: the details shown <span class="ph">[in brackets]</span> are still to be added.<br>Contact for billing help: <span data-app="mailto" data-gap="[to be added: contact email]"><a href="mailto:help@chesssidekick.com">help@chesssidekick.com</a></span></div>
+ 
+@@ -52,3 +52,3 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
+ <li>Because you can cancel anytime and keep access through the paid period, we generally do not provide refunds for partial periods.</li>
+-<li>As a courtesy, if you are charged for a renewal you did not intend and contact us within 14 days of that charge, we will review a refund request in good faith.</li>
++<li>As a courtesy, if you are charged for a renewal you did not intend and contact us within <span class="ph">[to be added: number of days]</span> of that charge, we will review a refund request in good faith.</li>
+ <li>Nothing here limits refund or cancellation rights you have under the consumer laws that apply to you (for example, statutory withdrawal rights in the EU/UK). Those rights still apply.</li>

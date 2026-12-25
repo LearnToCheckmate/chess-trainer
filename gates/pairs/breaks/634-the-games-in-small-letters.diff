@@ -1,0 +1,11 @@
+diff --git a/chess.jsx b/chess.jsx
+index a6bbeb40..0b620503 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -1805,5 +1805,5 @@ function TourTable({t,uid}){const rows=tourTable(t);return(<div data-ct="tour-ta
+   {rows.map(x=>{const mine=x.uid&&x.uid===uid;return(<div key={x.i} data-ct="tour-row" style={{display:'flex',alignItems:'center',gap:10,minHeight:32,fontSize:15}}>
+     <span data-ct="tour-place" style={{width:20,flexShrink:0,fontWeight:700,color:'rgba(255,255,255,.62)'}}>{x.place}</span><span data-ct="tour-who" style={{...TOUR_NAME,flex:1,fontWeight:800,color:mine?'var(--ac2)':'#fff'}}>{mine?'You':x.name}{x.out&&<span style={{fontSize:12.5,fontWeight:600,color:'rgba(255,255,255,.62)'}}>{' '}left</span>}</span>
+-    <span data-ct="tour-games" style={{flexShrink:0,fontSize:12.5,color:'rgba(255,255,255,.62)'}}>{x.games===1?'1 game':x.games+' games'}</span><span data-ct="tour-pts" style={{width:34,flexShrink:0,textAlign:'right',fontSize:17,fontWeight:800,color:'#fff'}}>{tourPoints(x.pts)}</span></div>);})}</div>);}
++    <span data-ct="tour-games" style={{flexShrink:0,fontSize:11,color:'rgba(255,255,255,.62)'}}>{x.games===1?'1 game':x.games+' games'}</span><span data-ct="tour-pts" style={{width:34,flexShrink:0,textAlign:'right',fontSize:17,fontWeight:800,color:'#fff'}}>{tourPoints(x.pts)}</span></div>);})}</div>);}
+ /* the games of one round. Who has not come, or has left, is named under his game */
+ function TourRound({t,r,uid,mine}){const n=(t.players||[]).length,bye=tourBye(n,r),w=(i)=>tourWho(t,i,uid);

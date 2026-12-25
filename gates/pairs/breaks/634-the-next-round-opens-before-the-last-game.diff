@@ -1,0 +1,11 @@
+diff --git a/firestore.rules b/firestore.rules
+index 52906cb7..44524201 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -355,5 +355,5 @@ service cloud.firestore {
+         let m = c % 2 == 0 ? c - 1 : c;
+         let x = (o.round - 1) * int((m + 1) / 2) % m;
+-        return pairOver(n, c, m, x, 0) && pairOver(n, c, m, x, 1) && pairOver(n, c, m, x, 2) && pairOver(n, c, m, x, 3)
++        return pairOver(n, c, m, x, 0)
+           && (o.round < m ? n.round == o.round + 1 && n.roundAt == request.time && n.status == 'live' && !('endedAt' in n)
+                           : n.round == o.round && n.roundAt == o.roundAt && n.status == 'over' && n.endedAt == request.time);
