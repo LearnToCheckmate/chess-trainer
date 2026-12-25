@@ -7717,8 +7717,8 @@ function letBad(g0,mv,{line,mate}){const g1=makeMove(g0,mv),m=uciToMove(g1,line[
   if(mate===2||mate===3)return {k:'mate',say:go+(chk?' with check':'')+', and it is mate in '+(mate===2?'two':'three')+'.'};
   const s=letShape(g1,line);if(!s)return null;const A=s.at,king=(z)=>b2[z[0]][z[1]].t==='k';
   if(s.k==='pin'){if(A[0][0]===m.tr&&A[0][1]===m.tc)return {k:'pin',say:go+', which is pinned to its king.'};const P=letPin(b2,A[0][0],A[0][1]);return {k:'pin',say:go+(P[0]===m.tr&&P[1]===m.tc?' and pins '+at(A[0])+' to the king.':' and hits '+at(A[0])+', which is pinned to the king.')};}
-  if(s.k==='skewer')return {k:'skewer',say:go+(king(A[0])?' with check. When the king moves, ':' and hits '+at(A[0])+'. When it moves, ')+at(A[1])+' behind it falls.'};
-  if(s.k==='discovered')return {k:'discovered',say:go+' and opens the line of '+at(A[0])+' to '+at(A[1])+'.'};
+  if(s.k==='skewer')return {k:'skewer',say:go+(king(A[0])?' with check and hits '+at(A[1])+' behind the king.':' and hits '+at(A[0])+' and '+at(A[1])+' behind it.')};
+  if(s.k==='discovered')return {k:'discovered',say:go+', and '+at(A[0])+' now hits '+at(A[1])+'.'};
   const T=A.filter(z=>!king(z)).sort((x,y)=>SEEVAL[b2[y[0]][y[1]].t]-SEEVAL[b2[x[0]][x[1]].t]);return {k:'fork',say:go+(T.length<A.length?' with check and hits '+at(T[0])+' too.':' and hits '+at(T[0])+' and '+at(T[1])+' at once.')};}
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
