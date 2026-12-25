@@ -11543,13 +11543,13 @@ function startPut(E,S,k,faint){const N=E.length-1,[a,b,trunk,last]=[...E[N].chil
   E[0].style.opacity=S.glow;to(1,S.under[0],0,S.on?1:0,0,S.under[1]);S.pawns.forEach(([X,Y,R,o,s,so],i)=>{to(2+2*i,X,0,so,0,s);to(3+2*i,X,Y,o,R);});S.dust.forEach((d,i)=>{if(d)to(10+i,d[0],d[1],d[3],0,d[2]);else E[10+i].style.opacity=0;});to(N,S.x,S.y,S.on?1:faint,S.r);
   [a,b].forEach((e,i)=>{const p=two[i];e.opacity=p?p[1]:0;if(p)e.backgroundPosition=p[0]%5*25+'% '+(p[0]/5|0)*25+'%';});trunk.opacity=of(24);trunk.transform='rotate('+S.trunk+'rad)';last.opacity=of(25);}
 let _startCut=0,_startSlow=false;   // the time stamp of the touch that ended the scene; a phone that cannot draw it
-const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:()=>{if(_startCut)_startCut=0;else again();}});   // on the stage: the touch that ends the scene does not begin it again
+const startTouch=(again)=>({title:'Tap to replay',onPointerDown:(e)=>{if(e.timeStamp!==_startCut)_startCut=0;},onClick:(e)=>{const own=_startCut&&e.timeStamp-_startCut<1000;_startCut=0;if(!own)again();}});   // on the stage: the touch that ends the scene does not begin it again
 const lessMotion=()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 const startAsk=(k)=>{if(_cvAt[k]===2&&!_cvIm[k])_cvAt[k]=0;carvedAsk(k);};   // one that did not come the last time has another chance
 const startLate=(g)=>{g.sort((a,b)=>a-b);const q=(f)=>g[g.length*f|0];return q(.5)>22&&!(q(.2)>30&&q(.8)<37);};   // half of the frames come late. A phone that saves its battery gives everything thirty a second, and evenly: that is not late
 function StartScene({h,calm}){const [end,setEnd]=useState(calm),[side,setSide]=useState(0),box=useRef(null),tall=useRef(h);tall.current=h;
   useLayoutEffect(()=>{if(end)return;const c=box.current,root=c.attachShadow({mode:'open'}),st=c.closest('.ct-intro'),s=st.closest('[data-ct="home-scroller"]');let off=false,raf=0,E=null,at=null,seen='',t=0,last=0,was=0,n=0,gaps=[];
-    const stop=()=>{if(!off){off=true;cancelAnimationFrame(raf);setEnd(true);}},touch=(e)=>{_startCut=e.timeStamp;stop();};
+    const stop=()=>{if(!off){off=true;cancelAnimationFrame(raf);setEnd(true);}},touch=(e)=>{if(e.type==='pointerdown')_startCut=e.timeStamp;stop();};
     // the boxes are made for the size the stage has, now and whenever it or the window is another one. side: how far the window goes on beside the stage, in the stage's own points (Home may be drawn larger, homeFit)
     const fit=()=>{const q=st.getBoundingClientRect(),W=s?s.clientWidth:window.innerWidth,v=[q.left,q.width,q.height,W].join();if(v===seen)return;seen=v;const k=tall.current/92,zoom=q.height/tall.current||1,m=Math.max(0,Math.min(q.left,W-q.right))/zoom;setSide(m);at=startAt(Math.max(262,(q.width/zoom/2+m)/k+54));E=startMake(root,k);};
     const step=(ms)=>{if(off)return;if(last)t+=Math.min(.05,(ms-last)/1000);last=ms;if(t>=START_T)return stop();   // a page nobody sees gets no frame, and goes on where it was

@@ -26,7 +26,8 @@ const CLOCK=(free)=>{if(window.__scene||window!==window.top)return;const R=windo
 const two=(b)=>b.page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
 const begun=(b,ms)=>b.page.waitForFunction(()=>window.__scene.at()>=0,null,{timeout:ms||12000}).then(()=>true,()=>false);
 const init=(b,free)=>b.ctx.addInitScript(CLOCK,!!free);
-const again=async(b)=>{await b.page.evaluate(()=>{window.__scene.again();document.querySelector('.ct-intro').parentElement.click();});return begun(b);};
+// (a click right after a touch that ended the scene is taken for that touch's own, once)
+const again=async(b)=>{for(let i=0;i<2;i++){await b.page.evaluate(()=>{window.__scene.again();document.querySelector('.ct-intro').parentElement.click();});if(await begun(b,i?12000:1500))return true;}return false;};
 // a launch whose pictures are held back or refused on the line: no worker, which would ask for them by itself, where no test can hold them (before b.open())
 const noWorker=(b)=>b.ctx.addInitScript(()=>{try{ServiceWorkerContainer.prototype.register=()=>new Promise(()=>{});}catch(e){}});
 const hold=async(b)=>{await b.page.evaluate(CLOCK,false);return again(b);};
