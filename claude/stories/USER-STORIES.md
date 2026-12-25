@@ -4670,6 +4670,7 @@ As a player, I can end all contact with another player, and tell the people who 
 - The players I blocked are at the end of Friends, with Unblock. A block I make without a connection counts here at once and reaches my account later. (TC-ON8h, TC-ON8o, TC-ON8t, TC-ON8w)
 - Before I write to anybody for the first time the rules of the chat come up: I agree once, for all my phones, or I go on reading. (TC-ON8q, TC-ON8u)
 - A message with a word of the list is not sent; it stays in the box and a line says why. A harmless word that holds such a word inside it goes through. (TC-ON8n, TC-ON8r)
+- A username and a tournament's name, which other players read, go by the same list: "This name has a word that is not allowed here." The app does not take or suggest such a name for me either. (TC-ON8y)
 - Only friends can call each other. A stranger from Quick match has a chat and no video button, and his call does not ring. (TC-ON8v, TC-PL-068)
 - When I delete my account the players I blocked go with it. (TC-ON8m)
 - Taken along from the final read of the batch: two players who tap Quick match in the same moment get one game (ACCOUNT3-6, TC-ON8j); a game nobody played cannot be written with me in it as its loser (the rules' half of ACCOUNT3-5, TC-ON8k).

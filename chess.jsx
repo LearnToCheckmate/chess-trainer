@@ -1544,6 +1544,9 @@ function rudeWord(text){const flat=String(text||'').toLowerCase().normalize('NFD
   for(const w of toks.concat('')){if(w.length===1){run+=w;continue;}if(run.length>2)all.push(run);run='';if(w)all.push(w);}   // f u c k is one word
   for(const w of all)for(const x of [w,w.replace(/[013457@$!]/g,c=>RUDE_AS[c])])for(const y of [x,x.replace(/(.)\1{2,}/g,'$1$1'),x.replace(/(.)\1{2,}/g,'$1')])if(RUDE_WORDS.has(y)||y.indexOf(RUDE_IN)>=0||RUDE_START.some(s=>y.indexOf(s)===0))return w;
   const line=' '+toks.join(' ')+' ';for(const s of RUDE_SAYINGS)if(line.indexOf(' '+s+' ')>=0)return s;return '';}
+/* SS9 (batch 18, the final read; gate 570 TC-ON8y): A NAME THAT OTHER PLAYERS READ GOES BY THE SAME LIST: a username he types (handleSave), one the app would take for him or suggest (handleSources), and a
+   tournament's name (doCreate), which every signed-in player sees. Only the chat asked the list. */
+const RUDE_NAME='This name has a word that is not allowed here.';
 /* HIS BLOCKS, as this device has them: ct_blocks, {account: {n: the name he knew, at, up: 1 once his account has it}}. They count here at once, without a connection too, and also before the
    rules that hold them for everybody are published. blocksJoin: the account's own list (there) is his; one that had arrived and is not there any more was taken back on his other phone; one
    that has not arrived yet stays and is sent again (send). */
@@ -16079,7 +16082,7 @@ function AppMain(){
      handleSources is THE SUGGESTION ORDER, his: the chess.com username if the app holds one, else the Lichess username, else the Google
      first name. A site's name is the one in his own import box, or else a followed account of that site; an account he has said is not
      his, or has not been asked about yet (acctNotMine), is never suggested. */
-  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]){seen[h]=1;out.push({src,h});}};
+  const handleSources=()=>{const out=[],seen={};const add=(src,raw)=>{const h=handleFrom(raw);if(HANDLE_RE.test(h)&&!seen[h]&&!rudeWord(h)/* SS9 */){seen[h]=1;out.push({src,h});}};
     const site=(k,box)=>{const own=String(box||'').trim();if(own&&!acctNotMine(acctId(k,own))){add(k,own);return;}
       const id=(ccAccts||[]).find(x=>typeof x==='string'&&x.indexOf(k+':')===0&&!acctNotMine(x));if(id)add(k,id.slice(k.length+1));};
     site('cc',chessUser);site('li',lichessUser);
@@ -16121,7 +16124,7 @@ function AppMain(){
   const HANDLE_RULE='A username is 3 to 20 letters, digits or _ (underscore).';
   /* Change: claim the typed username. Taken, it says so and offers the same name with digits (the first one free). */
   const handleSave=async(want)=>{const C=(typeof window!=='undefined')?window.CTCloud:null;if(!C||!C.handleClaim||handleBusy)return;
-    const h=handleNorm(want);if(!h){setHandleErr({msg:HANDLE_RULE});return;}
+    const h=handleNorm(want);if(!h||rudeWord(h)){setHandleErr({msg:h?RUDE_NAME:HANDLE_RULE});return;}
     if(h===myHandle){setHandleEdit(null);setHandleErr(null);return;}
     if(needNet('friends',()=>handleSave(want)))return;
     setHandleBusy(true);setHandleErr(null);
@@ -22285,7 +22288,7 @@ function AppMain(){
         const whenTxt=(ms)=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});};
         const joined=(t)=>!!(me&&t.players&&t.players.some(p=>p&&p.uid===me.uid));
         const card={background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.14)',borderRadius:14,padding:'13px 15px'};
-        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm){setTourMsg('Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
+        const doCreate=async()=>{const C=window.CTCloud;if(!C||!me)return;const nm=tourName.trim();if(!nm||rudeWord(nm)){setTourMsg(nm?RUDE_NAME:'Give it a name.');return;}const startAt=tourWhen?new Date(tourWhen).getTime():(Date.now()+3600000);if(isNaN(startAt)||startAt<Date.now()-60000){setTourMsg('Pick a future start time.');return;}if(needNet('tourney',doCreate))return;setTourBusy(true);setTourMsg('');
           const dr=tourDraftRef.current||(tourDraftRef.current={id:Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>'0123456789abcdefghijklmnopqrstuvwxyz'[b%36]).join(''),at:Date.now(),late:false}),made=()=>{if(tourDraftRef.current!==dr)return;tourDraftRef.current=null;setTourMsg('');setTourName('');setTourWhen('');setTourView('list');};let p=null;
           try{const f=FMT[tourFmt];p=C.tourCreate({name:nm,format:tourFmt,tc:f.tc,startAt:startAt,players:[me],id:dr.id,createdAt:dr.at});await netWait(p);made();}catch(e){const m=String((e&&e.message)||e);if(m==='no answer'){dr.late=true;if(p&&p.then)p.then(made,()=>{});}
             setTourMsg(ctOffline()?'You are offline. Creating a tournament needs a connection.':m==='no answer'?'Not created yet. Check your connection and tap Create again.':(m.indexOf('permission')>=0||m.indexOf('insufficient')>=0?'Tournaments are not available right now. Try again later.':'Could not create. Try again.'));}setTourBusy(false);};
