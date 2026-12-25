@@ -21652,7 +21652,8 @@ function AppMain(){
      below, and there is no room for a fade under the line, so none is drawn. */
   const gradeMore=()=>{const t=gradeBodyRef.current;if(!t||!(t.scrollTop+t.clientHeight<t.scrollHeight-1))return '';const q=t.querySelector('[data-ct="rev-fast"]');if(!q)return 'foot';
     const a=q.getBoundingClientRect(),w=t.getBoundingClientRect(),p=q.previousElementSibling;if(a.bottom<=w.top+1||a.bottom>w.bottom+1)return 'foot';
-    return p&&p.getBoundingClientRect().bottom>a.top+3?'line':w.bottom-a.bottom>=(padUp||gradeFit.room>=WHY_BIG?22:14)-0.5?'foot':'none';};
+    const end=p?p.getBoundingClientRect().bottom-(parseFloat(getComputedStyle(p).paddingBottom)||0):0;   /* where its words end: in small type the sentence's box goes six under them, for its tap */
+    return p&&end>a.top+3?'line':w.bottom-a.bottom>=(padUp||gradeFit.room>=WHY_BIG?22:14)-0.5?'foot':'none';};
   useLayoutEffect(()=>{if(!revGradeOpen)return;try{const sh=gradeRef.current,bd=boardRef.current,row=document.querySelector('[data-ct="rev-toolbar"] [data-ct="rev-row1"]');if(!sh||!bd)return;
     const r=sh.getBoundingClientRect(),br=bd.getBoundingClientRect(),foot=(row?row.getBoundingClientRect().top:window.innerHeight)-4;
     /* LY37: ON AN UPRIGHT IPAD IT RESTS ON THE BOARD'S TOP EDGE, as every card and bubble there (the evaluation bar belongs to the board and stays in sight), over the rows up to the top row; top is then its foot, counted from the screen's */
