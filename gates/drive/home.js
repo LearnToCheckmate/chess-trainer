@@ -14,10 +14,10 @@
 //
 // STATES:
 //   home                  fresh store, the overlay scrolled to the top (Daily 3, NEW HERE, four tiles, the 🎓 coach line at the fold)
-//   home-bottom           the overlay scrolled to its end (coach line, Colours & pieces, Style, the Build line, the 🎬/💬 over them)
+//   home-bottom           the overlay scrolled to its end (coach line, Colours & pieces, Style, the Build line, the 🎬 over them)
 //   home-wave             👋 tapped: the Sign in / account sheet
 //   home-gallery          🎬 tapped: the Preview gallery (dev)
-//   home-feedback         💬 tapped: the feedback sheet
+//   home-feedback         Report a problem tapped: its sheet (HM26, batch 18: it was the 💬 button)
 //   home-daily3-fresh     Daily 3 tapped with nothing done and no last lesson: a new player's first opening lesson since #557 HM11 (it went to Discover). Since batch 18 LS31 a
 //                         brand new player's first lesson is First steps, the course; this state says he knows how the pieces move (ct_firststeps k:1), so it is the
 //                         opening lesson it was
@@ -109,7 +109,7 @@ S['home']=async(b)=>{await fresh(b);};
 S['home-bottom']=async(b)=>{await fresh(b);await scrollHome(b,'end');};
 S['home-wave']=async(b)=>{await fresh(b);await tapTitle(b,'Sign in',600);};
 S['home-gallery']=async(b)=>{await fresh(b);await tapTitle(b,'Preview gallery (dev)',600);};
-S['home-feedback']=async(b)=>{await fresh(b);await tapTitle(b,'Send feedback to Claude',600);};
+S['home-feedback']=async(b)=>{await fresh(b);await scrollHome(b,'end');await b.tapCt('home-problem',600);};
 S['home-daily3-fresh']=async(b)=>{await fresh(b,KNOWS);await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
 S['home-daily3-lesson']=async(b)=>{await fresh(b,{ct_daily3:{date:today(),lesson:1,puz:0}});await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,800);};
 S['home-daily3-continue']=async(b)=>{await fresh(b,{ct_lastlesson:'0'});await tapBtn(b,/^\u{1F525} .*Today [0-3] of 3/u,1200);};

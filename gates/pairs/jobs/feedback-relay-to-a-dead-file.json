@@ -1,6 +1,6 @@
 {
  "job": "feedback-relay-to-a-dead-file",
- "about": "Gate 298 (TC-R539a..e), the orchestrator's ruling B15-Q18: the feedback sheet's send keeps the device's last 50 and, in the shipped build (FB_CLOUD_SEND false), calls nothing; CTCloud.fbDoc builds the document the rules allow; firestore.rules lets the signed-in owner only CREATE feedback/{id} and storage.rules only create in their own feedback/{uid}/. NOT COVERED: the real Firestore and Storage writes (they need Kunal's publish of the rules; rules-test/firestore.rules.test.js carries the emulator cases); the flag-on path is the test-only trial CT_G298_FLAG=on, run outside these pairs.",
+ "about": "Gate 298 (TC-R539a..e), the orchestrator's ruling B15-Q18: RE-CUT batch 18 HM26 (the sheet is Report a problem's now, and the function sendNote says whether sending is on): his own account's Copy keeps the device's last 50 and, until sending is on, calls nothing; CTCloud.fbDoc builds the document the rules allow; firestore.rules lets the signed-in owner only CREATE feedback/{id} and storage.rules only create in their own feedback/{uid}/. NOT COVERED: the real Firestore and Storage writes (they need Kunal's publish of the rules; rules-test/firestore.rules.test.js carries the emulator cases); the flag-on path is the test-only trial CT_G298_FLAG=on, run outside these pairs.",
  "gate": "gates/regress/298-feedback-goes-to-firestore-behind-a-flag.js",
  "env": {},
  "checks": ["TC-R539[a-e] "],
