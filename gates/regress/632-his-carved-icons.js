@@ -88,7 +88,7 @@ const PLACES=[
   {id:'T3',sheet:'train',k:'spots',on:'review',tile:1,not:'se',at:'q("[data-ct=spots-tile] [data-ct=prac-pic]").children[0]'},
   {id:'T4',sheet:'train',k:'twice',on:'puzzles',at:'q("[data-ct=twice-door]").children[0]'},
   {id:'T5',sheet:'train',k:'head',on:'puzzles',at:'q("[data-ct=pz-head]").children[0]'},
-  {id:'T8',sheet:'train',k:'mistakes',on:'drill',dy:1,at:'q("[data-ct=drill-count-kind]")'},
+  {id:'T8',sheet:'train',k:'mistakes',on:'drill',dy:1,if:'/\\u{1F50E}/u.test(top.innerText)',at:'q("[data-ct=drill-count-kind]")'},
   {id:'R1',sheet:'ranks',k:'rank1',on:'puzzles',at:'q("[data-w=icon]")'},
   ...[0,1,2,3,4,5,6,7].map(i=>({id:'R2'+i,sheet:'ranks',k:'rank'+i,on:'puzzles',tile:1,own:1,px:96,at:'all("[data-ct=pz-road] button")['+i+']'})),
   {id:'R3',sheet:'ranks',k:'rank1',on:'solve',dy:1,if:'all("img[data-cv^=rank]").length||/\\u265f\\ufe0f? Apprentice/.test(document.body.innerText)',at:'h(/Apprentice \\d+\\/\\d+/)'},
@@ -241,7 +241,7 @@ L.run(async()=>{
     for(const s of SCREENS)said(T+s+': ',geo,s,a[s]);errsOk(b1,T);await b1.close();
     if(b0){for(const s of SCREENS){const r=b0[s],P=PLACES.filter(p=>p.on===s&&p.not!==geo&&TABLE[p.k]),got=r.places.filter(x=>x.box);if(P.length&&!r.places.every(x=>x.none))L.say(got.length>0&&got.every(x=>!x.k),T+s+': TC-HM28i a picture that does not come leaves the sign of before at each of its '+got.length+' places'+(OLD[s]?' ('+some(r.old)+')':''),got.filter(x=>x.k));if(s!=='rankup')still(T+s+': ',a[s],r);}   // the falling signs of the pop-up never stand still
       errsOk(b,T+'refused: ');await b.close();}}
-  if(on('on')&&!process.env.CT_G632_SCREENS&&GEOS.includes('kunal761')){const no=PLACES.filter(p=>TABLE[p.k]&&!SEEN.has(p.id)).map(p=>p.id);L.say(!no.length,'TC-HM28d every one of the '+PLACES.length+' places of the list was read with its picture at one size or more (not: '+some(no)+')',no);}
+  if(on('on')&&!process.env.CT_G632_SCREENS&&GEOS.length>=4){const no=PLACES.filter(p=>TABLE[p.k]&&!SEEN.has(p.id)).map(p=>p.id);L.say(!no.length,'TC-HM28d every one of the '+PLACES.length+' places of the list was read with its picture at one size or more (not: '+some(no)+')',no);}
   if(on('asked'))for(const geo of GEOS)await asked(geo);
   if(on('slow'))await slow();if(on('line'))await line();if(on('styles'))await styles();if(on('look'))await looks();
 });
