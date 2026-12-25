@@ -5138,7 +5138,7 @@ As a player who practices to get better, I want one page a week that tells me ho
 *Added in batch 18 (#557, builder seat B57), jobs/four-carved-sets-in-look-and-feel-2026-12-24 (HM29), question 336 with its picture, his answer A at 7:17pm ET on 24 Dec 2026: The Fort is free, the other three come with Pro. And at 7:16pm: he likes the look the app has now, and it stays what everybody sees until they pick something else. He made the pictures himself.*
 As a player I can put on a carved set, its pieces and its board together, and as long as I pick none nothing about my app is different.
 - Whoever picks nothing sees what he saw, to the pixel, and his phone fetches no picture of a set. (TC-HM29c)
-- Look and feel has a row Carved sets right under the small board: The Fort, Royal Court, Wood and Marble, each with its white knight on its own squares and its name. The sheet still stands on one screen. (TC-HM29d)
+- Look and feel has a row Carved sets right under the small board: The Fort, Royal Court, Wood and Marble, each with its white knight on its own squares and its name. The sheet still stands on one screen: its last row holds Raised squares and Style side by side. (TC-HM29d)
 - A tap puts on the pieces and the board, and the small board shows them. A tap in Board colors or in Pieces changes that half alone, so I can have a carved board under the pieces of today, or the other way round. Only a whole set is marked as a set. (TC-HM29e, TC-HM29f)
 - Every board of the app has them: play, puzzles, lessons, Review, the drills, Tactics, Strategy, First steps, Read chess notation, In your head, Your openings, a scanned board, the board while a game is analyzed, the choice of a promotion, the pieces taken and the picture I share. (TC-HM29g, TC-HM29p)
 - The board is one picture: no seam between two squares, no blur, and a light square at my right hand, also when it is turned. (TC-HM29g, TC-HM29h)
@@ -5147,6 +5147,7 @@ As a player I can put on a carved set, its pieces and its board together, and as
 - Without a connection the set I had on is there. (TC-HM29b, TC-HM29l)
 - The Fort is free. Royal Court, Wood and Marble have a gold PRO on their chip. Without Pro a tap shows one on the small board alone, with one line that it comes with Pro and that Pro is coming; nothing is kept, and no other board ever shows it, whatever my phone, my account or another tab have stored. When Pro ends, the look of today is back. (TC-HM29m, TC-HM29n)
 - Dragging a piece and playing out a line are as smooth as with the pieces of today. (TC-HM29q)
+
 ### US-R452 The website opens with my own picture
 *Added in batch 18 (#557, builder seat B58), jobs/the-front-page-gets-his-elephant-at-the-top-2026-12-24 (WB17): his question 335, answered at 7:13pm ET on 24 Dec 2026: "Your fort and the elephant on a chessboard". He made the picture himself. The page is the one of US-R330, with its words; only its top and its colors changed.*
 As the owner, I want the front page to open with my picture, a fort at sunset and an elephant on a chessboard, in the colors of the app icon, so that somebody who gets the address remembers it, and still reads at once what the app does.

@@ -12,11 +12,11 @@
 //  TC-HM29a (node) the program's table, the folder, the host's list and the iPhone app name the same 52 pictures and the chips' one; each is a picture of the right size; the program holds none of them.
 //  TC-HM29b (node) the worker keeps the set the page names, once and nothing else, and asks for no set by itself.
 //  TC-HM29c nothing picked: (must not) no file of a set is asked for, every square is its plain color and every man a drawing of today; with CT_G635_BASE (the bundle before) six screens are the same to the pixel.
-//  TC-HM29d the sheet: the four chips stand right under the small board, whole names, a gold PRO on the three; nothing under 12 points, nothing cut, every tap 44; the whole sheet on one screen.
+//  TC-HM29d the sheet: the four chips stand right under the small board, whole names, a gold PRO on the three; nothing under 12 points, nothing cut, every tap 44; the last row is two buttons side by side; the whole sheet on one screen.
 //  TC-HM29e a tap on The Fort puts on both halves, marks its chip alone, and is kept.
 //  TC-HM29f a tap in one of the two rows below changes that half alone.
 //  TC-HM29g each set on every board: every square shows its own part of the one picture, every man is the set's, whole; the corner at the right hand is light, under a turned board too.
-//  TC-HM29h read from the picture of the screen: no line of the neighbor's color at any edge, and as sharp as the file itself drawn at that size.
+//  TC-HM29h read from the picture of the screen: no line of the neighbor's color at any edge; an empty square looks like its own part of the file and like no other, as sharp as the file itself drawn at that size.
 //  TC-HM29i every man stands out from both squares: 2 to 1 or more at its edge.
 //  TC-HM29j the last move, the tapped square, the dots, an arrow, a check and a grade's mark can be seen on each of the four boards.
 //  TC-HM29k until the last file is in there are today's men on the two colors and never an empty square; then it changes over at once. A lost file: it stays that way, and comes when the connection is back.
