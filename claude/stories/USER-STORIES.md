@@ -5005,3 +5005,15 @@ As a player of an online game with a clock, I win or lose it by what we play.
 - WHAT A CHEATER CAN STILL WIN: 15 seconds in a game with the app as it is. With a changed app he can write any result into his own game, as before (firestore.rules, SEC-17). What an older app sends in one go when its line is back, its late move and the other's loss on time right behind it, still counts until that player has the new version.
 - NOT PROVEN HERE: the real service and two real phones. To see it: two phones, a 1 minute game; one moves and is at once in airplane mode for 20 seconds; the other's clock does not run until the move arrives.
 - NOT BUILT, found on the way: a tournament ends at its first list of pairings. Nothing starts a game from a pairing, no result goes into it, a knockout and a Swiss have no second round, there is no table and no end; who joins after the start is let in and stands in no pairing.
+
+### US-R440 My week on one page says whether it gets better
+*Added in batch 18 (#557, builder seat B38), jobs/your-week-on-one-page-2026-12-24 (HM25), the picture on question 326, his yes at 5:11pm ET on 24 Dec 2026: as drawn. What it counts are US-R423's wins that got away, US-R426's level endings, US-R433's moves made too fast, US-R441's moves that let something through and US-R381's trouble spots.*
+As a player who practices to get better, I want one page a week that tells me how the week went, what improved and what still costs me games, in words my own games bear out.
+- The line Your progress on Review opens the page Your week. It shows the last whole week, Monday to Sunday by my phone's clock, beside the week before it; until I have one it shows the days so far and says so. (TC-HM25b, TC-HM25c, TC-HM25d)
+- My games: how many, how they ended, and the same of the week before. (TC-HM25a, TC-HM25p)
+- One card says what got better: the thing whose share went up most, with five games or more behind it in both weeks. One says what is still there: what cost me most games, with the button of the training made for it. (TC-HM25f, TC-HM25g, TC-HM25s)
+- With fewer than five games in either week neither card stands, and the page says how many it needs. (TC-HM25e, TC-HM25q)
+- No sentence says that something changed unless its own numbers show it: each card gives both weeks' counts. Nothing on the page is unkind. (TC-HM25f, TC-HM25g, TC-HM25h)
+- What I practiced: the seven days, how many puzzles, lessons and drills, and what comes back this week. (TC-HM25k, TC-HM25l, TC-HM25u)
+- My totals and my badges, which that line opened before, stand under the week. (TC-HM25p, TC-HM25v)
+- From Monday on the line says that my week is ready, until I have opened it. No alert, no mail, and nothing of it leaves the phone. (TC-HM25m, TC-HM25t, TC-HM25u)

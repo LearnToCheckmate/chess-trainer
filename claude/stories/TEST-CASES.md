@@ -3999,3 +3999,31 @@ gates/pairs/jobs/the-drills-and-the-new-trainings-count-for-the-day-2026-12-24.j
 | TC-PL18ah | US-R438 | Gate 622, block screen: the button Friend of a finished online game: where the other had asked already it says "... had already asked you. You are now friends.", whole on the screen, and (must not) "Friend request sent"; where he had not, that the request is sent. |
 | TC-PL18t-u | US-R438 | Gate 622, block screen: (t) the game he lost is counted in his rating once, and (must not) a rematch that ends on time before he has made a move is not counted; (u) Leave under "Rematch offered" and Cancel under "Waiting for your opponent" each take what he offered back. |
 | TC-PL18p-s | US-R438 | Gate 622, block screen: (p) DENOMINATOR the game is open and his move goes out; (q) while the server does not have it the app says "No connection. Your move is sent when it is back.", whole on the screen, and the other's clock stands still; then the words go, the clock runs and the time of the move is put right; (r) a move that is refused because the game was over: "Your move came too late. The game was over.", his piece is back where it stood, and the card says he lost on time; (s) zero app errors. |
+
+## Registered at batch 18 from the gate's own source - YOUR WEEK ON ONE PAGE (TC-HM25)
+HM25, jobs/your-week-on-one-page-2026-12-24 (question 326, as drawn). Gate 624 reads the page's words against numbers of its own: a made-up player whose games were won, thrown away, drawn, lost too fast or let through
+on purpose (gates/drive/week-games.js), and three thousand made-up weeks whose facts are written down first. Its browser half is gates/drive/week-page.js. The controls are the breaks of
+gates/pairs/jobs/your-week-on-one-page-2026-12-24.json; gates/week.js, by gates/trouble-spots.js --week, prints the same page from a file of games.
+
+| id | story | what is checked, and how |
+|---|---|---|
+| TC-HM25a | US-R440 | Gate 624, IN NODE: DENOMINATOR, the made-up player's two weeks hold what the tables say; the page says them in the words of the picture, with its very numbers (25 games, 12 won; three pawns ahead in 15 and won 12, before that 7 of 12; 13 games with a move that let something through, before that 11). |
+| TC-HM25b | US-R440 | Gate 624, IN NODE: the last whole week stands from Monday 00:00 to Sunday 23:59, over New Year too; a week with a change to summer time has 167 hours and one with the change back 169, in five time zones; the last thousandth of a second before a Monday belongs to the week before. |
+| TC-HM25c | US-R440 | Gate 624, IN NODE: the same game belongs to Sunday in New York and to Monday in London, a game played over midnight to the day it ended, and one without a date to no week. |
+| TC-HM25d | US-R440 | Gate 624, IN NODE: with nothing from before this Monday the page shows the days so far and says so, on a Monday, on a Sunday and with no game at all. |
+| TC-HM25e | US-R440 | Gate 624, IN NODE: with no game, one or four in either week neither card stands and the page says how many it needs; with five in both, and with forty, it compares. |
+| TC-HM25f | US-R440 | Gate 624, IN NODE, 3000 made-up weeks: the counts of the first card are the games'; "Better" names a thing whose share went up by ten in a hundred and by more than a game, with five games behind it in both weeks, the most of all, and its sentence states both weeks' own counts. |
+| TC-HM25g | US-R440 | Gate 624, IN NODE, the same weeks: the other card is what cost most games besides; it says "Still there" only where the week before had it too, and its sentence states both weeks' own counts. |
+| TC-HM25h | US-R440 | Gate 624, IN NODE, the same weeks, (must not): no other sentence speaks of a change, no word is unkind, one is written as one, and nothing reads undefined. |
+| TC-HM25i-j | US-R440 | Gate 624, IN NODE: (i) while a game of either week is still to be read no count stands, only how many are left; (j) where the phone does not hold the whole week before nothing is compared, and the page says why. |
+| TC-HM25k-l | US-R440 | Gate 624, IN NODE: (k) what he practiced is kept by day for five weeks, a lesson and a drill once a day, a bad store is no trouble and the days of two addresses are put together; (l) what comes back is named by its day, the earliest first, up to this Sunday. |
+| TC-HM25m | US-R440 | Gate 624, IN NODE: the line is ready from Monday until he has opened the page, and again the next Monday; not for a week with nothing in it, nor in his first week. |
+| TC-HM25n | US-R440 | Gate 624, IN NODE: gates/trouble-spots.js --week prints three weeks of a file of games. |
+| TC-HM25p | US-R440 | Gate 624 at 375x761, 320x568, 375x667, 667x375 and 820x1180: the full week, its words, its bar as long as its counts, the cards in their order and none over another, the totals and the badges under them; nothing cut, nothing under 12 points, every tap 44 or more, nothing to scroll sideways, and the last line above the tabs. |
+| TC-HM25q | US-R440 | Gate 624 at 375x761 and 320x568: a week with too few games, a phone with no games, a first week, and an account he has not yet called his. |
+| TC-HM25r | US-R440 | Gate 624: ten games not read yet are read by the engine on the phone; the page says how many are read, its bar grows with it, and then the cards stand. |
+| TC-HM25s | US-R440 | Gate 624: for each of the five things that can be still there the button opens its training by its own name, and the way back is this page and says so. |
+| TC-HM25t | US-R440 | Gate 624: "Your week is ready" until he has opened it, then his totals, also in the app opened again; the line keeps its height; ready once more a week later, at midnight. |
+| TC-HM25u | US-R440 | Gate 624: a drill he does by hand on Sunday is one of the week's on Monday; signed in, none of it is sent. |
+| TC-HM25v | US-R440 | Gate 624: Back and the browser's Back lead to the list, the badges come back to the page, a tab leaves it. |
+| TC-HM25z | US-R440 | Gate 624: zero app errors in every part. |

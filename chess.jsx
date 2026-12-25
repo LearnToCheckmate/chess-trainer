@@ -58,6 +58,7 @@ const STORE_KIND={
   ct_firststeps:skRec({l:skNum,s:skNum,d:skList(skNum),k:skNum},['l','s']) /* LS44: it goes to the account, so a bad one must not travel */,
   ct_spotwork:skRec({s:skMap(skRec({at:skNum,p:skMap(skRec({t:skNum,ok:skNum,again:skObj},['t']))},['p'])),said:skMap(skNum)},['s']) /* DR13: as First steps' */,
   ct_greatgames:skMap(skRec({t:skNum,m:skNum,f:skStr,d:skList(skNum)},['t','m'])) /* LS45: as First steps' */,
+  ct_days:skRec({from:skStr,seen:skStr,d:skMap(skRec({p:skNum,l:skList(skStr),t:skList(skStr)}))}) /* HM25: what he practiced, day by day */,
   ct_run3:skRec({n:skNum,d:skStr},['n']),ct_run3seen:skMap(skNum) /* PZ25: his best in 3 minutes, and what the run showed on which day */,
   ct_syncmeta:skRec({t:skObj,s:skMap(skObj)}),
   'chesstrainer.progress.v1':skRec({solved:skObj,onlineIds:skObj,streak:skNum,streakAt:skNum,best:skNum,xp:skNum,online:skNum})};
@@ -1484,6 +1485,7 @@ const moveList=(id,at,cap)=>(h,t)=>{const a=moveObj(h),b=moveObj(t);if(!Array.is
    guessed: the row that is here stands, and one with no counts yet takes those of the same row there (AC16: ct_pasted is in the account too, so moveJoin joins it by the account's rule, pasteMerge). */
 const moveStats=(h,t)=>{const a=moveObj(h),b=moveObj(t);if(skObj(a)===SK_BAD)return t;if(skObj(b)===SK_BAD)return h;const o=gsJoin(a,b);return o===a?h:JSON.stringify(o);};
 const MOVE_JOIN={
+  ct_days:(h,t)=>{const a=moveObj(h),b=moveObj(t);return skObj(a)===SK_BAD?t:skObj(b)===SK_BAD?h:JSON.stringify(daysJoin(a,b,weekKey(new Date())));} /* HM25: each day of both */,
   ct_gamestats:moveStats,ct_feedback:moveMap(),ct_askwhy:moveMap(),ct_lessonplace:moveMap(),ct_lineintro:moveMap(),ct_acctcap:moveMap(),ct_acctfresh:moveMap(),ct_acctwait:moveMap(),ct_country:moveMap(),ct_evalcache:moveMap(()=>EVAL_CACHE_MAX),ct_anapart:moveMap(()=>3),
   ct_feedback_notes:moveList(x=>(x&&x.ts)+'|'+(x&&x.t),x=>-(+(x&&x.ts)||0),()=>-50),ct_srvjobs:moveList(x=>x&&x.id,null,()=>-20),ct_acctask_pending:moveList(x=>x),
   ct_keptgame:(h,t)=>((+(moveObj(t)||{}).at||0)>(+(moveObj(h)||{}).at||0)?t:h),ct_coachfree:(h,t)=>String(Math.max(parseInt(h)||0,parseInt(t)||0)),
@@ -7738,6 +7740,92 @@ function letBad(g0,mv,{line,mate}){const g1=makeMove(g0,mv),m=uciToMove(g1,line[
   if(s.k==='skewer')return {k:'skewer',say:go+(king(A[0])?' with check and hits '+at(A[1])+' behind the king.':' and hits '+at(A[0])+' and '+at(A[1])+' behind it.')};
   if(s.k==='discovered')return {k:'discovered',say:go+', and '+at(A[0])+' now hits '+at(A[1])+'.'};
   const T=A.filter(z=>!king(z)).sort((x,y)=>SEEVAL[b2[y[0]][y[1]].t]-SEEVAL[b2[x[0]][x[1]].t]);return {k:'fork',say:go+(T.length<A.length?' with check and hits '+at(T[0])+' too.':' and hits '+at(T[0])+' and '+at(T[1])+' at once.')};}
+/* batch 18 HM25 (jobs/your-week-on-one-page-2026-12-24; US-R440; the picture on question 326, his yes of 5:11pm ET on 24 Dec 2026: as drawn): YOUR WEEK ON ONE PAGE. Pure from here to weekReady: the time, his
+   games, what was read of them and what he practiced go in, the page's words come out. No store, no screen, no engine. gates/week.js prints the same page from a PGN file.
+   THE WEEK (weekOf) is the last whole one, Monday to Sunday by the phone's clock, beside the week before it; for somebody who has nothing on this phone from before this Monday it is the days so far, and
+   the page says so. A week goes from midnight to midnight on the calendar, so one with a change to summer time has an hour less. A game belongs to the moment it ended; one without a date to no week.
+   WHAT IS COUNTED (weekCount) is what the app counts already, by the functions that count it, over the games of one week at a time:
+     wins   he was three pawns ahead: how often he won (DR15, awayTally)
+     ends   the game came to a level ending: how often he won or drew it (DR19, endTally)
+     fast   he lost, with times in the game: how often the move that cost most was made too fast (DR20, fastTally)
+     let    how often a move of his let the other side win something at once (DR21, letTally)
+     spot   the games of one of his trouble spots (DR12)
+   Of each: n, the games it could be seen in; good and bad of them (a draw in a trouble spot is half of both); cost, how many of the bad ones he lost, a draw as half a one.
+   BETTER (weekBetter) is the one whose share of good games went up most. It needs WEEK_MIN games behind it in both weeks, WEEK_UP in 100 more of them good, and WEEK_GAIN good games more than the week before's
+   share would have given this one (weekGain): 4 of 5 after 3 of 5 is one game, and no change that anybody could name.
+   STILL THERE (weekStill) is the one that cost him most, never the one that got better. Where the week before had none of it the title says what cost most, and not that it is still there.
+   With under WEEK_MIN games in either week neither stands, and the page says how many it needs. NO WORD SAYS MORE THAN THE NUMBERS BESIDE IT: every sentence gives both weeks' own counts. */
+const WEEK_MIN=5;
+const WEEK_UP=10;
+const WEEK_GAIN=1.5;
+const WEEK_DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const WEEK_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const weekMon=(t,k)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7+7*(k||0)).getTime();};   // midnight before the Monday of that moment's week, k weeks on
+const weekDay=(mon,i)=>{const d=new Date(mon);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);};   // the day i days after it
+const weekDate=(d)=>WEEK_DAYS[(d.getDay()+6)%7]+' '+d.getDate()+' '+WEEK_MONTHS[d.getMonth()];   // Monday 26 October
+const weekKey=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');   // as the app writes a day (dstr)
+const weekOf=(now,had)=>{const mon=weekMon(now);return had?{whole:true,mon:weekMon(now,-1),end:mon,was:weekMon(now,-2)}:{whole:false,mon,end:weekMon(now,1),was:0};};   // had: is there anything of his from before this Monday. was: where the week before begins
+const weekIn=(rows,a,b)=>(rows||[]).filter(r=>r&&r.at>=a&&r.at<b);
+/* R: {w, t, l: what was read of each game, by its key (ct_spots); may(r): can a game have times; spots: his trouble spots, {id, name, keys: a Set}}. weekUnread: the games whose reading is still to come. Until there is none no count stands, so none changes under his eyes. */
+const weekWaits=(r,R)=>!R.w[r.k]||(r.res==='loss'&&R.t[r.k]===undefined&&R.may(r))||letWaits(r,R.l);
+const weekUnread=(rows,R)=>rows.filter(r=>weekWaits(r,R));
+function weekCount(rows,R){const a=awayTally(rows,R.w),e=endTally(rows,R.w),f=fastTally(rows,R.t,R.may),l=letTally(rows,R.l),o={wins:{n:a.n,good:a.w,bad:a.d+a.l,cost:a.l+a.d/2},ends:{n:e.n,good:e.w+e.d,bad:e.l,cost:e.l},fast:{n:f.read,good:f.read-f.fast,bad:f.fast,cost:f.fast},let:{n:l.read,good:l.read-l.n,bad:l.n,cost:l.l+l.d/2}};
+  for(const s of R.spots||[]){const x=spotTally(rows.filter(r=>s.keys.has(r.k)));o['spot|'+s.id]={n:x.n,good:x.w+x.d/2,bad:x.l+x.d/2,cost:x.l+x.d/2,w:x.w,d:x.d,l:x.l,name:s.name};}
+  return o;}
+const weekGain=(x,y)=>x.good-x.n*y.good/y.n;
+function weekBetter(A,B){let b=null;for(const k of Object.keys(A)){const x=A[k],y=B[k];if(!y||x.n<WEEK_MIN||y.n<WEEK_MIN||weekGain(x,y)<WEEK_GAIN-1e-9)continue;const up=100*(x.good/x.n-y.good/y.n);if(up>=WEEK_UP-1e-9&&(!b||up>b.up+1e-9))b={k,up};}return b?b.k:null;}
+function weekStill(A,B,not){let b=null;for(const k of Object.keys(A)){const x=A[k];if(k===not||!(x.cost>0))continue;const was=!!(B[k]&&B[k].bad>0);if(!b||x.cost>b.cost+1e-9||(was&&!b.was&&x.cost>b.cost-1e-9))b={k,cost:x.cost,was};}return b;}
+/* THE WORDS. weekSaid: a topic's title and its sentence, as something that got better (good) or as something that is still there; lost: how many games he lost that week, so that "the games you lost" is said only
+   where it is all of them. */
+const weekN=(n,one,many)=>n+' '+(n===1?one:many||one+'s');
+const weekEnded=(x)=>[[x.w,'won'],[x.d,'drawn'],[x.l,'lost']].filter(q=>q[0]>0).map(q=>q.join(' ')).join(', ');
+const weekPart=(v,n)=>(v||'none')+' of '+n;
+const WEEK_NAME={wins:['wins you kept','wins that got away'],ends:['level endings you held','level endings you lost'],fast:['taking your time','moves made too fast'],let:['what you let through','moves that let through']};
+function weekSaid(k,A,B,good,lost){const x=A[k],y=B[k]||{n:0,bad:0,good:0},then=y.n?' The week before it was '+weekPart(good?y.good:y.bad,y.n)+'.':' The week before there was no such game.';
+  if(/^spot/.test(k))return {name:x.name,say:weekN(x.n,'game')+': '+weekEnded(x)+'. The week before '+(y.n?weekN(y.n,'game')+': '+weekEnded(y)+'.':'none.')};const name=WEEK_NAME[k][good?0:1];
+  if(k==='wins')return {name,say:'You were three pawns ahead in '+weekN(x.n,'game')+' and '+(good?x.good===x.n?'won them all':'won '+x.good+' of them':x.n===1?'it got away':x.bad===x.n?'all of them got away':x.bad===1?'one of them got away':x.bad+' of them got away')+'.'+then};
+  if(k==='ends')return {name,say:weekN(x.n,'game')+' came to a level ending and you '+(good?x.good===x.n?'held them all':'held '+x.good+' of them':x.n===1?'lost it':x.bad===x.n?'lost them all':'lost '+x.bad+' of them')+'.'+then};
+  if(k==='fast'){const all=x.n===lost,g=all?(x.n===1?'the game you lost':x.bad===x.n?(x.n===2?'both games you lost':'all '+x.n+' games you lost'):weekPart(x.bad,'the '+x.n)+' games you lost'):weekPart(x.bad,x.n)+' lost game'+(x.n===1?'':'s')+' with clock times';
+    return {name,say:'The move that cost most was made too fast in '+g+'.'+(y.n?' The week before in '+weekPart(y.bad,y.n)+'.':' The week before there was no such game.')};}
+  return {name,say:good?(x.bad?'In '+x.bad+' of '+x.n+' games a move':'In your '+x.n+' games no move')+' let the other side win something at once. The week before it was '+y.bad+' of '+y.n+'.':'In '+weekN(x.bad,'game')+' a move let the other side win something at once. The week before in '+(y.bad||'none')+'.'};}
+/* WHAT HE PRACTICED is kept by day, on this phone alone (ct_days): {from: the first day that was counted, seen: the Monday of the last week he opened, d: {day: {p: puzzles, l: the lessons, t: the drills}}},
+   today and the DAYS_KEEP-1 days before it (daysTrim); a day that is still to come was written while the phone's clock was wrong, and goes. weekDid reads the seven days of a week out of it: which had anything, and how much in all; since: the day it is counted from, where that is later than the week's Monday. */
+const DAYS_K='ct_days';
+const DAYS_KEEP=36;
+const DAYS_IS=/^\d{4}-\d\d-\d\d$/;
+const daysFit=(o)=>{const D=o&&typeof o==='object'&&o.d&&typeof o.d==='object'&&!Array.isArray(o.d)?o.d:{},d={},L=(a)=>Array.isArray(a)?[...new Set(a.filter(s=>typeof s==='string'))]:[];
+  for(const k of Object.keys(D).sort()){const x=D[k];if(DAYS_IS.test(k)&&x&&typeof x==='object')d[k]={p:Math.max(0,Math.floor(+x.p)||0),l:L(x.l),t:L(x.t)};}
+  return {from:o&&DAYS_IS.test(o.from)?o.from:Object.keys(d)[0]||'',seen:o&&DAYS_IS.test(o.seen)?o.seen:'',d};};
+const daysTrim=(D,today)=>{const [y,m,d]=today.split('-').map(Number),at=(i)=>weekKey(new Date(y,m-1,d+i));for(const k of Object.keys(D.d))if(k<=at(-DAYS_KEEP)||k>at(1))delete D.d[k];return D;};
+// one more thing done today: a lesson by its name, a drill by its key ('drill:mistake', a round of Look twice, a turn in Strategy), else a puzzle, which is asked to count only once a day (PZ17)
+function daysAdd(o,today,kind,id){const D=daysFit(o),x=D.d[today]||(D.d[today]={p:0,l:[],t:[]}),n=String(id||'');if(!D.from||D.from>today)D.from=today;
+  if(kind==='lesson'){if(!x.l.includes(n))x.l.push(n);}else if(/^(drill:|look:|strat)/.test(n)){if(!x.t.includes(n))x.t.push(n);}else x.p++;return daysTrim(D,today);}
+// the days of two addresses of the app (WB4) put together: of each day the lessons and the drills of both and the larger number of puzzles
+function daysJoin(a,b,today){const A=daysFit(a),B=daysFit(b),U=(x,y)=>[...new Set([...x,...y])];for(const k of Object.keys(B.d)){const x=A.d[k],y=B.d[k];A.d[k]=x?{p:Math.max(x.p,y.p),l:U(x.l,y.l),t:U(x.t,y.t)}:y;}
+  return daysTrim({from:[A.from,B.from].filter(Boolean).sort()[0]||'',seen:A.seen>B.seen?A.seen:B.seen,d:A.d},today);}
+function weekDid(o,W){const D=daysFit(o),on=[],s={p:0,l:0,t:0},first=weekKey(new Date(W.mon));for(let i=0;i<7;i++){const x=D.d[weekKey(weekDay(W.mon,i))],yes=!!x&&x.p+x.l.length+x.t.length>0;on.push(yes);if(yes){s.p+=x.p;s.l+=x.l.length;s.t+=x.t.length;}}
+  return {on,days:on.filter(Boolean).length,...s,since:D.from>first?D.from:'',none:!D.from||D.from>=weekKey(new Date(W.end))};}
+function weekDidSay(x,whole){const c=[x.p&&weekN(x.p,'puzzle'),x.l&&weekN(x.l,'lesson'),x.t&&weekN(x.t,'drill')].filter(Boolean).join(', '),m=/^(\d+)-(\d+)-(\d+)$/.exec(x.since),on=m?weekDate(new Date(+m[1],m[2]-1,+m[3])):'';
+  if(x.none&&whole)return on?'The app counts this from '+on+' on.':'No puzzle, lesson or drill yet.';
+  return (x.days?weekN(x.days,'day')+'. '+c+'.':whole?'No puzzle, lesson or drill.':'No puzzle, lesson or drill yet.')+(on&&whole?' Counted from '+on.split(' ')[0]+' on.':'');}
+/* WHAT COMES BACK in the week that has begun: items [{day (dayNo), n, name (a trouble spot's) or what: [one of them, many of them]}], the earliest first, one line each and WEEK_BACK of them at the most. */
+const WEEK_BACK=2;
+function weekBack(items,now){const today=dayNo(now),end=dayNo(weekMon(now,1))-1,A=(items||[]).filter(x=>x.n>0&&x.day<=end).map(x=>({...x,day:Math.max(today,x.day)})).sort((a,b)=>a.day-b.day),when=(d)=>d===today?'back today':'back on '+WEEK_DAYS[(new Date(d*864e5).getUTCDay()+6)%7];
+  return A.slice(0,WEEK_BACK).map(x=>(x.name?(/ against /.test(x.name)?'The ':'')+x.name+' is ':x.n===1?x.what[0]+' is ':x.n+' '+x.what[1]+' are ')+when(x.day)+'.');}
+/* THE PAGE. o: {now, had, any: is there a game of his on this phone at all, ask: the name of an account that he has not yet called his own, rows, R, days, back, cut: the moment from which on the phone holds all his games (0: all there are), wait: his trouble spots are still being found}. state: 'so far', 'none', 'cut', 'few',
+   'reading', 'on'. */
+function weekPage(o){const W=weekOf(o.now,o.had),A=weekIn(o.rows,W.mon,W.end),B=W.whole?weekIn(o.rows,W.was,W.mon):[],a=spotTally(A),b=spotTally(B),mon=weekDate(new Date(W.mon)),cut=W.whole&&o.cut>W.was,did=weekDid(o.days,W);
+  const P={...W,date:W.whole?mon+' to '+weekDate(weekDay(W.mon,6)):'This week so far: '+mon+(dayNo(o.now)>dayNo(W.mon)?' to today':''),a,b,games:a.n?weekN(a.n,'game')+(W.whole?'':' so far'):W.whole&&o.any?'No games':'No games yet',ended:weekEnded(a),
+    before:!W.whole||!o.any?'':cut?'The week before is not all on this phone.':'The week before: '+(b.n?weekN(b.n,'game')+', '+weekEnded(b):'no games')+'.',did,didSay:weekDidSay(did,W.whole),back:weekBack(o.back,o.now),better:null,still:null,say:'',foot:'The numbers come from your games on this phone.'};
+  if(!o.any)return {...P,state:'none',say:o.ask?'Is '+o.ask+' your account? Say so on Review, and this page counts its games.':'Add your Chess.com or Lichess name on Review, and this page counts your games.'};
+  if(!W.whole)return {...P,state:'so far',say:'After two whole weeks with five games or more in each, this page says what got better.'};
+  if(cut)return {...P,state:'cut'};
+  if(a.n<WEEK_MIN||b.n<WEEK_MIN)return {...P,state:'few',say:'To say what got better this page needs five games in each of the two weeks. This one has '+(a.n||'none')+', the week before '+(b.n||'none')+'.'};
+  const need=weekUnread(A.concat(B),o.R).length,all=a.n+b.n;if(need||o.wait)return {...P,state:'reading',need,say:need?'Reading your games: '+(all-need)+' of '+all+'.':'Looking through your games\u2026'};
+  const X=weekCount(A,o.R),Y=weekCount(B,o.R),k=weekBetter(X,Y),s=weekStill(X,Y,k);
+  return {...P,state:'on',X,Y,better:k?{k,...weekSaid(k,X,Y,true,a.l)}:null,still:s?{k:s.k,was:s.was,...weekSaid(s.k,X,Y,false,a.l)}:null,say:k?'':s?'Nothing got clearly better this time.':'Nothing that this page counts cost you a game.'};}
+// the line on Review says that the week is ready until he has opened it, and only where there is something in it. o: {now, had, some: has he a game of that week, days}
+const weekReady=(o)=>{const W=weekOf(o.now,o.had);return W.whole&&daysFit(o.days).seen<weekKey(new Date(W.mon))&&(!!o.some||weekDid(o.days,W).days>0);};
 // Tactics puzzles. Each: fen, goal, motif, level, sol[] (solver's moves), reply[] (opponent's forced replies, played after each sol move), hint, explain.
 const PUZZLES=[
   { fen:"6k1/5ppp/8/8/8/8/8/3Q2K1 w - - 0 1", goal:"White to move: mate in 1", motif:"Back-rank mate", level:"Easy",
@@ -13945,7 +14033,6 @@ function AppMain(){
   const [fbMap,setFbMap]=useState(()=>{try{return JSON.parse(localStorage.getItem('ct_feedback')||'{}');}catch{return{};}});
   const [achv,setAchv]=useState(()=>{try{return JSON.parse(localStorage.getItem('ct_achv')||'[]');}catch{return[];}});
   const [achvOpen,setAchvOpen]=useState(false);
-  const [progOpen,setProgOpen]=useState(false); // #549 item (27): the Review screen's YOUR PROGRESS panel, one line until tapped
   const [friendsOpen,setFriendsOpen]=useState(false);
   /* ON6 (ALERTS): the Alerts page. alertsOn: this phone's switches, as the account's document has them; alertsSay: which line stands under the rows (a key of ALERT_SAY, or none);
      alertsBusy: the kind whose switch is being changed. alertsShow opens the page with what this browser can do and asks the account for the switches. alertsTap changes one: THE PHONE IS
@@ -14655,7 +14742,7 @@ function AppMain(){
   const dstr=(dt)=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
   const [daily,setDaily]=useState(()=>{try{return JSON.parse(localStorage.getItem('ct_daily')||'null')||{date:'',count:0,streak:0};}catch{return {date:'',count:0,streak:0};}});
   const dailyRef=useRef(daily); dailyRef.current=daily;
-  const bumpDaily=(kind,id,how)=>{try{if(kind)markDaily3(kind,id,how);}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}
+  const bumpDaily=(kind,id,how)=>{try{if(kind){markDaily3(kind,id,how);daysPut(kind,id);/* HM25 */}}catch(e){}const now=new Date();const t=dstr(now);const y=new Date(now);y.setDate(y.getDate()-1);const ys=dstr(y);const d=dailyRef.current||{date:'',count:0,streak:0};const nd=(d.date===t)?{...d,count:(d.count||0)+1}:{date:t,count:1,streak:(d.date===ys?((d.streak||0)+1):1)};setDaily(nd);try{localStorage.setItem('ct_daily',JSON.stringify(nd));}catch(e){}
     if(ALERTS&&d.date!==t&&cloudUserRef.current&&syncPulledRef.current)syncTake();};   /* ON7 (#557, batch 18, B6): THE FIRST PRACTICE OF A DAY GOES TO THE ACCOUNT AT ONCE. A backup starts 2.5 seconds after a change; an app closed on the heels of the day's only puzzle never sent it, and the evening alert told him to keep a streak he had kept. Only with the alerts on */
   /* PZ16 (#557, batch 18 B13; jobs/one-daily-goal-puzzles-and-the-coach-show-the-daily-3-2026-12-23, his answer A to question 270, Wed 23 Dec 2026): ONE DAILY GOAL.
      Home counted the day's lesson and two puzzles (Today 1 of 3) while Puzzles, the coach and Review's wait screen counted to five out of ct_daily.count, where a finished
@@ -14666,7 +14753,7 @@ function AppMain(){
      next lesson or puzzle writes a new one, so two days after his last one Home, Puzzles and the coach still said '7-day streak' and 'any one keeps your streak', and that next one made it 1.
      It stands while its last day is today or yesterday, the test bumpDaily makes; after that the card says Start a streak, as for somebody new. */
   /* LS30: a finished lesson of First steps is the day's lesson, once a day, as any other lesson is (Daily 3). True when it was this one that did it */
-  const firstDone=(l)=>{const d=daily3Ref.current,had=!!(d&&d.date===dstr(new Date())&&d.lesson>=1);bumpDaily('lesson');return !had;};
+  const firstDone=(l)=>{const d=daily3Ref.current,had=!!(d&&d.date===dstr(new Date())&&d.lesson>=1);bumpDaily('lesson','First steps '+l);return !had;};
   const today3=()=>{const now=new Date(),y=new Date(now);y.setDate(y.getDate()-1);const stands=!!daily&&(daily.date===dstr(now)||daily.date===dstr(y));const d=(daily3&&daily3.date===dstr(now))?daily3:{lesson:0,puz:0};const L=d.lesson>=1,P1=d.puz>=1,P2=d.puz>=2;const n=(L?1:0)+(P1?1:0)+(P2?1:0);
     return {L,P1,P2,n,done:n===3,streak:stands?(daily.streak||0):0,say:'Today '+n+' of 3',left:[L?'':'a lesson',P2?'':P1?'a puzzle or drill':'2 puzzles or drills' /* HM24 */].filter(Boolean).join(' and ')};};
   /* HM19 (#557, batch 18 B13; jobs/start-a-streak-never-lands-in-discover-for-somebody-who-has-no-lesson-yet-2026-12-23, the review screens reader's finding 14): NO LESSON
@@ -18835,7 +18922,7 @@ function AppMain(){
   const lessonMissed=(g,lit)=>{const p=lessonMissRef.current,m={g,n:p.g===g?p.n+1:1};lessonMissRef.current=m;setLessonMiss(m);return (showHintRef.current||!lit||m.n<2)?0:(m.n>2?2:1);};
   const finishRep=()=>{
     const op=LIB[openIdxRef.current]; if(!op)return '';
-    bumpDaily('lesson');
+    bumpDaily('lesson',op.name);
     const _lf=lessonFin(op.name);setBankOffer(false);
     const rep={...learnRepRef.current}; learnRepRef.current={hints:false,miss:false};if(rep.was)rep.miss=true;   /* LS29: the wrong try of a kept run that he went on with */
     const key=learnKeyRef.current||op.name;
@@ -20908,6 +20995,7 @@ function AppMain(){
   const [spotS,setSpotS]=useState(null);           // what the page shows: {n, all, most, need, spots: [a spot of spotFind, with its slip and its line]}
   const spotKeptRef=useRef(null),spotSeenRef=useRef(new Map()),spotGoRef=useRef(false),spotKept=()=>spotKeptRef.current||(spotKeptRef.current=spotLoad());
   const spotOn=mode==='analyze'&&!homeScreen&&!inReview&&!analyzing,spotsUp=spotsOpen&&spotOn;
+  const [weekOpen,setWeekOpen]=useState(false),weekUp=weekOpen&&spotOn&&!spotsUp;   // HM25: the page Your week, a layer over the list as Trouble spots is
   /* an online game of his with a running clock, looked away from between two moves: the engine keeps out of its way until it is over (the final read, 24 Dec 2026). A game by days goes on for days, so it is none */
   const clockOnRef=useRef(false);clockOnRef.current=opponent==='online'&&!!onlineGame&&onlineGame.status==='active'&&!onlineGame.result&&!!onlineGame.tc&&onlineGame.tc.kind!=='corr';
   /* a finished review that waits for him (he put its card off with Later) is closed, as the way back to the list does it (resetReview; the game's row opens it again): it stood over the page, so Home's
@@ -20924,12 +21012,12 @@ function AppMain(){
     if(st&&st.src!=='est')try{const R=loadSANs(parsePGN(g.pgn)),N=R.plies.length,b=N?evalCacheKey(R.plies,''):'';
       for(let l=REV_DEPTHS.length-1;N&&l>=0;l--){const c=kept()[revCacheKey(b,l)];if(c&&evCacheWhole(c,N,R.positions))return async(f,i,deep)=>{if(i==null)return look(f,i,deep);const u=(c.bU&&c.bU[i])||null,l=Array.isArray(c.pvU)?c.pvU[i]:null;return {cp:c.evW[i],best:u,line:l&&l[0]===u?l:null};};}}catch(e){}
     return look;};
-  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
+  useEffect(()=>{if(!spotOn)return;let dead=false;const page=spotsUp,week=weekUp,alive=()=>!dead&&!document.hidden&&!analyzingRef.current&&!clockOnRef.current,rest=(ms)=>new Promise(r=>setTimeout(r,ms));
     (async()=>{
       if(!acctLoadedRef.current){await acctReady();await rest(60);}   // right after the app is opened his games are not off the phone's store yet: an empty list would forget the spots kept. When they come this starts anew
-      if(!page){if(dead||!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
+      if(!page&&!week){if(dead||!libReady)return;/* the names of his openings come with the lessons */await rest(SPOT_SOON);let t=Date.now();for(const g of glWaitRef.current||ccGames||[]){if(dead)return;if(g)myRow(g);if(Date.now()-t>=8){await rest(8);t=Date.now();}}}if(dead)return;
       const mine=myGameRows(),rows=mine.slice().sort((a,b)=>b.at-a.at).slice(0,SPOT_GAMES),row=new Map(rows.map(r=>[r.k,r])),K=spotKept(),reads=K.g,sig=rows.length+':'+(rows[0]?rows[0].at:0),same=K.n===sig;
-      if(!page&&same){if(!spotKnown(K))return;await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
+      if(!page&&!week&&same){if(!spotKnown(K))return;await rest(SPOT_WAIT);if(dead)return;}   // the spots kept were found in these very games: the third box has its count, and only the engine's part is left
       while(!dead&&gamesWarm(rows,8)>0)await rest(page?0:8);if(dead)return;   // the games are played out a few milliseconds at a time
       let F=null,all=null,prep=null;const kept=()=>all||(all=evalCacheAll()),past=new Set(),next=()=>F.need.find(x=>!past.has(x[0]+x[1]));
       /* DR20: a lost game with times is read for the move that cost it most right after its end was read, with the same asker, so most of what fastRead asks for is known already (quick). clocked: could a game
@@ -20945,7 +21033,7 @@ function AppMain(){
       const show=()=>{const W=spotWork(),now=Date.now();F=spotFind(rows,reads,undefined,spotHeld(W,now));let told=false;if(page)for(const s of F.spots)if(!W.said[s.id]){W.said[s.id]=now;told=true;}if(told)spotWorkSave(W);   /* he sees them here, so Home has no need to name them */
         if(!next()||!spotKnown(K)){const f=F.spots.map(s=>({id:s.id,name:s.name,say:spotSay(s)}));if(K.n!==sig||JSON.stringify(f)!==JSON.stringify(K.f)){K.n=sig;K.f=f;spotSave(K);}}
         setSpotS({n:rows.length,all:mine.length,most:F.most,need:next()?F.need.length:0,prep,away:awayTally(rows,K.w),ends:endTally(rows,K.w)/* DR15, DR19 */,fast:fastTally(rows,K.t,clocked)/* DR20 */,let:letTally(rows,K.l)/* DR21 */,mended:F.mended.filter(m=>W.s[m.id]),spots:F.spots.map(s=>{const slip=spotSlip(s.rows,reads,undefined,s),w=W.s[s.id];return {...s,slip,line:spotLine(slip),since:w?spotSince(s.rows,w.at):null};})});};
-      show();if(!page){if(!spotKnown(K))return;if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
+      show();if(!page&&!week){if(!spotKnown(K))return;if(!same){await rest(SPOT_WAIT);if(dead)return;}}const held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g]));let n=0,miss=0,t=Date.now(),q;
       /* DR13: THE POSITIONS HE PRACTICES ARE MADE READY HERE, on the page alone: spot after spot, a card at a time, and each is kept. They come when the games are read; where more than SPOT_LONG are left to
          read (his first visit, minutes of it) a spot's own come as soon as its own games are read, so the first one can be practiced while the others are still being read. A practice he is in the middle of
          stays as it is. One he has not begun, or has finished, is dealt from his games as they are now, the positions he has not been through first; the ones he missed and that wait for their day go along
@@ -20967,6 +21055,10 @@ function AppMain(){
       const tell=()=>setSpotS(x=>x&&{...x,away:awayTally(rows,K.w),ends:endTally(rows,K.w),fast:fastTally(rows,K.t,clocked)/* DR20 */,let:letTally(rows,K.l)/* DR21 */}),left=()=>rows.find(r=>!K.w[r.k]&&!past.has('w'+r.k)&&held.has(r.k));
       const whole=async(r,g,asker)=>{const it=loadSteps(parsePGN(g.pgn));let x,u=Date.now();while(!(x=it.next()).done){if(Date.now()-u<8)continue;await rest(0);if(dead)return false;u=Date.now();}
         const v=await wholeRead(x.value,r.side,r.res,awayTimed(g.pgn),asker);if(dead||!v)return false;K.w[r.k]=v;await quick(r,g,x.value,asker);await thru(r,x.value,asker)/* DR21 */;return !dead;};
+      /* HM25: WHILE THE PAGE YOUR WEEK IS UP the games of its two weeks are read, the newest first, and nothing else: each to its end, with the move that cost most and what he let through (DR20, DR21). The page counts
+         down what is left; where the engine is not there it stands still, and the next visit goes on. */
+      if(week){const W=weekOf(Date.now(),weekHad()),A=rows.filter(r=>r.at>=(W.was||W.mon)&&r.at<W.end),X={w:K.w,t:K.t,l:K.l,may:clocked};for(let no=0;no<3;){const r=A.find(r=>held.has(r.k)&&weekWaits(r,X));if(!r)return;while(!dead&&!alive())await rest(400);if(dead)return;
+          const g=held.get(r.k),asker=spotAsker(g,r.k,alive,kept);if(K.w[r.k]){const R=loadSANs(parsePGN(g.pgn));if(await quick(r,g,R,asker))await thru(r,R,asker);}else await whole(r,g,asker);if(dead)return;if(weekWaits(r,X)){no++;await rest(400);continue;}no=0;spotSave(K);tell();await rest(20);}return;}
       const ripe=()=>page&&F.need.filter(x=>!past.has(x[0]+x[1])).length>SPOT_LONG?F.spots.find(s=>!made.has(s.id)&&s.rows.slice(0,SPOT_READ).every(r=>(reads[r.k]||{}).m)):null;
       const ready=async(s)=>{made.add(s.id);const P=K.p[s.id],w=(spotWork().s[s.id]||{p:{}}).p,did=(f)=>!!P&&!!w[f]&&w[f].t>=P.made;if(P&&P.cards.some(did)&&!P.cards.every(did))return wake(s);
         const D=spotDeal(s.rows,reads,undefined,(f)=>!!w[f],s).filter(p=>!(w[p.fen]&&w[p.fen].again));prep={id:s.id,n:0,of:Math.min(SPOT_DEAL,D.length)};show();
@@ -20993,7 +21085,36 @@ function AppMain(){
       const live=new Set(Object.values(K.p).flatMap(P=>[...P.cards,...P.back]).concat(F.spots.flatMap(s=>spotDeal(s.rows,reads,undefined,null,s).map(p=>p.fen))));for(const f of Object.keys(K.c))if(!live.has(f)){delete K.c[f];old=true;}if(old)spotSave(K);   // what no spot asks for any more goes
       await ends();
     })();
-    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,ccGames,glNew,acctMine,acctAskQ,libReady]);
+    return()=>{dead=true;spotHush();};},[spotOn,spotsUp,weekUp,ccGames,glNew,acctMine,acctAskQ,libReady]);
+  /* batch 18 HM25 (US-R440; the picture on question 326): YOUR WEEK. What the page counts and says is weekPage's, above; here is what it needs of the app.
+       daysPut      every step of the day (bumpDaily) is also kept by day, on this phone alone (ct_days): the page's What you practiced.
+       weekMine     his games of a week, as Trouble spots counts his games (myRow): Chess.com's and Lichess's, no pasted one, no friend's. weekHad: has he anything on this phone from before this Monday.
+       weekCut      the moment from which on this phone has all his games: a list that stopped at its 200th game may not reach back over both weeks, and then nothing is compared.
+       weekModel    what the page shows now. The games are read by the effect of Trouble spots (week), the engine's readings are the ones kept for it (ct_spots), so what one page has read the other knows.
+       weekDoor     the button of what is still there: the training made for it, by its name on its own page.
+       weekComes    what is back this week: each training with a day that is to come (againState), by the first of them.
+     The page is a layer over the list as Trouble spots is, and stays open under a training and under Trouble spots, so that their Back leads here (weekWay) and says so. */
+  const daysNow=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(DAYS_K)||'null');}catch(e){}return daysFit(o);},daysKeep=(D)=>{try{localStorage.setItem(DAYS_K,JSON.stringify(D));}catch(e){}},daysPut=(kind,id)=>daysKeep(daysAdd(daysNow(),dstr(new Date()),kind,id));
+  const weekAll=()=>glWaitRef.current||ccGames||[],weekMine=(a,b)=>{const out=[];for(const g of weekAll())if(g&&g.date>=a&&g.date<b){const r=myRow(g);if(r)out.push(r);}return out;};
+  const weekHad=()=>{const mon=weekMon(Date.now()),d=weekKey(new Date(mon));return weekAll().some(g=>!!g&&g.date>0&&g.date<mon&&!!myRow(g))||Object.keys(daysNow().d).some(k=>k<d);};
+  const weekCut=()=>{let at=0;const M=acctGamesRef.current||{},C=acctCapRef.current||{};for(const id of Object.keys(M)){const R=M[id]||[];if(acctMine[id]===false||!R.length)continue;const b=C[id]?String(C[id]).split('+')[0]:R.length>=ACCT_GMAX||R.length===ACCT_GMAX_LEGACY?'games':'all';if(b!=='all')at=Math.max(at,R.reduce((n,g)=>g&&g.date>0?Math.min(n,g.date):n,Infinity));}return isFinite(at)?at:0;};
+  const weekComes=()=>{const W=spotWork().s,K=spotKept(),t=dayNo(Date.now()),out=[],put=(L,x)=>{const D=L.filter(c=>c&&c.again&&againState(c,t)!=='new').map(c=>Math.max(t,+c.again.due)).sort((a,b)=>a-b);if(D.length)out.push({...x,day:D[0],n:D.filter(d=>d===D[0]).length});};
+    put(myMistakes||[],{what:['One of your mistakes','of your mistakes']});const own={wins:{what:['A win that got away','wins that got away']},endings:{what:['A level ending','level endings']},fast:{what:['A move made too fast','moves made too fast']}};
+    for(const id of Object.keys(W)){const s=[...((spotS&&spotS.spots)||[]),...K.f].find(x=>x.id===id),x=own[id]||(s&&{name:s.name});if(x)put(Object.values(W[id].p||{}),x);}return out;};
+  const weekModel=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had),K=spotKept(),games=new Map(),D=daysNow();for(const g of weekAll())if(g&&g.date>=(W.was||W.mon)&&g.date<W.end)games.set(gkey(g),g.pgn);
+    return weekPage({now,had,any:weekAll().some(g=>!!g&&!!myRow(g)),ask:acctAsk?acctAsk.slice(acctAsk.indexOf(':')+1):'',rows:weekMine(W.was||W.mon,W.end),cut:weekCut(),days:D.from?D:{...D,from:dstr(new Date())},back:weekComes(),wait:!spotS,
+      R:{w:K.w,t:K.t,l:K.l,may:(r)=>clkMay(games.get(r.k)),spots:((spotS&&spotS.spots)||[]).map(s=>({id:s.id,name:s.name,keys:new Set(s.rows.map(r=>r.k))}))}});};
+  const openWeek=()=>{const D=daysNow(),W=weekOf(Date.now(),weekHad());if(!D.from)D.from=dstr(new Date());if(W.whole)D.seen=weekKey(new Date(W.mon));daysKeep(D);setMenuOpen(false);setCoachOpen(false);setHomeScreen(false);setMode('analyze');setSpotsOpen(false);setWeekOpen(true);};
+  const weekIs=()=>{const now=Date.now(),had=weekHad(),W=weekOf(now,had);return weekReady({now,had,days:daysNow(),some:W.whole&&weekAll().some(g=>!!g&&g.date>=W.mon&&g.date<W.end&&!!myRow(g))});};   // is the last whole week ready, and not opened yet
+  const weekWay=weekOpen&&!spotsOpen;
+  useEffect(()=>{if(harnessDev)window.__ctWeek=openWeek;});   // the page without its door, for the gates
+  const weekDoor=(k)=>{const A=awayPlayRef.current;if(k==='wins'||k==='ends'){const L=k==='wins'?winsAway():levelEndings(),id=k==='wins'?'wins':'endings';return A&&L.length?{t:k==='wins'?'Win them now':'Play them again',say:A.door(L,id),go:()=>A.open(L,id)}:null;}
+    if(k==='fast'){const Q=fastQ();return Q.cards.length?{t:'Practice them slowly',say:fastDoor(Q),go:openFast}:null;}
+    if(k==='let')return {t:LET_DOOR,say:lookWait?'Reading your games\u2026':'',go:()=>startLook('spots')};   // DR21: a round with those moves first
+    const id=k.slice(5),S=spotSet(id),Q=S&&spotQueue(S,spotWork().s[id],Date.now());return Q&&Q.cards.length?{t:Q.k==='again'?'Practice again':'Practice this',say:'',go:()=>startSpot(id)}:{t:'Open Trouble spots',say:'',go:openSpots};};
+  // his totals: they stood under the line Your progress on the list until this page took their place, and stand at its foot. has: is there anything to show, so that the line has its place from the first drawing on (#547 items (99) and (67))
+  const progOf=()=>{const GS=gameStatsRef.current||{},all=Object.keys(GS),real=all.filter(k=>GS[k]&&GS[k].src!=='est'),pTot=pzTotalSolved(pzSolvedMap)+pzOSolved,bril=real.reduce((n,k)=>n+(GS[k].bril||0),0);
+    return {has:all.length>0||pTot>0||pzXP>0||!!(ccGames&&ccGames.length>0),reviewed:real.length,pTot,cells:[['Games reviewed',real.length,'#7bd1ff'],['Puzzles solved',pTot,'#7bd88f'],['Rank',pzRank(pzSolvedMap)+' / '+PZ_TIERS.length,'#e0b85a'],['Points',pzXP,'#f0cf5e'],['Best streak',pzBest,'#f0a24e'],['Brilliant moves',bril,'#22d3ee']]};};
   /* DR13: THE PRACTICE OF A SPOT is the mistakes drill's own screen with a third kind of card (drillKindRef 'spot'): the spot's name for a title, the positions of his own games for cards, and each of
      them a puzzle of one move or more (spotRun), so Hint, Show, Reset, Flip, Previous, Next and the wrong move's reason are the drill's own. What is its own is here.
        startSpot     what a tap on Practice opens (spotQueue): it goes on at the first position he has not solved.
@@ -21663,7 +21784,7 @@ function AppMain(){
       topAt={()=>{const e=q(side?'pz-card':'pz-toprow')();return e?(side?e.getBoundingClientRect().top:e.getBoundingClientRect().bottom+2):null;}} botAt={side?(()=>{const b=pzBotRef.current;return b?b.getBoundingClientRect().top-4:null;}):undefined}>{body}</MvBubble>);};
   /* the two rows under the board, as tall together as the drills' two: the buttons, the same look for both answers, and the count */
   const lookFoot=()=>{const S=lookSt,x=lookNow(),X=lookRunRef.current;if(!S||!x)return null;const n=X.cards.length,B=S.ph==='ask'?LOOK_BTN[x.k].map(([v,t])=>[v?'twice-fine':'twice-slip',t,()=>lookTap(v),1]):S.ph==='play'?[['twice-show','Show me',()=>lookSaid(false,{shown:true}),0]]
-      :S.ph==='done'?[['twice-next','Next',lookNext,1]]:[['twice-again','Next round',()=>startLook(X.from),1],['twice-back',X.from==='puzzle'?'Back to Puzzles':X.from==='spots'?'\u2039 Trouble spots'/* DR21: as the end of a spot's practice says it */:'Back to Review',exitMistakes,0]];
+      :S.ph==='done'?[['twice-next','Next',lookNext,1]]:[['twice-again','Next round',()=>startLook(X.from),1],['twice-back',X.from==='puzzle'?'Back to Puzzles':X.from==='spots'?(weekWay?'\u2039 Your week'/* HM25 */:'\u2039 Trouble spots')/* DR21: as the end of a spot's practice says it */:'Back to Review',exitMistakes,0]];
     return(<><div data-ct="drill-row" data-look={S.ph} style={{display:'grid',gridTemplateColumns:'repeat('+B.length+',minmax(0,1fr))',gap:8,width:'100%',alignItems:'stretch'}}>
         {B.map(([ct,t,f,on])=>(<button key={ct} type="button" data-ct={ct} data-rowbtn="1" onClick={f} style={{...footBtnStyle({primary:!!on,text:true,flex:'1 1 0',minW:0}),minHeight:48,fontSize:16,letterSpacing:0,lineHeight:'18px',whiteSpace:'normal',padding:'0 4px'}}>{t}</button>))}</div>
       <div data-ct="drill-count-row" data-nav3="1" style={{height:40,width:'100%',boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center'}}><span data-ct="twice-count" role="status" style={{fontSize:14,lineHeight:'18px',fontWeight:600,color:'rgba(255,255,255,.72)',textAlign:'center'}}>{lookLine(drillPosRef.current+1,n,S.ph==='ask'||S.ph==='play'?0:X.done,X.right)}</span></div></>);};
@@ -22283,6 +22404,7 @@ function AppMain(){
     [tourOpen&&tourView!=='list',null,()=>{setTourMsg('');setTourView('list');setTourSel(null);}],
     [nearbyOpen,null,()=>setNearbyOpen(false)],
     [friendsOpen,null,()=>setFriendsOpen(false)],
+    [weekUp,'week',()=>setWeekOpen(false)],   // HM25: the badges and Trouble spots open over it
     [achvOpen,null,()=>setAchvOpen(false)],
     [spotsUp,'spots',()=>setSpotsOpen(false)],
     [spotsUp&&!!spotGames,'spot-games',()=>setSpotGames(null)],
@@ -22423,7 +22545,7 @@ function AppMain(){
         </div>);};
   /* QA47: what a gallery recording may call while the example copy is in use (GAL). Made again at every render, so each one reads this render's state. A card
      prefers a tap on the app's own control (galTap); these are the ways to a screen, and the few things that have no control of their own. */
-  if(GAL.on)GAL.api=(()=>{const clear=()=>{setMenuOpen(false);setLookOpen(false);setSkinOpen(false);setAcctOpen(false);setCoachOpen(false);setAchvOpen(false);setFriendsOpen(false);setNearbyOpen(false);setTourOpen(false);setLessonMore(false);setMoreOpen(false);setRevMore(false);setSignAsk(null);setIntroCard(false);setDemoBest(null);setPlaySetup(false);setCelebrate(null);setBrilLib(null);setAcctSheet(false);setPzCelebrate(null);setAlertsOpen(false);setShareOpen(false);setDots(null);setGradeSay(null);setSpotsOpen(false);setCodesOver(false);setStratOver(0);setWordSay(null);const q=document.querySelector('[data-ct="gal-pic"]');if(q)q.remove();};
+  if(GAL.on)GAL.api=(()=>{const clear=()=>{setMenuOpen(false);setLookOpen(false);setSkinOpen(false);setAcctOpen(false);setCoachOpen(false);setAchvOpen(false);setFriendsOpen(false);setNearbyOpen(false);setTourOpen(false);setLessonMore(false);setMoreOpen(false);setRevMore(false);setSignAsk(null);setIntroCard(false);setDemoBest(null);setPlaySetup(false);setCelebrate(null);setBrilLib(null);setAcctSheet(false);setPzCelebrate(null);setAlertsOpen(false);setShareOpen(false);setDots(null);setGradeSay(null);setSpotsOpen(false);setWeekOpen(false);setCodesOver(false);setStratOver(0);setWordSay(null);const q=document.querySelector('[data-ct="gal-pic"]');if(q)q.remove();};
     const go=(m)=>{clear();setHomeScreen(false);setOpenIdx(null);setLearnGroup(null);setMistakeMode(false);setMode(m);};
     const lesson=async(n,keep)=>{await galWait(()=>_libReady,9000);const j=LIB.findIndex(o=>o.name===n);if(j<0)throw new Error('no lesson called '+n);go('learn');selectOpening(j,keep?undefined:{card:1}/* LS18: at its start, and its place not kept, except where the step is about the place */);if(await galWait(()=>galBtn(/^Watch the moves$/),1500))await galTap(/^Watch the moves$/);return j;};
     return {board:()=>boardRef.current,flip:()=>!!flipRef.current,home(){clear();setHomeScreen(true);},join:(c)=>onlineJoin(c),leave:()=>onlineLeave(),match:()=>onlineQuickMatch(),full(){storageWarnedRef.current=false;storageWarn('full');},menu(){clear();setMenuOpen(true);},onlinePz(){go('puzzle');setPzView('online');},alerts(){clear();alertsShow();},busy(){return !!analyzing;},setup(){go('play');setPlaySetup(true);},look(){clear();setLookOpen(true);},learn(g){go('learn');setLearnGroup(g);},lesson,demoAt(k){setDemoPlaying(false);setDemoPly(k);},
@@ -24565,28 +24687,15 @@ function AppMain(){
           {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-02 and FB-05): the
               '‹ Back to your analysis' pill is the top row's back icon now (search _rvBk), and the 'Review any game, from anywhere' line is cut -
               the top row already says Game review - so three game cards show above the tab bar on his phone. */}
-          {(()=>{const GS=gameStatsRef.current||{};const gk=Object.keys(GS);const gReal=gk.filter(k=>GS[k]&&GS[k].src!=='est');const gReviewed=gReal.length;let tB=0;gReal.forEach(k=>{const s=GS[k]||{};tB+=s.bril||0;});const pr=pzRank(pzSolvedMap);const pTot=pzTotalSolved(pzSolvedMap)+pzOSolved;const has=gk.length>0||pTot>0||pzXP>0||(ccGames&&ccGames.length>0);   /* #547 item (99): shown from FIRST PAINT when the list has games, so the background pass's first tally cannot mount it above the list and push every row 253px down */ /* #547 item (67): the tiles count REAL reviews only; the panel still shows on ANY entry */if(!has)return null;const cells=[['Games reviewed',gReviewed,'#7bd1ff'],['Puzzles solved',pTot,'#7bd88f'],['Rank',pr+' / '+PZ_TIERS.length,'#e0b85a'],['Points',pzXP,'#f0cf5e'],['Best streak',pzBest,'#f0a24e'],['Brilliant moves',tB,'#22d3ee']];return(
+          {(()=>{const P=progOf();if(!P.has)return null;const ready=weekIs();return(
             <div data-ct="prog-panel" style={{background:'rgba(255,255,255,.05)',border:'1px solid rgba(255,255,255,.12)',borderRadius:12,padding:0,boxShadow:SHADOW_BOX}}>
-              {/* #549 item (27), Kunal's "collapse" on questions/B9-TALLIED-ROW: the panel is ONE LINE that opens on tap, so the
-                  first tallied game row (124px) sits wholly above the tab bar at 375x761 and 375x679. It starts closed on every visit.
-                  Amber: flags/amber-549-progress-one-line (the summary wording, and not remembering the open state). */}
-              <button data-ct="prog-toggle" onClick={()=>setProgOpen(o=>!o)} aria-expanded={progOpen} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'11px 12px',background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left'}}>
-                <span style={{flexShrink:0,...SEC_LABEL,lineHeight:1.2}}>{/* #549 item (27) A4-R2: under 360px wide the LABEL yields, not the numbers - at 320x568 'Your progress' (136px) left the summary 126px and '12 reviewed · 0 solved' (148px) was cut to '12 reviewed · 0 s…' (antagonist A, round 2). 'Progress' gives the summary about 176px, enough for '150 reviewed · 120 solved'. Amber: flags/amber-549-progress-one-line. */vp.w<360?'Progress':'Your progress'}</span>
-                <span data-ct="prog-summary" style={{flex:1,minWidth:0,textAlign:'right',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontSize:'clamp(14px,3.1vw,15px)',color:'rgba(255,255,255,.75)',fontWeight:700,lineHeight:1.2}}>{gReviewed} reviewed {'\u00b7'} {pTot} solved</span>
-                <span aria-hidden="true" style={{flexShrink:0,fontSize:16,color:'var(--ac2)',opacity:.8,lineHeight:1,transform:progOpen?'rotate(90deg)':'none'}}>›</span>
+              {/* HM25 (batch 18, his yes to the picture on question 326): THE LINE OPENS THE PAGE YOUR WEEK. It opened in place to his totals and his badges until then (#549 item (27)); those stand at the foot of the page.
+                  From Monday on it says that the week is ready, until he has opened it. The line keeps its one row and its height. Under 360 wide the label yields, not what it says. */}
+              <button data-ct="prog-toggle" onClick={openWeek} style={{display:'flex',alignItems:'center',gap:10,width:'100%',minHeight:44,padding:'11px 12px',background:'transparent',border:'none',color:'#fff',cursor:'pointer',textAlign:'left'}}>
+                <span style={{flexShrink:0,...SEC_LABEL,lineHeight:1.2}}>{vp.w<360?'Progress':'Your progress'}</span>
+                <span data-ct="prog-summary" data-ready={ready?'1':undefined} style={{flex:1,minWidth:0,textAlign:'right',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',fontSize:'clamp(14px,3.1vw,15px)',color:ready?'var(--ac2)':'rgba(255,255,255,.75)',fontWeight:700,lineHeight:1.2}}>{ready?'Your week is ready':P.reviewed+' reviewed \u00b7 '+P.pTot+' solved'}</span>
+                <span aria-hidden="true" style={{flexShrink:0,fontSize:16,color:'var(--ac2)',opacity:.8,lineHeight:1}}>›</span>
               </button>
-              {progOpen&&(<div data-ct="prog-body" style={{padding:'0 12px 12px'}}>
-              <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:9}}>
-                {cells.map(([lab,val,col])=>(<div key={lab} style={{background:'rgba(255,255,255,.04)',borderRadius:11,padding:'10px 6px',textAlign:'center'}}><div style={{fontSize:'clamp(18px,5vw,24px)',fontWeight:900,color:col,lineHeight:1}}>{val}</div><div style={{fontSize:'clamp(14.5px,3.1vw,15px)',color:'rgba(255,255,255,.6)',fontWeight:600,marginTop:4,lineHeight:1.2}}>{lab}</div></div>))}
-              </div>
-              <div onClick={()=>setAchvOpen(true)} style={{marginTop:11,paddingTop:11,borderTop:'1px solid rgba(255,255,255,.1)',display:'flex',alignItems:'center',gap:9,cursor:'pointer'}}>
-                <span style={{fontSize:17,lineHeight:1}}>🏅</span>
-                <span style={{flex:1,minWidth:0,fontSize:'clamp(14.5px,3.1vw,15px)',color:'rgba(255,255,255,.85)',fontWeight:700}}>Achievements</span>
-                <div style={{display:'flex',gap:3,alignItems:'center'}}>{ACHV.filter(a=>(achv||[]).includes(a.id)).slice(-5).map(a=>(<span key={a.id} style={{fontSize:15,lineHeight:1}}>{a.ic}</span>))}</div>
-                <span style={{fontSize:'clamp(14px,2.7vw,14px)',color:'var(--ac2)',fontWeight:800}}>{(achv||[]).length}/{ACHV.length}</span>
-                <span style={{fontSize:18,color:'var(--ac2)',opacity:.6}}>›</span>
-              </div>
-              </div>)}
             </div>);})()}
           {/* batch 13, jobs/review-list-the-search-box-on-the-your-games-line-and-the-final-layout-2026-11-18 (Q25 B with FB-03, his pick: "the two
               practice cards side by side, without their description lines"): Practice your mistakes and the Brilliant tile share ONE ROW under the
@@ -26552,7 +26661,7 @@ function AppMain(){
         const _dTitle=<TopFit txt={_rp?'The ones you missed':_great?(greatRef.current?greatRef.current.G.name:'Great games'):_spot?(_away?(_away==='wins'?'Wins that got away':'Level endings'):(spotCard().spot||{}).name||'Trouble spots'):drillKindRef.current==='brilliant'?'Brilliant moves':'Practice mistakes'} w={vp.w}/>;   /* batch 18 HM21: at 568x320 'Practice mistakes' had 26 points too few at 18; it takes 15 there, as a long spot's name does */return(
       <div ref={pzTopRef} data-ct="pz-top" style={{order:1,marginTop:wide?(pzSideLow?0:p?8:6):TOP_Y-2 /* #550 FMT-A-06 */,width:bw,maxWidth:_edge?'100vw':'98vw',display:'flex',flexDirection:'column',alignItems:'stretch',gap:((!wide&&vp.h<700)||pzSideLow)?4:8 /* batch 14 item 3 (amber flags/amber-553-mistakes-drill-short-fit): under 700 tall upright the gap under the top row is 4, as the puzzle screen's has been since a42 - 4 of the 18 the mistakes drill board needed at 320x568 */}}>
         <div data-ct="pz-toprow" style={{...(wide?{width:'100%'}:{width:'100vw',marginLeft:'calc(50% - 50vw)',marginRight:'calc(50% - 50vw)',padding:'0 '+TOP_EDGE+'px'}),position:'relative',boxSizing:'border-box',minHeight:TOP_SZ,display:'flex',alignItems:'center',justifyContent:'space-between',gap:((pzRail&&sideW<215)||(_drill&&!wide))?4:8 /* #555 B3: upright the drill's row carries four 44 buttons and the count, so its gaps are 4, as Puzzles' short row */ /* #550 helper B (jobs/landscape-puzzle-prev-next-unnamed-and-under-the-tab-bar-2026-11-03): at 667x375 the rail column is 200 and back 44 + chip 102 + menu 44 with two 8 gaps is 206, so the menu ran 6 under the tab rail; 4 gaps there make 198 */}}>{/* #550 formatting audit FMT-A-02/A-06 (Kunal's pick 12 Nov): the standard top row, as in Puzzles - back 44x44 at TOP_EDGE (its words in its accessible name), the menu on the right */}
-          <TopBack ct="pz-back" label={_great?'Back to Great games':_rp||lookFrom()==='puzzle'?'Back to Puzzles':_spot||lookFrom()==='spots'/* DR21 */?'Back to trouble spots':_drill?'Back to Review':'Back to Journey'} onClick={()=>{if(_drill)exitMistakes();else setPzView('roadmap');}}/>
+          <TopBack ct="pz-back" label={_great?'Back to Great games':_rp||lookFrom()==='puzzle'?'Back to Puzzles':_spot||lookFrom()==='spots'/* DR21 */?(weekWay?'Back to your week'/* HM25 */:'Back to trouble spots'):_drill?'Back to Review':'Back to Journey'} onClick={()=>{if(_drill)exitMistakes();else setPzView('roadmap');}}/>
           {/* #547 item (111), jobs/eval-bar-on-the-drill-board-2026-09-23: the drill's evaluation bar SHARES THIS ROW, so the
               board neither shrinks nor moves for it. It exists only once the card is solved or the move is shown (Kunal's
               spoiler rule), and it reads from the PLAYER'S side - the side to move on the card - fill and number alike, the
@@ -26695,7 +26804,7 @@ function AppMain(){
           </div>
           {_drill&&drillEnd&&(<div data-ct="drill-end" ref={drEndRef} data-tight={drEndRoom!=null?'1':undefined} role="status" style={{position:'absolute',left:0,right:0,top:0,minHeight:(drEndRoom!=null?drEndRoom:'100%'),boxSizing:'border-box',zIndex:31,boxShadow:'0 6px 18px rgba(0,0,0,.45)',...(drillEnd.fixed>0?{background:'linear-gradient(rgba(123,216,143,.16),rgba(123,216,143,.16)),'+baseBg,border:'1px solid rgba(123,216,143,.45)',borderLeft:'4px solid #7bd88f'}:{background:'linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.07)),'+baseBg,border:'1px solid rgba(255,255,255,.24)',borderLeft:'4px solid rgba(255,255,255,.45)'}) /* DR8: no green when nothing was found */,borderRadius:10,padding:(drEndRoom!=null?'5px 10px':'12px 13px'),display:'flex',flexDirection:'column',justifyContent:(drEndRoom!=null?'center':undefined),gap:(drEndRoom!=null?6:10)}}>
             {drEndRoom!=null?<div style={{fontSize:14.5,fontWeight:800,color:drillEnd.fixed>0?'#aef0bd':'#e8edf4',lineHeight:'18px',whiteSpace:'nowrap'}}>{drillEndTxt(drillEnd,true)}</div>:<div style={{fontSize:'clamp(14.5px,3.2vw,16px)',fontWeight:800,color:drillEnd.fixed>0?'#aef0bd':'#e8edf4',lineHeight:1.4}}>{drillEndTxt(drillEnd)}</div>}
-            <div style={{display:'flex',gap:8}}>{drillKindRef.current==='away'&&!awayMore()?null/* DR16: all done */:<button data-ct="drill-end-again" onClick={()=>{setDrillEnd(null);if(drillKindRef.current==='away'){awayGoOn();return;}if(drillKindRef.current==='spot')spotAgain();drillSolvedRef.current={};pzKeyOn('');drillGo(0);}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.25)','#fff'),flex:1,minHeight:44}}>{drillKindRef.current==='away'?awayMore():'↻ Go again'}</button>}<button data-ct="drill-end-review" onClick={exitMistakes} style={{...btn('#4a6741','none','#fff'),flex:1,minHeight:44,fontWeight:800}}>{drillKindRef.current==='run'?'‹ Puzzles'/* PZ25 */:/^(spot|away)$/.test(drillKindRef.current)?(vw<=340?'Trouble spots' /* 101 of the 108 the button has at 320 */:'‹ Trouble spots'):'‹ Review'}</button></div>
+            <div style={{display:'flex',gap:8}}>{drillKindRef.current==='away'&&!awayMore()?null/* DR16: all done */:<button data-ct="drill-end-again" onClick={()=>{setDrillEnd(null);if(drillKindRef.current==='away'){awayGoOn();return;}if(drillKindRef.current==='spot')spotAgain();drillSolvedRef.current={};pzKeyOn('');drillGo(0);}} style={{...btn('rgba(255,255,255,.1)','1px solid rgba(255,255,255,.25)','#fff'),flex:1,minHeight:44}}>{drillKindRef.current==='away'?awayMore():'↻ Go again'}</button>}<button data-ct="drill-end-review" onClick={exitMistakes} style={{...btn('#4a6741','none','#fff'),flex:1,minHeight:44,fontWeight:800}}>{drillKindRef.current==='run'?'‹ Puzzles'/* PZ25 */:/^(spot|away)$/.test(drillKindRef.current)?(weekWay?'‹ Your week'/* HM25 */:vw<=340?'Trouble spots' /* 101 of the 108 the button has at 320 */:'‹ Trouble spots'):'‹ Review'}</button></div>
           </div>)}
           </div>
         </>)}
@@ -27560,7 +27669,7 @@ function AppMain(){
       {spotsUp&&(()=>{const S=spotS,P=S?S.spots:[],two=wide&&vp.h<=500,say={fontSize:15,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'6px 2px'}, few=S&&S.n>0&&S.most<SPOT_MIN,_due=P.reduce((n,s)=>n+spotsDue(s.id),0)+(S?awayDue():0)/* DR16 */+(S?fastDue():0)/* DR20 */,A=S&&S.n?wholeCard('wins'):null,B=S&&S.n?wholeCard('endings'):null,Z=S&&S.n?fastCardEl():null/* DR20 */,Y=S?letCardEl():null/* DR21: the first one, whatever there is */;return(
         <div data-ct="spots" className="scroll" style={{position:'fixed',top:0,bottom:0,left:0,right:0,zIndex:465,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',fontFamily:"'Segoe UI',system-ui,sans-serif",
           padding:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px) '+_safeX('right',12+(pageRail?TAB_RAIL_W:0))+' calc(env(safe-area-inset-bottom,0px) + '+(pageRail?12:72)+'px) '+_safeX('left',12)}}>
-          <TopRow ct="spots-top" title="Trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label="Back to Review" onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          <TopRow ct="spots-top" title="Trouble spots" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="spots-back" label={weekOpen?'Back to your week'/* HM25 */:'Back to Review'} onClick={()=>setSpotsOpen(false)}/>} menu={<TopMenu ct="spots-menu" onClick={()=>setMenuOpen(true)}/>}/>
           <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
             {!S?<div data-ct="spots-say" role="status" style={say}>{'Looking through your games\u2026'}</div>
             :!S.n?<>{Y}<div data-ct="spots-say" style={say}>{acctAsk?'Is '+acctAsk.slice(acctAsk.indexOf(':')+1)+' your account? Say so on Review, and this page looks through its games.':'No games yet. Add your Chess.com or Lichess name on Review, and this page finds where you lose most.'}</div></>
@@ -27589,6 +27698,39 @@ function AppMain(){
             </>)}
           </div>
         </div>);})()}
+      {/* batch 18 HM25, the picture on question 326 (his yes, 5:11pm ET on 24 Dec 2026: as drawn): YOUR WEEK. Its words are weekPage's; here is how they stand: the games with their bar, what got better in
+          green, what is still there in red with the button of its training, the seven days, and under them the totals and the badges the line on Review opened before. */}
+      {weekUp&&(()=>{const nb=(t)=>t.replace(/\d (?=[A-Za-z])|(?:day|of|in|has|before) (?=\d)/g,(m)=>m.trimEnd()+'\u00a0')/* a number stays beside its word where a line ends */,P=weekModel(),T=progOf(),two=wide&&vp.h<=500,dr=P.still?weekDoor(P.still.k):null,box=(e)=>({borderRadius:14,background:'rgba(255,255,255,.05)',border:'1px solid '+(e||'rgba(255,255,255,.14)'),padding:12,boxShadow:SHADOW_BOX}),ti={fontSize:16.5,fontWeight:800,lineHeight:1.25,overflowWrap:'anywhere'},tx={fontSize:14.5,lineHeight:1.45,marginTop:5},q={fontSize:13.5,lineHeight:1.4,color:'rgba(255,255,255,.7)'};return(
+        <div data-ct="week" className="scroll" data-state={P.state} style={{position:'fixed',top:0,bottom:0,left:0,right:0,zIndex:465,background:baseBg,backgroundImage:appBgImg,display:'flex',flexDirection:'column',alignItems:'center',overflowY:'auto',color:'#fff',fontFamily:"'Segoe UI',system-ui,sans-serif",
+          padding:'calc(env(safe-area-inset-top,0px) + '+TOP_Y+'px) '+_safeX('right',12+(pageRail?TAB_RAIL_W:0))+' calc(env(safe-area-inset-bottom,0px) + '+(pageRail?12:72)+'px) '+_safeX('left',12)}}>
+          <TopRow ct="week-top" title="Your week" style={{width:'auto',alignSelf:'stretch',margin:'0 -12px 8px'}} back={<TopBack ct="week-back" label="Back to Review" onClick={()=>setWeekOpen(false)}/>} menu={<TopMenu ct="week-menu" onClick={()=>setMenuOpen(true)}/>}/>
+          <div style={{width:'100%',maxWidth:two?760:460,display:'flex',flexDirection:'column',gap:8}}>
+            <div data-ct="week-date" style={{...q,padding:'0 2px'}}>{nb(P.date)}</div>
+            <div style={{display:'grid',gridTemplateColumns:two?'repeat(2,minmax(0,1fr))':'minmax(0,1fr)',gap:10,alignItems:'start'}}>
+              <div data-ct="week-games" style={box()}><div data-ct="week-games-n" style={ti}>{P.games}</div>
+                {P.a.n>0&&<div data-ct="week-bar" aria-hidden="true" style={{display:'flex',gap:1,height:9,margin:'9px 0 8px',borderRadius:2,overflow:'hidden'}}>{[['w','#2fae6b'],['d','#9aa0a8'],['l','#dc4456']].map(([k,c])=>P.a[k]>0&&<span key={k} data-k={k} style={{flex:P.a[k]+' 1 0',background:c}}/>)}</div>}
+                {P.ended&&<div data-ct="week-ended" style={{fontSize:14.5,lineHeight:1.35}}>{nb(P.ended)}</div>}{P.before&&<div data-ct="week-before" style={{...q,marginTop:4}}>{nb(P.before)}</div>}</div>
+              {P.better&&<div data-ct="week-better" data-k={P.better.k} style={box('rgba(79,175,107,.6)')}><div style={{...ti,color:'#86d99a'}}><span aria-hidden="true">{'\u2191 '}</span>{'Better: '+P.better.name}</div><div data-ct="week-better-say" style={tx}>{nb(P.better.say)}</div></div>}
+              {P.state==='reading'?<div data-ct="week-reading" style={{...box(),minHeight:two?undefined:232,boxSizing:'border-box',display:'flex',flexDirection:'column',justifyContent:'center',gap:10}/* between the height of the two cards that come in its place and that of one, so that what stands under them hardly moves */}>
+                <div data-ct="week-say" role="status" style={{fontSize:14.5,lineHeight:1.45}}>{nb(P.say)}</div>
+                <div aria-hidden="true" style={{height:9,borderRadius:2,overflow:'hidden',background:'rgba(255,255,255,.12)'}}><div data-ct="week-read" style={{height:9,width:(P.need?100*(1-P.need/(P.a.n+P.b.n)):0)+'%',background:'var(--acf)'}}/></div>
+                <div style={q}>Then this page says what got better and what is still there.</div></div>
+              :P.say&&<div data-ct="week-say" style={{fontSize:14.5,lineHeight:1.45,color:'rgba(255,255,255,.75)',padding:'2px 2px'}}>{nb(P.say)}</div>}
+              {P.still&&<div data-ct="week-still" data-k={P.still.k} style={box('rgba(240,120,132,.55)')}><div style={{...ti,color:'#f7a3ab'}}>{(P.still.was?'Still there: ':'What cost most: ')+P.still.name}</div><div data-ct="week-still-say" style={tx}>{nb(P.still.say)}</div>
+                {dr&&<button type="button" data-ct="week-train" onClick={dr.go} aria-label={dr.t+(dr.say?': '+dr.say:'')} style={{display:'flex',alignItems:'center',justifyContent:'center',gap:10,flexWrap:'wrap',width:'100%',minHeight:46,boxSizing:'border-box',margin:'12px 0 0',padding:'6px 12px',borderRadius:12,background:'var(--acf)',border:'none',color:'var(--acInk,#0b0d10)',fontFamily:'inherit',lineHeight:1.2,cursor:'pointer'}}><span style={{fontWeight:800,fontSize:15}}>{dr.t}</span>{dr.say&&<span style={{fontWeight:600,fontSize:13}}>{dr.say}</span>}</button>}</div>}
+              <div data-ct="week-did" style={box()}><div style={ti}>What you practiced</div>
+                <div role="img" data-ct="week-days" aria-label={P.did.days?'Practiced on '+WEEK_DAYS.filter((d,i)=>P.did.on[i]).join(', '):'No day practiced'} style={{display:'flex',justifyContent:'space-between',maxWidth:330,margin:'10px 0 8px'}}>{WEEK_DAYS.map((d,i)=>(<span key={d} data-on={P.did.on[i]?'1':undefined} style={{width:two?26:30,height:two?26:30,borderRadius:15,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13.5,fontWeight:800,background:P.did.on[i]?'var(--acf)':'rgba(255,255,255,.07)',color:P.did.on[i]?'var(--acInk,#0b0d10)':'rgba(255,255,255,.55)'}}>{d[0]}</span>))}</div>
+                <div data-ct="week-did-say" style={{fontSize:14.5,lineHeight:1.4}}>{nb(P.didSay)}</div>{P.back.map((t,i)=><div key={i} data-ct="week-back-say" style={{fontSize:14,lineHeight:1.4,color:'var(--ac2)',marginTop:3}}>{nb(t)}</div>)}</div>
+              <div data-ct="week-foot" style={{...q,fontSize:13,padding:'0 2px',gridColumn:two?'1 / -1':undefined}}>{P.foot}</div>
+              <div data-ct="prog-body" style={{...box(),gridColumn:two?'1 / -1':undefined}}><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:9}}>
+                {T.cells.map(([lab,val,col])=>(<div key={lab} style={{background:'rgba(255,255,255,.04)',borderRadius:11,padding:'10px 4px',textAlign:'center'}}><div style={{fontSize:'clamp(18px,5vw,24px)',fontWeight:900,color:col,lineHeight:1}}>{val}</div><div style={{fontSize:'clamp(13.5px,3.1vw,15px)',color:'rgba(255,255,255,.6)',fontWeight:600,marginTop:4,lineHeight:1.2}}>{lab}</div></div>))}</div>
+                <button type="button" data-ct="week-badges" onClick={()=>setAchvOpen(true)} style={{width:'100%',minHeight:44,margin:'11px 0 -6px',padding:'8px 0 2px',background:'none',border:'none',borderTop:'1px solid rgba(255,255,255,.1)',color:'#fff',fontFamily:'inherit',textAlign:'left',display:'flex',alignItems:'center',gap:9,cursor:'pointer'}}>
+                  <span aria-hidden="true" style={{fontSize:17,lineHeight:1}}>🏅</span><span style={{flex:1,minWidth:0,fontSize:'clamp(14.5px,3.1vw,15px)',color:'rgba(255,255,255,.85)',fontWeight:700}}>Achievements</span>
+                  <span aria-hidden="true" style={{display:'flex',gap:3,alignItems:'center'}}>{ACHV.filter(a=>(achv||[]).includes(a.id)).slice(-5).map(a=>(<span key={a.id} style={{fontSize:15,lineHeight:1}}>{a.ic}</span>))}</span>
+                  <span style={{fontSize:14,color:'var(--ac2)',fontWeight:800}}>{(achv||[]).length}/{ACHV.length}</span><span aria-hidden="true" style={{fontSize:18,color:'var(--ac2)',opacity:.6}}>›</span></button></div>
+            </div>
+          </div>
+        </div>);})()}
       {spotsUp&&wholeSee&&wholeGames()}
       {spotsUp&&spotGames&&(()=>{const s=(spotS?spotS.spots:[]).find(x=>x.id===spotGames);if(!s)return null;const reads=spotKept().g,held=new Map((glWaitRef.current||ccGames||[]).map(g=>[gkey(g),g])),shut=()=>setSpotGames(null),W=(v)=>evTxt((s.side==='b'?-1:1)*v),K=s.slip;
         return(<div data-ct="spot-games" onClick={shut} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.6)',display:'flex',alignItems:'flex-end',justifyContent:'center'}}><div role="dialog" aria-label={'The games of '+s.name} onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:460,maxHeight:'86%',boxSizing:'border-box',display:'flex',flexDirection:'column',background:'#191622',border:'1px solid rgba(255,255,255,.12)',borderBottom:'none',borderRadius:SHEET_R+'px '+SHEET_R+'px 0 0',padding:SHEET_PAD+'px '+SHEET_PAD+'px 0',boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
@@ -27607,7 +27749,7 @@ function AppMain(){
           scrolled away (glSeat), so it takes no room, moves no card and never covers the Add games row above the list. */}
       {glNew>0&&_glistOn&&!homeScreen&&(<div ref={glBtnRef} data-ct="glist-new" role="status" aria-live="polite" style={{position:'fixed',left:'50%',top:0,transform:'translateX(-50%)',zIndex:460}}>
         <button onClick={()=>{const root=document.getElementById('root');if(root)root.scrollTop=0;const w=glWaitRef.current;if(w)glPut(w);else glSay(0);}} style={{...btn('var(--acf)','none','var(--acInk,#0b0d10)'),borderRadius:22,padding:'0 18px'}}>{glNew+(glNew===1?' new game':' new games')}</button></div>)}
-      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?(drillKindRef.current==='great'?'learn'/* LS45 */:lookFrom()==='puzzle'||drillKindRef.current==='run'/* PZ25 */?'puzzle'/* DR18: a round opened from Puzzles is on Puzzles' tab */:'analyze'):'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);setSpotsOpen(false);/* DR12: a tab leaves the page over Review's list, Review's own too */if(libWait)libLeave();   /* #557 SP4: he has gone elsewhere, so the lesson he tapped is no longer waited for */if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
+      {!homeScreen&&!_hideTabs&&(()=>{/* #554 B3 item 48, AUD-R15: a drill is opened from Review and its back button says Review, so the tab bar lights Review while one is open (it lit Puzzles) */const _ta=mode==='learn'?'learn':mode==='puzzle'?(mistakeMode?(drillKindRef.current==='great'?'learn'/* LS45 */:lookFrom()==='puzzle'||drillKindRef.current==='run'/* PZ25 */?'puzzle'/* DR18: a round opened from Puzzles is on Puzzles' tab */:'analyze'):'puzzle'):mode==='analyze'?'analyze':mode==='play'?'play':'';const _go=(k)=>{setMenuOpen(false);setCoachOpen(false);setSpotsOpen(false);setWeekOpen(false);/* DR12: a tab leaves the page over Review's list, Review's own too */if(libWait)libLeave();   /* #557 SP4: he has gone elsewhere, so the lesson he tapped is no longer waited for */if(_glistOn&&k!=='analyze'&&k!=='home')setGlTab(true);   /* #555 B2 SPD-06's second half: the list is kept across this switch */if(k==='home'){setHomeScreen(true);return;}setHomeScreen(false);if(k==='learn'){setMode('learn');setOpenIdx(null);setLearnGroup(null);setLearnCat(null);}else if(k==='puzzle'){setMistakeMode(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');}else if(k==='analyze'){setMode('analyze');}else if(k==='play'){setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};return lessonFocus?null:<_TabBar active={_ta} go={_go} side={sideRail||pageRail} sideRight={pageRail?0:pzRail?Math.max(0,_grpPad-1)/* the rail is 63 painted (62 + its 1px left border), so it starts one px further right than the 62 the group pad centres; flush, not over the column */:(tacRail?_tacPad:0)}/>;})()}
       {/* #394 (kunal-lesson-footer-icons-small): THE BOXES WERE NEVER THE PROBLEM, THE GLYPHS WERE.
           Measured off his screenshot (1125x2436, 2.616 px/pt, so pt == CSS px): the five buttons are 50.5pt
           square, ABOVE the 44pt minimum and the same height as the pills above them - but the ink inside them

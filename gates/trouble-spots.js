@@ -28,6 +28,8 @@
 //             cost each lost game most and how long it took, the card's words, the positions of the practice, and with --reviews what Review says of every such move (gates/too-fast.js; 2 to 6 seconds a lost game)
 //   --let     (batch 18 DR21, jobs/what-you-let-through-opens-look-twice-2026-12-24) nothing of the above, but the card What you let through over it: in how many of his games a move of his let the other side win something
 //             at once, how those games ended, by what, and every such move with the answer (gates/let-through.js); from stored reviews with --reviews, else by the light search, 1 to 2 seconds a game
+//   --week    (batch 18 HM25, jobs/your-week-on-one-page-2026-12-24) nothing of the above, but the page Your week over it, in its own words, for the week that begins on the Monday named (or the last one of the
+//             file) and with --weeks <n> the ones before it, each with the counts it stands on (gates/week.js); TZ is the phone's clock; from stored reviews with --reviews, else 3 to 6 seconds a game
 //   --again   (batch 18 DR16) after --wins: what the practice says of the first ten wins and the first ten endings, looked at deeper, for the second reader (gates/wins-again.js; a minute more)
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
@@ -99,14 +101,15 @@ const cleanMove=(r,i)=>E.cleanSAN(r.sans[i]||'');
 const f2=(cp)=>cp===null?'-':(cp>=0?'+':'')+(cp/100).toFixed(2);
 const tell=(o)=>o.n+' games, '+o.w+' won, '+o.d+' drawn, '+o.l+' lost';
 (async()=>{
-  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews'].includes(a[i-1]));
-  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --let [--me <name>[,<name>]] [--reviews <file>]');process.exit(2);}
+  const a=process.argv.slice(2),val=(k)=>{const i=a.indexOf(k);return i>=0?a[i+1]:null;},file=a.find((x,i)=>!x.startsWith('--')&&!['--me','--top','--only','--cards','--reviews','--weeks'].includes(a[i-1])&&!(a[i-1]==='--week'&&/^\d{4}-\d\d-\d\d$/.test(x)));
+  if(!file){console.error('usage: node gates/trouble-spots.js <games.pgn> [--me <name>[,<name>]] [--openings] [--engine] [--practice [--only <n>] [--cards <file>]] [--reviews <file>] [--top <n>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --wins [--again] [--me <name>[,<name>]] [--reviews <file>] [--games]\n   or: node gates/trouble-spots.js <games.pgn> --fast [--me <name>[,<name>]] [--reviews <file>]\n   or: node gates/trouble-spots.js <games.pgn> --let [--me <name>[,<name>]] [--reviews <file>]\n   or: TZ=<his clock> node gates/trouble-spots.js <games.pgn> --week [<Monday, 2026-10-26>] [--weeks <n>] [--me <name>[,<name>]] [--reviews <file>]');process.exit(2);}
   const T=rowsOf(file,(val('--me')||'').split(',').filter(Boolean)),rows=T.rows.slice().sort((x,y)=>y.at-x.at).slice(0,KEEP);
   console.log('trouble-spots: chess.jsx md5 '+E.SOURCE_MD5+'; '+T.all+' games in the file, '+rows.length+' of '+T.me.join(', ')+' read'+(T.out?', '+T.out+' left out (not his, no result, or a set-up game)':''));
   if(a.includes('--openings')){openingsList(T.rows);return;}
 
   if(a.includes('--fast'))return require('./too-fast')(T,rows,val('--reviews'),engine);
   if(a.includes('--let'))return require('./let-through')(T,rows,val('--reviews'),engine);
+  if(a.includes('--week'))return require('./week')(T,rows,val('--reviews'),engine,{monday:val('--week'),n:+val('--weeks')||1,openings:OPENINGS,keep:KEEP});
   if(a.includes('--wins'))return wins(T,rows,val('--reviews'),a.includes('--games'));
   console.log('\nTHE THREE FIGURES OF QUESTION 293, asked straight (no finder, no engine)');
   const ask=(q)=>E.gamesAsk(rows,q),byId=new Map(E.spotGroups(rows,OPENINGS).G.map(g=>[g.id,g])),grp=(id)=>{const g=byId.get(id);return g?tell(E.spotTally(g.rows)):'fewer than '+E.SPOT_MIN+' games';};
