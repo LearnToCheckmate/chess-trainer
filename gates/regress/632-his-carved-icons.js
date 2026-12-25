@@ -42,6 +42,11 @@
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=11 red=4 scope=env:CT_G632_ONLY=on,off,CT_G632_GEOS=se,CT_G632_SCREENS=puzzles,trial:f0f93318a2c1 how=the break the-road-keeps-its-discs (the road goes on drawing the discs with their check marks: TC-HM28d, f, g and o)
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=9 red=1 scope=env:CT_G632_ONLY=on,CT_G632_GEOS=se,CT_G632_SCREENS=review,week,achv,trial:1f76d0d2ee8f how=the break a-badge-not-earned-is-in-color (a badge he has not earned is in its colors: TC-HM28p)
 // CONTROL-RECORD: f2ae057e 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=asked,CT_G632_GEOS=kunal761,trial:3541d0ab2ac9 how=the break the-portraits-are-small (the portraits are 40 points: TC-HM28n)
+// CONTROL-RECORD: 0dbc641e 2026-12-24 total=4 red=1 scope=env:CT_G632_ONLY=coach,CT_G632_GEOS=kunal761,trial:1b0d6cec38a8 how=the break the-pictures-make-the-rows-taller (on the coach's page the pictures of 50 take 50 points of their rows, which are 8 points taller: TC-HM28r)
+// CONTROL-RECORD: 0dbc641e 2026-12-24 total=6 red=1 scope=env:CT_G632_ONLY=on,CT_G632_GEOS=kunal761,CT_G632_SCREENS=discover,trial:bc26935f12f5 how=the break a-large-tile-keeps-the-small-cut (Discover's four cards show 288 pixels on 390 and never ask for the cut of 432: TC-HM28d, u)
+// CONTROL-RECORD: 1ba7e123 2026-12-24 total=11 red=8 scope=env:CT_G632_ONLY=look,trial:3d2c3c4d3b91 how=the break a-coach-drawn-before-is-kept (the word an older app stored is kept as it is: TC-HM28m for side, recede, bald and comb, and the menu's list falls over; the owl and nobody's choice stay green)
+// CONTROL-RECORD: 1ba7e123 2026-12-24 total=5 red=1 scope=env:CT_G632_ONLY=photo,trial:0e154e4ee93a how=the break the-door-keeps-the-bust (signed in with no photo the door shows the gray bust: TC-HM28s)
+// CONTROL-RECORD: 1ba7e123 2026-12-24 total=8 red=2 scope=env:CT_G632_ONLY=node,trial:fcc73245a7c1 how=the break the-bullseye-is-back-in-a-goal (a strategy lesson's goal begins with the bullseye: TC-HM28t and c)
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),{standIn}=require('../drive/stand-in-account');const SWD=require('../drive/worker'),MD=require('../drive/menu'),PL=require('../drive/play'),PZ=require('../drive/puzzles'),RV=require('../drive/review');
 const ONLY=process.env.CT_G632_ONLY||'',on=(k)=>!ONLY||ONLY.split(',').includes(k);
