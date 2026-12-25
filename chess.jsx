@@ -5,7 +5,7 @@ const BUILD_INFO = (typeof __BUILD__ !== "undefined") ? __BUILD__ : null;
 /* WB1 (batch 18; jobs/one-place-holds-the-apps-name-address-and-seller-2026-12-23): THE APP'S NAME AND ADDRESS ARE IN ONE PLACE, app-settings.json at the root of the
    repository, and gates/app-settings.js writes the next line from it on every build. Never change it here, and never type the name or the address anywhere else in the app
    (gate 516 refuses it): use APP_SET.name, and APP_SET.address, which ends in a slash: today's address, so every link the app hands out opens today. The next address is not in this line, on purpose. seller is empty until the company exists. */
-const APP_SET={"name":"Chess Sidekick","shortName":"Sidekick","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"help@chesssidekick.com","package":"com.chesssidekick.app"};   // app-settings.json
+const APP_SET={"name":"Chess Sidekick","shortName":"Sidekick","address":"https://learntocheckmate.github.io/chess-trainer/","formerAddress":"","seller":"","email":"help@chesssidekick.com","package":"com.chesssidekick.app","support5":"","support10":"","support25":"","supportAnother":""};   // app-settings.json
 const APP_FILE=APP_SET.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';   // the name as the start of a file's name
 const appNameFs=(f)=>APP_SET.name.length>14?'calc('+f+' * '+(14/APP_SET.name.length).toFixed(3)+')':f;   // Home's wide title: a name longer than 14 letters is drawn smaller, to stay on its one line
 /* HM28 (batch 18, B53; jobs/his-carved-icons-in-the-app-2026-12-24, his answer to question 333, Thu 24 Dec 2026: "so much better"; story US-R448, gate 632): HIS CARVED ICONS TAKE THE PLACE OF THE SIGNS THE
@@ -10909,10 +10909,11 @@ const ROW_ICON_PATHS={
   lines:<g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3.5-11 7.5"/></g>,
   tick:<path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>,
   flag:<path d="M5.5 21V4.2M5.5 4.6c4.4-2.6 8.2 2.2 13 0v9.6c-4.8 2.2-8.6-2.6-13 0" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>,
+  heart:<path d="M12 20.3C6.9 16.5 3.4 13.3 3.4 9.2c0-2.8 2.1-4.9 4.7-4.9 1.6 0 3 .8 3.9 2.2.9-1.4 2.3-2.2 3.9-2.2 2.6 0 4.7 2.1 4.7 4.9 0 4.1-3.5 7.3-8.6 11.1z" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>,
 };
 /* ONE PAINTED SIZE: each icon's drawn ink differs inside the same 24 box (the More dots 16 wide, the eye 22), so RowIcon scales each by its own
    factor to about 19.5 of ink on its larger side - the StepArrow's 19.7, the size gate 157 holds a row to (CLAUDE.md, #395: the ink, not the box). */
-const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98 /* #555 job 78: the straight arrows span the box as the curved ones did (3 to 21, about 19.7 of ink), so the box keeps its 23.5 (gate 26's pins) */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,flag:1.03 /* HM26: 18.9 tall in the box, the pole and its two round ends */};
+const ROW_ICON_K={moves:1.22,hint:1.0,flip:0.98 /* #555 job 78: the straight arrows span the box as the curved ones did (3 to 21, about 19.7 of ink), so the box keeps its 23.5 (gate 26's pins) */,more:1.22,analyze:1.04,review:1.04,rematch:1.02,show:0.88,reset:1.08 /* flip and reset measured 21 of ink at 1.03 and 1.14 beside the bar's 19-20 (gate 157 TC-IR-02 at se, tolerance 1) */,close:1.35,copy:0.97,share:1.02,lines:0.97,tick:1.1,flag:1.03 /* HM26: 18.9 tall in the box, the pole and its two round ends */,heart:1.01 /* AC25: 19.3 wide in the box */};
 function RowIcon({name,size:size0=ROW_ICON_PX,k}){
   const size=Math.round(size0*(ROW_ICON_K[name]||1)*10)/10;
   const own=ROW_ICON_PATHS[name];
@@ -11095,6 +11096,45 @@ function ProblemSheet({at,copy,mail,uid,share,vw,vh,onClose}){
       {say?(<div role="status"><div data-ct="problem-say" style={{padding:'14px 4px 18px',textAlign:'center',fontSize:16,lineHeight:1.45,fontWeight:600}}>{SAYS[say]}</div><button type="button" data-ct="problem-done" onClick={onClose} style={main}>Close</button></div>)
       :two?(<div style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',gap:14}}><div style={{display:'flex',flexDirection:'column',gap:8,minWidth:0}}>{kinds}{area}</div><div style={{display:'flex',flexDirection:'column',gap:4,minWidth:0}}>{pics}{email}{line}<div style={{marginTop:4}}>{foot}</div></div></div>)
       :(<div style={{display:'flex',flexDirection:'column',gap}}>{kinds}{area}{pics}{email}{line}{foot}</div>)}
+    </div></div>);}
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+   AC25 (#557, batch 18, B61; jobs/support-the-app-one-quiet-line-2026-12-24; question 342 with its picture, his answer at 8:22pm ET, 24 Dec 2026): SUPPORT THE APP, one quiet line. Story US-R454, gate 638.
+   A row in the menu, and a line at the foot of the website, open one small sheet. Each amount in it is a link to a page of Stripe's, where all the paying is done: this code sees no card, asks no server
+   and keeps nothing. It unlocks nothing, and nothing in the app asks for it: the sheet opens at a tap and never by itself. Stripe sends him back to Home (?open=thanks), to one line of thanks.
+   ITS SWITCH IS THE FOUR LINKS in app-settings.json (gates/app-settings.js, SUPPORT THE APP). While they are empty none of this is drawn.
+   'No ads' is said because it is so today. Nothing here, or anywhere, says that it stays so (his word at 8:21pm ET that day).
+   ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+const SUPPORT_PAY=[['5','$5'],['10','$10'],['25','$25'],['Another','Another amount']].map(([k,t])=>({k,t,to:APP_SET['support'+k]||''}));
+const SUPPORT_ON=SUPPORT_PAY.every(p=>p.to);
+/* NOT IN THE STORES' APPS, whose stores have a way of paying of their own. The iPhone app's copy of this file holds no link (ios/build-web.js), so there the switch is off. The other one is this very
+   website in a window of its own, and the browser names who opened that window: the address before its first page is android-app:// and the app's package. The next page no longer says so, so it is kept
+   as long as the window is (sessionStorage; it says which window this is, and nothing of a payment). A link to the website's front page or to a page of text opens in that app too, and its way on to
+   the app comes from our own page: a window without an address bar on such a phone that comes from another page of ours is taken for the store's, for nothing tells the two apart. */
+const STORE_APP=(()=>{const K='ct_storeapp',own='android-app://'+APP_SET.package;let is=false;
+  try{const r=document.referrer||'';is=!!APP_SET.package&&(r===own||r.indexOf(own+'/')===0);
+    if(!is&&r.indexOf(window.location.origin+'/')===0)is=new URL(r).pathname!==window.location.pathname&&/android/i.test(navigator.userAgent||'')&&window.matchMedia('(display-mode: standalone)').matches;}catch(e){}
+  try{if(is)sessionStorage.setItem(K,'1');else is=sessionStorage.getItem(K)==='1';}catch(e){}
+  return is;})();
+/* The sheet, as in his picture: over the top of the menu and as wide as it is. low: a phone held sideways, where it is wider so that it fits. */
+function SupportSheet({low,onClose}){
+  const [off,setOff]=useState(false);
+  useEffect(()=>{const k=(e)=>{if(e.key==='Escape'){e.stopPropagation();onClose();}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k);});
+  const amount=(p,style)=>(<a key={p.k} data-ct={'support-'+p.k.toLowerCase()} href={p.to} target="_blank" rel="noopener noreferrer" aria-label={p.t+', once, on the page of Stripe'} onClick={(e)=>{const o=ctOffline();if(o)e.preventDefault();setOff(o);}}
+    style={{display:'flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',minWidth:0,padding:'4px 6px',borderRadius:14,border:'1px solid rgba(255,255,255,.16)',background:ROW_BTN_BG,color:'#fff',fontWeight:700,textDecoration:'none',textAlign:'center',...style}}>{p.t}</a>);
+  return(<div data-ct="support-veil" onClick={onClose} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.35)',display:'flex',alignItems:'flex-start',justifyContent:'center',boxSizing:'border-box',padding:'calc(max(10px,env(safe-area-inset-top,0px)) + '+(low?0:8)+'px) '+SHEET_EDGE+'px max(10px,env(safe-area-inset-bottom,0px))'}}>
+    <div data-ct="support" role="dialog" aria-label={'Support '+APP_SET.name} onClick={e=>e.stopPropagation()} className="scroll" style={{width:'100%',maxWidth:low?520:380,maxHeight:'100%',overflowY:'auto',boxSizing:'border-box',background:'#17181f',border:'1px solid rgba(255,255,255,.14)',borderRadius:SHEET_R,padding:low?14:18,boxShadow:'0 24px 70px rgba(0,0,0,.65)',fontFamily:"'Segoe UI',system-ui,sans-serif",color:'#fff'}}>
+      <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:low?10:14}}>
+        <img src="./icon-192.png" width={56} height={56} alt="" draggable={false} style={{display:'block',flexShrink:0,borderRadius:13}}/>
+        <div style={{flex:1,minWidth:0}}>
+          <div data-ct="support-title" style={{fontSize:19,fontWeight:700,lineHeight:'23px'}}>{'Support '+APP_SET.name}</div>
+          <div data-ct="support-free" style={{fontSize:13.5,lineHeight:'18px',color:'rgba(255,255,255,.66)'}}>Free lessons, and no ads.</div>
+        </div>
+        <button type="button" data-ct="support-close" aria-label="Close" onClick={onClose} style={{...SHEET_X,margin:0}}>{'\u2715'}</button>
+      </div>
+      <div data-ct="support-why" style={{fontSize:15,lineHeight:'21px',color:'rgba(255,255,255,.94)',marginBottom:low?12:16}}>If it helps your chess, you can help pay for it. It changes nothing in the app: this is just a thank you.</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:10}}>{SUPPORT_PAY.slice(0,3).map((p,i)=>amount(p,{minHeight:52,fontSize:20,...(i===1?{background:'var(--acf)',color:'var(--acInk,#0b0d10)',borderColor:'transparent'}:null)}))}</div>
+      {amount(SUPPORT_PAY[3],{minHeight:46,marginTop:10,fontSize:15})}
+      <div data-ct="support-foot" role="status" style={{marginTop:low?9:12,fontSize:12.5,lineHeight:'17px',textAlign:'center',color:off?'#ffe7a8':'rgba(255,255,255,.66)'}}>{off?'You are offline. The page of Stripe needs a connection.':'You pay once, on the page of Stripe. It is not a gift to a charity, so it is not tax deductible.'}</div>
     </div></div>);}
 /* `on` (#555 B2 job 78, his A on question 138): a toggle that is on, drawn WITHOUT the accent - a lighter face, white ink - because card 70's
    set keeps blue for Play alone; aria-pressed says it is on. `hot` keeps the accent tint where no answer has moved it. */
@@ -14043,6 +14083,7 @@ function AppMain(){
   /* WB13: the store's word on his age group (AGE): it closes the account, or only Ask why, or nothing. On the website it is always empty */
   const [ageWord,setAgeWord]=useState(AGE.now);useEffect(()=>{AGE.on(setAgeWord);setAgeWord(AGE.now());return()=>AGE.on(null);},[]);
   const ageShut=AGE_SHUT.includes(ageWord),ageNoAsk=!!ageWord&&ageWord!=='adult';
+  const [supportOpen,setSupportOpen]=useState(false);const supportUp=SUPPORT_ON&&!STORE_APP&&!ageWord;   /* AC25: an age group comes from a store's app alone, so any word of one says that this is one; and so nobody whom the app knows to be under 18 is ever asked for money */
   const [fbLive,setFbLive]=useState(notesOpen);const fbHis=devOn&&!GAL.on,fbOn=fbHis||fbLive;   /* HM26: Report a problem, for everybody once sending is on (noteAsk), until then for his own account; a gallery recording shows what a player sees (a card about it puts ct_fblive '1' into its example copy) */
   const askOn=((devOn&&!GAL.on)||ASK_LIVE)&&!ageNoAsk;   /* QA47: in a gallery recording the example player is a player, not the owner, so he sees what a player sees: no Ask why until it is open to players */
   const [askYes,setAskYes]=useState(null);const askYesRef=useRef(null);askYesRef.current=askYes;const askSaidRef=useRef(0);   /* SC7: 'I am 18 or older' as his account has it (users/{uid}.ask18): null until the account has been read. askSaidRef counts the changes made here, so that a read which was on its way meanwhile does not put the old answer back */
@@ -14054,6 +14095,7 @@ function AppMain(){
      even for a frame while the progress loads. The pick writes ct_welcome (new / club / strong, or 'skip'), sets the computer's strength
      (ct_elo) and the lesson Home's NEW HERE card opens (ct_firstlesson). */
   const [welcomeOn,setWelcomeOn]=useState(()=>{try{if(localStorage.getItem('ct_welcome'))return false;
+    if(SUPPORT_ON&&/[?&]open=thanks(&|$)/.test(window.location.search))return false;   // AC25: Stripe can bring him back into a browser that knows nothing of him yet (the sheet of Safari over the app on his Home Screen): Home and the line of thanks
     /* EARNED, read by VALUE and not by the key being there: the app writes an empty puzzle progress ({solved:{}, xp:0 ...}) at its first
        mount, so 'the key exists' made the second open of a player who never picked look like a returning player's (gate 993's pairs break
        asked-on-every-open came out BLIND on exactly that) */
@@ -20640,12 +20682,13 @@ function AppMain(){
     try{navRef.current.url=window.location.pathname;window.history.replaceState(window.history.state,'',window.location.pathname);}catch(e){}   /* HM16: the step keeps its number */
   },[pendingJoin,cloudUser,onlineGame]);
   /* the four ways on from Home, one function each: its tiles call them, and so does an address that names one (WB6, batch 18: the entries of the app's icon on Android). ?open=play,
-     puzzles, review or discover opens that screen at the start; any other word opens Home; an invite (?g=) or a review (?review=) in the address goes before it. The word is taken
+     puzzles, review or discover opens that screen at the start; support and thanks are Support the app's (AC25); any other word opens Home; an invite (?g=) or a review (?review=) in the address goes before it. The word is taken
      out of the address at once, so neither a reload nor Back opens the screen again. */
   const homeGo={learn:()=>{setHomeScreen(false);setMode('learn');setOpenIdx(null);setLearnGroup(null);},puzzle:()=>{setMistakeMode(false);setHomeScreen(false);setMode('puzzle');setOpenIdx(null);setPzView('roadmap');},
     analyze:()=>{setHomeScreen(false);setMode('analyze');},play:()=>{setHomeScreen(false);setMode('play');setOpenIdx(null);setSetupFromFEN(null);setPlaySetup(true);}};
   useEffect(()=>{try{const u=new URL(window.location.href),w=u.searchParams.get('open');if(w===null)return;u.searchParams.delete('open');navRef.current.url=u.pathname+u.search;window.history.replaceState(window.history.state,'',u.pathname+u.search+u.hash);
-    const k={play:'play',puzzles:'puzzle',review:'analyze',discover:'learn'}[w];if(k&&!pendingJoin&&!u.searchParams.get('review'))homeGo[k]();}catch(e){}},[]);
+    const k={play:'play',puzzles:'puzzle',review:'analyze',discover:'learn'}[w];if(k&&!pendingJoin&&!u.searchParams.get('review'))homeGo[k]();
+    if(SUPPORT_ON&&!pendingJoin&&w==='support')setSupportOpen(true);if(SUPPORT_ON&&w==='thanks')toastRef.current('Thank you for supporting '+APP_SET.name+'.','ok',8000);}catch(e){}},[]);   /* AC25: his tap on the line at the foot of the website, and the way back from Stripe. Nothing is kept of either */
   /* ON6 (ALERTS): A TAP ON AN ALERT. With the app closed the tap opens it at ?g=<code> - the invite link's own road, just above: his seat in the game, or the free seat of a challenge - or
      at ?friends=1, which opens Friends, where the request waits. With the app open the worker tells it instead (a message of kind 'alert', sw.js) and the same is done from wherever he
      is: the steps of the online card's Go to the game (the game in hand is kept), then the game is joined unless it is the one already here. A live game whose clock is running is not
@@ -23617,6 +23660,7 @@ function AppMain(){
     [spotsUp&&!!wholeSee,'whole-games',()=>setWholeSee(null)],   // DR15, DR19, DR20: the games behind a card's numbers
     [gmapUp,'gmap',()=>setGmap(null)],[gmapList&&_glistOn&&!homeScreen,null,gmapReturn],   // DR22
     [menuOpen,null,()=>setMenuOpen(false)],
+    [supportUp&&supportOpen,'support-veil',()=>setSupportOpen(false)],   // AC25: over the menu, which stays open under it
     [acctOpen,null,()=>setAcctOpen(false)],
     [signAsk,'scan-signin-veil',()=>setSignAsk(null)],
     [dots,'dots-veil',()=>setDots(null)],[report,'report-veil',()=>setReport(null)],[rulesAsk,'chat-rules-veil',()=>setRulesAsk(false)],   // ON8
@@ -24980,6 +25024,7 @@ function AppMain(){
       </div>)}
       {askAge&&askOn&&cloudUser&&<AskAgeWin busy={!!askAge.busy} msg={askAge.msg||''} onYes={askAgeYes} onNo={()=>setAskAge(null)}/>}
       {fbOpen&&fbTakeRef.current&&<ProblemSheet at={fbTakeRef.current.at} copy={fbTakeRef.current.copy} mail={cloudUser&&cloudUser.email&&!hiddenEmail(cloudUser.email)?cloudUser.email:''} uid={cloudUser?cloudUser.uid:''} share={!fbLive} vw={vp.w} vh={vp.h} onClose={()=>setFbOpen(false)}/>}{/* HM26 */}
+      {supportUp&&supportOpen&&<SupportSheet low={vp.h<=430} onClose={()=>setSupportOpen(false)}/>}{/* AC25 */}
       {themeOpen&&(<div onClick={()=>setThemeOpen(false)} style={{position:'fixed',inset:0,zIndex:1100,background:'rgba(0,0,0,.62)',display:'flex',alignItems:'center',justifyContent:'center',padding:SHEET_EDGE /* LY3 FMT-A-04: was 16 */}}>
         <div onClick={e=>e.stopPropagation()} style={{width:'100%',maxWidth:430,maxHeight:'82vh',overflowY:'auto',background:'#191622',borderRadius:SHEET_R,border:'1px solid rgba(255,255,255,.12)',padding:SHEET_PAD /* LY3 FMT-A-04: was radius 18, padding 18 */,boxShadow:SHADOW_CARD,fontFamily:"'Segoe UI',system-ui,sans-serif"}}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:6}}><span style={SHEET_TITLE}>🎨 Board colors</span><button aria-label="Close" className="ct-hit44" /* readability check A11Y-15 and A11Y-17 (Kunal's pick 12 Nov) */ onClick={()=>setThemeOpen(false)} style={SHEET_X}>✕</button></div>
@@ -25288,6 +25333,7 @@ function AppMain(){
               <span style={{fontSize:'clamp(13px,2.2vw,13px)',fontWeight:800,color:soundOn?'var(--ac2)':'rgba(255,255,255,.5)',padding:'2px 10px',borderRadius:20,background:soundOn?'rgba(var(--acr),.2)':'rgba(255,255,255,.08)',border:`1px solid ${soundOn?'rgba(var(--acr),.45)':'rgba(255,255,255,.15)'}`}}>{soundOn?'ON':'OFF'}</span>
             </button>
           <div data-ct="menu-share-row" style={{display:'flex',gap:8,marginTop:6,flexWrap:'wrap'} /* #550 one screen: two buttons share one row. Batch 18 B8 (the orchestrator, 24 Dec 2026): each says its name beside its icon. HM26: Share the app, and beside it Report a problem; two boxes of one width, and where the row is narrow (a small phone, a larger text) a name takes its second line inside its 44, so the menu is no taller; where even their longest words do not fit side by side (a 320 phone at 150 percent) they stand one over the other */}><RowBtn ct="menu-share" label="Share the app" minW="min-content" onClick={()=>{const url=APP_SET.address;const flash=(m)=>{setShareMsg(m);setTimeout(()=>setShareMsg(''),2600);};const data={title:APP_SET.name,text:'Learn chess move by move: openings, puzzles, game review, and play the computer or a friend.',url};if(navigator.share){navigator.share(data).catch(()=>{});}else{try{navigator.clipboard.writeText(url).then(()=>flash('✓ Link copied. Send it to a friend.')).catch(()=>flash('Copy the link from your address bar.'));}catch(e){flash('Copy the link from your address bar.');}}}}><RowWord icon="share" tight={vp.w<390} wrap>Share the app</RowWord></RowBtn>{/* HM26: the second button of the row, for everybody once the switch is on */}{fbOn&&<RowBtn ct="menu-problem" label="Report a problem" minW="min-content" onClick={openProblem}><RowWord icon="flag" tight={vp.w<390} wrap>Report a problem</RowWord></RowBtn>}</div>
+          {supportUp&&<div data-ct="menu-support-row" style={{display:'flex',marginTop:6}}><RowBtn ct="menu-support" label="Support the app" minW="min-content" onClick={()=>setSupportOpen(true)}><RowWord icon="heart" tight={vp.w<390} wrap>Support the app</RowWord></RowBtn></div>}{/* AC25: one quiet line under Share the app, in its size, only while the payment links are there; the menu is one row taller with it */}
           <div style={{display:'flex',flexWrap:'wrap',gap:(vp.w<360?'4px':'0')+' 8px',justifyContent:'center',marginTop:vp.w<360?2:6 /* #557: the pages are no drafts any more (his answer 345 A), so the line that said so above the links is gone; at 2 the links' 44 tap areas touch the row above and do not cover it */}}>{[['Privacy','./privacy.html'],['Terms','./terms.html'],['Refunds','./refund.html'],['Delete account','./delete-account.html']].map(([lab,href])=>(<a key={href} href={href} target="_blank" rel="noopener noreferrer" data-ct="menu-legal" onClick={(cloudUser&&lab==='Delete account')?(e)=>{e.preventDefault();setMenuOpen(false);askDelete();openAcct('');}:undefined /* AC14: signed in it opens the question itself, as Sign out above does; the page is for whoever is signed out */} className="ct-hit44" /* #550 jobs/menu-legal-links-are-40-tall-under-the-44-minimum-2026-11-14: the box stays 40 tall (the menu keeps one screen); ct-hit44 gives the TAP 44, 2px over and under, which is exactly the gap to the foot button below */ style={{fontSize:'clamp(14px,2.4vw,14px)',color:'rgba(255,255,255,.52)',textDecoration:'none',display:'inline-flex',alignItems:'center',minHeight:40,padding:'8px 4px' /* #373 (audit A-11): a bare 16px line box; 40px tap box now */}}>{lab}</a>))}</div>
           {/* #550, jobs/build-menu-one-screen: THE FOOT LINE IS A BUTTON. A player sees the version, a developer the stamp; one tap opens the rows the
               mockup moved behind it (the Evaluation graph for everyone, the Layout readout, Layout overlay and New features for a developer). Open

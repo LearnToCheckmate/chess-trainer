@@ -245,10 +245,8 @@ function sayEmpty(S){const e=emptyKeys(S);return e.length?'Still his to fill in:
 // the words of a page that come with the links, as they read once the links are there: for whoever proves them before that day (store/pages/check.js)
 const COMES=['stripeWhen','supportPay','supportRefund'];const comes=(k,S)=>HTML_ONLY[k](Object.assign({},S,...SUPPORT.map(x=>({[x]:'x'}))));
 const saySupport=(S)=>'Support the app is '+(supportOn(S)?'on: its four payment links are filled in.':'off: its four payment links are empty.');
-// a bundle or any other file with the four links taken out of it, for the iPhone app. Each must stand there once: a link that is not found, or found twice, is an error and no silence
-function takeOut(text,S,where){for(const k of SUPPORT)if(S[k]){const q=JSON.stringify(S[k]),n=text.split(q).length-1;if(n!==1)throw new Error(where+': the link "'+k+'" stands there '+n+' times, not once');text=text.replace(q,'""');}return text;}
 
-module.exports={appName,SUPPORT,PAY_AT,COMES,comes,supportOn,supportTry,noSupport,saySupport,takeOut,KEYS,MOVED,NEXT,MAKER,NOT_IN_APP,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,jpegSize,jpegNote,putNote,pictureFrom,pictureOld};
+module.exports={appName,SUPPORT,PAY_AT,COMES,comes,supportOn,supportTry,noSupport,saySupport,KEYS,MOVED,NEXT,MAKER,NOT_IN_APP,movedWithoutAWord,GAP,FOLDERS,PLAN_PAGES,JS_FILES,read,values,emptyKeys,sayEmpty,files,compute,fillHtml,fillJs,fillManifest,fillTpl,walk,PICTURE,md5,jpegSize,jpegNote,putNote,pictureFrom,pictureOld};
 
 if(require.main===module){
   const root=path.resolve(__dirname,'..'),a=process.argv.slice(2),cmd=a[0];
