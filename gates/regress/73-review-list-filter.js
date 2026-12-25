@@ -216,8 +216,11 @@
 //    one game at a time, 60ms apart, while the Review screen is open. So "how many games are graded" is a
 //    MOVING quantity, and a gate that pinned it would be the flaky assertion #387 warns about - worse than no
 //    assertion, and two runs would not even reliably find it.
-//    g6 and g7 therefore carry PGN HEADERS WITH NO MOVES. analyzeGameCounts returns null on that input at its
-//    first line (`const sans=parsePGN(pgn); if(!sans||!sans.length)return null;`) and the caller only records
+//    g6 and g7 therefore carry A START POSITION THAT CANNOT BE READ (an empty board in the [FEN] header) over the same
+//    five moves. analyzeGameCounts returns null on that input (`const _st=pgnStart(pgn);if(_st.err)return null;`, #547
+//    item 78). RE-KEYED batch 18 (25 Dec 2026, B63): they were headers with no moves, and since this batch a game counts
+//    in his results from two half-moves on, so a game without moves is in none of the numbers this file reads.
+//    The caller only records
 //    a truthy result (`if(c)recordGameStats(...)`), so those two games stay ungraded PERMANENTLY and every
 //    number in block C is stable.
 //    WHAT IT MODELS: the render state, exactly. The screen's only question is whether ct_gamestats has an
@@ -267,7 +270,8 @@ const MOVES='1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 1-0';
 function pgn(w,b,res,withMoves){
   const h=['[Event "Live Chess"]','[Site "Chess.com"]','[Date "2026.09.01"]','[White "'+w+'"]','[Black "'+b+'"]',
            '[Result "'+res+'"]','[TimeControl "180"]','[WhiteElo "1500"]','[BlackElo "1480"]','[ECO "C70"]',''];
-  return h.join('\n')+(withMoves?(MOVES+'\n'):'');
+  if(!withMoves)h.splice(-1,0,'[SetUp "1"]','[FEN "8/8/8/8/8/8/8/8 w - - 0 1"]');   // never graded: see the header (g6 and g7)
+  return h.join('\n')+MOVES+'\n';
 }
 // date is part of gkey, so every row needs a distinct one
 const G=[
