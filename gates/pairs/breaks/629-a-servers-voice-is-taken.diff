@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11029,7 +11029,7 @@ const VOICE_RATE=0.92;     // a calm pace
+ /* WHICH VOICE. English, and the phone's own: a voice that is not (localService false: Google's in Chrome) sends the words to a server, and nothing is sent anywhere. Of those the better made one first (Enhanced,
+    Premium, Natural, where he has loaded one), then the English his phone is set to, then the phone's own choice, then American; the toy voices of an iPhone and a Mac last. null: there is none. Pure. */
+ const VOICE_TOY=/^(?:Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/;
+-function voicePick(list,tongue){const T=String(tongue||'').toLowerCase().replace('_','-');let best=null,bs=-1;for(const v of (list||[])){const l=String((v&&v.lang)||'').toLowerCase().replace('_','-');if(!/^en(?:-|$)/.test(l)||v.localService===false)continue;
++function voicePick(list,tongue){const T=String(tongue||'').toLowerCase().replace('_','-');let best=null,bs=-1;for(const v of (list||[])){const l=String((v&&v.lang)||'').toLowerCase().replace('_','-');if(!/^en(?:-|$)/.test(l))continue;
+     const n=String(v.name||'')+' '+String(v.voiceURI||''),s=(VOICE_TOY.test(String(v.name||''))?0:100)+(/premium|enhanced|natural|siri/i.test(n)?20:0)+(l===T?10:0)+(v.default?5:0)+(l==='en-us'?2:0);if(s>bs){bs=s;best=v;}}return best;}
+ /* THE ONE VOICE OF THE APP. by: the bubble it reads for, null when it is still; n: which reading; open: a tap of his has let it speak (an iPhone asks for one, once a page); dead: it stayed silent, so there is no
+    speaker any more on this visit; reader: a screen reader is on; call: he is in a video call; at: when the last sound or move was; gone: the bubble that closed last; subs: who draws himself again when any of it changes */

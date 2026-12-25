@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -8702,7 +8702,7 @@ function spoken(text){
+         else if(pf)w=(Object.keys(cap[pt]||{}).length>1?'pawn from '+spokenFile(pf):'pawn')+' takes '+pt;
+         else{k=(no||pr||ck||/(?:^|\s)(?:[\u2713\u2717] |\u{1F441}\ufe0f? Play |Not )$/u.test(s.slice(0,i)))?1:0;w=k?'pawn to '+sq:sq;}
+         if(ep)w+=', in passing';if(pr)w+=' and becomes a '+_SAN_NAME[pr];
+-        W.push({w,k,bare:!!sq,dots:!!a[2],t:man,man:man&&!x&&!from?_SAN_NAME[man]:'',sq:to||pt||sq||'',ck:ck?(ck==='+'?', check':', checkmate'):''});i=SPOKEN_MV.lastIndex;
++        W.push({w,k,bare:!!sq,dots:!!a[2],t:man,man:man&&!x&&!from?_SAN_NAME[man]:'',sq:to||pt||sq||'',ck:''});i=SPOKEN_MV.lastIndex;
+         t+='\ue000'+(W.length-1)+'\ue001'+(mk?(mk==='?'?'\ue003':'\ue002'):'');continue;}}
+     t+=s[i++];}
+   s=t.replace(/([Tt]ap )\u{1F4A1}(?! ?Hint)/gu,'$1the bulb').replace(/([Tt]ap )\u{1F441}\ufe0f?(?! ?Show)/gu,'$1the eye');const M='\ue000\\d+\ue001',at=(p)=>W[+p.slice(1,-1)],sub=(x,f)=>{s=s.replace(x instanceof RegExp?x:new RegExp(x,'g'),f);};

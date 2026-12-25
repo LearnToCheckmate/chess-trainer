@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11110,7 +11110,7 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
+     if(!p)b.removeAttribute('data-say-fit');const z=b.getBoundingClientRect();m.sig=[bubbleWords(b),Math.round(z.width*2),Math.round(z.height*2),S?S.clientWidth:0,b.getAttribute('data-say-fit')||'',window.innerWidth].join('|');
+     if(!p!==!at||(p&&['l','t','x','y'].some(k=>Math.abs(p[k]-at[k])>=0.5)))setAt(p);});
+   /* a new message: what was read of the old one stops. Always reads it once it stands and the board is quiet; when a sentence only goes on (its reason came later, he opened more) the rest of it is read */
+-  const read=(all)=>{const t=m.txt||'',rest=!all&&m.read&&t.startsWith(m.read)?t.slice(m.read.length):t;if(!/[A-Za-z0-9]/.test(rest))return false;m.read=t;return voxSay(m,voiceWords(rest));};
++  const read=(all)=>{const t=m.txt||'',rest=!all&&m.read&&t.startsWith(m.read)?t.slice(m.read.length):t;if(!/[A-Za-z0-9]/.test(rest))return false;return voxSay(m,voiceWords(rest));};
+   const soon=(ms)=>{clearTimeout(m.t);VOX.soon=m;m.t=setTimeout(()=>{const b=boxOf(),t=Date.now();if(!b||!voxShown()||(voiceMode()!=='always'&&!m.on)||m.read===m.txt||document.hidden||VOX.call){m.on=false;if(VOX.soon===m)VOX.soon=null;return;}
+       if(!VOX.open||b.closest('[inert]')){if(VOX.soon===m)VOX.soon=null;m.wait=true;return;}   /* the first tap has not come, or something lies over it: it is read when that has changed (voxTell) */
+       if(t-VOX.at<VOICE_SETTLE-20||(b.querySelector('[data-pending="1"]')&&t-m.at<2500)){soon(Math.max(120,VOICE_SETTLE-(t-VOX.at)));return;}

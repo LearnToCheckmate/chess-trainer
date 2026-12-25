@@ -11053,12 +11053,14 @@ function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!wo
   voxTell();return true;}
 /* THE FIRST SPEECH HAS TO COME FROM A TAP on an iPhone, and Always speaks without one: so the first tap after the app opens says nothing, with the volume off, and from then on the voice may speak by itself */
 function voxOpen(){if(VOX.open)return;const S=voxApi();if(!S)return;VOX.open=true;try{const u=new window.SpeechSynthesisUtterance(' '),v=voxVoice();if(v){u.voice=v;u.lang=v.lang;}u.volume=0;VOX.u0=u;S.speak(u);}catch(e){}voxTell();}
-/* what the voice has to know of the page, listened for once, from the moment there is something to read: the taps, the background, and a list of voices that comes late. A click with no finger, no mouse and no key
-   behind it is a screen reader's: it reads the bubble itself, so the speaker goes and Always is still */
-function voxMind(){if(VOX.minds||!voiceLive())return;VOX.minds=true;let key=0,hand=0;const W=window,D=document;
-  W.addEventListener('keydown',()=>{key=Date.now();},true);W.addEventListener('pointerdown',()=>{hand=Date.now();},true);W.addEventListener('touchstart',()=>{hand=Date.now();},{capture:true,passive:true});
-  W.addEventListener('click',(e)=>{if(!e.isTrusted||!voiceLive())return;const t=Date.now();if(e.detail===0&&t-key>1500&&t-hand>1500&&!VOX.reader){VOX.reader=true;voxStop();voxTell();return;}if(voiceMode()==='always')voxOpen();},true);
-  D.addEventListener('visibilitychange',()=>{if(D.hidden)voxStop();});W.addEventListener('pagehide',voxStop);
+/* what the voice has to know of the page, listened for once, from the moment there is something to read: the taps, the background, a screen that is covered (coverGuard makes it inert: Home, a sheet), and a list of
+   voices that comes late. A SCREEN READER tells no page that it is on. Its press does: it has no size on an iPhone, it is a mouse's with no pressure on Android, or it is a click with no finger, no mouse and no key
+   behind it. It reads the bubble itself, so from then on there is no speaker and Always is still */
+function voxMind(){if(VOX.minds||!voiceLive())return;VOX.minds=true;let key=0,hand=0;const W=window,D=document,droid=/Android/.test((W.navigator&&W.navigator.userAgent)||''),reader=()=>{if(VOX.reader)return;VOX.reader=true;voxStop();voxTell();};
+  W.addEventListener('keydown',()=>{key=Date.now();},true);W.addEventListener('touchstart',()=>{hand=Date.now();},{capture:true,passive:true});
+  W.addEventListener('pointerdown',(e)=>{if(e.isTrusted&&(droid?e.pointerType==='mouse'&&e.width===1&&e.height===1&&e.pressure===0:e.width===0&&e.height===0))reader();else hand=Date.now();},true);
+  W.addEventListener('click',(e)=>{if(!e.isTrusted||!voiceLive())return;const t=Date.now();if(e.detail===0&&t-key>1500&&t-hand>1500){reader();return;}if(voiceMode()==='always')voxOpen();},true);
+  D.addEventListener('visibilitychange',()=>{if(D.hidden)voxStop();});W.addEventListener('pagehide',voxStop);if(W.MutationObserver&&D.documentElement)new W.MutationObserver(voxTell).observe(D.documentElement,{attributes:true,attributeFilter:['inert'],subtree:true});
   const S=voxApi(),look=()=>{const had=VOX.voice;VOX.voice=null;voxVoice();if(VOX.voice!==had)voxTell();};if(S){try{S.addEventListener('voiceschanged',look);}catch(e){try{S.onvoiceschanged=look;}catch(x){}}[250,1000,2500,6000].forEach(ms=>setTimeout(()=>{if(!VOX.voice)look();},ms));}}
 /* a line that plays by itself waits for the voice when Always reads: f runs once nothing is read any more and nothing is about to be. It gives back what stops the waiting */
 function voxThen(f){let t=0;const go=()=>{if(!voiceLive()||voiceMode()!=='always'||!voxShown()||!VOX.open||VOX.call){f();return;}if(!VOX.by&&!VOX.soon){f();return;}t=setTimeout(go,150);};go();return()=>clearTimeout(t);}
@@ -11110,13 +11112,13 @@ function SaySpot(){const ref=useRef(null),me=useRef(null),[,draw]=useState(0),[a
   /* a new message: what was read of the old one stops. Always reads it once it stands and the board is quiet; when a sentence only goes on (its reason came later, he opened more) the rest of it is read */
   const read=(all)=>{const t=m.txt||'',rest=!all&&m.read&&t.startsWith(m.read)?t.slice(m.read.length):t;if(!/[A-Za-z0-9]/.test(rest))return false;m.read=t;return voxSay(m,voiceWords(rest));};
   const soon=(ms)=>{clearTimeout(m.t);VOX.soon=m;m.t=setTimeout(()=>{const b=boxOf(),t=Date.now();if(!b||!voxShown()||(voiceMode()!=='always'&&!m.on)||m.read===m.txt||document.hidden||VOX.call){m.on=false;if(VOX.soon===m)VOX.soon=null;return;}
-      if(!VOX.open){if(VOX.soon===m)VOX.soon=null;m.wait=true;return;}   /* the first tap has not come: it is read when it does (voxOpen tells) */
+      if(!VOX.open||b.closest('[inert]')){if(VOX.soon===m)VOX.soon=null;m.wait=true;return;}   /* the first tap has not come, or something lies over it: it is read when that has changed (voxTell) */
       if(t-VOX.at<VOICE_SETTLE-20||(b.querySelector('[data-pending="1"]')&&t-m.at<2500)){soon(Math.max(120,VOICE_SETTLE-(t-VOX.at)));return;}
       if(VOX.by===m){soon(200);return;}m.on=false;if(VOX.soon===m)VOX.soon=null;read(false);},ms);};
-  useEffect(()=>{const b=boxOf();if(!b)return;const t=bubbleWords(b);if(t===m.txt){if(m.wait&&VOX.open&&show){m.wait=false;soon(60);}return;}const old=m.txt;m.txt=t;m.at=Date.now();
+  useEffect(()=>{const b=boxOf();if(!b)return;const t=bubbleWords(b),off=b.closest('[inert]');if(off&&VOX.by===m)voxStop();if(t===m.txt){if(m.wait&&VOX.open&&show&&!off){m.wait=false;soon(60);}return;}const old=m.txt;m.txt=t;m.at=Date.now();
     if(old===null&&VOX.gone&&VOX.gone.txt===t&&m.at-VOX.gone.at<600)m.read=VOX.gone.read;   /* the same bubble, made anew: the phone was turned, or its page drew it again */
     if(old!==null&&!(old&&t.startsWith(old))){m.read='';m.on=false;if(VOX.by===m)voxStop();}else if(old&&VOX.by===m){m.on=true;soon(200);return;}   /* m.on: it goes on while it is being read, so the rest is read too, whoever asked for it */
-    if(voiceMode()==='always'&&m.read!==t){if(show)soon(VOICE_SETTLE);else m.wait=true;}});   /* no voice yet: its list comes late */
+    if(voiceMode()==='always'&&m.read!==t){if(show&&!off)soon(VOICE_SETTLE);else m.wait=true;}});   /* no voice yet: its list comes late */
   const tap=(e)=>{e.stopPropagation();const b=boxOf(),x=e.detail&&b?wordAt(b,e.clientX,e.clientY,'[data-word],[data-ct="say-ic"]'):null;
     if(x&&x.hasAttribute('data-word')){x.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:e.clientX,clientY:e.clientY}));return;}   /* a chess word keeps its own 44: of the two the nearer one takes the tap */
     clearTimeout(m.t);m.on=false;if(VOX.soon===m)VOX.soon=null;if(VOX.by===m){voxStop();return;}VOX.open=true;m.txt=bubbleWords(b);read(true);};

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -11049,7 +11049,7 @@ function voxSay(by,words){const S=voxApi(),v=voxVoice();if(!S||!v||VOX.dead||!wo
+   const on=(e)=>{if(!mine())return;if(!begun){begun=true;clearTimeout(VOX.w);}clearTimeout(VOX.b);VOX.b=setTimeout(()=>{if(mine()){drop();over();}},e&&e.type==='boundary'?4000:Math.max(6000,words.length*150));};
+   const ask=()=>{drop();const u=new window.SpeechSynthesisUtterance(words);VOX.u=u;/* kept: a browser that lets go of it never says that it is through */u.voice=v;u.lang=v.lang||'en-US';u.rate=VOICE_RATE;u.pitch=1;u.volume=1;
+     u.onstart=on;u.onboundary=on;u.onend=()=>{if(VOX.u===u)over();};u.onerror=(e)=>{if(VOX.u!==u)return;if(e&&e.error==='not-allowed'){VOX.open=false;over();}else if(begun)over();};try{S.speak(u);}catch(e){}};
+-  VOX.by=by;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;drop();VOX.dead=true;over();},VOICE_WAIT-VOICE_AGAIN);},VOICE_AGAIN);
++  VOX.by=by;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;ask();VOX.w=setTimeout(()=>{if(!mine()||begun)return;drop();over();},VOICE_WAIT-VOICE_AGAIN);},VOICE_AGAIN);
+   voxTell();return true;}
+ /* THE FIRST SPEECH HAS TO COME FROM A TAP on an iPhone, and Always speaks without one: so the first tap after the app opens says nothing, with the volume off, and from then on the voice may speak by itself */
+ function voxOpen(){if(VOX.open)return;const S=voxApi();if(!S)return;VOX.open=true;try{const u=new window.SpeechSynthesisUtterance(' '),v=voxVoice();if(v){u.voice=v;u.lang=v.lang;}u.volume=0;VOX.u0=u;S.speak(u);}catch(e){}voxTell();}
