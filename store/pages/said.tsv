@@ -130,6 +130,7 @@ pay-why	99b3d3c313	2026-12-23
 pay-where	2af6ce1e37	2026-12-23
 pay-long	751db0bbe6	2026-12-24
 pay-remove	ae05283ce2	2026-12-23
+pay-support	7093de0402	2026-12-25
 svc-ip	6c91df55d5	2026-12-23
 svc-github	1009fb4733	2026-12-24
 svc-firebase	ecf2ad2947	2026-12-25
@@ -138,7 +139,7 @@ svc-photos	0cacfecaf5	2026-12-23
 svc-stun	21f0eddd81	2026-12-23
 svc-chess	b38891103e	2026-12-23
 svc-youtube	46e0ab7906	2026-12-23
-svc-stripe	7c20658f0d	2026-12-23
+svc-stripe	20e76cbac9	2026-12-25
 svc-gemini	aeb20a4596	2026-12-24
 svc-claude	adf765fd7f	2026-12-24
 svc-protect	2bb44f814a	2026-12-24

@@ -1,0 +1,12 @@
+diff --git a/chess.jsx b/chess.jsx
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -12239,7 +12239,7 @@ function voxMind(){if(VOX.minds||!voiceLive())return;VOX.minds=true;let key=0,ha
+   W.addEventListener('keydown',()=>{key=Date.now();},true);W.addEventListener('touchstart',(e)=>{const t=e.touches&&e.touches[0];if(!t||t.radiusX||t.radiusY)hand=Date.now();},{capture:true,passive:true});
+   W.addEventListener('pointerdown',(e)=>{if(droid&&e.isTrusted&&e.pointerType==='mouse'&&e.width===1&&e.height===1&&e.pressure===0)reader();else if(e.pointerType==='mouse'||e.width||e.height)hand=Date.now();},true);
+   W.addEventListener('click',(e)=>{if(!e.isTrusted||!voiceLive())return;const t=Date.now();if(e.detail===0&&t-key>1500&&t-hand>1500){reader();return;}if(voiceMode()==='always')voxOpen();},true);
+-  D.addEventListener('visibilitychange',()=>{if(D.hidden)voxStop();else if(VOX.dead&&VOX.ok){VOX.dead=false;voxTell();}});W.addEventListener('pagehide',voxStop);if(W.MutationObserver&&D.documentElement)new W.MutationObserver(voxTell).observe(D.documentElement,{attributes:true,attributeFilter:['inert'],subtree:true});
++  D.addEventListener('visibilitychange',()=>{if(D.hidden){}else if(VOX.dead&&VOX.ok){VOX.dead=false;voxTell();}});W.addEventListener('pagehide',voxStop);if(W.MutationObserver&&D.documentElement)new W.MutationObserver(voxTell).observe(D.documentElement,{attributes:true,attributeFilter:['inert'],subtree:true});
+   const S=voxApi(),look=()=>{const had=VOX.voice;VOX.voice=null;voxVoice();if(VOX.voice!==had)voxTell();};if(S){try{S.addEventListener('voiceschanged',look);}catch(e){try{S.onvoiceschanged=look;}catch(x){}}[250,1000,2500,6000].forEach(ms=>setTimeout(()=>{if(!VOX.voice)look();},ms));}}
+ /* a line that plays by itself waits for the voice when Always reads: f runs once nothing is read any more and nothing is about to be. It gives back what stops the waiting */
+ function voxThen(f){let t=0;const go=()=>{if(!voiceLive()||voiceMode()!=='always'||!voxShown()||!VOX.open||VOX.call){f();return;}if(!VOX.by&&!VOX.soon){f();return;}t=setTimeout(go,150);};go();return()=>clearTimeout(t);}

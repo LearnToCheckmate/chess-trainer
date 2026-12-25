@@ -1,0 +1,33 @@
+{
+ "job": "four-carved-sets-in-look-and-feel-2026-12-24",
+ "about": "HM29 (batch 18, B57): four carved sets, his own pictures, are extra choices in Look and feel, each its pieces and its board together. Gate 635. The node part holds the table, the folder sets/, the host's list and the iPhone app to the same 53 pictures and runs the worker. In the browser: the sheet with its new row, The Fort put on, a locked set tried, one half changed; two of the sets on two boards, square by square; the picture of the screen read for a line of the neighbor's color, the sharpness and the edge of every man, down to the small board that shows while a game is analyzed; the files held back, one lost, the connection cut; and the lock against the store, the account and another tab. NOT HERE (they stand in the gate, run by hand and in the suite): every board at five sizes, the marks, the picture that is shared, the speed, and the comparison with the bundle before. NOT TESTED: a real phone, a real account's Pro.",
+ "gate": "gates/regress/635-four-carved-sets.js",
+ "env": {
+  "CT_G635_ONLY": "node,sheet,boards,pixels,late,line,lock",
+  "CT_G635_GEOS": "kunal761,se",
+  "CT_G635_ROUTES": "play,scan",
+  "CT_G635_SETS": "fort,court"
+ },
+ "checks": [
+  "TC-HM29"
+ ],
+ "build": "auto",
+ "situations": [
+  {"name": "the files and the worker", "match": "^node: TC-HM29[ab] "},
+  {"name": "the sheet on his phone", "match": "^kunal761 sheet: TC-HM29[defm] "},
+  {"name": "the sheet on the smallest phone", "match": "^se sheet: TC-HM29[defm] "},
+  {"name": "the boards", "match": "^(kunal761|se): TC-HM29g "},
+  {"name": "the picture of the screen", "match": "^(kunal761|se) (The Fort|Royal Court): TC-HM29[hi] "},
+  {"name": "late and lost", "match": "^kunal761 late: TC-HM29k "},
+  {"name": "no connection", "match": "^kunal761 line: TC-HM29l "},
+  {"name": "the lock", "match": "^kunal761 lock: TC-HM29[mn] "}
+ ],
+ "breaks": [
+  {"name": "a-locked-set-shows", "patch": "breaks/635-a-locked-set-shows.diff", "why": "a set that comes with Pro is drawn for everybody whose store, account or other tab holds it", "mustFailIn": ["the sheet on his phone", "the lock"]},
+  {"name": "the-men-come-before-they-are-there", "patch": "breaks/635-the-men-come-before-they-are-there.diff", "why": "the board takes the set's men before their files are in: empty squares, and men that come one after the other", "mustFailIn": ["late and lost"]},
+  {"name": "a-try-is-kept", "patch": "breaks/635-a-try-is-kept.diff", "why": "a tap on a set without Pro is stored as his choice, so the board he had is gone when he closes the sheet", "mustFailIn": ["the sheet on his phone", "the lock"]},
+  {"name": "the-worker-forgets-the-set", "patch": "breaks/635-the-worker-forgets-the-set.diff", "why": "the worker does not keep the set the page names: after the first visit it is not there without a connection", "mustFailIn": ["the files and the worker"]},
+  {"name": "the-squares-are-one-file-off", "patch": "breaks/635-the-squares-are-one-file-off.diff", "why": "each square shows the part of its neighbor: the corner at the right hand is dark", "mustFailIn": ["the boards"]},
+  {"name": "the-neighbors-color-looks-in", "patch": "breaks/635-the-neighbors-color-looks-in.diff", "why": "each part of the picture is taken a little too large, so a line of the neighbor's color runs along the squares", "mustFailIn": ["the picture of the screen"]}
+ ]
+}

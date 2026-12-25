@@ -67,6 +67,14 @@
     "his phone 375x761",
     "sideways 761x375"
    ]
+  },
+  {
+   "name": "a-half-read-game-has-no-word-on-its-picture",
+   "patch": "breaks/584-a-half-read-game-has-no-word-on-its-picture.diff",
+   "why": "the picture of a review read only part of the way says nothing of it",
+   "mustFailIn": [
+    "his phone 375x761"
+   ]
   }
  ],
  "timeoutSec": 900

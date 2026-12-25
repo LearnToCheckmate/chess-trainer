@@ -37,6 +37,7 @@
 //   p  the made-up extremes of (a), drawn with the browser's own fonts through window.__ctShareDraw
 //   q  at every other size the same picture
 //   r  zero app errors
+//   s  [the second reader's finding 15, 24 Dec 2026] the picture of a review that was read only part of the way says so where the result would stand: 'Not read past move 4'
 // THE INSTRUMENT. A picture cannot be read back as text, so three things are read instead: (1) every call the app makes on a canvas of 1080 by 1350 (fillText with the
 // text's own measured box, drawImage with the picture it drew, fillRect), kept by a wrapper put on the browser's canvas before the app starts; (2) the PNG itself, decoded
 // here, for what was painted where; (3) the screen, by what is on it. The row, the sheet and its buttons are found by their words and roles, never by a hook this change
@@ -304,6 +305,10 @@ L.run(async()=>{
         const s=await scr(),X=await tap(b,/^Share this move$/,'files',{keep:cn+'-'+tag});
         L.say(pasted&&!!s&&!!s.head&&re.test(s.head)&&!!s.why&&!s.pending&&(ply!==21||s.why.length>=100),P+'k PRECONDITION the pasted game is at '+(s&&s.head)+', '+(s&&s.grade)+' ('+what+'), its line '+(s&&s.why?s.why.length:0)+' letters long');
         if(s&&s.head&&SET)movePicture(P+'k ',X,s,{move:s.head,grade:s.grade,name:SET.name,what,why:s.why});}
+      // ── s: a game read only part of the way [the second reader's finding 15, 24 Dec 2026]: its accuracies and counts are of its first moves, and the picture sent out said nothing of it ───────────────────
+      let half=null;try{await RV.importPgn(b,'[White "Sam Rivers"]\n[Black "You"]\n[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxx6 dxc6 5. O-O f6 6. d4 exd4 1-0',90000);half=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-summary"]');return e?(e.innerText||'').replace(/\s+/g,' '):'';});await RV.startReview(b);await b.settle(300);}catch(e){L.note(P+' '+String(e).slice(0,160));}
+      {const X=await tap(b,/^Share the whole review$/,'files',{keep:cn+'-review-half-read'}),T=X.P.T.map(t=>t.t),fb=faults(X.P,X.pic);
+        L.say(/Couldn.t read past move 4\b/.test(half||'')&&T.includes('Not read past move 4')&&!T.some(t=>/^(1-0|White won)/.test(t))&&!fb.length,P+'s the review of a game read to move 3 only: its picture says "'+(T.find(t=>/past move/.test(t))||'NOTHING OF IT')+'" where the result would stand, and gives no result',{texts:T.slice(0,8),faults:fb.slice(0,4)});}
       // ── p: the made-up extremes, with the browser's own fonts ──────────────────────────────────────────────────────────────────────────────────────────────────────────
       const EX=await b.page.evaluate(([why,n40])=>{const S=window.__ctShare,D=window.__ctShareDraw;if(!S||!S.model||typeof D!=='function')return null;const out=[];
         for(const [nm,o] of [['the longest move and grade, 150 letters of why',{moveTxt:'128\u2026 Qa1xb2#',why,cls:{label:'Inaccuracy',c:'#f0cf5e',i:'?!'},names:null}],['the same with names of 40 letters',{moveTxt:'128\u2026 exd8=Q+',why,cls:{label:'Blunder',c:'#ec5c4e',i:'??'},names:{w:n40,b:n40}}]]){

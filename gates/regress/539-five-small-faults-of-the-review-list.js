@@ -28,12 +28,15 @@
 //  A, in a browser: (e) forty new games of his come in and are counted while the list is on the screen: every one has its counts, and no task of the page's main thread takes more than
 //       100 ms of its time while they are (the trace's thread time, which another run on the machine does not lengthen; DENOMINATOR: a 150 ms loop put in on purpose is seen).
 //  B  (f) an account with games held and no whole ask on record is asked for all 200; (g) the next check, minutes later, asks from 36 hours before the newest game held, and the game he
-//       played meanwhile is on the list, every older one still there; (h) an empty answer is a good one: nothing is said and nothing is lost; (i) eight days on all 200 are asked for.
+//       played meanwhile is on the list, every older one still there; (h) an empty answer is a good one: nothing is said and nothing is lost; (i) eight days on all 200 are asked for;
+//     (o) a daily game that began three weeks ago and has just ended is not in the answer to the list's own check, and his tap on the download button asks for all and brings it (the second reader's
+//       finding 6, 24 Dec 2026: his tap asked from the same time on, so it stayed out for a day, and up to a week for his first one).
 //  C  (j) at the end of a long list Load older games fails: the button itself says so, whole, inside itself, 12 points or more; nothing is said at the top of the page and the last card
 //       has not moved; (k) a tap on it tries again, and with the site back the older games come;
 //     (l) with no connection it says so, a second tap says it in other words, and back online its own words are back. l RUNS FIRST, before j: after k every game is in and the app takes the
 //       button away, as it should.
-//  D  (m) a game of the list whose start position cannot be read, and one with no moves: a tap says so over the list, and nothing is written into the Add games box.
+//  D  (m) a game of the list whose start position cannot be read, and one with no moves: a tap says so over the list, and nothing is written into the Add games box;
+//     (p) with a grade filter on, those two are not "still to grade" (finding 13: the line said so for ever, under every grade filter).
 //  E  (n) with three accounts the Add games row's second line is whole at both sizes. (z) No app error.
 // lichess.org and chess.com are stand-ins here. The clock is driven (g539_skew ms are added to Date.now).
 // CT_G539_ONLY=N,A,B,C,D,E runs some blocks (a part is never the whole gate). CT_SRC=<chess.jsx> is the source block N reads, the bundle (CT_APP) every other block's.
@@ -147,8 +150,9 @@ async function blockA(){const q='375x761 '+T;
 
 // ════════ B: Lichess is asked for what is new ════════
 async function blockB(){const q='375x761 '+T;const WHO='liplayer',ID='li:'+WHO;const G=Array.from({length:30},(_,i)=>row('li',WHO,'Foe'+String(i).padStart(2,'0'),NOW-DAY*2-i*5*HOUR));
-  const api=(g)=>({id:'x'+g.date,speed:g.tc,createdAt:g.date-600000,lastMoveAt:g.date,winner:'white',players:{white:{user:{name:g.white}},black:{user:{name:g.black}}},pgn:g.pgn});
-  const site={all:G.slice()};const [b,n]=await start('kunal761','b',phone({[ID]:G}),{li:(h)=>site.all.filter(g=>g.date-600000>=(h.since||0)).sort((x,y)=>y.date-x.date).slice(0,h.max).map(api)});
+  const began=(g)=>g.began||g.date-600000;   // lichess files a game under its start; a daily one can have started weeks before its last move
+  const api=(g)=>({id:'x'+g.date,speed:g.tc,createdAt:began(g),lastMoveAt:g.date,winner:'white',players:{white:{user:{name:g.white}},black:{user:{name:g.black}}},pgn:g.pgn});
+  const site={all:G.slice()};const [b,n]=await start('kunal761','b',phone({[ID]:G}),{li:(h)=>site.all.filter(g=>began(g)>=(h.since||0)).sort((x,y)=>began(y)-began(x)).slice(0,h.max).map(api)});
   try{await list(b);const a0=await asked(b,n,1);
     L.say(a0.length===1&&a0[0].since===0&&a0[0].max===200,q+'f an account with games held and no whole ask on record is asked for its newest '+(a0[0]&&a0[0].max)+' ('+(a0[0]&&a0[0].since?'from a time on':'all of them')+')',a0);
     site.all.push(row('li',WHO,'Newfoe',NOW-30000));await skew(b,6*60000);await visit(b);const a1=await asked(b,n,1);await until(b,async()=>/^Newfoe/.test((await cards(b))[0]||''));const c1=await cards(b);const want=G[0].date-36*HOUR;
@@ -158,6 +162,9 @@ async function blockB(){const q='375x761 '+T;const WHO='liplayer',ID='li:'+WHO;c
     L.say(a2.length===1&&a2[0].since>0&&c2.length===31&&!/no games|has no|error|reach|could/i.test(t2||''),q+'h an empty answer to that is a good one: '+c2.length+' games stand, and the Add games row says "'+t2+'"',{a2,t2});
     await skew(b,8*DAY);await visit(b);const a3=await asked(b,n,1);
     L.say(a3.length===1&&a3[0].since===0&&a3[0].max===200,q+'i eight days later all of them are asked for once more',a3);
+    // the second reader's finding 6, 24 Dec 2026: a daily game that began three weeks ago and has just ended. The list's own check asks from a time on, so it is not in the answer; he taps the download button
+    site.all.push({...row('li',WHO,'Slowfoe',NOW+8*DAY+60000),tc:'correspondence',began:NOW-13*DAY});await skew(b,8*DAY+6*60000);await visit(b);const a4=await asked(b,n,1),c4=await cards(b);await b.tapCt('add-games-fetch',200);const a5=await asked(b,n,1);await until(b,async()=>/^Slowfoe/.test((await cards(b))[0]||''));const c5=await cards(b);
+    L.say(a4.length===1&&a4[0].since>0&&!c4.some(x=>/^Slowfoe/.test(x))&&a5.length===1&&a5[0].since===0&&/^Slowfoe vs liplayer\b/.test(c5[0]||'')&&c5.length===32,q+'o a daily game that began 21 days ago and has just ended is not in the answer to the list\'s own check (asked from a time on); his tap on the download button asks for all ('+(a5[0]?a5[0].since:'nothing asked')+') and it is at the top: "'+c5[0]+'"',{a4,a5,top:c5.slice(0,2)});
   }catch(e){arm(q+'f ',e);}
   errs(b,q);await b.close();}
 
@@ -191,7 +198,7 @@ async function blockC(geo){const q=NAME[geo]+' '+T;const WHO='kunal2023',ID='cc:
 // ════════ D: a game of the list that cannot be opened ════════
 async function blockD(){const q='375x761 '+T;const WHO='kunal2023',ID='cc:'+WHO;
   const bad=row('cc',WHO,'Shuffle960',NOW-DAY*3,'[SetUp "1"]\n[FEN "bnrkrqnb/pppppppp/8/8/8/8/PPPPPPPP/BNRKRQNB w ECec - 0 1"]\n','1. e4 e5 1-0'),none=row('cc',WHO,'Nomoves',NOW-DAY*4,'','1-0');
-  const G=Array.from({length:12},(_,i)=>row('cc',WHO,'Foe'+i,NOW-DAY-i*HOUR)).concat([bad,none]);const [b,n]=await start('kunal761','d',phone({[ID]:G}),{cc:()=>[]});
+  const G=Array.from({length:12},(_,i)=>row('cc',WHO,'Foe'+i,NOW-DAY-i*HOUR)).concat([bad,none]);const [b,n]=await start('kunal761','d',phone({[ID]:G},{ct_gamestats:Object.fromEntries(G.slice(0,12).map(g=>[g.src+':'+g.date+':'+g.white+':'+g.black,STAT]))}),{cc:()=>[]});
   // the note over the list: a small fixed box with the words, found by its place and not by a hook (the page's own words at the top are read apart, from the Add games box)
   const said=()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('body *')].filter(x=>!x.children.length&&/reviewed|to review|\[FEN\]|No moves/.test(x.textContent||'')&&x.getBoundingClientRect().height>0&&x.closest('[style*="position: fixed"],[style*="position:fixed"]')).pop();if(!e)return null;const q=e.getBoundingClientRect();return {t:e.textContent.trim(),top:Math.round(q.top),bot:Math.round(q.bottom),l:Math.round(q.left),r:Math.round(q.right),pt:parseFloat(getComputedStyle(e).fontSize),vh:innerHeight,vw:innerWidth};});
   try{await list(b);await asked(b,n,1);const t0=await box(b);
@@ -199,6 +206,9 @@ async function blockD(){const q='375x761 '+T;const WHO='kunal2023',ID='cc:'+WHO;
       const x=b.page.locator('[data-ct="game-opp"]',{hasText:nm}).first();await x.scrollIntoViewIfNeeded();await b.settle(300);await x.click();await b.settle(700);const s=await said(),t1=await box(b),up=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="game-row"]')].filter(e=>e.getBoundingClientRect().height>0).length);
       L.say(!!s&&want.test(s.t)&&s.top>=0&&s.bot<=s.vh&&s.l>=0&&s.r<=s.vw&&s.pt>=12&&up===14,q+'m a tap on the game against '+nm+' says over the list: "'+(s&&s.t)+'" (the list still up, '+up+' cards)',s);
       L.say(t1===t0,q+'m ... and the Add games box at the top says what it said before ("'+t1+'")',{t0,t1});await b.settle(6400);}
+    const tg=b.page.locator('[data-ct="gf-toggle"]').first();await tg.scrollIntoViewIfNeeded().catch(()=>{});await tg.click();await b.settle(500);await b.page.locator('[data-ct="gf-blun"]').last().click();const line=()=>b.page.evaluate(()=>{const e=[...document.querySelectorAll('div,span')].filter(x=>!x.children.length&&/graded/.test(x.textContent||'')&&/^(Graded|All|The) /.test(x.textContent.trim())&&x.getBoundingClientRect().height>0).pop();return e?e.textContent.trim():null;});
+    await until(b,async()=>!/^Graded/.test(await line()||''),9000);const cv=await line(),pg=await b.page.evaluate(()=>document.body.innerText);
+    L.say(/^All the 12 games this filter is looking at are graded\.$/.test(cv||'')&&!/still to grade/.test(pg),q+'p with "?? blunder" on, twelve games have their counts and the two that cannot be read are not counted as to come: "'+cv+'"',{cv});
   }catch(e){arm(q+'m ',e);}
   errs(b,q);await b.close();}
 

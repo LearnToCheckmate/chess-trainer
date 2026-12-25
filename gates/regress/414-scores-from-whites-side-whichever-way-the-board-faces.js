@@ -211,7 +211,7 @@ L.run(async()=>{
     const wide=(r)=>d.sign>0?r.share>0.5:r.share<0.5;
     L.say(two(r1)&&two(r2)&&two(r3)&&r1.anchor==='right'&&r2.anchor==='left'&&r3.anchor==='right'&&wide(r1)&&wide(r2)&&Math.abs(r1.share-r2.share)<0.02,
       T+'TC-RV47-k the light part is White\'s share and follows the board: on the right with Black at the bottom ('+(r1&&r1.anchor)+', '+(r1&&r1.share)+' of the bar), on the left after Flip ('+(r2&&r2.anchor)+', '+(r2&&r2.share)+'), back on the right ('+(r3&&r3.anchor)+'); '+(d.sign>0?'over':'under')+' half both ways',{r1:r1&&[r1.anchor,r1.share,r1.was],r2:r2&&[r2.anchor,r2.share,r2.was]});
-    L.say(!!r1&&/^Evaluation from White's side: /.test(r1.label)&&r1.label.indexOf(r1.before+' before your move, '+r1.after+' after it')>=0&&!/for you/.test(r1.label),T+'TC-RV47-l its name says whose side the numbers are counted from: "'+(r1&&r1.label)+'"',r1&&r1.label);
+    L.say(!!r1&&/^Evaluation from White's side: /.test(r1.label)&&r1.label.indexOf(E.spoken(r1.before)+' before your move, '+E.spoken(r1.after)+' after it')>=0/* RE-KEYED #557 LS47: 'plus 0.4', 'mate in 3 for Black', as a voice says them */&&!/for you/.test(r1.label),T+'TC-RV47-l its name says whose side the numbers are counted from: "'+(r1&&r1.label)+'"',r1&&r1.label);
     /* RE-KEYED batch 18 BR15 (jobs/a-missed-brilliant-card-says-what-the-sacrifice-wins-2026-12-23), NOT RUN ON A BUNDLE YET: a Brilliant card says no number any more, so the
        sentence cannot disagree with the bar. The line held the sentence to "-9.0"; it now holds that the stored "+9.0 for you" is gone from the card on the screen and from the
        list on the phone, what was given is still said, and the bar reads minus. */

@@ -35,7 +35,7 @@ const PAGES=[
   ['q','Play setup online',b=>P.states['setup-online'](b),/You'll create a game/i,   /* #550 q44: the day limits are in the one Time dropdown; the online note is the online-only text */
   /^▶?\s*(Start game|Continue)/i],
   ['r','Review More sheet',b=>R.states['more-sheet'](b),/Copy this game|Copied/,/^New game$/],
-  ['s','Look and feel',b=>M.states['menu-look'](b),/Board colou?rs/i,/^Style · fonts, icons, finish/],
+  ['s','Look and feel',b=>M.states['menu-look'](b),/Board colou?rs/i,/^Style /],   /* HM29 (batch 18, B57): the two last rows stand side by side, each by its first word or two; it was 'Style · fonts, icons, finish' */
   ['t','Review games list',b=>R.states['list-stored'](b),/Your games/,null],
   ['u','Discover',b=>H.states.discover(b),/What do you want to learn/,/^\W*Read chess notation/],   // batch 18 HM10: the notation tile is the last thing on the page (it was Tactics); LS31: First steps stands beside it in that last row, and it is still the last
   // #550 helper B, Kunal's q44: the computer's opponents and Strength on their own screen, opened by the Computer tile
@@ -83,28 +83,28 @@ L.run(async()=>{
       if(!e)return null;const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,Math.min(vh-1,r.top+r.height/2));
       return {w:(e.innerText||'').trim().slice(0,24).replace(/\n/g,' '),top:+r.top.toFixed(1),bot:+r.bottom.toFixed(1),vh,hit:!!h&&(h===e||e.contains(h))};},last?last.source:null);
     L.say(up&&!!lc&&lc.bot<=lc.vh+0.5&&lc.hit,tag+' its last control is on screen and answers a tap ('+(lc?'"'+lc.w+'" '+lc.top+'..'+lc.bot+' of '+lc.vh+(lc.hit?'':' COVERED'):'not found')+')',lc);
-    // (3) TC-INV-08s Q50 [#550 helper B; Kunal's q50 answer]: at 320x568 ONLY, the twelve swatches and five piece chips lose their names and sit
+    // (3) TC-INV-08s Q50 [#550 helper B; Kunal's q50 answer]: at 320x568 ONLY, the twelve swatches, the four carved sets and the four piece chips lose their names and sit
     //     side by side in rows of six, and the intro line goes; the preview board keeps its size, min(vw-52, 290). At 375x761 every word stays:
-    //     the intro line and all seventeen chip names are painted. Each chip keeps its name as its title either way.
+    //     the intro line and all twenty chip names are painted. Each chip keeps its name as its title either way.
     if(id==='s'){const q=await b.page.evaluate(()=>{const o=document.querySelector('[data-ct="look"]');if(!o)return null;const txt=o.innerText||'';
-        const cols=[...document.querySelectorAll('[data-ct="look-colours"] > button')],pcs=[...document.querySelectorAll('[data-ct="look-pieces"] > button')];
+        const cols=[...document.querySelectorAll('[data-ct="look-colours"] > button')],pcs=[...document.querySelectorAll('[data-ct="look-pieces"] > button')],sts=[...document.querySelectorAll('[data-ct="look-sets"] > button')];   /* LY41, batch 18: Merida left, so four styles; HM29, batch 18 B57: the four carved sets stand in a row of their own */
         const row1=(list)=>{if(!list.length)return 0;const t0=list[0].getBoundingClientRect().top;return list.filter(e=>Math.abs(e.getBoundingClientRect().top-t0)<2).length;};
         const NAMES=[...cols.map(e=>(e.getAttribute('title')||'').trim()).filter(Boolean),'Classic','Chessnut','Spatial','Symbol'];
         const named=(list)=>list.filter(e=>{const t=(e.innerText||'');return NAMES.some(n=>t.includes(n));}).length;   /* a chip's name PAINTED, read by the words (colour titles predate q50; the piece names are the app's five) - not by a hook the q50 build added; Symbol's chip paints a bare ♞ glyph either way */const bd=document.querySelector('[data-ct="look-board"]');
-        return {intro:/Every screen uses what you pick here/.test(txt),cols:cols.length,pcs:pcs.length,colRow:row1(cols),pcRow:row1(pcs),colNamed:named(cols),pcNamed:named(pcs),
-          titled:[...cols,...pcs].filter(e=>(e.getAttribute('title')||'').length>0).length,board:bd?Math.round(bd.getBoundingClientRect().width):null,vw:innerWidth};});
+        return {intro:/Every screen uses what you pick here/.test(txt),cols:cols.length,pcs:pcs.length,colRow:row1(cols),pcRow:row1(pcs),colNamed:named(cols),pcNamed:named(pcs),sets:sts.length,setRow:row1(sts),setNamed:sts.filter(e=>(e.innerText||'').includes((e.getAttribute('title')||'?').trim())).length,
+          titled:[...cols,...pcs,...sts].filter(e=>(e.getAttribute('title')||'').length>0).length,board:bd?Math.round(bd.getBoundingClientRect().width):null,vw:innerWidth};});
       const pbWant=Math.min(b.geo.w-52,290);
-      if(L.geoIs(geo,320,568))L.say(!!q&&!q.intro&&q.cols===12&&q.pcs===5&&q.colRow===6&&q.pcRow===5&&q.colNamed===0&&q.pcNamed===0&&q.titled===17&&Math.abs(q.board-pbWant)<=1,
-        tag+' Q50 the chips are name-less in rows of six (first rows '+(q&&q.colRow)+' and '+(q&&q.pcRow)+', '+(q&&q.colNamed)+'+'+(q&&q.pcNamed)+' painted names, '+(q&&q.titled)+' titles), the intro line is gone ('+(q&&q.intro)+') and the preview board keeps its size ('+(q&&q.board)+' for '+pbWant+')',q);
+      if(L.geoIs(geo,320,568))L.say(!!q&&!q.intro&&q.cols===12&&q.pcs===4&&q.sets===4&&q.colRow===6&&q.pcRow===4&&q.setRow===4&&q.colNamed===0&&q.pcNamed===0&&q.setNamed===0&&q.titled===20&&Math.abs(q.board-pbWant)<=1,
+        tag+' Q50 the chips are name-less, the colors in rows of six, the styles and the carved sets in rows of four (first rows '+(q&&q.colRow)+', '+(q&&q.pcRow)+' and '+(q&&q.setRow)+', '+(q&&q.colNamed)+'+'+(q&&q.pcNamed)+'+'+(q&&q.setNamed)+' painted names, '+(q&&q.titled)+' titles), the intro line is gone ('+(q&&q.intro)+') and the preview board keeps its size ('+(q&&q.board)+' for '+pbWant+')',q);
       // (4) TC-INV-08s Q50 TAP [#550 helper B; checker seat 2's GAP on q50, A11Y-15]: at 320x568 every chip takes a 44 tap that is its own - a
       //     finger anywhere in the 44x44 square on the chip's centre (nine points, 21px out) lands on that chip and not on a neighbour or nothing.
       //     Measured by hit-testing, so it reads the tap area however it is made (the box itself or a ::after). The tip had 42x35 swatches on a
       //     39 row pitch and 42x41 piece chips, none extended.
-      if(L.geoIs(geo,320,568)){const t=await b.page.evaluate(()=>{const ch=[...document.querySelectorAll('[data-ct="look-colours"] > button, [data-ct="look-pieces"] > button')];
+      if(L.geoIs(geo,320,568)){const t=await b.page.evaluate(()=>{const ch=[...document.querySelectorAll('[data-ct="look-sets"] > button, [data-ct="look-colours"] > button, [data-ct="look-pieces"] > button')];
           const bad=[];for(const c of ch){const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
             for(const dx of [-21,0,21])for(const dy of [-21,0,21]){const h=document.elementFromPoint(cx+dx,cy+dy);if(!h||!(h===c||c.contains(h))){bad.push((c.getAttribute('title')||'?')+' '+(dx<0?'L':dx>0?'R':'')+(dy<0?'T':dy>0?'B':'')+(dx||dy?'':'C')+'->'+(h?(h.getAttribute('title')||h.getAttribute('data-ct')||h.tagName):'none'));break;}}}
           const r0=ch[0]?ch[0].getBoundingClientRect():null;return {n:ch.length,bad,chip:r0?Math.round(r0.width)+'x'+Math.round(r0.height):null};});
-        L.say(t.n===17&&t.bad.length===0,tag+' Q50 TAP every one of the 17 chips takes a 44 tap of its own ('+t.n+' chips, a swatch '+t.chip+'; '+(t.bad.length?t.bad.length+' miss: '+t.bad.slice(0,4).join(', '):'no miss')+')',t);
+        L.say(t.n===20&&t.bad.length===0,tag+' Q50 TAP every one of the 20 chips takes a 44 tap of its own ('+t.n+' chips, a swatch '+t.chip+'; '+(t.bad.length?t.bad.length+' miss: '+t.bad.slice(0,4).join(', '):'no miss')+')',t);
         // (5) TC-INV-08s Q50 CLOSE TAP [#550 helper test-system A; checker seat 2 on q50, A11Y-15]: the sheet's close button takes the whole 44x44
         //     square on its centre, the same nine points 21px out. Found by what it is (the Close label in the Look sheet), and the square is drawn
         //     from the centre, not from the box's own rect. On 68451db the box was 44x44 at 258,4 and only its top 36px answered: y 44..48 hit the
@@ -116,8 +116,8 @@ L.run(async()=>{
           for(const dx of [-21,0,21])for(const dy of [-21,0,21]){const h=document.elementFromPoint(cx+dx,cy+dy);if(h&&h===ov){backdrop.push((dx<0?'L':dx>0?'R':'')+(dy<0?'T':dy>0?'B':'')+(dx||dy?'':'C'));continue;}if(!h||!(h===c||c.contains(h)))bad.push((dx<0?'L':dx>0?'R':'')+(dy<0?'T':dy>0?'B':'')+(dx||dy?'':'C')+'->'+(h?(h.getAttribute('aria-label')||h.getAttribute('data-ct')||h.tagName):'none'));}
           return {found:true,text:(c.innerText||'').trim(),box:Math.round(r.width)+'x'+Math.round(r.height)+' at '+Math.round(r.left)+','+Math.round(r.top),square:(cx-22).toFixed(1)+'..'+(cx+22).toFixed(1)+' x '+(cy-22).toFixed(1)+'..'+(cy+22).toFixed(1),bad,backdrop,card:(()=>{const k=c.closest('.scroll');return k?{box:Math.round(k.getBoundingClientRect().height),content:k.scrollHeight,client:k.clientHeight}:null;})()};});
         L.say(x.found&&x.bad.length===0,tag+' Q50 CLOSE TAP the close button takes the whole 44x44 square on its centre ('+(x.found?'"'+x.text+'" box '+x.box+', square '+x.square+'; '+(x.bad.length?x.bad.length+' miss: '+x.bad.join(', '):'no miss')+(x.backdrop.length?', '+x.backdrop.join(' ')+' on the backdrop, which closes the sheet':''):'not found')+')',x);}
-      else L.say(!!q&&q.intro&&q.cols===12&&q.pcs===5&&q.colNamed===12&&q.pcNamed===5&&Math.abs(q.board-pbWant)<=1,
-        tag+' Q50 every word stays on a taller phone: the intro line ('+(q&&q.intro)+') and all '+(q?q.colNamed+q.pcNamed:0)+' of 17 chip names are painted, and the preview board is '+(q&&q.board)+' for '+pbWant,q);}
+      else L.say(!!q&&q.intro&&q.cols===12&&q.pcs===4&&q.sets===4&&q.colNamed===12&&q.pcNamed===4&&q.setNamed===4&&Math.abs(q.board-pbWant)<=1,
+        tag+' Q50 every word stays on a taller phone: the intro line ('+(q&&q.intro)+') and all '+(q?q.colNamed+q.pcNamed+q.setNamed:0)+' of 20 chip names are painted, and the preview board is '+(q&&q.board)+' for '+pbWant,q);}
     L.say(b.errs.length===0,tag+' zero app errors',b.errs.slice(0,3));await b.close();}
   for(const [nm,go,code] of [['Game Review summary',b=>R.states.summary(b),'AUD-R07'],['Puzzles roadmap',b=>Z.states.roadmap(b),'AUD-L16']]){
     const b=await L.launch({geo:'kunal761',dev:false,name:'fit159-m',store:{ct_pool:'3'}});await b.open();try{await go(b);await b.settle(1200);}catch(e){}

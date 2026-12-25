@@ -1,0 +1,9 @@
+diff --git a/chess.jsx b/chess.jsx
+index c8ecfabf..b96a1a61 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -13949,3 +13949,3 @@ function AppMain(){
+   useEffect(()=>{if(csIn&&!GAL.on)try{navigator.serviceWorker.ready.then(r=>{if(r.active)r.active.postMessage({kind:'keep',sets:csNow});}).catch(()=>{});}catch(e){}},[csIn,csNow.join(' ')]);   // the worker keeps them, for a start without a line (sw.js)
+-  const fallback=_imgFail||pcEff==='symbol';{const _np=csetOf(pcEff)&&csIn?csetMen(pcEff):drawnMen(pcEff);if(_np!==_ACTIVE_PIECES){_ACTIVE_PIECES=_np;_PIECE_EPOCH++;}_ACTIVE_BOARD=TH.set&&csIn?csetFile(TH.set,'board'):null;}
++  const fallback=_imgFail||pcEff==='symbol';{const _np=csetOf(pcEff)?csetMen(pcEff):drawnMen(pcEff);if(_np!==_ACTIVE_PIECES){_ACTIVE_PIECES=_np;_PIECE_EPOCH++;}_ACTIVE_BOARD=TH.set&&csIn?csetFile(TH.set,'board'):null;}
+   const onPieceFail=useCallback(()=>setImgFail(true),[]);

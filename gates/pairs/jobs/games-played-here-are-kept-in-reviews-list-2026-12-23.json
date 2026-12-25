@@ -68,6 +68,14 @@
    "mustFailIn": [
     "the app's own functions, in node"
    ]
+  },
+  {
+   "name": "one-device-counts-white-alone",
+   "patch": "breaks/561-one-device-counts-white-alone.diff",
+   "why": "the card of a game on one device counts White's moves alone",
+   "mustFailIn": [
+    "a game on one device (kunal761)"
+   ]
   }
  ],
  "timeoutSec": 1500

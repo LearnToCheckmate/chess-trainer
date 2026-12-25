@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 275b3c6..eced7ba 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -19656,7 +19656,7 @@ function AppMain(){
+     _E('');_L(true);if(!quiet){setCcAuto(!!(opt&&opt.auto));setCcNote(null);}
+     acctFreshMark(acctId('li',u),false);let ok=false;
+     try{
+-      await acctReady();const _id=acctId('li',u),_since=(opt&&(opt.auto||(quiet&&!opt.asked)))?liSince((acctGamesRef.current||{})[_id],(acctCapRef.current||{})[_id],acctFreshLoad()[_id],Date.now()):0;   /* RV75: a check that runs by itself. One he taps for himself (the download button, with a name in the box or, for every listed account, without one: asked; Enter; Try again) asks for all: a daily game that began weeks ago and has just ended was not in the answer, however often he tapped */
++      await acctReady();const _id=acctId('li',u),_since=liSince((acctGamesRef.current||{})[_id],(acctCapRef.current||{})[_id],acctFreshLoad()[_id],Date.now());   /* RV75: a check that runs by itself. One he taps for himself (the download button, with a name in the box or, for every listed account, without one: asked; Enter; Try again) asks for all: a daily game that began weeks ago and has just ended was not in the answer, however often he tapped */
+       _P(_since?'Asking Lichess for the new games of '+u+'…':'Downloading up to '+ACCT_GMAX+' games from Lichess…');
+       const r=await netFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${ACCT_GMAX}${_since?'&since='+_since:''}&pgnInJson=true&clocks=true&evals=false&sort=dateDesc`,{headers:{Accept:'application/x-ndjson'}});
+       if(!r.ok)throw new Error(r.status===404?'username not found':'server '+r.status);

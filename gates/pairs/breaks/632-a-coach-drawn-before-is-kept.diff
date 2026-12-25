@@ -1,8 +1,8 @@
 diff --git a/chess.jsx b/chess.jsx
-index d13629cd..1eabd15e 100644
+index 045820c8..de784dfd 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -13852,3 +13852,3 @@ function AppMain(){
+@@ -14138,3 +14138,3 @@ function AppMain(){
    const pinLevel=(g)=>{const r=lvlRef.current;r.g=g||r.g||{...r.my};setGameLvl(r.g);};   // the game that starts now has its own: g, or what is on the screen, or what he set
 -  const [coachStyle,setCoachStyle]=useState(()=>{try{return coachOf(localStorage.getItem('ct_coachstyle'));}catch{return 'elephant';}});   // which of COACHES he is
 +  const [coachStyle,setCoachStyle]=useState(()=>{try{return localStorage.getItem('ct_coachstyle')||'elephant';}catch{return 'elephant';}});   // which of COACHES he is

@@ -6,6 +6,7 @@
 // NOT HERE, and why: the boxes that open by themselves and are no step (a lesson's first card once it is read, an achievement, the finished game's card), the sheets that need a second
 // phone or a running server review (gates 357 and 441 have them), and the two no tap opens any more (the lesson note's sheet, the board colors).
 // Report a problem (HM26, batch 18) has no door on a player's Home or menu until the function that takes the notes says that sending is on; ct_fblive '1' says it in a gate.
+// Support the app (AC25, batch 18) has no door until its four payment links are in app-settings.json; gate 638 builds an app that has them and presses Back over its sheet.
 //   const BK=require('../drive/back');for(const set of BK.SETS){const b=await BK.start(set,'name');for(const x of set.steps){const r=await BK.walk(b,x);}await b.close();}
 //   r = {up: what is in front once it is open, chain: what is in front after each press, the last 'out of the app'}
 const L=require('../lib');const fs=require('fs');

@@ -31,6 +31,7 @@ jobs:
             /ios/
             /flags/
             /icons/
+            /sets/
             /store/icon.js
             /store/icon-source.png
             /gates/app-settings.js

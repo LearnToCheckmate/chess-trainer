@@ -9,7 +9,7 @@
 //   larger system text.
 // THE ENGINE BRANCH: every launch passes ct_pool '3'. The reviews are recorded; the play-out's words, the engine's line and the best three moves are the app's live engine's, waited for:
 // what they say is not asserted, only where they stand.
-// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..i. US-R311.
+// gates/regress/501-why-opens-in-the-white-bubble.js - RV64. TC-RV64a..l. US-R311.
 //
 // WHY [batch 18, jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23; Kunal's answer A, 'white bubble', on question 274, Wed 23 Dec 2026, from the app audit's A3-12]: Review
 // spoke in two boxes. The best moves' lines (RV39) and sideways Review (RV42) use a white bubble whose tail points at the move; upright, 'why' opened a dark sheet with no tail, two pills in
@@ -23,6 +23,10 @@
 //   g  one white bubble at a time: 'why' with a best move's line open closes that line
 //   h  where there is room (375x667, 360x640, the Home Screen app) both buttons are in view with the first three lines, nothing scrolled
 //   i  sideways the sentence is in its own bubble as before, and this one is not on the screen
+//   j  [the second reader's finding 3, 24 Dec 2026] with it up, the menu, then Look and feel, then Style: it is on none of them, and it is back when they are closed. It lay over Look and feel's
+//      piece sets, none of which took a tap at its middle (375x761 and 320x568)
+//   l  [B46, 25 Dec 2026] he steps with it up and then closes it: the three best moves under the board take their taps. At 320x568 the graph stayed drawn over them until his next step
+//   k  [finding 9] a question half typed in Ask why: the arrow keys are the box's, and the game stands on the move the question is about (375x761)
 // THE INSTRUMENT finds the box by the hooks the sheet had (rev-grade-sheet, rev-why-txt, rev-ask-open), the tail by the pixels under the board's edge and the grounds by computed style, never
 // by a hook the change added (#432). RV61's own lines on the same box are gate 477's.
 // CONTROL-RECORD: 7c7b51e7 2026-12-24 total=54 red=21 scope=trial:f0d5bbe89fd1 how=#557 QA49 (batch 18, B17): [control-records] gates/pairs/jobs/upright-reviews-why-opens-in-the-white-bubble-2026-12-23.json, break the-bubble-stands-over-the-board: the bubble's top is 30 points higher, over the board's bottom rank, and its tail points at nothing - red: TC-RV64b, TC-RV64d, TC-RV64f, TC-RV64a; the real code (bundle 91c70d4d9986) 54 of 54 in the same run
@@ -87,8 +91,10 @@ L.run(async()=>{
     L.say(moved&&!!m3.b&&!!m3.b.play&&/\S+ \S+/.test(m3.b.play)&&inFile(m3,t3),P+'TC-RV64d a tap on it plays the line on the board, its words come up in the bubble ("'+(m3.b&&m3.b.play)+'"), and the tail still points at the '+fl(m3)+' file',{moved,play:m3.b&&m3.b.play,runs:t3});
     await click('rev-engline',600);const m4=await rd();await st('21...Rd8 the engine line explained',m4);
     L.say(!!m4.mean&&m4.mean.inBox&&m4.mean.ground>=0.7&&m4.mean.seen,P+'TC-RV64e a tap on the engine\'s line says inside the bubble what it means ("'+(m4.mean&&m4.mean.s)+'")',m4.mean);
-    await b.page.evaluate(()=>{const C=window.CTCloud;if(C&&C._emit)C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});});await b.settle(250);   // batch 18 SC7: its sheet opens for somebody signed in (signed out the tap is the sign-in pop-up, gate 571)
-    await click('rev-ask-open',600);const m5=await rd();await b.page.click('[data-ct="ask-close"]').catch(()=>{});await b.settle(400);const m6=await rd();
+    await b.page.evaluate(()=>{const C=window.CTCloud;if(C&&C._emit){C._load=async()=>({ask18:true});C._emit({uid:'gate-uid',name:'Gate',email:'gate@example.test',photo:null});}});await b.settle(500);   // batch 18 SC7: its sheet opens for somebody signed in whose account has the yes (signed out the tap is the sign-in pop-up, without the yes the window "I am 18 or older": gate 571). B46: the account answered with nothing here, so that window came
+    await click('rev-ask-open',600);const m5=await rd();if(cn==='kunal761'){const T0=b.page.locator('textarea:visible,input[type="text"]:visible').last(),box=await T0.count();if(box){await T0.click();await T0.type('Why',{delay:20});for(const k of ['ArrowLeft','ArrowLeft','ArrowRight'])await b.page.keyboard.press(k);await b.settle(300);}const k1=await rd(),v=box?await T0.inputValue().catch(()=>null):null;
+      L.say(v==='Why'&&m5.ply===42&&k1.ply===42,P+'TC-RV64k "'+v+'" typed in Ask why, then the arrow keys: the game stands at half move '+k1.ply+' (it was at '+m5.ply+')',{box,v});if(box)await T0.fill('');}
+    await b.page.click('[data-ct="ask-close"]').catch(()=>{});await b.settle(400);const m6=await rd();
     L.say(m5.ask&&!m6.ask&&!!m6.b,P+'TC-RV64d Ask why opens its sheet from inside the bubble, and the bubble is there when it closes',{open:m5.ask,closed:!m6.ask,b:!!m6.b});
     await click('rev-grade-close',400);const m7=await rd();await RV.gradeSheet(b,true);const m8=await rd();states.push(['closed',m7]);L.say(!m7.b&&!!m8.b&&!m8.mean,P+'TC-RV64f the cross closes it and why opens it again, what had been opened in it closed',{closed:!m7.b,open:!!m8.b,mean:m8.mean});
     // ── 11.Qb3: the longest sentence, more, its best move ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -107,6 +113,13 @@ L.run(async()=>{
     let turned=null;try{if(await b.page.locator('[data-ct="rev-flip"]').first().isVisible().catch(()=>false))await b.tapCt('rev-flip',500);else{await b.tapCt('rev-more',400);await b.tapText(/^Flip board$/);}await b.settle(600);turned=await rd();}catch(e){L.note(P+String(e).slice(0,140));}
     const u5=turned?await tail(turned):[];if(turned)await st('22.f3 turned',turned);L.say(!!turned&&turned.flip===true&&n1.flip===false&&inFile(turned,u5),P+'TC-RV64f with the board turned the tail is in the '+(turned&&fl(turned))+' file where it stands now ('+JSON.stringify(u5)+')',{flip:turned&&turned.flip,runs:u5});
     // ── one bubble at a time (where the why chip is over the board) ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+    if(cn==='kunal761'||cn==='se'||cn==='w375h667'){await RV.gradeSheet(b,true);await b.page.locator('[aria-label="Previous move"]').first().click();await b.settle(500);await RV.gradeSheet(b,false);await b.page.waitForFunction(()=>document.querySelectorAll('[data-ct="rev-line-card"][role="button"]').length>=2,null,{timeout:15000}).catch(()=>{});await b.settle(500);
+      const l=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="rev-line-card"]')].filter(e=>e.getBoundingClientRect().width>1).map(e=>{const q=e.getBoundingClientRect(),h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2),o=h&&h.closest('[data-ct]');return h&&(h===e||e.contains(h))?'':(o?o.getAttribute('data-ct'):h?h.tagName:'nothing');}));await st('stepped with it up, then closed',await rd());
+      L.say(l.length>=2&&l.every(x=>!x),P+'TC-RV64l he steps with it up, then closes it: '+(l.every(x=>!x)?'the '+l.length+' best moves under the board take their taps':'over the best moves lies '+l.filter(Boolean).join(', ')),l);}
+    if(cn==='kunal761'||cn==='se'){await RV.gradeSheet(b,true);const j0=!!(await rd()).b,on=[];let j1=null;try{
+        for(const [nm,go] of [['the menu',()=>b.tapCt('rev-menu',450)],['Look and feel',()=>b.tapCt('menu-look',500)],['Style',()=>b.tapText(/^Style \u00b7 fonts/,{wait:500})]]){await go();const m=await rd();on.push([nm,!!m.b]);if(nm!=='Style')await st('under '+nm,m);}
+        await b.page.evaluate(()=>{const e=[...document.querySelectorAll('button[aria-label="Close"]')].filter(x=>x.getBoundingClientRect().width>1).pop();if(e)e.click();});await b.settle(500);j1=await rd();}catch(e){L.note(P+'the sheets: '+String(e&&e.message||e).slice(0,160));}
+      L.say(j0&&on.length===3&&on.every(x=>!x[1])&&!!j1&&!!j1.b,P+'TC-RV64j with it up, '+on.map(x=>x[0]+' opens '+(x[1]?'UNDER IT':'clear of it')).join(', ')+'; closed again, it is '+(j1&&j1.b?'back':'NOT back'),{j0,on});}
     if(cn==='kunal761'){await RV.gradeSheet(b,false);let p1=null;try{await b.page.waitForFunction(()=>{const e=[...document.querySelectorAll('[data-ct="rev-lines"]')].find(x=>x.getBoundingClientRect().height>0);return e&&e.getAttribute('data-state')==='ready';},null,{timeout:60000});await b.page.locator('[data-ct="rev-line-card"]').first().click();await b.settle(600);p1=await rd();
         // the line's bubble stands over the pill, how much of it depends on its words: a tap where the pill shows, and its own click where none of it does
         const at=await b.page.evaluate(()=>{const e=document.querySelector('[data-ct="rev-why-chip"]');if(!e)return null;const q=e.getBoundingClientRect();for(let y=q.top+3;y<q.bottom;y+=5)for(let x=q.left+4;x<q.right;x+=8){const h=document.elementFromPoint(x,y);if(h&&(h===e||e.contains(h)))return {x,y};}e.click();return {covered:true};});

@@ -143,6 +143,14 @@
    "mustFailIn": [
     "node"
    ]
+  },
+  {
+   "name": "a-word-of-the-rules-language-is-a-name",
+   "patch": "breaks/622-a-word-of-the-rules-language-is-a-name.diff",
+   "why": "firestore.rules: a value has the name is, an operator of the rules language, as it was: Google's own parser stops at that line, and the whole file cannot be published",
+   "mustFailIn": [
+    "node"
+   ]
   }
  ],
  "timeoutSec": 300

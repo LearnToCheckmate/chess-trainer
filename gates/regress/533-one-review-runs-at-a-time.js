@@ -20,6 +20,8 @@
 //    TC-RV72d back at the list the first game's card says the same number, 'Reviewed K of 60 moves', and Continue.
 //    TC-RV72e a tap on it goes on: the line starts at K or later and never goes back, no kept position is searched again, and every one left is.
 //    TC-RV72f 'Your review is ready' comes for the first game, on another screen, and names it.
+//    TC-RV72v [the second reader's finding 4, 24 Dec 2026] a review left open by the summary's own button, then a short game's review started at its end and stopped: his
+//             games list is there. It was the summary of the game left open.
 //    TC-RV72g its numbers are those of one review: every position has the engine's own score, nothing is left half done, and its card has its counts and no more says Reviewed K.
 //  played  The review that is ended is the played game's own: it is in no list.
 //    TC-RV72h stopped by him it is in Your games, 'Played here', with how far its review came; ended by the next review too; a tap finishes it from there.
@@ -55,6 +57,7 @@
 // Geometries: kunal761 (his phone) runs all of it, se (320x568) two, kept, deeper and card, w812h375r (his phone sideways, its real insets) and w1280h800 card. CT_G533_GEOS and CT_G533_ONLY=two,played,
 // kept,deeper,live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
 // CONTROLS: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json.
+// CONTROL-RECORD: 73e3fc34 2026-12-25 total=13 red=1 scope=env:CT_G533_GEOS=kunal761,CT_G533_ONLY=two,trial:35c34cff2265 how=#557 RV72 (batch 18, B46): break 533-stop-leads-to-the-review-left-open, in one bundle with B46's others: TC-RV72v red, after Stop review the summary of the other game is up
 const fs=require('fs');const L=require('../lib');const RV=require('../drive/review'),P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
 const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,kept,deeper,live,card,sheet').split(',');
 const SHOT=process.env.CT_G533_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});
@@ -155,6 +158,14 @@ async function two(geo){const T=geo+' ';const b=await launch(geo,'two',STORE,fis
     const E1=e.whole[A.key]||[],bad=A.F.filter((f,i)=>E1[i]!==val(f)).length;await b.page.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(q=>/^Open the review$/.test((q.innerText||'').trim()));if(x)x.click();});await until(b,s=>s.sum&&s.plies===A.n,8000);const l3=await toList(b),r3=row(l3,/Otherguy/);await shot(b,geo+'-list-after');
     L.say(E1.length===A.F.length&&bad===0&&!l3.part[A.key]&&!!r3&&!r3.note&&r3.real,T+'TC-RV72g its numbers are one review\'s: '+E1.length+' scores, '+bad+' not the engine\'s; '+(l3.part[A.key]?'something is left half done':'nothing is left half done')+'; its card has '+(r3&&r3.real?'its counts':'no counts')+' and says '+said(r3),{counts:r3&&r3.counts});});
   errs(b,T,'two');await b.close();}
+
+// ── left: a review left open under a game, and the game's own review stopped
+async function left(geo){const T=geo+' ';const b=await launch(geo,'left',STORE,fishCfg(15));await b.open();
+  await guard(T,'left',async()=>{await b.tile('Review');await tapRow(b,/Otherguy/);const o=await until(b,s=>s.sum&&s.plies===A.n,60000);
+    const how=await b.page.evaluate(()=>{const c=[...document.querySelectorAll('[data-ct="sum-chip"]')].find(x=>x.getBoundingClientRect().width>1&&/Sharpen/.test(x.textContent||''));if(c)c.click();return c?(c.innerText||'').replace(/\s+/g,' ').trim():'';});if(!how)throw new Error('the summary has no way to Puzzles');await b.settle(500);await b.tab('Home');await b.settle(300);   // by the tab bar: a reload would close the review that is left open
+    await P.states['pp-scholar-mate'](b);await setFish(b,500);await b.tapCt('play-review',0);const w=await until(b,s=>!!s.line&&!s.sum,6000);await stopIt(b);const l=await until(b,s=>s.rows.length>0,5000);await shot(b,geo+'-left-stopped');
+    L.say(o.ok&&w.ok&&l.ok&&!l.sum&&!l.mv,T+'TC-RV72v a review left open ("'+how+'"), a short game\'s review started and stopped: '+(l.ok?'his games list, '+l.rows.length+' cards':l.sum?'THE SUMMARY OF THE OTHER GAME ('+l.plies+' half-moves)':'neither the list nor a review'),{sum:l.sum,plies:l.plies});});
+  errs(b,T,'left');await b.close();}
 
 // ── played: the review that is ended is a played game's own
 async function played(geo){const T=geo+' ';const slow={[B.F[5]]:600000};const b=await launch(geo,'played',STORE,fishCfg(70,slow));await b.open();const HERE=/Played here/;
@@ -269,7 +280,7 @@ async function sheet(geo){const T=geo+' ';const b=await launch(geo,'sheet',Objec
 L.run(async()=>{
   for(const geo of GEOS){const all=geo==='kunal761';
     if(ONLY.includes('card'))await card(geo);
-    if(ONLY.includes('two')&&(all||geo==='se'))await two(geo);
+    if(ONLY.includes('two')&&(all||geo==='se')){await two(geo);await left(geo);}
     if(ONLY.includes('played')&&all)await played(geo);
     if(ONLY.includes('kept')&&(all||geo==='se'))await keptOver(geo);
     if(ONLY.includes('deeper')&&(all||geo==='se'))await keptDeeper(geo);

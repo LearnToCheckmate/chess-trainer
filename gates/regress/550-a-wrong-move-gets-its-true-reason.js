@@ -142,6 +142,8 @@ L.run(async()=>{
   const by={};for(const x of rows){const k=x.how+(x.kind?' '+x.kind:'');by[k]=(by[k]||0)+1;}
   L.say(!!N&&missing===0&&(PART||rows.length>=2000),'TC-PZ22a DENOMINATOR the record holds every puzzle of the pack: '+(PZ.length-missing)+' of '+PZ.length+', '+rows.length+' natural wrong moves read in '+Math.round((Date.now()-t0)/1000)+' s',{by,missing});
   L.say(PART||['named','scored','loss','trade','given-up','mate','reply','let-go','winning','taking','trading','misses'].every(k=>met[k]>0),'TC-PZ22a DENOMINATOR lines of every kind are among them',met);
+  // l, the part Node can read: the two lines of the pack that took three rows of the bubble on his phone (the screen arm measures every line)
+  {const Q=rows.filter(x=>/ your queen\b/.test(x.say)),wide=Q.filter(x=>/, and then /.test(x.say)&&x.say.length>73).map(x=>x.say);L.say(wide.length===0&&(PART||Q.length>=20),'TC-PZ22l no line that takes his queen is over 73 letters with ", and then you are losing" behind it ('+Q.length+' take her, '+wide.length+' too long)',wide.slice(0,6));}
   const claim=(id,words,cnt,...ks)=>{const b=is(...ks);L.say(b.length===0&&(PART||cnt>0),id+' '+words+' ('+cnt+' read, '+b.length+' wrong)',b.slice(0,8));};
   claim('TC-PZ22b','no even trade is called a loss, and what comes back for a piece given up is named',n('loss','given-up'),'loss','trade-called-a-loss','what-came-back','given-up');
   claim('TC-PZ22c','what is said to be only a trade is even, those two pieces, and nothing more is taken back there',n('trade'),'trade');

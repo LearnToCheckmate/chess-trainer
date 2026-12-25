@@ -1,0 +1,13 @@
+diff --git a/chess.jsx b/chess.jsx
+index 275b3c6..28d2185 100644
+--- a/chess.jsx
++++ b/chess.jsx
+@@ -2318,7 +2318,7 @@ const loadSteps=function*(sans,start){   // start: a set-up position (pgnStart's
+     if(!found)found=matchSanLenient(game,sans[i]); // tolerant fallback before giving up
+     const typed=sans.raw&&sans.raw[i];
+     if(!found){const d=sans.doubt;return (d&&d.i<=i&&i-d.i<=(d.near||PGN_DOUBT))?short(d.i,d):short(i,{why:'move',txt:typed||sans[i]});}
+-    const san=name||toSAN(game,found,applyMove(game.board,found));
++    const san=typed==null?sans[i]:toSAN(game,found,applyMove(game.board,found));
+     game=makeMove(game,found);positions.push(game);plies.push({san,move:found});yield;
+   }
+   return sans.stop?short(sans.length,sans.stop):{ok:true,positions,plies};

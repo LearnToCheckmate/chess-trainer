@@ -1,9 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
-index ddd7227..a029a90 100644
+index 2cd1c09..4d2fa01 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -22124,3 +22124,3 @@ function AppMain(){
-         </div>
--        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') */&&!menuOpen&&!acctOpen&&!signAsk /* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
-+        {_q19&&revGradeOpen&&!revLineSel&&curAnno&&!revMore /* the More sheet opens over it, never under it (gate 26 rev-more-sheet: the grade sheet sat over 'Menu and settings') *//* SC7: nor the menu, the Account sheet and the sign-in pop-up Ask why opens: all three stand lower (1000, 1100) than the bubble (9990) */&&_whyBub()}
-         {askOpen&&askOn&&inReview&&(()=>{const _k=askGameKey(review);const _qa=(_k&&askLog[_k]&&askLog[_k].qa)||[];const _mv=_mvTxt||'';
+@@ -27578,3 +27578,3 @@ function AppMain(){
+         const _revTall=revStream&&revFit.head;   /* #555 B2 one board height: the tall phones (700 and over), where the board reaches 226 */
+-        const _revCov=menuOpen||acctOpen||signAsk||lookOpen||skinOpen||themeOpen||fbOpen||friendsOpen||achvOpen||nearbyOpen||tourOpen||alertsOpen||!!stratOver||!!pnAt||rivalUp||gmapUp;   /* what can be up over Review and stands lower than the why bubble (see there) */
++        const _revCov=lookOpen||skinOpen||themeOpen||fbOpen||friendsOpen||achvOpen||nearbyOpen||tourOpen||alertsOpen||!!stratOver||!!pnAt||rivalUp||gmapUp;   /* what can be up over Review and stands lower than the why bubble (see there) */
+         const _q19=revStream&&!wide&&!anaMode;const _q19Side=vp.w<360||vp.h<700||padUp||graphSize==='full';   /* #555 B2 (jobs/on-full-the-three-line-cards-share-one-row-so-the-graph-gets-58-points-2026-12-04, his q24 A): on the graph's FULL setting the three cards share one 44 row at every height (each a 44 tap, all three in view, and under a short fit the graph under them gets the rest); Half and Off keep the rule below, unchanged */   /* #554 card 100: side by side in one 44 row under 360 wide (the lead's call) AND under 700 tall - at 375x679 the stacked 85 took Review's settled board from 341 to 333 (gate 15 DSK shrink floor); on his phone (375x761) they stack */

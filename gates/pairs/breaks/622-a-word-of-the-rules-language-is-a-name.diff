@@ -1,0 +1,19 @@
+diff --git a/firestore.rules b/firestore.rules
+index 7b63853..bdf1ea6 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -184,11 +184,11 @@ service cloud.firestore {
+       function resultStands() {
+         let was = resource.data.get('result', null);
+-        let next = request.resource.data.get('result', null);   // (its name was a word of this language, which a compiler may refuse, and the whole file with it: gate 622 TC-PL18aj asks every name)
++        let is = request.resource.data.get('result', null);   // (its name was a word of this language, which a compiler may refuse, and the whole file with it: gate 622 TC-PL18aj asks every name)
+         let n = resource.data.get('moves', []).size();
+         let m = request.resource.data.get('moves', []).size();
+         return was != null
+-          ? (next == was && !('moves' in changed()) && !('endBy' in changed())) || (next == null && m == 0 && request.resource.data.status == 'active')
++          ? (is == was && !('moves' in changed()) && !('endBy' in changed())) || (is == null && m == 0 && request.resource.data.status == 'active')
+           : (!('moves' in changed()) || m == n + 1)
+-            && (next == null || request.resource.data.get('endBy', '') != 'time' || next == '1/2-1/2' || next == (n % 2 == 0 ? '0-1' : '1-0'));
++            && (is == null || request.resource.data.get('endBy', '') != 'time' || is == '1/2-1/2' || is == (n % 2 == 0 ? '0-1' : '1-0'));
+       }
+       // ON8: WHAT A BLOCK STOPS IN A GAME THE TWO ARE IN ALREADY: a message, an offer of another game, starting one again, and a new name or picture in a

@@ -28,6 +28,7 @@ ul{padding-left:1.2em;margin:.5em 0}li{margin:.35em 0}
 nav.legal{display:flex;gap:0 14px;flex-wrap:wrap;margin-top:36px;padding-top:8px;border-top:1px solid var(--bd);font-size:14px}
 nav.legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}/* LY31: 44 to a finger, the rows touching */
 footer{color:var(--mut);font-size:13px;margin-top:26px}
+p:empty{display:none}/* AC25 */
 </style>
 </head>
 <body>
@@ -265,6 +266,10 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <p data-s="pay-remove"><b>To remove it:</b> Write to us, and we remove our copy.</p>
 </div>
 
+<!-- batch 18 AC25 (his question 342): the next line and the words about Stripe in the list below change with the four payment links of Support the app in app-settings.json. Their words stand in
+     gates/app-settings.js (supportPay, stripeWhen); without the links the line is empty and takes no room. -->
+<p data-s="pay-support" data-app="supportPay" data-app-else=""></p>
+
 <h2>Services your device talks to</h2>
 <p data-s="svc-ip">Each of these sees your internet (IP) address, as every website does.</p>
 <ul>
@@ -275,7 +280,7 @@ footer{color:var(--mut);font-size:13px;margin-top:26px}
 <li data-s="svc-stun" data-host="stun.l.google.com stun1.l.google.com"><strong>Google's STUN servers</strong>: only for a video call.</li>
 <li data-s="svc-chess" data-host="api.chess.com lichess.org"><strong>Chess.com and Lichess</strong>: the usernames you link or follow, each time your list of games comes up in Review and when you fetch games; and the two players' names of a game from there that you review, to show their countries. Lichess also when you open the online puzzles.</li>
 <li data-s="svc-youtube" data-host="www.youtube-nocookie.com www.youtube.com youtu.be"><strong>YouTube</strong>: only when you open a lesson's video.</li>
-<li data-s="svc-stripe"><strong>Stripe</strong>: only when you open Manage subscription.</li>
+<li data-s="svc-stripe" data-app-data-host="{supportHost}"><span data-app="stripeWhen"><strong>Stripe</strong>: only when you open Manage subscription.</span></li>
 </ul>
 <p data-s="svc-gemini" data-host="generativelanguage.googleapis.com"><strong>Google Gemini</strong> read the photos an earlier version of the app sent to our server. The app does not use it any more.</p>
 <p data-s="svc-claude" data-host="api.anthropic.com"><strong>Anthropic</strong>, whose Claude answers Ask why, is asked by our server too, not by your device.</p>

@@ -38,10 +38,10 @@ L.run(async()=>{
     // absence line below does not read only the hook (a build that renamed menu-sheet and left the sheet up would pass a hook-only read)
     const w0=await mWords();L.say(w0>wBase,geo+': PRECONDITION the open menu shows its Look and feel row ('+wBase+' with the menu shut -> '+w0+' open)',{wBase,w0});
     await b.page.mouse.click(4,4);await b.settle(300);const w1=await mWords();L.say(!(await b.rect('[data-ct="menu-sheet"]'))&&w1===wBase,geo+': the menu closes on a backdrop tap (by hook, and by its words: '+w0+' -> '+w1+', '+wBase+' with the menu shut)',{wBase,w0,w1});
-    // #550 jobs/build-menu-one-screen: the five piece chips live on the Look and feel screen only (one home), so A-11 reads them there
+    // #550 jobs/build-menu-one-screen: the piece chips (four since LY41, batch 18: Merida left) live on the Look and feel screen only (one home), so A-11 reads them there
     await b.tapCt('home-menu',500);await b.tapCt('menu-look',700);
     const chips=await b.page.evaluate(()=>[...document.querySelectorAll('[data-ct="look"] button[data-ct^="look-pc-"]')].map(x=>Math.round(x.getBoundingClientRect().height)));
-    L.say(chips.length===5&&chips.every(h=>h>=40),geo+': A-11 the five piece chips (on the Look and feel screen) are at least 40px tall',chips);
+    L.say(chips.length===4&&chips.every(h=>h>=40),geo+': A-11 the four piece chips (on the Look and feel screen) are at least 40px tall',chips);
     await b.page.mouse.click(4,4);await b.settle(300);
     await b.tile('Discover');await b.tapText(/^☰$/,{wait:500});const sheet2=await b.rect('[data-ct="menu-sheet"]');
     const fit2=await b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]');return s?{sh:s.scrollHeight,ch:s.clientHeight}:null;});
