@@ -170,7 +170,7 @@ L.run(async()=>{
   RV.keepGradeOpen(true);
   const SCREEN=[['g5-long-endgame',[['TC-RV49a','6.Nxd4',/^White’s \w+ move\. It takes the queen back, and White is still a pawn down\.$/],['TC-RV49b','19.Bxc7',/^White’s \w+ move\. It takes the rook back, so material is even\. White is a little better\.$/],
       ['TC-RV49c','35.gxf4',/^White’s \w+ move\. It takes back on f4, so material is even\.$/],['TC-RV50a','69...f1=Q',/^Black’s \w+ move\. It makes a new queen\. Black is winning\.$/]]],
-    ['g4-club-b',[['TC-RV50a','18...dxc1=Q',/^Black’s \w+ move\. It takes the rook and makes a new queen\. Black is winning\.$/]]]];
+    ['g4-club-b',[['TC-RV50a','18...dxc1=Q',/^Black’s \w+ move\. It takes the rook and makes a new queen, and threatens mate in five, starting 19\.\.\.Qc2 with check\. Black is winning\.$/ /* RE-KEYED 26 Dec 2026 as the same sentence in node above (batch 18 RV82) */]]]];
   for(const geo of (process.env.CT_G442_GEOS||'kunal761,se').split(',')){const G=geo+' ';
     const b=await L.launch(L.geoOpts({geo,store:{ct_pool:'3',ct_evalcache:AG.cache(SCREEN.map(x=>x[0]))},name:'g442-'+geo}));await b.open();
     for(const [id,reads] of SCREEN){let open=false,st=null;
