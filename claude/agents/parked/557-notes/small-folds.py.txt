@@ -1,0 +1,18 @@
+# folds.py - the open folds on top of B51's half iPad: run in a worktree whose chess.jsx has both branches
+f='chess.jsx';t=open(f,encoding='utf8').read()
+def sub(a,b,n=1):
+    global t
+    assert t.count(a)==n,(t.count(a),a[:110]);t=t.replace(a,b)
+sub("const halfPage=(w,h)=>w>440&&w<600&&h<w*1.6;","""const foldPage=(w,h)=>w>=600&&w<744&&h<w*1.6&&h-256<w;   /* WB6 (#557 B50): an open folding phone and a small tablet held upright, where the tall rows (256, a lesson's least) would leave the board short of the width: 690x749 and 673x673 in Chrome */
+const halfPage=(w,h)=>(w>440&&w<600&&h<w*1.6)||foldPage(w,h);""")
+sub("shortPage=!wide&&(vp.h<700||halfWin);","shortPage=!wide&&(vp.h<700||halfPage(vp.w,vp.h));")
+sub("(_lsUp?(halfWin&&!lessonC2Fits(","(_lsUp?(halfPage(vp.w,vp.h)&&!lessonC2Fits(")
+i=t.index("if(!(ts>=1.1)&&!(shortPage||padSmall /*");j=t.index("*/))return;",i);t=t[:i]+"if(!(ts>=1.1)&&!shortPage)return;"+t[j+len("*/))return;"):]
+sub("if(!padS)return F({...o,head:true,lines:0,rows:r});","if(!padS){const low=foldPage(vp.w,vp.h)?Math.min(6,Math.max(0,Math.ceil((vw+r-_revRoom)/2))):0;   /* WB6 (#557 B50): on an open fold the bars give what is missing too, 38 down to 32 */\n          return F({...o,head:true,lines:0,rows:r-2*low,bar:38-low});}")
+sub("    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short))setDrGoalFold(key);\n    else if(short&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');",
+"""    /* WB6 (#557 B50): on an open fold and a small tablet the row of kinds is 44 tall before the row with Previous, the count and Next stands under the buttons (601x839: 26) */
+    const thin=padSmall&&boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<44&&drillTypeN>0;
+    if(drGoalFold===null&&_mk&&((boardAt.k==='pz'&&boardAt.x>0&&boardAt.x<DRILL_TYPE_MIN&&drillTypeN)||short||thin))setDrGoalFold(key);
+    else if((short||thin)&&drGoalFold===(_mk?key:null))setDrGoalFold(key+'|top');""")
+sub("(padU&&upH>0&&upH<PAD_PAIR&&(!tFold||window.innerWidth>=700));","(padU&&upH>0&&upH<PAD_PAIR&&(!tFold||window.innerWidth>=700||pairHalf() /* WB6 (#557 B50): and on an open fold */));")
+open(f,'w',encoding='utf8').write(t);print('folds done')

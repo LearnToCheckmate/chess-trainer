@@ -1,0 +1,26 @@
+p='chess.jsx';s=open(p,encoding='utf-8').read()
+def one(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:130]); s=s.replace(a,b)
+one("function takeFits(t){let x=0,n=0;for(const w of String(t).split(' ')){const l=takeWide(w);if(x&&x+4.1+l>(n?254:155)){if(++n>1)return false;x=l;}else x+=(x?4.1:0)+l;}return true;}",
+"let TAKE_LESS=0;   /* how many points narrower than his phone's 375 the screen is: at 320 the closed box's lines hold 100 and 199, and one first part in three ended in '...' there (gate 565's first run at 320x568, 24 Dec 2026) */\nfunction takeFits(t){let x=0,n=0;for(const w of String(t).split(' ')){const l=takeWide(w);if(x&&x+4.1+l>(n?254:155)-TAKE_LESS){if(++n>1)return false;x=l;}else x+=(x?4.1:0)+l;}return true;}")
+# the ends
+one("""    return {me:up===uc,t:(own?(rtCap(S)+(how==='time'?' ran out of time':' resigned')+' while '):((win?'The game ended':how==='rep'?'Drawn by repetition':how==='agreed'?'Draw agreed':'The game was drawn')+' while '+S+(S==='you'?' were ':' was ')))+was+'.'};}catch(x){return null;}}""",
+"""    return {me:up===uc,t:own?(rtCap(S)+(how==='time'?' ran out of time':' resigned')+' while '+was+'.'):takePick([(win?'The game ended':how==='rep'?'Drawn by repetition':how==='agreed'?'Draw agreed':'The game was drawn')+' while '+S+(S==='you'?' were ':' was ')+was+'.',
+      (win?'It ended while ':how==='rep'?'Drawn by repetition, ':how==='agreed'?'Draw agreed while ':'A draw while ')+(S==='you'?'you were ':V.k?'they were ':(S+' was '))+was+'.'])};}catch(x){return null;}}""")
+one("""if(uc&&uc!==m)return 'Saved by stalemate: '+nm+' left you no move.';""","""if(uc&&uc!==m)return takePick(['Saved by stalemate: '+nm+' left you no move.','Saved by stalemate: '+nm+'.']);""")
+one("""    return nm+' was stalemate'+miss+'.';}catch(e){return '';}}""","""    return takePick([nm+' was stalemate'+miss+'.',nm+' was stalemate.']);}catch(e){return '';}}""")
+one("""   his, which puts nothing into Practice mistakes, so no positions of it are promised there */
+function takeParts(rv,les,away){const an=(rv&&rv.analysis)||[];if(!an.length)return [];""","""   his, which puts nothing into Practice mistakes, so no positions of it are promised there. less: how many points narrower than his phone the screen is (TAKE_LESS); a first part has a shorter form
+   wherever the box's two lines could cut it, on his phone too ('No mistakes or blunders on your side, but the game was still lost.' took three) */
+function takeParts(rv,les,away,less){TAKE_LESS=Math.max(0,less||0);const an=(rv&&rv.analysis)||[];if(!an.length)return [];""")
+one("""return [told?'Your moves are all from the opening book so far.' /*""","""return [told?takePick(['Your moves are all from the opening book so far.','Your moves are all from the book so far.']) /*""")
+one(""":rv.cut?'Nothing to score yet: the moves that could be read are all from the opening book.':'Nothing to score yet: the game never left the opening book.',go];""",""":rv.cut?takePick(['The moves read are all from the opening book.','The moves read are all from the book.']):takePick(['Nothing to score yet: the game never left the opening book.','The game never left the opening book.']),go];""")
+one("""[stale||best||takePick(won?cost.map(x=>'You won, but '+x):cost),com?com.t:'']""","""[stale||best||takePick(won?cost.map(x=>'You won, but '+x).concat(TAKE_LESS?cost:[]):cost),com?com.t:'']""")
+one("""  if(rv.cut)return [stale||'No mistakes or blunders in the moves that could be read.',go];""","""  if(rv.cut)return [stale||'No mistakes or blunders in the moves read.',go];""")
+one("""return ['No mistakes or blunders on your side, but you ran out of time.',com?com.t:'',go].filter(Boolean);""","""return [takePick(['You ran out of time without a mistake or a blunder.','You ran out of time without a big mistake.']),com?com.t:'',go].filter(Boolean);""")
+one("""&&/^You /.test(ended)?'You resigned, yet none of your moves was a mistake or a blunder.':'No mistakes or blunders on your side, but the game was still lost.',com?com.t:'',turned]""","""&&/^You /.test(ended)?takePick(['You resigned without a mistake or a blunder.','You resigned without a big mistake.']):takePick(['You lost without a mistake or a blunder.','You lost without a big mistake.']),com?com.t:'',turned]""")
+one(""":['A clean game: no mistakes or blunders on your side.']).concat('Try a stronger opponent next.');}""",""":[takePick(['A clean game: no mistakes or blunders on your side.','A clean game on your side.'])]).concat('Try a stronger opponent next.');}""")
+one("""function takeOf(rv,les,away){if(!_takeKept||_takeKept.rv!==rv||_takeKept.les!==les||_takeKept.away!==away)_takeKept={rv,les,away,parts:takeParts(rv,les,away)};return _takeKept.parts;}""",
+"""function takeOf(rv,les,away){const less=Math.max(0,375-window.innerWidth);if(!_takeKept||_takeKept.rv!==rv||_takeKept.les!==les||_takeKept.away!==away||_takeKept.less!==less)_takeKept={rv,les,away,less,parts:takeParts(rv,les,away,less)};return _takeKept.parts;}""")
+open(p,'w',encoding='utf-8').write(s)
