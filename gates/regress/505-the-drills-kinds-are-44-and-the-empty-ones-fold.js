@@ -25,6 +25,7 @@
 //  TC-DR9i zero app errors.
 // CT_G505_GEOS=<a,b> narrows the run (a scoped run is never the whole gate).
 // KNOW ITS LIMIT: headless DejaVu, wider than his fonts, and hand-made cards; which kind a real card is, is gate 347's; one type at a time is gate 351's.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=11 red=4 scope=env:CT_G505_GEOS=kunal761,trial:95e2704dce0d how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-drills-kinds-are-44-tall-and-the-empty-ones-fold-2026-12-23.json, break the-empty-kinds-are-chips-again: the audit's A4-06 put back: each kind with no card is a chip of its own again and the row runs far past the screen - red: TC-DR9c, TC-DR9d, TC-DR9g, TC-DR9j; each of them passes on the code as it stands (65 of 65 in the checks' own run, k1)
 const L=require('../lib');
 const SIZES={app:L.HOME_SCREEN_APP,kunal761:{geo:'kunal761'},'390':{geo:'390'},w375h667:{geo:'w375h667'},w360:{geo:'w360'},se:{geo:'se'},w820h1180:{geo:'w820h1180'}};
 const GEOS=(process.env.CT_G505_GEOS||Object.keys(SIZES).join(',')).split(',').filter(x=>SIZES[x]);

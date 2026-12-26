@@ -24,6 +24,7 @@
 //      note says hints were on.
 // DENOMINATOR per launch: the run reached Complete!.
 // CONTROL-RECORD: d11f418 2026-11-11 total=11 red=4 scope=trial:a4e7036429a0 how=#550 answer a33: the tree before it (a32 only) - 'Today is already banked, tomorrow counts next' with or without another lesson, so TC-R191a and TC-R191b are red; no Bank it, so both TC-R191d lines are red; the four DENOMINATORS, TC-R191c (the legacy bank still waits) and zero-errors green. On t52 (28378590a526) 11 of 11 green
+// CONTROL-RECORD: 0b642105 2026-12-26 total=20 red=3 scope=trial:46cd23373154 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/a-lesson-line-is-counted-once-2026-12-23.json, break the-line-is-counted-twice: the tree before: the line is counted a second time when its finish is played out - red: TC-R191e; each of them passes on the code as it stands (20 of 20 in the checks' own run, m1)
 const L=require('../lib');const D=require('../drive/lesson');
 const KEY='Italian Game';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};

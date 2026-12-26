@@ -28,6 +28,7 @@
 // CONTROL-RECORD: f671638 2026-11-11 total=13 red=1 scope=trial:459f910ff381 how=#550 item (87): c87b, the no-ring branch removed - TC-PL-068b's decline line red (the call rang, no hangup); every other line green
 // CONTROL-RECORD: f671638 2026-11-11 total=6 red=3 scope=trial:3ab724514641 how=#550 item (87): origin/main's bundle - the invite link leaves Home over the joined game, so both DENOMINATORS (button on screen and taking the tap) and the switch line red; the gate stops there
 // CONTROL-RECORD: b9d70fa 2026-11-12 total=6 red=3 scope=trial:7793a14bcdb8 how=#550 BSA-P-01: the Chat & video call button does nothing (onClick no-op), so Video call stays in the closed sheet - the DENOMINATOR and its dependants red; on the built trial 13/0
+// CONTROL-RECORD: 0b642105 2026-12-26 total=13 red=1 scope=trial:4ffb7e84cb66 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--96.json, break the-switch-does-not-stop-the-ring: with 'Let friends video call me' off a friend's call rings and is not declined - red: TC-PL-068b; each of them passes on the code as it stands (13 of 13 in the checks' own run, k5)
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const fs=require('fs'),path=require('path');

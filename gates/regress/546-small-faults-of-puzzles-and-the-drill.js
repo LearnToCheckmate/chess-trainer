@@ -37,7 +37,7 @@
 //  TC-PZ20r zero app errors.
 // SIZES: his phone (kunal761, R19); 320x568 for f; Online puzzles at both and on his phone held sideways with its real insets (812x375, 0,21,47,47).
 // CT_G546_BLOCKS=<words,short,show,end,kinds,line,online,bar> and CT_G546_PART=<i>/<n> (a slice of the pack) narrow the run (a scoped run is never the whole gate).
-// CONTROL-RECORD: 211edefc 2026-12-24 total=5 red=3 scope=env:CT_G546_BLOCKS=words how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23.json, break the-hints-as-they-were: a quiet answer is announced as a check, capture or strong threat, or as the next forcing move; and on a short phone the puzzle's name stands before every hint - red: TC-PZ20b, TC-PZ20c, TC-PZ20d; the code as it stands 5 of 5 in the same scope
+// CONTROL-RECORD: c77f21c3 2026-12-26 total=5 red=3 scope=env:CT_G546_BLOCKS=words how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/eight-small-faults-of-puzzles-and-the-drill-2026-12-23.json, break the-hints-as-they-were: a quiet answer is announced as a check, capture or strong threat, or as the next forcing move; and on a short phone the puzzle's name stands before every hint - red: TC-PZ20b, TC-PZ20c, TC-PZ20d; the code as it stands 5 of 5 in the same scope
 const L=require('../lib');const E=require('../engine-extract');const Z=require('../drive/puzzles');const fs=require('fs');
 const BLOCKS=(process.env.CT_G546_BLOCKS||'words,short,show,end,kinds,line,online,bar').split(',');const on=(k)=>BLOCKS.includes(k);
 const PART=/^(\d+)\/(\d+)$/.exec(process.env.CT_G546_PART||'');   // <i>/<n>: a slice of the pack

@@ -45,6 +45,7 @@
 // KNOW ITS LIMIT: headless Chromium's font, not his phone's - where a note's lines break is the browser's, so the count of notes by lines is this machine's (the rule read is
 // the app's own: up to three whole, more for the rest). The stepping is done by pressing the app's own buttons from inside the page (a click, not a finger); only the more and
 // less taps are real presses. Sideways lessons (LS12) and a lesson on a wide screen are not read here: gates 398 and 429. Practice is read on the Italian Game only.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=34 red=18 scope=env:CT_G558_GROUPS=Endgames,trial:b692f5e69e90 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/a-lessons-note-shows-whole-on-his-phone-2026-12-23.json, break the-more-tap-is-gone: a note longer than the room shows its three whole lines and nothing says there is more: no more tap, so the rest cannot be opened - red: TC-LS34a, TC-LS34c, TC-LS34d, TC-LS34e, TC-LS34f, TC-LS34k; each of them passes on the code as it stands (43 of 43 in the checks' own run, q)
 const L=require('../lib');const D=require('../drive/lesson');const path=require('path');
 const pick=(env,all)=>{const w=(process.env[env]||'').split(',').filter(Boolean);return w.length?all.filter(x=>w.includes(x)):all;};
 const SIZES={app:{label:'375x761+51,31',go:(name)=>L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'})})))},

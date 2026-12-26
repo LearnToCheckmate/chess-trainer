@@ -23,6 +23,7 @@
 // CONTROL-RECORD: 09bc4bd 2026-11-11 total=23 red=16 scope=trial:3ab724514641 how=#550 item (77): origin/main's bundle (no filter box, no counts) - the box, every section-count and header-count line red, and the gate stops typing; the unfiltered DENOMINATORS green
 // CONTROL-RECORD: 09bc4bd 2026-11-11 total=97 red=6 scope=trial:e97b154ce4fa how=#550 item (77): libHit matching the NAME only (the idea line dropped) - 'sicilian' 16 of 18, 'gambit' 45 of 47 and 'king' 3 of 19 red at both geometries; the counts stay green because they agree with whatever is shown
 // CONTROL-RECORD: e4a169a 2026-11-12 total=23 red=16 scope=trial:3ab724514641 how=#550 re-control of the gate as it stands today (the control audit read ASSERTIONS-MOVED): origin/main's own #549 bundle, which carries none of batch 10 - first red: kunal761 Openings: TC-S08a one filter box, 44px tall, under the header
+// CONTROL-RECORD: 0b642105 2026-12-26 total=50 red=2 scope=env:CT_S08_GEOS=se,trial:aafbb470070c how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--93.json, break the-filter-forgets-the-old-names: a lesson that is a line of another one now is not found by the name it had - red: TC-S08b; each of them passes on the code as it stands (99 of 99 in the checks' own run, q)
 const L=require('../lib');const H=require('../drive/home');
 
 const LISTS=[

@@ -47,6 +47,7 @@
 // THE OTHER SIDE BEGINS (B37): the two breaks of --begins.json, in a browser.
 // CONTROL-RECORD: 2dd36c96 2026-12-24 total=7 red=5 scope=trial:92f2188385e5 how=#557 DR19 (batch 18, B37), gates/pairs/breaks/609-the-app-does-not-begin.diff (what was shipped until then), CT_G609_ONLY=page CT_G609_PARTS=u at kunal761 - red: the five of TC-DR19u; the real code 7 of 7 there and at se
 // CONTROL-RECORD: 2dd36c96 2026-12-24 total=3 red=1 scope=trial:33b6e7ebf4cd how=#557 DR19 (batch 18, B37), gates/pairs/breaks/609-one-done-is-begun-again.diff (shipped until then too), CT_G609_ONLY=page CT_G609_PARTS=v - red: TC-DR19v; the real code 3 of 3
+// CONTROL-RECORD: 557b90d5 2026-12-24 total=6 red=5 scope=env:CT_G609_ONLY=node,trial:c4c593d519d0 how=#557 QA49 (batch 18, B17), a proof run by the grading machine: gates/pairs/jobs/level-endings-are-played-again-2026-12-24.json, break pawns-and-kings-count-as-pieces: pawns and kings count one point each, so an ending begins much later or never - red: TC-DR19a, TC-DR19b, TC-DR19c; each of them passes on the code as it stands (133 of 133 in the checks' own run, k1)
 const L=require('../lib');const E=require('../engine-extract.js');const D=require('../drive/whole-games.js'),PA=require('../drive/play-again.js');
 console.log('609-level-endings-are-counted-from-your-own-games: MEASURING chess.jsx '+E.SRC_PATH+' md5 '+E.SOURCE_MD5);
 const ONLY=process.env.CT_G609_ONLY||'';

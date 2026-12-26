@@ -34,6 +34,7 @@
 // digit in it, on the page, scrolled out of view or not. "At its phone size" and "a twentieth larger" are measured on the page itself, inside one frame: the growth is taken off or raised, the
 // page is measured, the growth is put back - no second launch, no number written down here for either.
 // CT_G592_GEOS, CT_G592_SCREENS narrow a run (a part, never the suite); CT_G592_KEEP=<folder> keeps a picture and a dump of every page.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=9 red=1 scope=env:CT_G592_GEOS=w820h1180,CT_G592_SCREENS=discover,trial:15689c4fc3bf how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/ipad-upright-pages-without-a-board-fill-the-screen-2026-12-23.json, break the-pages-keep-their-phone-size: nothing is drawn larger: the pages stand at their phone size again, half of the iPad empty and words of 12 points - red: TC-LY38b; each of them passes on the code as it stands (663 of 663 in the checks' own run, k1)
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),R=require('../drive/review'),D=require('../drive/lesson'),Z=require('../drive/puzzles'),P=require('../drive/play'),H=require('../drive/home'),M=require('../drive/menu');
 const REST=require('../drive/settle');

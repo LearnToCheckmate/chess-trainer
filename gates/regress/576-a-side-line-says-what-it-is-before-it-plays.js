@@ -30,6 +30,7 @@
 // credited then, and says so). CT_SHOTS=<dir> writes pictures.
 // KNOW ITS LIMIT: headless Chromium's font, not his phone's, so a card's height here is this machine's. The coach's Run onto a side line is gate 525's.
 // NO CONTROL HAS RUN YET (24 Dec 2026): its four breaks are in gates/pairs/jobs/side-lines-show-their-introduction-2026-12-23.json.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=16 red=6 scope=env:CT_G576_GEOS=app,CT_G576_N=1,trial:04abbbd1890c how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/side-lines-show-their-introduction-2026-12-23.json, break a-side-line-plays-at-once: the tree before: a side line starts to play the moment it is picked, and nothing says what it is - red: TC-LS37b, TC-LS37c, TC-LS37d, TC-LS37k, TC-LS37g, TC-LS37i; each of them passes on the code as it stands (51 of 51 in the checks' own run, k5)
 const L=require('../lib');const D=require('../drive/lesson');const path=require('path');
 const SIZES={app:{label:'375x761+51,31',all:true,go:(name,st)=>L.launch(L.geoOpts(Object.assign({},L.HOME_SCREEN_APP,{name,store:Object.assign({},L.HOME_SCREEN_APP.store,{ct_pool:'3'},st||{})})))},
   side:{label:'812x375 sideways',all:true,go:(name,st)=>L.launch({geo:'w812h375',realInsets:'0,21,47,47',name,store:Object.assign({ct_pool:'3'},st||{})})},

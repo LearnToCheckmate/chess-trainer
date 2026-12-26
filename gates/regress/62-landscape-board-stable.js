@@ -52,6 +52,7 @@
 // CONTROL-RECORD: 976131a 2026-11-12 total=27 red=1 scope=trial:fa0485d4646e how=#550 a35: the trial before his final rule - A5@short375 red (272 against 296)
 // CONTROL-RECORD: 858f54e 2026-11-12 total=27 red=3 scope=trial:075881d048e1 how=#550 a38: the tree before the full-height board (344 and 360 sideways) - the three 3: derivation lines red at 730x375, 844x390 and 667x375
 // CONTROL-RECORD: 45e1ddb 2026-11-12 total=27 red=4 scope=trial:3ab724514641 how=#550 re-control after the antagonist pair's re-pin (the 340 game rail; 127's toolbar width check): origin/main's own #549 bundle, with no graph and no full-height board - first red: A@730x3753: the settled board equals min(vp.h, vp.w-340) - the full he
+// CONTROL-RECORD: 0b642105 2026-12-26 total=27 red=1 scope=trial:ff26b4946d3b how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--62.json, break a-sideways-column-keeps-320-again: the column beside the board keeps 320 of a sideways phone's width, so the board gives way: 347 of 375 at 667 by 375, 248 of 320 at 568 by 320 - red: "A@667x3753: the settled board is the full height (#550 a38; WB6: at 667 wide..."; each of them passes on the code as it stands (27 of 27 in the checks' own run, k1)
 const L=require('../lib');const P=require('../drive/play');
 const PORT={w:375,h:730,safe:''};
 // vp.h - 24 - 130, floored to a multiple of 8, is SQ's own wide branch (chess.jsx:2752) with boardTrim 0.

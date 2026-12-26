@@ -20,6 +20,7 @@
 //          same amount the unaided solve paid.
 // The answer this holds is a10, not q10's open 'neither' option; if Kunal picks 'neither', TC-R359 and TC-R360 change with it.
 // CONTROL-RECORD: 4b8fd17 2026-11-24 total=13 red=2 scope=trial:e3fe12f0259c how=#553 B2 (the pair gates/pairs/jobs/puzzle-finished-with-answer-shown-pays-streak-and-xp-2026-11-03.json): ' - nicely done.' put back after the a10 prefix - TC-R359 red at kunal761 and 320x568; the 'not counted as solved' wording (trial:02feda0e8fe6) reds TC-R359 alone at both; a revealed finish paying no XP (trial:36671e6b09df) reds TC-R360 alone at both; the tree (trial:18d731b84249) 13/0. Pairs verdict CHECKED at base 4b8fd17
+// CONTROL-RECORD: 0b642105 2026-12-26 total=7 red=1 scope=env:CT_G218_GEOS=kunal761,trial:07900cba3b69 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/puzzle-finished-with-answer-shown-pays-streak-and-xp-2026-11-03.json, break pays-no-xp: a revealed finish pays no XP while the line still says it counts for XP, so the words and the store disagree the other way - red: TC-R360; each of them passes on the code as it stands (13 of 13 in the checks' own run, k1)
 const L=require('../lib');
 const Z=require('../drive/puzzles');
 const PZKEY='chesstrainer.progress.v1';

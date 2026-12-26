@@ -32,6 +32,7 @@
 //            (w1180h820) on an iPad held sideways, from an earlier move, the way to the last one says LIVE while the game runs and Last move when it is over; there, a game that is over says no LIVE.
 // CONTROLS: the seven breaks of gates/pairs/jobs/after-a-game-every-door-opens-the-same-review-2026-12-23.json, one for each door and state. A line CONTROL-RECORD stands here for each one that has run.
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=8 red=3 scope=env:CT_G552_ONLY=words,trial:ffb2cb86b37a how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/after-a-game-every-door-opens-the-same-review-2026-12-23.json, break the-row-still-says-analyze: the row in the More sheet keeps the free board's name - red: TC-PL17-i; each of them passes on the code as it stands (43 of 43 in the checks' own run, k1)
 const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const P=require('../drive/play');const K=require('../drive/kept');const R=require('../drive/review');const E=require('../engine-extract.js');
 const U=(m)=>'abcdefgh'[m.fc]+(8-m.fr)+'abcdefgh'[m.tc]+(8-m.tr)+(m.promo||'');
 const play=(mv)=>{let g=E.initGame();for(const u of mv){const m=E.getLegal(g).find(x=>U(x)===u);if(!m)throw new Error('no such move: '+u);g=E.makeMove(g,m);}return g;};

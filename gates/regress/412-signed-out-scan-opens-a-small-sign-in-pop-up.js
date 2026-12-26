@@ -16,6 +16,7 @@
 // KNOW ITS LIMIT: the camera itself and iOS's own file sheet are not exercised; asking for a picture is read as the input's click() being called.
 // CONTROL: none has run on this shape yet (the record of 22 Dec was of the window on Scan); its two breaks are in gates/pairs/jobs/signed-out-scan-opens-a-small-sign-in-pop-up-2026-12-21.json.
 // THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', and no line depends on it: the window, the Account sheet and the file picker ask nothing of an engine. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
+// CONTROL-RECORD: 0b642105 2026-12-26 total=12 red=1 scope=env:CT_G412_GEOS=kunal761,trial:0e633eafe763 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/signed-out-scan-opens-a-small-sign-in-pop-up-2026-12-21.json, break scan-asks-to-sign-in-again: signed out, a tap on either scan button opens the small sign-in window again instead of asking for a picture - red: "kunal761 b signed out, Scan with camera and Upload a photo each ask the phone..."; each of them passes on the code as it stands (23 of 23 in the checks' own run, k1)
 const L=require('../lib');const P=require('../drive/play');
 const GEOS=(process.env.CT_G412_GEOS||'kunal761,se').split(',');
 const WIN='[data-ct="scan-signin"]';

@@ -18,8 +18,8 @@
 // KNOW ITS LIMIT: as gate 585. Whether a start is the BEST lesson of its idea is his look.
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
 // CT_G586_BLOCKS=rows,engine,screen, CT_G586_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768,ipad810s,ipad768s> and CT_G586_IDEAS=<2,6,...> narrow a run (a subset is never the whole gate); CT_G586_SHOTS=<dir> writes pictures.
-// CONTROL-RECORD: bcf0156f 2026-12-24 total=36 red=3 scope=env:CT_G586_BLOCKS=rows,trial:23002e7f8fd6 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json, break one-castling-alone-is-taken: castling long is refused, though it saves the king and the bishop as well as castling short - red: TC-TS13b, TC-TS13e, TC-TS13f; the code as it stands 36 of 36 in the same scope
 // CONTROL-RECORD: 37e565f8 2026-12-25 total=4 red=2 scope=env:CT_G586_BLOCKS=rook,CT_G586_GEOS=kunal761,trial:e6212081ff9c how=#557 the final read (batch 18, B45), in Chromium: breaks/586-the-king-on-his-rook-picks-the-rook-up.diff - red: TC-TS13x and TC-TS13y (the king tapped on his own rook picks the rook up, and the goal is not reached); the real bundle 4 of 4 at 375x761
+// CONTROL-RECORD: c77f21c3 2026-12-26 total=36 red=3 scope=env:CT_G586_BLOCKS=rows how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-seven-more-ideas-2026-12-23--the-judge.json, break one-castling-alone-is-taken: castling long is refused, though it saves the king and the bishop as well as castling short - red: TC-TS13b, TC-TS13e, TC-TS13f; the code as it stands 36 of 36 in the same scope
 const L=require('../lib');
 const rook7=(g)=>g.board[1].filter(p=>p&&p.c==='w'&&p.t==='r').length;
 /* a white rook behind the black passed pawn: on its file, on the side it comes from, nothing between them */

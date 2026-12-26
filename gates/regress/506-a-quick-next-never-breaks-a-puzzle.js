@@ -32,6 +32,7 @@
 //  TC-PZ18-k zero app errors;
 //  TC-PZ18-l the end card of a drill goes with the drill: left by the ready card's Open the review, it stood over the first card of the next drill, and no puzzle and
 //            no card after it said a word (Hint, a wrong move, the right move).
+// CONTROL-RECORD: 0b642105 2026-12-25 total=11 red=1 scope=env:CT_G506_ONLY=drill,trial:9157a1bd388f how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/a-quick-next-never-breaks-a-puzzle-2026-12-23.json, break a-card-keeps-what-the-last-puzzle-left: a drill card or an online puzzle starts without clearing the last one's step back, end card and finish: no move is possible, the old end card stands over card 1 and nothing speaks, and the last card's mate plays on over the new... - red: TC-PZ18-f; each of them passes on the code as it stands (78 of 78 in the checks' own run, k1)
 const fs=require('fs'),path=require('path'),vm=require('vm');
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const L=require('../lib');const Z=require('../drive/puzzles');const {standIn}=require('../drive/stand-in-account');const D=require('../drive/lesson');const P=require('../drive/play');const RV=require('../drive/review');const E=require('../engine-extract.js');const {tapName}=require('../drive/bubble');

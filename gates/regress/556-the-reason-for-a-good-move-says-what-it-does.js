@@ -22,7 +22,7 @@
 // THE JUDGE IS NOT THE APP: gates/explain-truth.js goodMoves, its own reading of an attack, an exchange, a line and a threat. CLAUDE.md: 'the check and the thing being checked were the same object'.
 // NOT COVERED: whether the reason said is the best one to give (the job's close asks a second reader for 60); the audit's 31 games, which are not in the repository.
 // CONTROLS: gates/pairs/jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23.json.
-// CONTROL-RECORD: bcf0156f 2026-12-24 total=40 red=7 scope=env:CT_G556_GAMES=0-3 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23.json, break a-fork-is-only-an-attack: a move that attacks two men at once and wins one of them is said to attack or to give check, and the word fork stands nowhere (22.Ne5 with check of the audit's k183) - red: TC-RV82l; the code as it stands 40 of 40 in the same scope
+// CONTROL-RECORD: c77f21c3 2026-12-26 total=40 red=7 scope=env:CT_G556_GAMES=0-3 how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-reason-for-a-good-move-says-what-it-does-2026-12-23.json, break a-fork-is-only-an-attack: a move that attacks two men at once and wins one of them is said to attack or to give check, and the word fork stands nowhere (22.Ne5 with check of the audit's k183) - red: TC-RV82l; the code as it stands 40 of 40 in the same scope
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const fs=require('fs'),path=require('path');
 const L=require('../lib');const E=require('../engine-extract');const T=require('../explain-truth');

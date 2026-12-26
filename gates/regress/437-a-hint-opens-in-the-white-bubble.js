@@ -38,6 +38,7 @@
 //  TC-PZ13r / TC-TS5r zero app errors.
 // CT_G437_SCREENS=puzzles,long,drill,tactics and CT_G437_GEOS=kunal761,se,w375h667,tablet,side-ins,side narrow a run (a subset is never the whole gate); CT_G437_SHOTS=<dir>
 // also writes a picture of each state read.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=17 red=1 scope=env:CT_G437_SCREENS=tactics,CT_G437_GEOS=kunal761,trial:a25a86dc5b5f how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/a-tactics-hint-shows-after-a-wrong-move-2026-12-23.json, break a-second-tap-leaves-the-hint-up: Hint no longer puts the hint away: a second tap changes nothing - red: TC-TS5o; each of them passes on the code as it stands (291 of 291 in the checks' own run, k1)
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');const fs=require('fs');
 const {WHITE,READ,same,byName,pt,tapName,tapClose,shots,launch,sqOf,until,bubble,closed}=require('../drive/bubble');
 const INS='0,21,47,47';

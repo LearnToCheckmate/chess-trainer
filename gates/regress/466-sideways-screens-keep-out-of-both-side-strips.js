@@ -37,6 +37,7 @@
 // CELLS AND BLOCKS: CT_G466_CELLS narrows a run to some cells, separated by ';' (the insets carry commas), e.g. '812x375+0,21,47,47;568x320';
 // CT_G466_SCREENS=lesson,tactics,summary to some screens. CT_G466_SWEEP=home,review,play,lesson,puzzles runs only the sweep of the other screens at
 // 812x375 with his insets: notes, no line that can fail.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=8 red=2 scope=env:CT_G466_SCREENS=lesson,CT_G466_CELLS=812x375+0,21,47,47,trial:a97ece16cc7e how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/sideways-screens-keep-out-of-both-side-strips-2026-12-23.json, break lesson-foot-to-the-window-edge: the lesson's foot runs to 3 from the window's edge again: Forward a move and Next stand in the right strip - red: TC-LY30b, TC-LY30e; each of them passes on the code as it stands (106 of 106 in the checks' own run, k3)
 const L=require('../lib');const D=require('../drive/lesson');const R=require('../drive/review');
 const CELLS=[{n:'812x375+0,21,47,47',geo:'w812h375',ins:'0,21,47,47',l:47,r:47,his:true},{n:'812x375+0,21,47,0',geo:'w812h375',ins:'0,21,47,0',l:47,r:0},{n:'812x375+0,21,0,47',geo:'w812h375',ins:'0,21,0,47',l:0,r:47},
   {n:'667x375',geo:'w667h375',l:0,r:0},{n:'568x320',geo:'w568h320',l:0,r:0}];

@@ -168,3 +168,4 @@ L.run(async()=>{
 },'143-no-movement');
 // SELECTOR-OPENED: rev-count reading=precondition round 4: the sideways PRECONDITION requires it
 // CONTROL-RECORD: a0ab321 2026-11-13 total=100 red=2 scope=trial:02da5bec2b30 how=TC-R219j THE SUBJECT REMOVED: t178, the tree before the sideways Puzzles panels fill their column - both TC-R219j lines red (top and bottom 1216..1656 in a 1216..1736 column at 1920x1080, 1716..2156 in 1716..2236 at 2560x1440); with the fix (t179 68181e018d4e) 100/0
+// CONTROL-RECORD: 0b642105 2026-12-26 total=110 red=4 scope=trial:be56c90ce36a how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-full-test-can-end-green-on-this-batch-2026-12-23--143.json, break the-counter-is-as-wide-as-its-digits: from move 9 to move 10 the counter grows by one digit and the buttons beside it move and shrink - red: TC-R219c, TC-R219d; each of them passes on the code as it stands (110 of 110 in the checks' own run, k1)

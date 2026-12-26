@@ -57,10 +57,10 @@
 //    TC-SC5w  [SS10] held sideways, a picture wider than it is high lies between the phone's two side strips with the button beside it, and a handle on its very edge does too.
 //    TC-SC5s  zero app errors, every launch.
 // CT_G580_ONLY=R,W,A,T,O,P,S picks blocks; CT_G580_GEOS the sizes of block S.
-// CONTROL-RECORD: bcf0156f 2026-12-24 total=22 red=1 scope=env:CT_G580_ONLY=R,W how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23.json, break the-reader-comes-with-the-app: the service worker fetches the reader's file behind every install, so everybody downloads it and not only who scans - red: TC-SC5f; the code as it stands 22 of 22 in the same scope
 // CONTROL-RECORD: ae30ffff 2026-12-25 total=7 red=5 scope=env:CT_G580_ONLY=T,trial:bcd870338a3a how=#557 batch 18, B43, in a browser: the break a-picture-on-its-side-is-read-as-it-lies: TC-SC5v red
 // CONTROL-RECORD: ae30ffff 2026-12-25 total=7 red=1 scope=env:CT_G580_ONLY=T,trial:9d2af3ffed53 how=#557 batch 18, B43, in a browser: the break the-picture-is-not-stood-upright: TC-SC5v red
 // CONTROL-RECORD: ae30ffff 2026-12-25 total=9 red=2 scope=env:CT_G580_ONLY=S CT_G580_GEOS=w812h375,trial:059613d21916 how=#557 batch 18, B43, in a browser: the break a-wide-picture-lies-under-the-strip: TC-SC5r TC-SC5w red
+// CONTROL-RECORD: c77f21c3 2026-12-26 total=26 red=1 scope=env:CT_G580_ONLY=R,W how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23.json, break the-reader-comes-with-the-app: the service worker fetches the reader's file behind every install, so everybody downloads it and not only who scans - red: TC-SC5f; the code as it stands 26 of 26 in the same scope
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');const L=require('../lib');
 const ROOT=path.join(__dirname,'..','..'),READER=process.env.CT_READER||path.join(ROOT,'board-reader-1.js'),SW=process.env.CT_SW||path.join(ROOT,'sw.js'),BR=path.join(ROOT,'gates','board-reader');
 const ONLY=(process.env.CT_G580_ONLY||'R,W,A,T,O,P,S').split(',');const one=e=>String(e&&e.message||e).split('\n')[0].slice(0,160);

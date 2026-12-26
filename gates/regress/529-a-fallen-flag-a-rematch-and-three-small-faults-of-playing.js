@@ -20,8 +20,8 @@
 // HOW, AND ITS LIMIT: gate 103's stand-in window.CTCloud (the real bridge is blocked here), one phone at a time; that both phones write the same is read off what each writes.
 // NOT COVERED: two real phones, a multi-day game's claim (gate 449), real touch.
 // CONTROLS: gates/pairs/jobs/five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23.json.
-// CONTROL-RECORD: c33d8904 2026-12-24 total=4 red=1 scope=env:CT_G529_ARMS=unit how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23.json, break added-seconds-first-and-a-rematch-is-the-same-game: with added seconds the flag is not read before the move, so the late move is played; and a rematch is counted under the first game's id, so it never counts - red: TC-PL15a; the code as it stands 4 of 4 in the same scope
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+// CONTROL-RECORD: c33d8904 2026-12-24 total=4 red=1 scope=env:CT_G529_ARMS=unit how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/five-small-faults-of-playing-online-and-from-a-lesson-2026-12-23.json, break added-seconds-first-and-a-rematch-is-the-same-game: with added seconds the flag is not read before the move, so the late move is played; and a rematch is counted under the first game's id, so it never counts - red: TC-PL15a; the code as it stands 4 of 4 in the same scope
 const L=require('../lib');const {standIn}=require('../drive/stand-in-account');
 const P=require('../drive/play');
 const K=require('../drive/kept');

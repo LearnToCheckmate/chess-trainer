@@ -16,6 +16,7 @@
 // KNOW ITS LIMIT: that the lines are the right three is the audit's reading. The band is certified on his phone (US-INV-06); other sizes are printed.
 // CT_G554_BLOCKS=lines,help,first,never CT_G554_GEOS=kunal761,se run parts of it (never the graded run).
 // THE ENGINE BRANCH [batch 18 QA49, B17]: every launch passes ct_pool '3', so the one short game of TC-RV78e is reviewed on the pooled Stockfish path; the line asks only that it is in the list afterwards. The others open no review. The single worker and the built-in engine (the launch option engineFail; gates 34, 86, 110 and 146) are not run.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=6 red=2 scope=env:CT_G554_BLOCKS=lines,CT_G554_GEOS=kunal761,trial:66ff1087063e how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-first-visit-to-review-says-what-it-does-2026-12-23.json, break the-first-visit-has-no-sentence: with no games the page is boxes and icons over an empty half again, and says nothing - red: TC-RV78a, TC-RV78b; each of them passes on the code as it stands (30 of 30 in the checks' own run, k1)
 const L=require('../lib');const R=require('../drive/review');
 const BLOCKS=(process.env.CT_G554_BLOCKS||'lines,help,first,never').split(',');const on=(k)=>BLOCKS.includes(k);
 const SIZES={kunal761:{geo:'kunal761'},se:{geo:'se'},'430':{geo:'430'},w812h375:{geo:'w812h375',realInsets:'0,21,47,47'},w820h1180:{geo:'w820h1180'},w1280h800:{geo:'w1280h800'}};

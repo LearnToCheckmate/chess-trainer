@@ -58,6 +58,7 @@
 // kept,deeper,live,card,sheet narrow a run (a subset is never the whole gate). CT_G533_SHOT (or CT_SHOTS)=<folder> saves pictures of the waiting screen and the cards.
 // CONTROLS: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json.
 // CONTROL-RECORD: 73e3fc34 2026-12-25 total=13 red=1 scope=env:CT_G533_GEOS=kunal761,CT_G533_ONLY=two,trial:35c34cff2265 how=#557 RV72 (batch 18, B46): break 533-stop-leads-to-the-review-left-open, in one bundle with B46's others: TC-RV72v red, after Stop review the summary of the other game is up
+// CONTROL-RECORD: 0b642105 2026-12-25 total=5 red=3 scope=env:CT_G533_ONLY=card,CT_G533_GEOS=kunal761,trial:64bd6a29c11a how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/two-reviews-never-run-on-the-same-engines-at-once-2026-12-23.json, break the-card-says-nothing: the card of a game whose review was ended says nothing about it, as before - red: TC-RV72n; each of them passes on the code as it stands (73 of 73 in the checks' own run, k2)
 const fs=require('fs');const L=require('../lib');const RV=require('../drive/review'),P=require('../drive/play');const Z=require('../drive/puzzles');const E=require('../engine-extract');
 const GEOS=(process.env.CT_G533_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean),ONLY=(process.env.CT_G533_ONLY||'two,played,kept,deeper,live,card,sheet').split(',');
 const SHOT=process.env.CT_G533_SHOT||process.env.CT_SHOTS||'';if(SHOT)fs.mkdirSync(SHOT,{recursive:true});

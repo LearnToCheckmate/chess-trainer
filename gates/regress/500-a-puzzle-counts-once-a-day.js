@@ -41,6 +41,7 @@
 // run (a subset is never the whole gate), CT_G500_ONLY takes the blocks same, day, shown, online and account. CT_G500_SHOT (or CT_SHOTS)=<folder> saves the practice line.
 // CONTROLS: gates/pairs/jobs/a-solved-puzzle-counts-once-a-day-2026-12-23.json.
 // CONTROL-RECORD: 5f0afe30 2026-12-25 total=7 red=1 scope=env:CT_G500_ONLY=online,CT_G500_GEOS=kunal761,trial:6107b32ecf94 how=#557 the final read (batch 18, B45), in Chromium: breaks/500-an-online-puzzle-shown-stays-shown.diff - red: the second line of TC-PZ17l (the daily puzzle opened again by its button and solved by himself says 'You saw the answer' and counts for nothing); the real bundle 7 of 7 in the same scope
+// CONTROL-RECORD: 0b642105 2026-12-25 total=11 red=7 scope=env:CT_G500_ONLY=same,CT_G500_GEOS=kunal761,trial:eed379b2e04b how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/a-solved-puzzle-counts-once-a-day-2026-12-23.json, break a-replay-counts-again: the tree before: every finish of the same puzzle adds to the streak, the day's steps and the XP, and says Solved! - red: TC-PZ17b, TC-PZ17j, TC-PZ17d, TC-PZ17c, TC-PZ17e; each of them passes on the code as it stands (45 of 45 in the checks' own run, k1)
 process.env.TZ='America/New_York';   // before anything reads a date: this process and the browser it starts
 const L=require('../lib');const Z=require('../drive/puzzles');
 const GEOS=(process.env.CT_G500_GEOS||'kunal761,se,w812h375r,w1280h800').split(',').filter(Boolean);

@@ -36,6 +36,7 @@
 // THE INSTRUMENT. A key moment is a button of the summary with a move number and a grade in it; the count is the words "N in all"; the table's numbers are read by where they stand, under (or
 // beside) their grade's name; the bubble is the dialog named "About ..."; the move a row opens is worked out from its own number, not from a mark this job added.
 // CT_G594_GEOS narrows a run, CT_G594_BLOCKS=sum,moves too (a part, never the suite); CT_G594_KEEP=<folder> keeps a picture and the readings.
+// CONTROL-RECORD: 0b642105 2026-12-26 total=8 red=5 scope=env:CT_G594_GEOS=w1180h820,CT_G594_BLOCKS=sum,trial:39132deb5e49 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/review-on-ipad-sideways-and-computer-2026-12-23.json, break the-summary-keeps-its-empty-half: the tree before: under the summary's table there is nothing, no graph and no key moments - red: TC-LY40b, TC-LY40c, TC-LY40d, TC-LY40f; each of them passes on the code as it stands (135 of 135 in the checks' own run, k1)
 const fs=require('fs'),path=require('path');
 const L=require('../lib'),R=require('../drive/review');
 const WIDE=['w1180h820','w1366h1024','w1440h900','w1920h1080','w1180h820r'],UP=['w820h1180'],PHONES=['kunal761','w761h375','se','w568h320'],INS={w1180h820r:'24,20'};

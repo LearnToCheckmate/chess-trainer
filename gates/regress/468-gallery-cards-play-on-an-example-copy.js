@@ -27,6 +27,7 @@
 // CT_G468_ONLY=<block,...> narrows a run (up@kunal761, up@se, sw@w761h375, sw@w568h320, pdu@w820h1180, pds@w1180h820, dsk@w1440h900, stop, closed, refuse, list); CT_G468_SEG=<card>:<n> plays n cards of a recording from that
 // card on (its id, TAC, or its place counted from 0).
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: its load never held what the app had saved, which the app takes for a deleted account since AC15 and signs him out a few seconds in.
+// CONTROL-RECORD: 0b642105 2026-12-26 total=39 red=2 scope=env:CT_G468_ONLY=up@kunal761,CT_G468_SEG=TAC:1,trial:a4c1cc02960a how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20--468.json, break a-step-shows-nothing: the app no longer taps Hint, so the step's words name a hint that is not on the screen: TC-R557gal-b must go red - red: TC-R557gal-b, TC-R557gal-c; each of them passes on the code as it stands (27 of 27 in the checks' own run, q)
 const L=require('../lib');const fs=require('fs');const path=require('path');const {standIn}=require('../drive/stand-in-account');const ST=require('../drive/stage')(L,{width:3});
 const ONLY=(process.env.CT_G468_ONLY||'').split(',').map(s=>s.trim()).filter(Boolean);const want=(b)=>!ONLY.length||ONLY.includes(b);
 const SEG1=(process.env.CT_G468_SEG||'').split(':').filter(Boolean);const X=process.env.CT_G468_X||'5';

@@ -27,6 +27,7 @@
 // THE INSTRUMENT: the chip by its spoken name, the board by the pieces on its squares, the arrow by its colour in the board's own drawing; no hook this change added (#432).
 // NOT COVERED: the drill of missed brilliants (gate 185, 413), what Best and Play it out search for (gates 477, 501), the next game (gate 557 TC-RV83f and g), real touch.
 // CONTROLS: gates/pairs/jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23.json.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=15 red=6 scope=env:CT_G540_GEOS=kunal761,trial:469b1d22c73d how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/show-me-plays-where-he-can-see-it-and-leaves-nothing-behind-2026-12-23.json, break the-green-arrow-stays: Show me switches the best move's arrow on again, as before, so it stands on the board when the line has ended - red: TC-RV76a, TC-RV76b, TC-RV76c, TC-RV76d; each of them passes on the code as it stands (9 of 9 in the checks' own run, q)
 process.env.CT_EXTRACT_ALLOW_STALE='1';
 const L=require('../lib');const R=require('../drive/review');const E=require('../engine-extract');const fs=require('fs'),path=require('path');
 const G=JSON.parse(fs.readFileSync(path.join(__dirname,'..','brilliant-fixed-tests.json'),'utf8')).regrade;   // gate 83's game: 23.bxc6 walks past 23.Reb1

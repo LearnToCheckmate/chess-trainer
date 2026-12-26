@@ -37,6 +37,7 @@
 // list of moves by its buttons' names ('Move 12, White: Nf3').
 // CT_G593_GEOS, CT_G593_SCREENS narrow a run (a part, never the suite); CT_G593_KEEP=<folder> keeps a picture and the readings of every screen, CT_G593_FROM=<folder> runs the checks alone over
 // readings kept that way, in node with no browser (a try of the gate's own arithmetic, never the suite).
+// CONTROL-RECORD: 0b642105 2026-12-26 total=13 red=2 scope=env:CT_G593_GEOS=w1180h820,CT_G593_SCREENS=cpu,trial:34cc02598b0a how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/ipad-sideways-and-computer-one-right-column-2026-12-23.json, break the-last-row-touches-the-edge: the tree before: the last row of buttons ends at the edge of the window, 12 lower than his picture has it - red: TC-LY39d, TC-LY39b; each of them passes on the code as it stands (287 of 287 in the checks' own run, q)
 const fs=require('fs'),path=require('path');
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js, put in by gate 591's walk]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
 const L=require('../lib'),P=require('../drive/play'),H=require('../drive/home'),SCENE=require('../drive/start-scene');const G591=require('./591-ipad-upright-one-rule-for-the-screens-with-a-board.js');

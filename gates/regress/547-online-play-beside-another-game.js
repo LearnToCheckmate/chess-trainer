@@ -20,6 +20,7 @@
 //  TC-PL16-i a premove the reply has made impossible is not sent, and the card says it is his move;
 //  TC-PL16-j after Later, a rematch has its own card; and zero app errors in every launch.
 // THE STAND-IN CLOUD KEEPS WHAT THE APP SAVES [batch 18 B31, 24 Dec 2026; gates/drive/stand-in-account.js]: it answered every load with nothing, which the app takes for a deleted account since AC15, and he was signed out a few seconds in.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=6 red=2 scope=env:CT_G547_ONLY=think,trial:d5d238bb6391 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/four-faults-of-online-play-beside-another-game-2026-12-23.json, break the-thinking-words-stay: left before the reply, "Computer thinking" stands over the whole next game - red: TC-PL16-g; each of them passes on the code as it stands (33 of 33 in the checks' own run, k1)
 const fs=require('fs');const L=require('../lib');const {standIn}=require('../drive/stand-in-account');const Z=require('../drive/puzzles');const P=require('../drive/play');const E=require('../engine-extract.js');const {tapName}=require('../drive/bubble');
 // the page's own timers of 250 to 1300 ms held, so that he leaves while the computer thinks (gate 506's HOLD, the part used here)
 // A WAIT LET GO CAN STILL BE STOPPED BY THE APP [B10, 24 Dec 2026]: end() starts each held wait again with the time it had, and keeps the number the app was given for it (live), so the app's own

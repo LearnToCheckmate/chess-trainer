@@ -36,6 +36,7 @@
 // (320x568) and w812h375r (his phone sideways with its real insets; the pieces). CT_G493_GEOS narrows a run (a subset is never the whole gate).
 // CT_G493_SHOT=<folder> also saves pictures of the lesson in practice and of Tactics.
 // CONTROLS: gates/pairs/jobs/ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23.json.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=9 red=2 scope=env:CT_G493_GEOS=w820h1180,trial:0a9cfa23d5fe how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/ipad-lesson-board-and-tactics-pieces-fill-their-room-2026-12-23.json, break the-lesson-board-stops-at-two-thirds: the tree before: an upright lesson's board is held to 0.66 of the screen's height, 763 of 820 on an iPad, with 89 points empty under its rows - red: TC-LY33b, TC-LY33e; each of them passes on the code as it stands (48 of 48 in the checks' own run, k1)
 const L=require('../lib');const D=require('../drive/lesson');const Z=require('../drive/puzzles');
 const LESSON=['w820h1180','w820h1180r','w700h1000','kunal761','se'],PIECES=['w820h1180','w1180h820','w1360h900','kunal761','se','w812h375r'],PHONE=['kunal761','se','w812h375r'];
 const GEOS=(process.env.CT_G493_GEOS||[...new Set(LESSON.concat(PIECES))].join(',')).split(',').filter(Boolean);

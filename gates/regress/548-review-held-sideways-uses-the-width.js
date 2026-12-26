@@ -27,6 +27,7 @@
 // NOT COVERED: the panel of a review that stopped before it finished; a review on the server; a real phone's own strips.
 // CELLS: CT_G548_CELLS=his,his761,mid,small,up,up320,pad,comp picks cells (all by default).
 // NO CONTROL HAS RUN YET (24 Dec 2026): its three breaks are in gates/pairs/jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23.json.
+// CONTROL-RECORD: 0b642105 2026-12-25 total=14 red=3 scope=env:CT_G548_CELLS=his761,trial:a44d872fead7 how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/reviews-list-and-waiting-screen-use-the-width-held-sideways-2026-12-23.json, break the-list-in-the-boards-column-again: the list is as wide as a sideways board may be again, in the middle of the screen: it ends far from the menu button and the name box and the lines are cut - red: TC-LY36b, TC-LY36c; each of them passes on the code as it stands (73 of 73 in the checks' own run, k1)
 const L=require('../lib');const CELLS=(process.env.CT_G548_CELLS||'his,his761,mid,small,up,up320,pad,comp').split(',').map(s=>s.trim()).filter(Boolean);
 const LONG='1. e4 e5 2. Bc4 f5 3. exf5 Nc6 4. d3 Nf6 5. Nf3 Bc5 6. O-O d5 7. Bb3 Bxf5 8. Bg5 Qe7 9. Bxf6 gxf6 10. Nc3 d4 11. Nd5 Qd6 12. Nh4 Bg6 13. Qg4 f5 14. Qg5 Rf8 15. Nxg6 hxg6 16. f4 Ne7 17. Nxe7 Qxe7 18. Qxg6+ Kd7 19. fxe5 Rae8 20. Rxf5 Kc8 21. Rxf8 Rxf8 22. Qg4+ Kb8 23. e6 Qf6 24. Qe2 c6 25. e7 Bxe7 26. c3 dxc3 27. bxc3 Qxc3 28. Rf1 Bc5+ 29. Kh1 Rd8 30. h3 a6 1-0';
 const PGN='[White "Rook_Lift"]\n[Black "example_player"]\n[Result "1-0"]\n\n'+LONG;

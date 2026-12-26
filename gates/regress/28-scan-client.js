@@ -22,6 +22,7 @@
 //  TC-SC-064  no line of the row runs past the sheet's side, and nothing can be dragged sideways.
 //  TC-SC-066  zero app errors but the failed loads this gate makes.
 // CONTROL: none has run on this shape yet; its three breaks are in gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23--the-scan-card.json.
+// CONTROL-RECORD: 0b642105 2026-12-26 total=15 red=2 scope=env:CT_G28_GEOS=kunal761,trial:1e908c3518fe how=#557 QA49 (batch 18, B17), one narrowed run in the browser: gates/pairs/jobs/the-phone-reads-a-photo-of-a-board-itself-2026-12-23--the-scan-card.json, break a-refused-reader-says-nothing: the reader's file does not come and the card goes quiet: no word of what went wrong or what to do - red: TC-SC-060, TC-SC-061; each of them passes on the code as it stands (29 of 29 in the checks' own run, 557-subset-all.log)
 const L=require('../lib'),P=require('../drive/play'),CAM=require('../drive/boardcam');
 const MID='r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N2N2/PP2BPPP/R1BQ1RK1';
 const CARD=()=>{const r1=v=>Math.round(v*10)/10,q=s=>[...document.querySelectorAll(s)].filter(e=>e.getBoundingClientRect().height>0).pop()||null,R=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {l:r1(r.left),t:r1(r.top),r:r1(r.right),b:r1(r.bottom),w:r1(r.width),h:r1(r.height)};};
