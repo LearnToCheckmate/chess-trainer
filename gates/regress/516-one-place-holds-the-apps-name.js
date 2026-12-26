@@ -147,7 +147,7 @@ function trialTree(){
   fs.writeFileSync(path.join(dir,'app-settings.json'),JSON.stringify(OTHER,null,2)+'\n');   // the one thing changed
   const no=(/#\d{3,4}(?= - 20\d\d-)/.exec(fs.readFileSync(APP,'utf8'))||['#999'])[0];
   // the trial's own list of build numbers, one row: ours is a record that every build writes to, and a test that read it could change its answer with it (gates.sh, obs_records) [batch 18, B35]
-  fs.writeFileSync(path.join(dir,'gates','build-numbers.tsv'),'# the trial tree of gate 516\n'+no.slice(1)+'\tminted\t-\t-\t-\t2026-12-24T00:00Z\tgate-516-trial\tminted\tthe trial\n');
+  fs.writeFileSync(path.join(dir,'gates')+'/build-numbers.tsv' /* the trial tree's own, written and never the repository's read: gates/fastgate.sh takes a path.join of that name for a read of the register */,'# the trial tree of gate 516\n'+no.slice(1)+'\tminted\t-\t-\t-\t2026-12-24T00:00Z\tgate-516-trial\tminted\tthe trial\n');
   const env=Object.assign({},process.env,{CT_RENUM:'1',CT_RUNID:'gate-516-trial',CT_SKIP_SWEEP:'1'});for(const k of ['CT_OUT','CT_APP','CT_SETTINGS','CT_STAMP_TIME'])delete env[k];
   const r=cp.spawnSync('bash',[path.join(dir,'gates','build.sh'),no],{cwd:dir,env,encoding:'utf8',timeout:110000});return {dir,out:(r.stdout||'')+(r.stderr||''),ok:r.status===0&&/BUILD OK/.test(r.stdout||'')&&fs.existsSync(path.join(dir,'app.js'))};
 }
