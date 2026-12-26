@@ -18,7 +18,7 @@
 // CONTROLS: the breaks of its two proof files (gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23*.json); those of the judge have run in Node (the lines under this), the browser's have not (24 Dec 2026).
 // CONTROL-ASSERTIONS-IN: gates/drive/strategy-turn.js
 // CT_G587_BLOCKS=rows,engine,screen, CT_G587_GEOS=<kunal761,w375h667,se,w320h520,side-ins,tablet,ipad810,ipad768,ipad810s,ipad768s> and CT_G587_IDEAS=<1,5,...> narrow a run (a subset is never the whole gate); CT_G587_SHOTS=<dir> writes pictures.
-// CONTROL-RECORD: bcf0156f 2026-12-24 total=31 red=2 scope=env:CT_G587_BLOCKS=rows,trial:c14ac9be57ab how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23--the-judge.json, break one-order-of-the-bishops-alone-is-taken: the second good order (the other bishop first) is refused, though the engine holds it as good as the first - red: TC-TS14d, TC-TS14f; the code as it stands 31 of 31 in the same scope
+// CONTROL-RECORD: 4aaf29e9 2026-12-26 total=31 red=2 scope=env:CT_G587_BLOCKS=rows how=#557 QA49 (batch 18, B17), in Node, no browser: gates/pairs/jobs/strategy-your-turn-the-last-six-ideas-2026-12-23--the-judge.json, break one-order-of-the-bishops-alone-is-taken: the second good order (the other bishop first) is refused, though the engine holds it as good as the first - red: TC-TS14d, TC-TS14f; the code as it stands 31 of 31 in the same scope
 const L=require('../lib');
 const men=(g,c,t)=>g.board.flat().filter(p=>p&&p.c===c&&p.t===t).length;
 /* white to move in g would give mate on the square s */
