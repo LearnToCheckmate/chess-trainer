@@ -37,15 +37,19 @@ const STUB=(cfg)=>{const me={uid:'u-hm10',name:'Test Player',email:'test.player@
   const stub=new Proxy(base,{get(t,k){if(k in t)return t[k];if(k==='then')return undefined;return async()=>null;}});
   Object.defineProperty(window,'CTCloud',{configurable:false,get(){return stub;},set(v){}});
   // what Home's coach line ends in, at every frame from the first paint on (read by (h))
-  window.__ends=[];const look=()=>{try{const x=[...document.querySelectorAll('button')].find(x=>/^\u{1F393}/u.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);if(x){const w=(x.innerText||'').replace(/\s+/g,' ').trim().split(' ').pop();if(window.__ends[window.__ends.length-1]!==w)window.__ends.push(w);}}catch(e){}requestAnimationFrame(look);};requestAnimationFrame(look);};
-const LINE='^\\u{1F393} ';
+  window.__ends=[];const look=()=>{try{const x=[...document.querySelectorAll('button')].find(x=>/^\u{1F393}/u.test((x.innerText||'').trim())&&x.getBoundingClientRect().width>1);if(x){const w=x.dataset.ct==='home-coach-door'?(/PRO$/.test((x.innerText||'').trim())?'PRO':'open'):(x.innerText||'').replace(/\s+/g,' ').trim().split(' ').pop();if(window.__ends[window.__ends.length-1]!==w)window.__ends.push(w);}}catch(e){}requestAnimationFrame(look);};requestAnimationFrame(look);};
+/* LS27 [26 Dec 2026]: at 320x568 Home has no room for the coach's line; his picture in the foot row (home-coach-door) opens the same page and counts the same looks. It has no words that end in 'open': it is open
+   until the looks are used, and then it wears PRO, as the line does. So the door is read as the line there; its tap is 44 (ct-hit44, gate 475) */
+const LINE='^\\u{1F393}( |$|Coach)';
 // the whole screen in one look: Home's coach line, the Coach page, the Account sheet's first line
 const LOOK=(b)=>b.page.evaluate(()=>{const norm=s=>(s||'').replace(/\s+/g,' ').trim(),r1=x=>Math.round(x*10)/10;
   const vis=e=>{const q=e.getBoundingClientRect();const cs=getComputedStyle(e);return q.width>1&&q.height>1&&cs.visibility!=='hidden'&&cs.display!=='none';};
   const R=q=>({l:r1(q.left),t:r1(q.top),r:r1(q.right),b:r1(q.bottom),w:r1(q.width),h:r1(q.height)});
   const hit=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h)||h.contains(e));};
   const leaves=[...document.querySelectorAll('div,span')].filter(e=>e.children.length===0&&vis(e));const out={vw:innerWidth,vh:innerHeight,line:null,coach:false,looks:[],why:null};
-  const ln=[...document.querySelectorAll('button')].find(x=>/^\u{1F393} /u.test(norm(x.innerText))&&vis(x));
+  const ln=[...document.querySelectorAll('button')].find(x=>x.dataset.ct!=='home-coach-door'&&/^\u{1F393} /u.test(norm(x.innerText))&&vis(x));
+  const dr=!ln&&[...document.querySelectorAll('[data-ct="home-coach-door"]')].find(vis);
+  if(dr&&hit(dr)){const q=R(dr.getBoundingClientRect());out.line={...q,h:dr.classList.contains('ct-hit44')?Math.max(44,q.h):q.h,words:norm(dr.innerText)+' ('+(dr.getAttribute('aria-label')||'no name')+')',msg:norm(dr.getAttribute('aria-label')),end:/PRO$/.test(norm(dr.innerText))?'PRO':'open',cut:dr.scrollWidth>dr.clientWidth+1,endIn:true};}
   if(ln&&hit(ln)){const kids=[...ln.children];const msg=kids[1];const g=document.createRange();if(msg)g.selectNodeContents(msg);const mq=msg?g.getBoundingClientRect():null;const end=kids[kids.length-1];
     out.line={...R(ln.getBoundingClientRect()),words:norm(ln.innerText),msg:msg?norm(msg.textContent):null,end:norm(end.textContent),cut:msg?(msg.scrollWidth>msg.clientWidth+1||msg.scrollHeight>msg.clientHeight+1||getComputedStyle(msg).textOverflow==='ellipsis'&&mq.width>msg.getBoundingClientRect().width+0.5):null,
       endIn:end.getBoundingClientRect().right<=ln.getBoundingClientRect().right+0.5&&(!msg||end.getBoundingClientRect().left>=mq.left)};}
