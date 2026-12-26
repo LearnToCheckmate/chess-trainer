@@ -239,7 +239,7 @@ L.run(async()=>{
   // grades kunal761, se and w812h375-insets; the whole gate runs all seven). A scoped run is never the whole gate.
   const OV=[
     {k:'coach',left:'home',title:/^Your coach$/,anchor:"^Today's plan$",titleLoose:'^Your coach$',store:{ct_coachtargets:['Italian Game'],ct_lessonplace:{'Italian Game':{}}} /* one lesson on the Mastery plan, so its row draws Run and the swap; HM22: opened before, so its button reads Practice, the longer of its two words */,
-     go:async b=>{await H.states['home-coachline'](b);},
+     go:async b=>{try{await H.states['home-coachline'](b);}catch(e){const d=b.page.locator('[data-ct="home-coach-door"]').first();if(!await d.isVisible().catch(()=>false))throw e;await d.click();await b.settle(1200);} /* LS27: at 320x568 Home has no room for the coach's line, and his picture in the foot row is the door to the same plan (as gate 248 opens it) */},
      back:b=>b.page.evaluate(()=>{const top=e=>{const q=e.getBoundingClientRect();const h=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!h&&(h===e||e.contains(h));};
        const y=[...document.querySelectorAll('button')].find(e=>/^\u{1F393}/u.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1)||[...document.querySelectorAll('[data-ct="home-coach-door"]')].find(e=>e.getBoundingClientRect().width>1);/* RE-KEYED batch 18 (LS27): at 320x568 the coach's door is his picture in the foot row */if(y)y.scrollIntoView({block:'center'});
        return !!y&&top(y)&&![...document.querySelectorAll('div,span')].some(e=>e.children.length===0&&/^Today's plan$/.test((e.textContent||'').trim())&&e.getBoundingClientRect().width>1);}),backWords:'Home is on top (a finger meets its coach line)'},
