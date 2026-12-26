@@ -91,7 +91,7 @@ const GEOS=process.env.CT_GEO52?SWEEP.filter(n=>process.env.CT_GEO52.split(',').
    the one the bubble's words are in, and the last character is read again after it is really scrolled to its end. What it read before was the card's message box (pz-msg), and at
    320x568 the box inside it (batch 18 B2, his Desk 248 B). */
 const verdict=async(b)=>{const w=await Z.said(b);if(!w)return null;
-  const r=await Z.saidEnd(b);
+  const r=await saidEnd(b);
   return {text:w.t,boxCh:w.ch,ch:w.ch,sh:w.sh,need:r?Math.ceil(r.lh):Infinity,overflowY:w.oy,overflows:w.painted<w.chars,painted:w.painted,reach:w.reach,chars:w.chars,over:w.over,
     lastAtRest:!!r&&r.atRest,lastAtBottom:!!r&&r.atBottom,box:{top:w.top,bottom:w.bot,h:w.h}};};
 const screenText=(b)=>b.page.evaluate(()=>{const r=document.getElementById('root');return (r?r.innerText:'').replace(/\s+/g,' ').trim();});
@@ -148,6 +148,18 @@ const REJ1=(san)=>new RegExp('^✗ '+_esc(san)+"( isn't it\\. Try again, or tap 
 const REJ2=(san)=>new RegExp('^✗ '+_esc(san)+"( isn't it either\\. Tap 👁 to see the move\\.| (hangs|drops|gives up|only trades|allows|lets|is met by|unguards) [^.]+\\. Tap 👁 to see the move\\.)$");
 const playMore=async(b,uci)=>{await b.move(uci.slice(0,2),uci.slice(2,4),900);await b.settle(1600);return {v:await verdict(b),left:await storeLen(b)};};
 
+/* gates/drive/puzzles.js saidEnd(), word for word but for its first remark [26 Dec 2026, #557's full test: this gate stopped with an error]. A bubble whose words end in his bulb ('Try again, or tap ...') has a
+   small sign for its last text (HM31), and the reading that takes a sign for its letter (gates/drive/signs.js) is switched off while a function waits, so the second look, after the scroll, met no letter. A function
+   that names sm-tx is left alone by it and reads the letters under the signs. The mend belongs in the drive; it stands here so that one test runs again and not every test that uses the drive (batch 19). */
+async function saidEnd(b){return b.page.evaluate(async()=>{ /* it reads the texts under the signs (sm-tx) itself */
+  const el=[...document.querySelectorAll('[role=dialog]')].find(e=>e.getBoundingClientRect().height>1&&getComputedStyle(e).backgroundColor==='rgb(245, 243, 238)'&&/^(✗|✓|👁|💡|🎉)/.test((e.textContent||'').trim()));if(!el)return null;
+  const box=[el,...el.querySelectorAll('*')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY))||el;
+  const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n=null,k;while((k=w.nextNode()))if((k.nodeValue||'').trim())n=k;if(!n)return null;
+  const lastRect=()=>{const v=n.nodeValue.replace(/\s+$/,'');const ic=n.parentElement&&n.parentElement.closest('[data-san-piece]');if(ic)return ic.getBoundingClientRect();const g=document.createRange();g.setStart(n,v.length-1);g.setEnd(n,v.length);return g.getBoundingClientRect();};
+  const inside=(q)=>{const o=box.getBoundingClientRect();return !!q&&q.height>0&&q.top>=o.top-0.5&&q.bottom<=o.bottom+0.5&&q.top>=-0.5&&q.bottom<=innerHeight+0.5;};
+  const st=getComputedStyle(n.parentElement);const lh=parseFloat(st.lineHeight)||parseFloat(st.fontSize)*1.5;const at0=box.scrollTop;
+  const atRest=inside(lastRect());box.scrollTop=box.scrollHeight;await new Promise(f=>setTimeout(f,120));const atBottom=inside(lastRect()),moved=Math.round(box.scrollTop-at0);box.scrollTop=at0;await new Promise(f=>setTimeout(f,60));
+  return {lh,atRest,atBottom,moved};});}
 L.run(async()=>{
   L.note('GEOMETRIES THIS RUN: '+GEOS.join(', ')+(process.env.CT_GEO52?'   *** NARROWED by CT_GEO52 - NOT the full sweep ***':'   (full sweep: THE DRILL SEVEN, whose phone member is kunal761)'));
   L.note('CONTENT assertions run at kunal761 only. Input count: 4 mine: moves on one card + 1 move on the benchmark card.');
