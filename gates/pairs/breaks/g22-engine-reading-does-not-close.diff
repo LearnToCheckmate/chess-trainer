@@ -1,8 +1,9 @@
 diff --git a/chess.jsx b/chess.jsx
+index 35d4dfb..784197a 100644
 --- a/chess.jsx
 +++ b/chess.jsx
-@@ -19653,3 +19653,3 @@ function AppMain(){
-                   {_engLineEls(true)}
+@@ -27928,3 +27928,3 @@ function AppMain(){
+                   {_engLineEls((low&&add&&!open&&!(_fastSay&&!_whyGraph))?'low':true)}
 -                  {_engRead&&<div data-ct="rev-engwhy" onClick={()=>setEngWhy(false)} style={{...tx,cursor:'pointer',background:'rgba(0,0,0,.05)',borderRadius:10,padding:'6px 10px'}}>{_engSay(true)}</div>}
 +                  {_engRead&&<div data-ct="rev-engwhy" onClick={()=>{}} style={{...tx,cursor:'pointer',background:'rgba(0,0,0,.05)',borderRadius:10,padding:'6px 10px'}}>{_engSay(true)}</div>}
                  </div>
