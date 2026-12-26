@@ -94,7 +94,9 @@ L.run(async()=>{
    L.say(eng==='24','TC-R202h functions/package.json says engines.node "24", the runtime Google takes a deploy with until 31 October 2028 ('+(eng===undefined?'no engines.node':eng===null?'unreadable '+err:eng)+')',eng);
    const fs=require('fs'),ROOT=path.join(__dirname,'..','..'),rd=(f)=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(e){return '';}},readme=rd('functions/README.md');
    const said=(/^Runtime: Node\.js (\d+) /m.exec(readme)||[])[1];L.say(!!said&&said===eng,'TC-AC24a functions/README.md names the same Node: '+(said||'none')+' there, '+eng+' in package.json',{said,eng});
-   const md=[];const walk=(d)=>{for(const e of fs.readdirSync(path.join(ROOT,d),{withFileTypes:true})){if(e.isDirectory()){if(e.name!=='gatelogs')walk(d+'/'+e.name);}else if(/\.md$/.test(e.name))md.push(d+'/'+e.name);}};walk('claude/agents');
+   /* the pages are named [26 Dec 2026]: it walked all of claude/agents, and gates.sh refuses a test that reads the records there (a note could turn it red without a full test). These are the two that hold a
+      deploy command, found by grep over that folder; a new page of steps for him is added here */
+   const md=['claude/agents/sc7/his-steps.md','claude/agents/wb-b15/console-steps.md'];
    const steps=['functions/README.md',...md].map(f=>{const t=rd(f),i=t.search(/firebase deploy --only functions:\w/);return i<0?null:{f,ok:/`firebase --version` must say 14\.26\.0 or newer/.test(t.slice(0,i))};}).filter(Boolean),late=steps.filter(x=>!x.ok).map(x=>x.f);
    L.say(steps.length>=3&&!late.length,'TC-AC24b each of the '+steps.length+' pages that tell him to deploy a function says first which firebase-tools it takes, 14.26.0 or newer ('+(late.length?'not: '+late.join(', '):steps.map(x=>x.f).join(', '))+')',steps);
    const part=(readme.split('\n## ').find(x=>/^Before any deploy/.test(x))||''),rows=part.split('\n').filter(l=>/^\| `/.test(l)).map(l=>l.split('|')[1]).join(' '),named=(rows.match(/`(\w+)`/g)||[]).map(x=>x.slice(1,-1)).sort(),have=Object.keys(m).sort();
