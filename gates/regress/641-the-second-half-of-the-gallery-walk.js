@@ -10,6 +10,7 @@
 // painted frame; the page itself cannot scroll; no board shrinks inside a step against a settled baseline; a board stands where one is pinned and nowhere else; no app error.
 // THE ENGINE BRANCH, STATED: every launch passes ct_pool '3' (carried into the example copy); nothing asserted reads an engine number.
 // CT_G15_NC, CT_G15_NC_CARD, CT_G15_NO_EXCUSE and CT_G15_GEOS mean here what they mean in gate 15.
+// CONTROL-RECORD: d63dd267 2026-12-26 total=24 red=1 scope=env:CT_G15_GEOS=kunal,CT_G15_NC=over,CT_G15_NC_CARD=[0-9]+ how=#557 QA49 (batch 18, the lead), in a browser: at each card of its half a box of 14 is put at the end of the page, so the page can scroll - red: 'no card leaves the page scrolling' (28 over at card 1, REP-2); the real code 47 of 47 at both sizes, by B63's run of 25 December
 'use strict';
 const L=require('../lib');const ST=require('../drive/stage')(L,{width:2});
 
