@@ -89,7 +89,7 @@
 185-drill-bar-before-and-after	kunal761,se	store=ct_bril_lib+ct_bril_reset_v1+ct_mybrilliancies+ct_pool	#554	recorded from #554
 186-book-ends-at-a-blunder	kunal761,se	store=ct_pool	#554	recorded from #554
 187-review-best-line-and-analysis-say-what-moves-do	kunal761,se	store=ct_pool	#554	recorded from #554
-19-review-grade-counts	kunal730,kunal761,se,w700h1000	store=ct_book_table+ct_pool,store=ct_pool,store=ct_pool+ct_revCompact+ct_revmig339	#554	recorded from #554
+19-review-grade-counts	kunal730,kunal761,se,w600h960	store=ct_book_table+ct_pool,store=ct_pool,store=ct_pool+ct_revCompact+ct_revmig339	#557	narrowed: LY37 (c50c0e9e): a window of 700x1000 has the phone's Review now, so the last part, the small graph in the bottom bar, moved to 600x960, where the bar still draws it [record-sections, 557-sizes-9.log, #557]
 190-review-depth-inside-a-review	kunal761,se	store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_ccuser+ct_liuser+ct_pool	#554	recorded from #554
 191-card-shows-the-depth-held	kunal761,se	store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_ccuser+ct_liuser+ct_pool	#554	recorded from #554
 192-review-list-page-scrolls	kunal761,se,w844h390	dev=off+store=ct_acctgames+ct_accts+ct_bril_reset_v1+ct_ccuser+ct_gamestats+ct_liuser+ct_pool	#554	recorded from #554
@@ -138,7 +138,7 @@
 246-a-silent-search-is-not-a-dead-one	kunal761	store=ct_pool	#554	recorded from #554
 247-invariants-unswept-states-every-ply-and-the-band	kunal730,kunal761,se,short375	store=ct_acctgames+ct_accts	#554	recorded from #554
 248-coach-plan-opens-from-home	kunal,kunal761,se	store=ct_coachtargets	#554	recorded from #554
-249-gallery-walk-375x812-and-the-gallery-blocks	kunal730,kunal761,se,short375,w375h812,w730h375	default,store=ct_pool,store=ct_pool+ct_schold,store=ct_pool+ct_scmax	#554	recorded from #554
+249-gallery-walk-375x812-and-the-gallery-blocks	kunal730,kunal761,se,short375,w375h812,w730h375	default,store=ct_galstay+ct_galx+ct_pool+ct_walkfrom+ct_walkn,store=ct_pool,store=ct_pool+ct_scmax	#557	narrowed: QA47 (a83f41bb): no card of the new gallery set is held any more, so no run stores ct_schold, the switch that held one [record-sections, 557-sizes-9.log, #557]
 25-online-clocks	390,kunal730,se	default	#554	recorded from #554
 250-gallery-look-cards-play-to-their-end	-	-	#554	retired: at #557 (batch 18 QA47, gatemanifest.sh retire, jobs/the-next-preview-gallery-set-one-press-per-device-and-orientation-the-app-makes-every-move-2026-12-20) - the five cards it walked left with the old set, gate 468 walks the new one; no section in a log after it
 252-the-shell-fits-any-phone	w320h548,w375h647,w375h761,w390h797,w412h839,w430h873	screen=320x568+store=ct_pool,screen=375x667+store=ct_pool,screen=375x812+store=ct_pool,screen=390x844+store=ct_pool,screen=412x915+store=ct_pool,screen=430x932+store=ct_pool	#554	recorded from #554
