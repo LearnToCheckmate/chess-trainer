@@ -1,0 +1,1 @@
+OK: gates/logs/557-combined.log is a COMBINED push authority for #557 at HEAD 23118d8292d9 over bundle md5 99287f847234 - 543 gate(s) kept from gates/logs/557b-all.log, 10 rerun in gates/logs/557-subset-all.log; re-derived now, assertion counts, coverage, records door and held register clear
