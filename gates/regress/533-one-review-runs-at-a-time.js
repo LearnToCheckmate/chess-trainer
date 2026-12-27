@@ -133,7 +133,7 @@ const NOTE=/^(Reviewed|Deep:|Deeper:|Deepest:) (\d+) of (\d+)( moves)?$/;const n
 const said=(r)=>r?(r.note?'"'+r.note.t+'"'+(r.go&&r.go.shown?', '+r.go.t:', no Continue'):'nothing about its review'):'there is no such card';
 const errs=(b,T,w)=>{const bad=b.errs.filter(e=>!/RuntimeError: unreachable/.test(e));L.say(bad.length===0,T+'TC-RV72z '+w+': zero app errors ('+bad.length+')',bad.slice(0,2));};
 const launch=async(geo,name,store,cfg)=>{const r=geo==='w812h375r';const b=await L.launch(Object.assign(L.geoOpts({geo:r?geo.slice(0,-1):geo,name:'533-'+name+'-'+geo,store}),r?{realInsets:'0,21,47,47'}:{}));await b.ctx.addInitScript(fish,cfg);return b;};
-const stopIt=async(b)=>{for(const k of ['ana-stop','ana-stop-yes']){await b.page.evaluate((k)=>{const x=document.querySelector('[data-ct="'+k+'"]');if(x)x.click();},k);await b.settle(500);}};   // Stop, then Stop review
+const stopIt=async(b)=>{await b.settle(400);/* a tap in the very instant the waiting page comes up is lost now and then, no question opens and the review runs on: no finger is that fast [#557, the lead, 27 Dec 2026] */for(const k of ['ana-stop','ana-stop-yes']){await b.page.evaluate((k)=>{const x=document.querySelector('[data-ct="'+k+'"]');if(x)x.click();},k);await b.settle(500);}};   // Stop, then Stop review
 const coach=async(b)=>{await P.states['cpu-m0'](b);await P.tapBtn(b,/^More$/,500);await b.tapCt('more-coach-saved');await b.settle(300);await b.tapCt('coach-saved-row',0);};
 
 // ── two: a listed game's review, a short game played meanwhile, Review at its end
