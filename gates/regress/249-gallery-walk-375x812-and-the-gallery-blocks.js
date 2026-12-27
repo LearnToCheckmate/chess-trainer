@@ -649,6 +649,7 @@ L.run(async()=>{
       if(cap&&/RECORDING COMPLETE/i.test(cap)){done=true;break;}
       if(Date.now()-lastSample<700){await b.settle(TICK);continue;}
       lastSample=Date.now();
+      const r0=await OVREAD(b);   // the page's own clock before the harness reads: see the comparison below
       const m=await b.metrics();
       if(await CAP(b)!==cur){raced++;continue;}                // metrics is two evaluates; do not attribute across a change
       if(!cur)continue;
@@ -659,7 +660,9 @@ L.run(async()=>{
          by which screen the sample caught. Those pages have their own gates (159 and the job's list); this check is for the cards. */
       /* #552 (batch 13, run 3) reddened here on a 2px Review-entry frame; #553 moved the verdict to the frame recorder (see ovEpisodes).
          What a sample does now is CHECK THE RECORDER: when the recorder's value has been steady for 200ms, it must equal b.over()'s. */
-      {const rr=await OVREAD(b);if(rr&&rr.cur!==null&&rr.steadyMs>=200){ovCompared++;if(Math.abs(rr.cur-m.over.over)>0.6)ovDisagree.push({cap:cur.slice(0,34),rec:rr.cur,harness:m.over.over});}}
+      {const rr=await OVREAD(b);/* #557, the lead, 26 Dec 2026: steady means from BEFORE the harness's reading until after it. The harness reads in three calls, and on a slow moment more than 200ms passed between its reading
+         (459) and the recorder's (773): the list on LIS-4 had opened a page in between, and both had been right. */
+      if(rr&&r0&&rr.cur!==null&&rr.steadyMs>=200&&rr.now-rr.steadyMs<=r0.now){ovCompared++;if(Math.abs(rr.cur-m.over.over)>0.6)ovDisagree.push({cap:cur.slice(0,34),rec:rr.cur,harness:m.over.over});}}
       const pf=await PAGEFIX(b);
       if(pf.bodyPos!=='fixed'||!/^(auto|scroll)$/.test(String(pf.rootOv))||pf.docScroll>0)
         pageScroll.push(Object.assign({cap:cur.slice(0,34)},pf));
