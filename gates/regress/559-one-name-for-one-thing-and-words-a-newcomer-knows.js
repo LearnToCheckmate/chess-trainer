@@ -181,9 +181,9 @@ const TWO={ct_mymistakes:JSON.stringify([CARD(),CARD({fen:'4k3/8/8/8/8/8/2Q5/4K3
 const drill=async()=>{for(const geo of ['kunal761','se']){
   await walk(geo,'the mistakes drill',toDrill,['Practice mistakes','Your mistakes'].concat(geo==='se'?[]:['Calm move']),['Practice mistakes'],TWO);}};
 /* both accounts were asked a moment ago, so no round of its own is on its way (SP3, RV70): with one the row says 'Checking for new games', and here, without a network, that it could not look */
-const ASKED={ct_acctfresh:JSON.stringify(Object.fromEntries(['cc:jfiddler1112','li:kunalchess'].map(k=>[k,{ok:Date.now(),at:Date.now()}])))};
+const asked=()=>({ct_acctfresh:JSON.stringify(Object.fromEntries(['cc:jfiddler1112','li:kunalchess'].map(k=>[k,{ok:Date.now(),at:Date.now()}])))});   // his two accounts, asked just now: written at the step, not at the start of the test - whole, it takes more than the five minutes after which Review asks them again and says so in that place [#557, the lead, 27 Dec 2026]
 const review=async()=>{for(const geo of ['kunal761','se']){
-  await walk(geo,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess','Copying a game from Chess.com or Lichess:'].slice(0,1),['From Chess.com or Lichess'],ASKED);}
+  await walk(geo,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess','Copying a game from Chess.com or Lichess:'].slice(0,1),['From Chess.com or Lichess'],asked());}
   for(const geo of ['kunal761','se']){   // TC-HM21g: the sheet of a review, its rows and where it ends
     const tag=GEO[geo]+', the Review More sheet: ';let b=null,err='',m=null;
     try{b=await L.launch(L.geoOpts({geo,dev:false,name:'g559-revsheet-'+geo,store:{ct_pool:'3'},shareAnalysis:true}));await R.states['more-sheet'](b);await b.settle(500);
@@ -251,7 +251,7 @@ const side=async()=>{const g='w568h320';
   await walk(g,'the Puzzles page',async(b)=>{await Z.states['roadmap'](b);},['0 of 8 ranks reached','0 points'],['0 of 8 ranks reached','0 points']);
   await walk(g,'a puzzle after Show move',async(b)=>{await Z.states['train-show'](b);},['The two squares are lit.'],[]);
   await walk(g,'the mistakes drill',toDrill,['Practice mistakes'],['Practice mistakes'],TWO);
-  await walk(g,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess'],['From Chess.com or Lichess'],ASKED);
+  await walk(g,'the Review list, Add games open',async(b)=>{await R.states['list-stored'](b);await R.openAdd(b);await b.settle(400);},['From Chess.com or Lichess'],['From Chess.com or Lichess'],asked());
   await walk(g,'Play, the More sheet in a game against the computer',async(b)=>{await P.states['cpu-more'](b);},['Take back a move','Review this game'],['Take back a move','Review this game']);
   await walk(g,'the coach\'s page',async(b)=>{await toCoach(b);},['Practice the openings you know, move by move'],[]);
   await walk(g,'Look and feel',async(b)=>{await M.states['menu-look'](b);},['Raised squares & texture||Raised squares'],['Raised squares & texture||Raised squares']);};
