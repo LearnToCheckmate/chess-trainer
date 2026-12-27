@@ -74,8 +74,8 @@ L.run(async()=>{
       L.say(!!r2.e&&r2.e.code==='internal'&&his(d2,ME).length===1,T+'TC-AC23x and when that cannot be done its answer is an error, so the app does not say that all of it is gone ('+errLine(r2)+', '+his(d2,ME).length+' left)',{r2});}
 
   // ════════ the counts ════════
-  if(on('counts')){const T='counts ',EVE=Date.parse('2026-12-25T00:30:00Z'),OFF=-300;   // half past seven in the evening five hours west of UTC
-    const docs={['users/'+ME]:{dev:true,ask18:true,ctProgress:{ct_daily:J({date:'2026-12-23',streak:12})}},['pushTokens/'+ME]:{tokens:['TOK-ME'],ask:['TOK-ME'],streak:['TOK-ME'],off:OFF},['pushTokens/'+HE]:{tokens:['TOK-HE'],ask:['TOK-HE']},['ownerGrants/'+ME]:{pro:true}};
+  if(on('counts')){const T='counts ',EVE=new Date().setUTCHours(0,30,0,0),OFF=-300,eveDay=new Date(EVE+OFF*60000-DAY).toISOString().slice(0,10);   // half past seven in the evening five hours west of UTC, of the day that has just begun in UTC: the other counts carry today's date, and with 25 December written here one count was two days old by the 27th and went with the account [#557, the lead, 27 Dec 2026]
+    const docs={['users/'+ME]:{dev:true,ask18:true,ctProgress:{ct_daily:J({date:eveDay/* the day before that evening */,streak:12})}},['pushTokens/'+ME]:{tokens:['TOK-ME'],ask:['TOK-ME'],streak:['TOK-ME'],off:OFF},['pushTokens/'+HE]:{tokens:['TOK-HE'],ask:['TOK-HE']},['ownerGrants/'+ME]:{pro:true}};
     const web=async(url,o)=>/api\.github\.com/.test(url)?((o.method==='PUT')?{ok:true,status:200,json:async()=>({}),text:async()=>''}:{ok:false,status:404,json:async()=>({}),text:async()=>''})
       :/anthropic/.test(url)?{ok:true,status:200,text:async()=>'',json:async()=>({type:'message',stop_reason:'end_turn',content:[{type:'text',text:'Because it wins a pawn.'}]})}
       :{ok:true,status:200,text:async()=>'',json:async()=>({candidates:[{content:{parts:[{text:J({confident:false,fen:'',orientation:'unknown',reason:'blur'})}]}}]})};
