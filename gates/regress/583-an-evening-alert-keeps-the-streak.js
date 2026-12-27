@@ -305,7 +305,8 @@ async function tapPart(){const P='kunal761 ';const Z=require('../drive/puzzles')
     try{await R.openOwn(b,'wonW');await b.settle(400);on=await b.page.evaluate(()=>[...document.querySelectorAll('button')].some(e=>/^Start review/.test((e.innerText||'').trim())&&e.getBoundingClientRect().width>1));x=await go(b,'a review\'s summary');}catch(e){L.note(P+'review: '+String(e.message||e).slice(0,160));}
     L.say(on&&!!x&&ok(x),P+'TC-ON7-18 and from the summary of a review, which covers the whole screen ('+(x?say(x):'the review did not open')+')',x&&x.h.card);errors(b,P);await b.close();}
   // 19
-  {const b=await launch('kunal761','g583-live',{store:dayStore(1,12),seed:{['users/'+ME]:{games:['LIVE5']},'games/LIVE5':Object.assign({moveAt:Date.now()},LIVE)},path:'index.html?g=LIVE5'});
+  {const noon=new Date().setHours(12,0,0,0);   // the page's clock starts at noon (launch): a move stamped with the real time was hours ago for it whenever this test ran in the morning, and 'You ran out of time' stood there [#557, the lead, 27 Dec 2026]
+    const b=await launch('kunal761','g583-live',{store:dayStore(1,12),seed:{['users/'+ME]:{games:['LIVE5']},'games/LIVE5':Object.assign({},LIVE,{createdAt:noon-60000,updatedAt:noon,moveAt:noon})},path:'index.html?g=LIVE5'});
     const g=await until(b,async()=>{const h=await HOME(b),st=await AC.store(b);return !h.top&&/Sam/.test(h.words)&&st.subs.includes('games/LIVE5')?h:null;},15000);await b.settle(800);await tell(b,STREAK);await b.settle(900);const h=await HOME(b),st=await AC.store(b);
     L.say(!!g&&!h.top&&st.subs.includes('games/LIVE5')&&/Your clock is running in this game\. Your streak waits on Home\./.test(h.words),P+'TC-ON7-19 a live game whose clock is running is not left: "'+((/Your clock is running in this game\.[^.]*\./.exec(h.words)||['nothing said'])[0])+'"');errors(b,P);await b.close();}
   // 14: the flag off, a worker's message
