@@ -160,7 +160,9 @@ async function page(){const D=require('../drive/lesson'),F=require('../drive/fir
   };
   const said={lesson:"bishop to c4. The Italian bishop, aimed at f7. Black's softest square.",tactics:'A knight check that also attacks the queen.'};
   const bubble=(r)=>r.bubs.find(x=>x.say)||r.bubs[r.bubs.length-1]||null;
-  for(const geo of GEOS){const T=geo+' ';
+  /* two sizes at a time, each in a browser of its own: one after the other the test needed more than the 900 s one test may take (full test, 27 Dec 2026: cut at 157 of its lines). Nothing is left out:
+     every size does what it did, and each line says which size it is of [#557, the lead] */
+  const size=async(geo)=>{const T=geo+' ';
     // ── k: the switch is off
     if(PARTS.includes('off')&&(geo==='kunal761'||geo==='se')){const b=await up(geo,'off',{live:false,store:{ct_voice:'always'}});const seen=[];for(const k of ['lesson','tactics','puzzle']){try{await S[k](b);}catch(e){seen.push([k,'THREW '+e.message.slice(0,80)]);continue;}await rest(b,1200);const r=await see(b);seen.push([k,r.bubs.length,r.spk,r.V.asked.length]);}
       await b.home();const m0=await (async()=>{await M.tapHeaderMenu(b).catch(()=>{});await b.settle(400);return b.page.evaluate(()=>{const s=document.querySelector('[data-ct="menu-sheet"]')||document.body;const t=(s.innerText||'');return {menu:/Evaluation bar|Eval bar/.test(t)&&/Sound/.test(t),voice:/voice/i.test(t),aloud:document.querySelectorAll('[aria-label*="aloud"],[aria-label*="voice"]').length};});})();
@@ -210,6 +212,20 @@ async function page(){const D=require('../drive/lesson'),F=require('../drive/fir
     // ── t: the names for a screen reader
     if(PARTS.includes('names')&&(geo==='kunal761'||geo==='w667h375')){const b=await up(geo,'names',{live:false});await S.review(b);await rest(b,1500);const names=await b.page.evaluate(()=>[...new Set([...document.querySelectorAll('[aria-label]')].filter(e=>e.getBoundingClientRect().width>1).map(e=>e.getAttribute('aria-label')))]);const mv=names.filter(n=>/[a-h][1-8]/.test(n)),bad=mv.filter(n=>/\b[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|\b[a-h]x[a-h][1-8]|[+#](?=$|[\s.,])|(?:^|\s)[+-]\d/.test(n));
       L.say(mv.length>=2&&!bad.length,T+'TC-LS47t a screen reader hears moves and scores in the voice\'s words: '+mv.length+' names on Review\'s move screen hold a square and none a move as it is written ("'+mv.slice(0,3).map(n=>n.slice(0,60)).join('", "')+'")',{mv:mv.slice(0,8),bad});L.say(b.errs.length===0,T+'TC-LS47z zero app errors',b.errs.slice(0,3));await b.close();}
-  }}
+  };
+  const todo=GEOS.slice();await Promise.all([0,1].map(async()=>{while(todo.length)await size(todo.shift());}));}
 
-(async()=>{if(BLOCKS.includes('words'))words();if(BLOCKS.includes('voice'))await voice();if(BLOCKS.includes('page'))await page();L.done();})().catch(e=>{console.log('THREW '+(e&&e.stack||e));process.exit(1);});
+/* THE WORDS IN FOUR PROCESSES OF THEIR OWN, AT ONCE: they need no browser and the whole of one core for more than eight minutes, so with the page after them the test was cut off at the 900 s one test may take
+   (full test, 27 Dec 2026). Each part is this same file with CT_G629_WORDS; its lines are said here again, word for word, and a part that did not come to its end is red. A narrowed run stays in one process.
+   The files a part read are read here too, so the line 'inputs observed' names them [#557, the lead] */
+const WORD_PARTS=[['hand','lessons','first','cards','great','look','head','moves'],['puzzles','turns'],['drill'],['review']];
+async function wordsInParts(){if(process.env.CT_G629_WORDS||process.env.CT_G629_GAMES)return words();
+  const run=(ks)=>new Promise(r=>{let o='';const c=require('child_process').spawn(process.execPath,[__filename],{env:{...process.env,CT_G629_BLOCKS:'words',CT_G629_WORDS:ks.join(','),CT_OBSERVE_EXIT:''},stdio:['ignore','pipe','inherit']});
+    c.stdout.on('data',d=>{o+=d;});c.on('error',e=>r({ks,code:-1,o:String(e)}));c.on('close',code=>r({ks,code,o}));});
+  let first=true;for(const {ks,code,o} of await Promise.all(WORD_PARTS.map(run))){const l=o.split('\n'),out=l.filter(x=>/^(PASS|FAIL) /.test(x)),p=out.filter(x=>x.startsWith('PASS ')).length,end=/: (\d+) pass, (\d+) fail$/.exec(l.filter(x=>x.trim()).pop()||'');
+    if(first){first=false;for(const x of l.filter(x=>/chess\.jsx .* md5 /.test(x)).slice(0,1))console.log(x);}
+    for(const x of out)L.say(x.startsWith('PASS '),x.slice(5));
+    L.say(!!end&&p>0&&+end[1]===p&&+end[2]===out.length-p&&code===(out.length>p?1:0),'TC-LS47 the part '+ks.join(', ')+' came to its end: '+out.length+' lines, '+(end?end[0].slice(2):'no last line')+', code '+code);
+    for(const f of ((/^     inputs observed \([^)]*\): (.*)$/m.exec(o)||[])[1]||'').split(' ').filter(Boolean))try{fs.readFileSync(require('path').join(A.ROOT,f));}catch(e){}}}
+
+(async()=>{if(BLOCKS.includes('words'))await wordsInParts();if(BLOCKS.includes('voice'))await voice();if(BLOCKS.includes('page'))await page();L.done();})().catch(e=>{console.log('THREW '+(e&&e.stack||e));process.exit(1);});
